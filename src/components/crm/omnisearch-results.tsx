@@ -41,7 +41,7 @@ export function OmnisearchResultsPanel({
       data-omnisearch-results
       role="listbox"
       aria-label="Resultados da busca"
-      className="fixed z-(--z-popover) flex max-h-[min(32rem,72vh)] flex-col overflow-hidden rounded-[18px] border border-black/[0.06] bg-white shadow-[0_16px_40px_rgba(15,23,42,0.14)]"
+      className={`fixed z-(--z-popover) flex max-h-[min(32rem,72vh)] flex-col overflow-hidden rounded-[18px] border border-black/[0.06] bg-white shadow-[0_16px_40px_rgba(15,23,42,0.14)]${d4 ? " d4-omni" : ""}`}
       style={d4 ? panelStyleD4(coords) : {
         top: coords.top,
         left: coords.left,
@@ -212,6 +212,15 @@ export function OmnisearchStatusPill({
   tone: "muted" | "success" | "danger";
   children: React.ReactNode;
 }) {
+  const d4 = useUiD4Active();
+  // D4: selo comum, com a cor do tema (claro e escuro).
+  if (d4) {
+    return (
+      <span className="d4-badge shrink-0" data-d4-tone={tone === "muted" ? undefined : tone}>
+        {children}
+      </span>
+    );
+  }
   return (
     <span
       className={cn(

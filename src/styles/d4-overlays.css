@@ -494,3 +494,18 @@
   .ui-d4 .d4-pal-close { width: 44px; height: 44px; }
   .ui-d4 .d4-pal-foot { display: none; }
 }
+
+/* ── Resultados da busca das listas (Pipeline, Inbox, Contatos e Empresas) ──
+   A peça é comum às duas interfaces e tem branco fixo; aqui vale a cor do tema da D4. */
+.ui-d4 .d4-omni { border-color: var(--d-divider); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4, var(--elev-3)); }
+.ui-d4 .d4-omni > footer { border-color: var(--d-divider); }
+.ui-d4 .d4-omni [role="option"]:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-omni [role="option"][aria-selected="true"] { background: var(--d-selected); }
+.ui-d4 .d4-omni [role="option"] .font-semibold { color: var(--foreground); }
+.ui-d4 .d4-omni [class~="bg-white"] { background: var(--popover); box-shadow: 0 0 0 1px var(--d-divider); color: var(--primary-text); }
+.ui-d4 .d4-omni [class*="border-black/"]:not(footer) { border-color: var(--d-divider); background: var(--d-field); }
+
+/* Prévia das mensagens no card do funil: a peça tem claro fixo; aqui vale a cor do tema (balão recebido). */
+.ui-d4 .d4-awt { border-color: var(--d-divider); background: var(--popover); box-shadow: var(--elev-3); }
+.ui-d4 .d4-awt > div { scrollbar-color: var(--border-control-hover) transparent; }
+.ui-d4 .d4-awt > div > div { border-color: transparent; background: var(--d-field); color: var(--foreground); }

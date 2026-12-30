@@ -1,7 +1,7 @@
 /*
  * Editor de Flow na nova interface (D4). Sem tela no protótipo: reaproveita as peças da
  * janela "Criar template" (.d4-j2-tplgrid, .d4-j2-prev), as abas e a barra de Funis e
- * etapas (.d4-j2-tabs, .d4-j2-savebar) e o celular do simulador (.d4-fxph). Só tokens.
+ * etapas (.d4-j2-tabs), a barra de salvar (D4SaveBar) e o celular do simulador (.d4-fxph). Só tokens.
  */
 .ui-d4 .d4-fe .d4-fld-hint { margin: 0; }
 .ui-d4 .d4-fe .d4-btn.d4-fe-act:not(.d4-btn-primary) { background: var(--d-field); box-shadow: none; }

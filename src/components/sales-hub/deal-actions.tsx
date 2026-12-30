@@ -386,6 +386,7 @@ export function DealMoveStageButton({
                 currentPipelineId={pipelineId}
                 isPending={moveMutation.isPending}
                 variant={d4 ? "d4" : undefined}
+                stageEnteredAt={deal.stageEnteredAt}
                 header={
                   d4 ? undefined : (
                     <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">

@@ -11,16 +11,22 @@ import { IconAlertCircle, IconLoader2 } from "@tabler/icons-react";
  */
 export function D4SaveBar({
   saving,
+  busy = false,
   error,
   blockedReason,
+  reserveSpace = true,
   onSave,
   onDiscard,
 }: {
   saving: boolean;
+  /** Outra ação da tela em andamento (ex.: publicar): desliga os dois botões sem dizer "Salvando…". */
+  busy?: boolean;
   /** Mensagem da última tentativa que falhou. */
   error?: string | null;
   /** Por que ainda não dá para salvar (ex.: "Dê um nome a todas as etapas antes de salvar"). */
   blockedReason?: string;
+  /** `false` quando a página já põe o espaço de rolagem no fim do próprio conteúdo. */
+  reserveSpace?: boolean;
   onSave: () => void;
   onDiscard: () => void;
 }) {
@@ -37,15 +43,15 @@ export function D4SaveBar({
         <span className="d4-savebar-t" role={error ? "alert" : undefined}>
           {error || "Alterações não salvas"}
         </span>
-        <button type="button" className="d4-btn" data-variant="ghost" onClick={onDiscard} disabled={saving}>
+        <button type="button" className="d4-btn" data-variant="ghost" onClick={onDiscard} disabled={saving || busy}>
           Descartar
         </button>
-        <button type="button" className="d4-btn d4-btn-primary" onClick={onSave} disabled={saving || Boolean(blockedReason)} title={blockedReason}>
+        <button type="button" className="d4-btn d4-btn-primary" onClick={onSave} disabled={saving || busy || Boolean(blockedReason)} title={blockedReason}>
           {saving ? <IconLoader2 aria-hidden className="animate-spin" /> : null}
           {saving ? "Salvando…" : "Salvar"}
         </button>
       </div>
-      <div className="d4-selbar-gap" aria-hidden />
+      {reserveSpace ? <div className="d4-selbar-gap" aria-hidden /> : null}
     </>
   );
 }

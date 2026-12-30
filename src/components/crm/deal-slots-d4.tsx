@@ -27,7 +27,10 @@ export function DealStageD4({
   canMove = true,
   onSelect,
   openRequest = 0,
+  stageEnteredAt,
 }: {
+  /** Entrada na etapa atual (ISO): "atual · N d" no menu. */
+  stageEnteredAt?: string | null;
   stages: MenuStages;
   currentStageId: string | null;
   currentPipelineId: string | null;
@@ -73,6 +76,7 @@ export function DealStageD4({
       >
         <MoveToStageMenu
           variant="d4"
+          stageEnteredAt={stageEnteredAt}
           stages={stages}
           currentStageId={currentStageId}
           currentPipelineId={currentPipelineId}
@@ -98,7 +102,9 @@ export function HubDealStageD4({
   pipelineId,
   statusFilter,
   openRequest,
+  stageEnteredAt,
 }: {
+  stageEnteredAt?: string | null;
   dealId: string;
   currentStageId: string;
   stages: (MenuStages[number] & { id: string })[];
@@ -141,6 +147,7 @@ export function HubDealStageD4({
         canMove={canMove}
         onSelect={requestMove}
         openRequest={openRequest}
+        stageEnteredAt={stageEnteredAt}
       />
       <LossReasonDialog
         open={!!pendingLost && !!lossMeta.data?.lossReasonRequired}

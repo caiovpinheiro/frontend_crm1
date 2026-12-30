@@ -74,7 +74,7 @@ export function FieldConfigPanelD4({ entities, context, onClose }: FieldConfigPa
       <div className="d4-cfg-head">
         <div className="d4-cfg-headtxt">
           <h2 className="d4-cfg-title">Configurar campos</h2>
-          <p className="d4-cfg-sub">Visível apenas para admin / manager</p>
+          <p className="d4-cfg-sub">Visível apenas para admin e gestor</p>
         </div>
         {onClose ? (
           <button type="button" className="d4-btn" data-variant="icon" onClick={onClose} aria-label="Fechar configurações">

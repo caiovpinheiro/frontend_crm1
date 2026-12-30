@@ -298,7 +298,7 @@ test("Pipeline: Flow com fila por etapa e conversa", async ({ page, ui, pageErro
     await expect(itens.first().locator(".d4-deal-row")).toBeVisible();
     // Ordenação no menu D4.
     await page.getByRole("button", { name: /Ordenar fila/ }).click();
-    const ordem = page.getByRole("menu", { name: "Ordenar fila" });
+    const ordem = page.getByRole("menu", { name: "Ordenar", exact: true });
     await expect(ordem.getByRole("menuitemradio")).toHaveCount(2);
     await page.keyboard.press("Escape");
     await expect(ordem).toHaveCount(0);

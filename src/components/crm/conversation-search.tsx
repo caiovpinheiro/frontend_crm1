@@ -262,7 +262,10 @@ export function ConversationSearchBar({
   onClose,
   inputRef,
   className,
+  variant,
 }: {
+  /** Nova interface: campo do protótipo, com o fechar ao lado. Mesmas teclas, contador e setas. */
+  variant?: "d4"
   query: string
   onQueryChange: (q: string) => void
   search: ConversationSearchState
@@ -294,6 +297,42 @@ export function ConversationSearchBar({
       e.preventDefault()
       goNewer()
     }
+  }
+
+  if (variant === "d4") {
+    return (
+      <div role="search" className={cn("d4-cfind", className)}>
+        <label className="d4-search">
+          <IconSearch aria-hidden />
+          <input
+            ref={ref}
+            type="text"
+            placeholder="Buscar na conversa"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            onKeyDown={onKeyDown}
+            aria-label="Buscar na conversa"
+            autoComplete="off"
+          />
+          {hasQuery ? (
+            <>
+              <span className="d4-cfind-n" aria-live="polite">
+                {total > 0 ? `${position}/${total}` : "0 resultados"}
+              </span>
+              <button type="button" className="d4-search-clear" aria-label="Resultado anterior" title="Anterior (Enter)" onClick={goOlder} disabled={total === 0 || position >= total}>
+                <IconChevronUp aria-hidden />
+              </button>
+              <button type="button" className="d4-search-clear" aria-label="Próximo resultado" title="Próximo (Shift+Enter)" onClick={goNewer} disabled={total === 0 || position <= 1}>
+                <IconChevronDown aria-hidden />
+              </button>
+            </>
+          ) : null}
+        </label>
+        <button type="button" className="d4-btn" data-variant="icon" aria-label="Fechar busca" title="Fechar busca" onClick={onClose}>
+          <IconX aria-hidden />
+        </button>
+      </div>
+    )
   }
 
   const navBtn =

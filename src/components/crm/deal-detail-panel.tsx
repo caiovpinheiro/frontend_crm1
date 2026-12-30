@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { flushSync } from "react-dom"
 import { useQuery } from "@tanstack/react-query"
 import { apiUrl } from "@/lib/api"
@@ -41,6 +42,7 @@ import {
 import { D4DealViewMenuContext } from "@/components/crm/d4/d4-deal-view-menu"
 import { D4FieldMissing, D4FieldValue, d4FieldCopyText, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
+import { D4OrganizeBanner, D4OrganizeBar } from "@/components/crm/d4-organize-sections"
 import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
@@ -169,6 +171,8 @@ export interface DealDetail {
   contactId?: string | null
   /** Número sequencial do contato por organização. */
   contactNumber?: number | null
+  /** Tipo do canal da conversa do contato ("whatsapp"…). Nova interface: Canal, quando a conexão não vem. */
+  contactChannel?: string | null
   name: string
   /** Título do negócio. Só a nova interface usa (cabeçalho); sem ele, vale o nome do contato. */
   title?: string | null
@@ -326,7 +330,7 @@ interface DealDetailPanelProps {
    * Nova interface (D4): a consulta do negócio falhou. Com ela e sem `deal`, a lateral
    * mostra o estado de erro com "Tentar de novo" no lugar do esqueleto.
    */
-  loadError?: { onRetry: () => void } | null
+  loadError?: { onRetry: () => void; /** O servidor respondeu que o negócio não existe (404). */ notFound?: boolean } | null
   /** Nova interface: não lidas na aba "Conversa" (o número que o cartão do funil já traz). */
   unreadCount?: number | null
 }
@@ -668,14 +672,19 @@ export function DealDetailPanel({
     [sectionOrder, activeSidebarTab, sectionHiddenMap, customFieldsSlot, productsSlot, d4],
   )
 
-  function handleSidebarDragEnd(result: DropResult) {
-    if (!result.destination) return
-    // Índices relativos à aba atual → traduz p/ posição absoluta.
-    const from = tabbedSections[result.source.index]
-    const to = tabbedSections[result.destination.index]
+  // Arrastar e setas (D4) gravam pela mesma função. Índices relativos à aba atual → traduz p/ posição absoluta.
+  function moveSidebarSection(fromIndex: number, toIndex: number) {
+    const from = tabbedSections[fromIndex]
+    const to = tabbedSections[toIndex]
     if (!from || !to) return
     reorderSections(sectionOrder.indexOf(from), sectionOrder.indexOf(to))
   }
+
+  function handleSidebarDragEnd(result: DropResult) {
+    if (!result.destination) return
+    moveSidebarSection(result.source.index, result.destination.index)
+  }
+  const organizingD4 = organizeD4 && activeSidebarTab === "perfil"
 
   // ESC fecha o painel quando esta aberto. Ignora se algum input/
   // textarea/contenteditable estiver focado para nao atrapalhar
@@ -774,6 +783,28 @@ export function DealDetailPanel({
         </div>
       </aside>
     );
+    // D4: o servidor respondeu 404 → aviso na página inteira (protótipo `dealPage`), sem "Tentar de novo".
+    if (d4 && loadError?.notFound) {
+      const missing = (
+        <D4State
+          icon={IconBriefcase}
+          headingLevel={crmOnly ? 2 : 1}
+          title="Negócio não encontrado"
+          text="Volte ao funil para escolher outro negócio."
+          actions={
+            <button type="button" className="d4-btn" onClick={onClose}>
+              Voltar ao Pipeline
+            </button>
+          }
+        />
+      );
+      if (crmOnly) return <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">{missing}</div>;
+      return (
+        <div className="fixed inset-0 z-50" data-d4-part="dws-root">
+          <div className="flex h-full flex-col p-4 d4-dws">{missing}</div>
+        </div>
+      );
+    }
     // D4: consulta falhou → estado de erro com "Tentar de novo" no lugar do esqueleto.
     const loadingAside =
       d4 && loadError ? (
@@ -942,6 +973,7 @@ export function DealDetailPanel({
     const connectionText = connection
       ? `${channelTypeLabel(connection.type)} · ${formatConnectionShort(connection)}`
       : null
+    const channelOnly = !connection && deal.contactChannel ? channelTypeLabel(deal.contactChannel) : null
     const emptyText = <span className="d4-ficha-val d4-ficha-empty">+ Adicionar</span>
     return (
       <>
@@ -952,6 +984,13 @@ export function DealDetailPanel({
           open={contactSectionOpen}
           onToggle={() => setContactSectionOpen((v) => !v)}
           dragHandleProps={dragHandleProps}
+          summary={
+            deal.contactId ? (
+              <Link className="d4-ficha-link" href={`/contacts/${encodeURIComponent(deal.contactId)}`}>
+                Abrir ficha completa
+              </Link>
+            ) : undefined
+          }
           actions={
             contactEditSlot || resolvedContactConfig ? (
               <>
@@ -1062,6 +1101,13 @@ export function DealDetailPanel({
                   <ChannelTypeIcon type={connection.type} size={14} />
                   <span title={`Conversando por ${formatConnectionLabel(connection)}`}>{connectionText}</span>
                   <CopyValueButton text={connectionText} />
+                </span>
+              </D4FichaRow>
+            ) : channelOnly ? (
+              <D4FichaRow label="Canal">
+                <span className="d4-ficha-text">
+                  <ChannelTypeIcon type={deal.contactChannel} size={14} />
+                  <span>{channelOnly}</span>
                 </span>
               </D4FichaRow>
             ) : null}
@@ -1740,10 +1786,11 @@ export function DealDetailPanel({
                       organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
                     />
                   ) : null}
+                  {organizingD4 ? <D4OrganizeBanner onDone={() => setOrganizeD4(false)} /> : null}
                   <DragDropContext onDragEnd={handleSidebarDragEnd}>
                     <Droppable droppableId="sidebar-sections">
                       {(droppableProvided) => (
-                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack" data-d4-organize={organizeD4 || undefined}>
+                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack" data-d4-organize={organizingD4 || undefined}>
                           {tabbedSections.map((sectionId, index) => (
                             <Draggable key={sectionId} draggableId={sectionId} index={index}>
                               {(provided, snapshot) => (
@@ -1753,12 +1800,22 @@ export function DealDetailPanel({
                                   className="d4-ficha-item"
                                   data-dragging={snapshot.isDragging || undefined}
                                 >
+                                  {/* Organizando: só a linha compacta aparece; o bloco fica montado, sem perder o que está em edição. */}
+                                  {organizingD4 ? (
+                                    <D4OrganizeBar
+                                      label={sectionId === "contato" ? "Contato" : "Negócio"}
+                                      index={index}
+                                      count={tabbedSections.length}
+                                      onMove={moveSidebarSection}
+                                      dragHandleProps={provided.dragHandleProps}
+                                    />
+                                  ) : null}
                                   {sectionId === "contato"
-                                    ? contactBlockD4(provided.dragHandleProps)
+                                    ? contactBlockD4(organizingD4 ? null : provided.dragHandleProps)
                                     : sectionId === "produtos"
                                       ? productsBlockD4(provided.dragHandleProps)
                                       : sectionId === "campos"
-                                        ? dealFieldsBlockD4(provided.dragHandleProps)
+                                        ? dealFieldsBlockD4(organizingD4 ? null : provided.dragHandleProps)
                                         : null}
                                 </div>
                               )}

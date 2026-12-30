@@ -51,6 +51,8 @@ import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
+import { ApiError } from "@/lib/api";
+import { BoardNoResultsD4, boardHasNoResults } from "@/components/pipeline/board-no-results-d4";
 import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
 import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
@@ -810,6 +812,7 @@ export default function KanbanV2ClientPage({
   const {
     data: dealDetail,
     isError: dealDetailFailed,
+    error: dealDetailError,
     refetch: refetchDealDetail,
   } = useDealDetail(activeDealId);
   // D4: edição rápida do contato aberta pelo lápis do bloco Contato (diálogo controlado).
@@ -932,6 +935,7 @@ export default function KanbanV2ClientPage({
         number: (dealDetail as { number?: number }).number ?? null,
         contactId: dealDetail.contact?.id ?? null,
         contactNumber: (dealDetail.contact as { number?: number } | null)?.number ?? null,
+        contactChannel: dealDetail.contact?.conversations?.[0]?.channel ?? null,
         name: contactName,
         initials: avatarInitials(contactName),
         avatarColor: avatarColorSlugFromName(contactName),
@@ -1104,6 +1108,16 @@ export default function KanbanV2ClientPage({
   const boardPending =
     !!pipelineId && columns.length === 0 && !boardQuery.isError && !boardQuery.data;
   const boardStuck = useStuckTimeout(boardPending);
+  // D4: filtro ou busca sem nenhum negócio → um aviso com "Limpar filtros" no lugar das colunas.
+  const noResultsD4 =
+    d4Ui &&
+    boardHasNoResults({
+      filtering: isFiltering,
+      pending: totalsPending,
+      failed: boardQuery.isError,
+      columnCount: columns.length,
+      total: filteredTotal,
+    });
   const waitingForBoard = boardPending && !boardStuck;
 
   const boardIdleUnfetched =
@@ -1398,7 +1412,15 @@ export default function KanbanV2ClientPage({
             data-d4-kc-off={d4Ui && cardFields.off.length ? cardFields.off.join(" ") : undefined}
             className={cn("kanban-board-hscroll flex min-h-0 min-w-0 flex-1 gap-3.5 overflow-x-auto overflow-y-hidden", d4Ui && "d4-board")}
           >
-            {columns.map((col) => {
+            {noResultsD4 ? (
+              <BoardNoResultsD4
+                onClear={() => {
+                  clearFilters();
+                  setSearch("");
+                }}
+              />
+            ) : null}
+            {(noResultsD4 ? [] : columns).map((col) => {
               // Etapa do board que está na tela (paginado ou filtrado): o
               // restante sai do total do servidor, não da lista carregada.
               const columnMore = boardColumnLoadMore(
@@ -1460,7 +1482,7 @@ export default function KanbanV2ClientPage({
               acima da barra de baixo, e sem o mapa vertical. */}
           <ScrollMap
             boardRef={boardRef}
-            columnCount={columns.length}
+            columnCount={noResultsD4 ? 0 : columns.length}
             className={d4Ui ? "d4-smap" : "max-md:hidden"}
           />
           {d4Ui ? null : <ScrollMapVertical boardRef={boardRef} columnCount={columns.length} />}
@@ -1507,7 +1529,12 @@ export default function KanbanV2ClientPage({
         deal={dealDetailVm ?? undefined}
         unreadCount={d4Ui ? activeDealUnread : undefined}
         loadError={
-          d4Ui && activeDealId && !dealDetailVm && dealDetailFailed ? { onRetry: () => void refetchDealDetail() } : null
+          d4Ui && activeDealId && !dealDetailVm && dealDetailFailed
+            ? {
+                notFound: dealDetailError instanceof ApiError && dealDetailError.status === 404,
+                onRetry: () => void refetchDealDetail(),
+              }
+            : null
         }
         siblingDeals={(dealContact?.deals ?? []).map((item) => ({
           id: item.id,
@@ -1635,6 +1662,7 @@ export default function KanbanV2ClientPage({
                     canMove={canMove}
                     onSelect={onSelectStage}
                     openRequest={panelStageRequest}
+                    stageEnteredAt={dealDetailVm?.stageEnteredAt}
                   />
                 ) : (
                   <StageDropdown
@@ -2187,8 +2215,11 @@ function CardMoveMenu({
   onRequestMove,
   d4 = false,
   openRequest = 0,
+  stageEnteredAt,
 }: {
   d4?: boolean;
+  /** D4: entrada na etapa atual (ISO), para "atual · N d". */
+  stageEnteredAt?: string | null;
   /** D4: cada incremento abre o menu (item "Mover de etapa" do "⋯"). */
   openRequest?: number;
   dealId: string;
@@ -2220,6 +2251,7 @@ function CardMoveMenu({
           onSelect={onSelectStage}
           d4={d4}
           openRequest={openRequest}
+          stageEnteredAt={stageEnteredAt}
         />
       )}
     </StagePicker>
@@ -2244,7 +2276,10 @@ function CardMoveDropdown({
   onSelect,
   d4 = false,
   openRequest = 0,
+  stageEnteredAt,
 }: {
+  /** D4: entrada na etapa atual (ISO), para "atual · N d". */
+  stageEnteredAt?: string | null;
   /** D4: cada incremento abre o menu, ancorado no canto do card. */
   openRequest?: number;
   stages: BoardStageDto[];
@@ -2375,6 +2410,7 @@ function CardMoveDropdown({
             currentPipelineId={currentPipelineId}
             isPending={isPending}
             variant={d4 ? "d4" : undefined}
+            stageEnteredAt={stageEnteredAt}
             header={
               d4 ? undefined : (
                 <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -2855,6 +2891,7 @@ const BoardDealCard = memo(function BoardDealCard({
             onRequestMove={onRequestMove}
             d4
             openRequest={moveRequest}
+            stageEnteredAt={raw?.stageEnteredAt}
           />
         }
         moreSlot={

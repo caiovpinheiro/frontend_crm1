@@ -202,6 +202,9 @@ describe("editor de Flow (D4): categoria em português", () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: /^Mais opções/ }));
     await pick(screen.getByRole("combobox", { name: "Categoria" }), /^Agendamento/);
+    // Barra comum (D4SaveBar): o Salvar é o primário, legível.
+    expect(saveBar()!.classList.contains("d4-savebar")).toBe(true);
+    expect(within(saveBar()!).getByRole("button", { name: "Salvar" }).classList.contains("d4-btn-primary")).toBe(true);
     fireEvent.click(within(saveBar()!).getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(saveBar()).toBeNull());
     expect(calls).toHaveLength(1);

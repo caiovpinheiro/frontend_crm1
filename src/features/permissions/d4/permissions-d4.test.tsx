@@ -181,7 +181,9 @@ describe("Permissões na D4", () => {
   it("marcar e desmarcar volta ao carregado e a barra some", async () => {
     open("role=fin");
     fireEvent.click(await cell("Ver em Contatos"));
-    expect(screen.getByRole("button", { name: "Salvar" })).toBeTruthy();
+    // Barra comum (D4SaveBar): o Salvar é o primário, legível.
+    expect(screen.getByRole("button", { name: "Salvar" }).classList.contains("d4-btn-primary")).toBe(true);
+    expect(screen.getByRole("region", { name: "Alterações não salvas" }).classList.contains("d4-savebar")).toBe(true);
     fireEvent.click(await cell("Ver em Contatos"));
     expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull();
   });

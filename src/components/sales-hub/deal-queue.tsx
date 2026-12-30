@@ -67,6 +67,9 @@ const SORT_SHORT: Record<DealQueueSortMode, string> = {
   message_old: "Mais antigas",
 };
 
+/** Largura do menu "Ordenar" na nova interface (protótipo `.b-pop`: até 340px). */
+const SORT_MENU_W = 340;
+
 const SORT_HINTS: Record<DealQueueSortMode, string> = {
   message_new: "Quem falta responder fica no topo. Respondidos descem.",
   message_old: "Quem espera há mais tempo fica no topo. Respondidos vão para o fim.",
@@ -112,8 +115,8 @@ export function DealQueueSortMenu({
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
   const d4 = useUiD4Active();
-  // D4: menu de 300px; a medida real evita sair da tela (o botão fica no canto direito da linha).
-  const position = d4 ? computePopoverPosition(rect, 160, 300) : computePopoverPosition(rect, 300, 160);
+  // D4: menu na largura do protótipo; a medida real evita sair da tela (o botão fica no canto direito da linha).
+  const position = d4 ? computePopoverPosition(rect, 180, SORT_MENU_W) : computePopoverPosition(rect, 300, 160);
 
   useEffect(() => {
     if (!open) return;
@@ -156,21 +159,23 @@ export function DealQueueSortMenu({
               <div
                 ref={popoverRef}
                 role="menu"
-                aria-label="Ordenar fila"
+                aria-label="Ordenar"
                 className="d4-menu"
                 style={{
                   position: "fixed",
                   top: position.top,
                   left: position.left,
-                  width: 300,
+                  width: SORT_MENU_W,
                   zIndex: "var(--z-popover)",
                 }}
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
               >
+                <p className="d4-pop-h" role="presentation">
+                  Ordenar
+                </p>
                 {(Object.keys(SORT_LABELS) as DealQueueSortMode[]).map((mode) => {
                   const isActive = mode === sortMode;
-                  const Icon = mode === "message_new" ? IconSortDescending : IconSortAscending;
                   return (
                     <button
                       key={mode}
@@ -184,7 +189,6 @@ export function DealQueueSortMenu({
                         triggerRef.current?.focus();
                       }}
                     >
-                      <Icon aria-hidden />
                       <span className="d4-menu-t">
                         <span>{SORT_LABELS[mode]}</span>
                         <span className="d4-menu-d">{SORT_HINTS[mode]}</span>

@@ -26,6 +26,7 @@ import {
   useUpdateCompany,
 } from "@/features/directory-v2/hooks";
 import { useConfirm } from "@/hooks/use-confirm";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { entityPath, rewriteNumericPath } from "@/lib/public-path";
 
 type EditState = {
@@ -49,6 +50,8 @@ const EMPTY_EDIT: EditState = {
 export default function CompanyDetailClientPage({ id }: { id: string }) {
   const router = useRouter();
   const confirm = useConfirm();
+  // A classe da folga do pé (celular) só entra na nova interface; a clássica mantém a marcação de antes.
+  const d4 = useUiD4Active();
 
   const query = useCompany(id);
   const updateMutation = useUpdateCompany();
@@ -155,7 +158,7 @@ export default function CompanyDetailClientPage({ id }: { id: string }) {
           }
         />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto pr-2">
+        <div className={`${d4 ? "d4-scr-end " : ""}flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto pr-2`}>
           {query.isLoading && (
             <GlassCard className="p-8 text-center text-[13px] text-[var(--text-muted)]">
               Carregando empresa...

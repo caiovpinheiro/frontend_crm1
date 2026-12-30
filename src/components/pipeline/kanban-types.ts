@@ -1,5 +1,7 @@
 /** Dados do negócio no quadro Kanban (API `/board`). */
 export type BoardDeal = {
+  /** Entrada na etapa atual (ISO), quando o board manda. */
+  stageEnteredAt?: string | null;
   id: string;
   number?: number;
   title: string;
