@@ -23,6 +23,7 @@ vi.mock("@/lib/org-switch", async (orig) => {
 
 import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
 import { resolveOrgDashboardUrl } from "@/lib/org-switch";
+import { buildTenantUrl } from "@/lib/tenant-url";
 
 const LIST = {
   currentOrganizationId: "orgA",
@@ -150,11 +151,31 @@ describe("OrgSwitcherDialog", () => {
     document.documentElement.classList.add("ui-d4");
     try {
       renderDialog();
+      const zeta = await orgButton("Zeta");
+      // Na lista, sem organização escolhida, não há link.
+      expect(screen.queryByText("Esqueci a senha")).toBeNull();
+      fireEvent.click(zeta);
+      const link = await screen.findByRole("link", { name: "Esqueci a senha", hidden: true });
+      const url = new URL(link.getAttribute("href")!);
+      expect(url.origin).toBe(new URL(resolveOrgDashboardUrl("zeta")).origin);
+      expect(url.pathname).toBe("/forgot-password");
+      // Nenhum dado no endereço, nem depois de digitar a senha.
+      fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "segredo" } });
+      expect(link.getAttribute("href")).toBe(`${url.origin}/forgot-password`);
+      expect(switchBodies).toEqual([]);
+    } finally {
+      document.documentElement.classList.remove("ui-d4");
+    }
+  });
+
+  it("nova interface: em subdomínio, Esqueci a senha vai para o da organização escolhida", async () => {
+    document.documentElement.classList.add("ui-d4");
+    vi.stubGlobal("location", { host: "acme.bwipo.com", origin: "https://acme.bwipo.com" });
+    try {
+      renderDialog();
       fireEvent.click(await orgButton("Zeta"));
       const link = await screen.findByRole("link", { name: "Esqueci a senha", hidden: true });
-      expect(link.getAttribute("href")).toBe(resolveOrgDashboardUrl("zeta").replace("/dashboard", "/forgot-password"));
-      expect(link.getAttribute("href")).toMatch(/\/forgot-password$/);
-      expect(switchBodies).toEqual([]);
+      expect(link.getAttribute("href")).toBe(`${buildTenantUrl("zeta")}/forgot-password`);
     } finally {
       document.documentElement.classList.remove("ui-d4");
     }

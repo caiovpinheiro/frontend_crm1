@@ -73,7 +73,7 @@ function OrgMark({ org }: { org: SwitchableOrganization }) {
 
 /** "Esqueci a senha" no mesmo endereço para onde a troca leva. */
 function orgForgotPasswordUrl(slug: string): string {
-  return resolveOrgDashboardUrl(slug).replace(/\/dashboard$/, "/forgot-password");
+  return new URL("/forgot-password", resolveOrgDashboardUrl(slug)).href;
 }
 
 type Step = "list" | "password" | "mfa";
