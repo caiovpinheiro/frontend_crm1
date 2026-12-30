@@ -21,7 +21,6 @@ export function DialogDiscardPrompt({ onAnswer }: { onAnswer: (discard: boolean)
       confirmLabel: "Descartar",
       cancelLabel: "Continuar editando",
       destructive: true,
-      tone: "warning",
     }).then((ok) => answer.current(ok));
   }, [confirm]);
   return dialog;

@@ -3,6 +3,9 @@
  * Confirmação na D4 (useConfirm local, ConfirmProvider/useConfirm de hooks e AlertDialog direto).
  * A interface atual está fixada em confirm-dialog-classic / use-confirm-classic / alert-dialog-classic.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +17,7 @@ import { useConfirm, type ConfirmOptions } from "./confirm-dialog";
 import { ConfirmProvider, useConfirm as useConfirmCtx } from "@/hooks/use-confirm";
 import { IconLogout } from "@tabler/icons-react";
 import { ConfirmDialogD4 } from "./confirm-d4";
+import { DialogDiscardPrompt } from "./dialog-discard";
 
 beforeEach(() => {
   document.body.innerHTML = "";
@@ -79,6 +83,30 @@ describe("useConfirm (D4)", () => {
     await flush();
     expect(settled).toHaveBeenCalledWith(false);
     expect(dlg()).toBeNull();
+  });
+
+  it.each(["Descartar", "Descartar e sair", "Descartar e atualizar"])("%s: botão vermelho, quadrado laranja com triângulo e foco em Continuar editando", async (confirmLabel) => {
+    await ask({ title: "Sair sem salvar?", destructive: true, confirmLabel, cancelLabel: "Continuar editando" });
+    expect(btn(confirmLabel).dataset.d4Variant).toBe("danger");
+    expect(btn("Continuar editando").hasAttribute("data-autofocus")).toBe(true);
+    const ic = dlg()!.querySelector<HTMLElement>('[data-d4-part="confirm-ic"]')!;
+    expect(ic.dataset.d4Tone).toBe("warning");
+    expect(ic.querySelector(".tabler-icon-alert-triangle")).not.toBeNull();
+  });
+
+  it("DialogDiscardPrompt (janelas com alteração não salva) usa a mesma peça", async () => {
+    render(<DialogDiscardPrompt onAnswer={vi.fn()} />);
+    await flush();
+    expect(btn("Descartar").dataset.d4Variant).toBe("danger");
+    expect(dlg()!.querySelector<HTMLElement>('[data-d4-part="confirm-ic"]')!.dataset.d4Tone).toBe("warning");
+  });
+
+  it("o vermelho vem da peça comum: a Distribuição não pinta o botão de perigo", () => {
+    const css = (f: string) => readFileSync(join(process.cwd(), "src/styles", f), "utf8");
+    expect(css("d4-overlays.css")).toContain('.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="danger"] { background: var(--status-danger-solid);');
+    const dist = css("d4-distribution.css").split("\n").filter((l) => l.includes('[data-d4-part="dlg-foot"] > button'));
+    expect(dist.filter((l) => /button(:hover)? \{/.test(l))).toEqual([]);
+    expect(dist.filter((l) => l.includes('> button[data-d4-variant="danger"]'))).toEqual([]);
   });
 
   it("modelo 1: o X fica travado enquanto a ação roda", async () => {

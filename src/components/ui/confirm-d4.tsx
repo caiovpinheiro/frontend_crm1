@@ -64,7 +64,7 @@ export type ConfirmDialogD4Props = {
   extra?: React.ReactNode;
   /** Botão extra no rodapé, entre Cancelar e Confirmar (ex.: "Arquivar"). */
   footerExtra?: React.ReactNode;
-  /** Modelo 2 de aviso: quadrado laranja e botão de confirmar sem ícone (protótipo d4-s1.js `dlg-s1-perm`). */
+  /** Quadrado laranja no lugar do vermelho (protótipo d4-s1.js `dlg-s1-perm`). Em "Descartar…" já é o padrão. */
   tone?: "warning";
   /** Largura da janela: `sm` (padrão) ou `md`. */
   size?: "sm" | "md";
@@ -128,6 +128,9 @@ function ConfirmBody({
   const items = consequences ?? [];
   const mark = icon ?? (/exclu|remov|apag/i.test(confirmLabel) ? <IconTrash size={24} stroke={2} /> : <IconAlertTriangle size={24} stroke={2} />);
 
+  // Descartar o que não foi salvo (protótipo "Sair sem salvar?"): quadrado laranja em todas as telas; o botão segue vermelho.
+  const markTone = tone ?? (destructive && /^descartar/i.test(confirmLabel) ? "warning" : undefined);
+
   const confirm = () => {
     if (pending || !unlocked) return;
     onConfirm();
@@ -145,7 +148,7 @@ function ConfirmBody({
       <DialogHeader>
         {strict ? (
           <div data-d4-part="confirm-stack">
-            <span data-d4-part="confirm-ic" data-d4-tone={tone} aria-hidden="true">
+            <span data-d4-part="confirm-ic" data-d4-tone={markTone} aria-hidden="true">
               {mark}
             </span>
             <div data-d4-part="confirm-text">{heading}</div>
