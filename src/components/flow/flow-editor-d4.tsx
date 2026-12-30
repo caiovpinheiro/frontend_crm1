@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useRef, type ReactNode } from "react"
 import { MiniMap, useReactFlow, type Node, type Viewport } from "@xyflow/react"
 import {
@@ -294,13 +295,24 @@ export function FlowMiniMapD4() {
   )
 }
 
-export function FlowPlaceholderD4({ state, message, onRetry }: { state: "loading" | "error"; message?: string; onRetry?: () => void }) {
+export function FlowPlaceholderD4({
+  state,
+  message,
+  onRetry,
+  notFound,
+}: {
+  state: "loading" | "error"
+  message?: string
+  onRetry?: () => void
+  /** A automação não existe (404): tentar de novo não resolve, então o caminho é a lista. */
+  notFound?: boolean
+}) {
   const loading = state === "loading"
   return (
     <FrameD4
       busy={loading}
       header={
-        <D4PageHeader as="header" back={automationsBack} title={loading ? "Carregando fluxo…" : "Fluxo indisponível"} />
+        <D4PageHeader as="header" back={automationsBack} title={loading ? "Carregando fluxo…" : notFound ? "Automação" : "Fluxo indisponível"} />
       }
     >
       <div className="d4-fx-editor">
@@ -309,6 +321,17 @@ export function FlowPlaceholderD4({ state, message, onRetry }: { state: "loading
             <IconLoader2 className="animate-spin" aria-hidden />
             <span className="d4-sr">Carregando automação…</span>
           </div>
+        ) : notFound ? (
+          <D4State
+            icon={IconBolt}
+            title="Automação não encontrada"
+            text="Volte à lista para escolher outra automação."
+            actions={
+              <Link className="d4-btn" href={automationsBack.href}>
+                Voltar a Automações
+              </Link>
+            }
+          />
         ) : (
           <D4State
             kind="error"

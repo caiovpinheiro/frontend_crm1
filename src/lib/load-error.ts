@@ -6,7 +6,13 @@
  */
 export function loadError(message: string, status: number): Error {
   const err = new Error(message);
+  if (status === 404) return Object.assign(err, { notFound: true });
   return status === 401 || status === 403 ? Object.assign(err, { status }) : err;
+}
+
+/** O servidor respondeu que o item não existe (404)? Marca à parte do `status`, que segue sem ser anotado. */
+export function isNotFoundError(error: unknown): boolean {
+  return Boolean(error && typeof error === "object" && (error as { notFound?: unknown }).notFound === true);
 }
 
 /** O servidor recusou a leitura por falta de permissão (403)? */

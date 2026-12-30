@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { errorStatus, isDeniedError, loadError } from "./load-error";
+import { errorStatus, isDeniedError, isNotFoundError, loadError } from "./load-error";
 import { errorRetryAfterMs, isRateLimitError } from "./rate-limit";
 
 describe("loadError", () => {
@@ -22,6 +22,7 @@ describe("loadError", () => {
     const e = loadError("x", status);
     expect(e).not.toHaveProperty("status");
     expect(isDeniedError(e)).toBe(false);
+    expect(isNotFoundError(e)).toBe(status === 404);
   });
 
   it.each([400, 401, 403, 404, 429, 500, 503])("%i: não muda a espera da nova tentativa", (status) => {

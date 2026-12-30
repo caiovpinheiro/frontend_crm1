@@ -66,6 +66,7 @@ import {
   type AutomationFlowSource,
 } from "@/lib/flow-automation-adapter"
 import { drawnRouteD4 } from "@/lib/flow-d4-labels"
+import { isNotFoundError } from "@/lib/load-error"
 import { applyStatsToNodes, flowRunSummary } from "@/lib/flow-node-stats"
 import { STATS_PERIOD_OPTIONS, type StatsPeriod } from "@/lib/automation-stats-types"
 import {
@@ -813,6 +814,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
     return (
       <Placeholder
         state="error"
+        notFound={isNotFoundError(automation.error)}
         message={
           automation.error instanceof Error
             ? automation.error.message

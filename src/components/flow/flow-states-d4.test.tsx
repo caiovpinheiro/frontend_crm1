@@ -44,6 +44,14 @@ describe("Editor de fluxo (D4): estados", () => {
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy()
   })
 
+  it("não encontrada: leva de volta à lista, sem Tentar de novo", () => {
+    render(<FlowPlaceholderD4 state="error" notFound message="Automação não encontrada." onRetry={() => {}} />)
+    expect(screen.getByText("Automação não encontrada")).toBeTruthy()
+    expect(screen.getByText("Volte à lista para escolher outra automação.")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Voltar a Automações" }).getAttribute("href")).toBe("/automations")
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull()
+  })
+
   it("carregando: título do cabeçalho", () => {
     render(<FlowPlaceholderD4 state="loading" />)
     expect(screen.getByText("Carregando fluxo…")).toBeTruthy()
