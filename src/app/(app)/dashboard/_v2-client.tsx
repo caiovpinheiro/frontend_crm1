@@ -1,6 +1,5 @@
 "use client";
 
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -719,8 +718,7 @@ function ManagerHome({
 
   const showTabLoader = !pagePainted;
 
-  // Nova interface (protótipo d4-dash.js `header()`): título | busca, Filtrar,
-  // período e relógio, Negócios/Atendimentos | Organizar e Adicionar card.
+  // Nova interface: cabeçalho padrão (busca, período e relógio | Negócios/Atendimentos | Organizar, Adicionar card).
   // Exportar/Importar (sem par no protótipo) ficam no menu ⋯.
   const d4PipelineName = pipelines?.find((p) => p.id === effectivePipelineId)?.name;
   const d4Sub = [
@@ -740,14 +738,15 @@ function ManagerHome({
       className="d4-ph-tight d4-dz-head"
       title="Dashboard"
       hint={d4Sub || undefined}
-      center={filterBar}
-      period={
-        <>
-          <DashboardPeriodD4 filters={filters} onPatch={patch} />
-          {isService ? <ClockToggle value={clock} onChange={setClock} /> : null}
-        </>
-      }
-      modes={
+      standard={{
+        search: filterBar,
+        filters: (
+          <>
+            <DashboardPeriodD4 filters={filters} onPatch={patch} />
+            {isService ? <ClockToggle value={clock} onChange={setClock} /> : null}
+          </>
+        ),
+        views: (
     <div
       className="d4-seg d4-dz-tabs"
       role="tablist"
@@ -779,28 +778,25 @@ function ManagerHome({
             onClick={() => setActiveTab(tab.key)}
           >
             <Icon aria-hidden="true" />
-            <span>{tab.label}</span>
+            <span data-l={tab.label}>{tab.label}</span>
           </button>
         );
       })}
     </div>
-      }
-      tools={
-      <>
-      {/* Lupa do protótipo: abre a paleta "Buscar ou ir para" (peça única D4Cmdk). */}
-      <D4Cmdk variant="icon" />
+        ),
+        secondary: (
       <button
         type="button"
         className="d4-btn d4-dz-org"
+        data-d4-sec
         aria-pressed={organizing}
         onClick={() => setOrganizing((value) => !value)}
       >
         {organizing ? <IconCheck aria-hidden="true" /> : <IconLayoutGrid aria-hidden="true" />}
         <span>{organizing ? "Concluir organização" : "Organizar"}</span>
       </button>
-      </>
-      }
-      primary={
+        ),
+        primary: (
       <button
         type="button"
         className="d4-btn d4-btn-primary d4-dz-add"
@@ -809,7 +805,8 @@ function ManagerHome({
         <IconPlus aria-hidden="true" />
         <span>Adicionar card</span>
       </button>
-      }
+        ),
+      }}
     />
   ) : undefined;
 

@@ -101,12 +101,14 @@ afterEach(() => {
 });
 
 describe("Campanhas (D4)", () => {
-  it("atualizar fica na linha de filtros, com a hora na dica", () => {
+  it("atualizar fica no cabeçalho, com a hora na dica", async () => {
     const p = props({ updatedAt: new Date(2026, 4, 1, 9, 5).getTime() });
     render(<CampaignsListD4 {...p} />);
     const b = screen.getByRole("button", { name: "Atualizar campanhas" });
-    expect(b.getAttribute("title")).toContain("09:05");
-    expect(screen.getByText("Atualizado às 09:05")).toBeTruthy();
+    expect(b.closest(".d4-ph-do")).toBeTruthy();
+    fireEvent.pointerMove(b, { pointerType: "mouse" });
+    fireEvent.focus(b);
+    expect((await screen.findAllByText("Atualizar · atualizado às 09:05")).length).toBeGreaterThan(0);
     fireEvent.click(b);
     expect(p.onRefresh).toHaveBeenCalledTimes(1);
   });
@@ -183,7 +185,7 @@ describe("Campanhas (D4)", () => {
   it("subtítulo traz o nome da organização; entregues, lidos e respostas têm a base do protótipo", () => {
     const rows = [camp("COMPLETED", { sentCount: 100, deliveredCount: 80, readCount: 40, repliedCount: 8 })];
     setup({ rows });
-    expect(screen.getByText("Disparos em massa por WhatsApp · Atlas Soluções")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Campanhas" }).title).toBe("Disparos em massa por WhatsApp · Atlas Soluções");
     const card = cardOf(rows[0]);
     expect(card.getByText("80% dos enviados")).toBeTruthy();
     expect(card.getByText("50% dos entregues")).toBeTruthy();

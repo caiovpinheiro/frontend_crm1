@@ -111,8 +111,8 @@ describe("Tarefas D4", () => {
 
   it("mostra o resumo do dia e o progresso", () => {
     setup();
-    expect(screen.getByText(/18 de dezembro de 2026 · 1 pendente hoje/)).toBeTruthy();
-    expect(screen.getByRole("img", { name: "1 de 2 concluídas hoje" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Tarefas" }).title).toMatch(/18 de dezembro de 2026/);
+    expect([...document.querySelectorAll(".d4-psum-i")].map((i) => i.textContent?.replace(/^, /, ""))).toEqual(["1 pendente hoje", "1 de 2 concluídas"]);
   });
 
   it("conclui e reabre pela caixa da linha", () => {
@@ -207,10 +207,12 @@ describe("Tarefas D4", () => {
     // A janela só abre (showModal) no quadro seguinte.
     await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
     const dlg = screen.getByRole("dialog", { name: "Filtros das tarefas" });
-    fireEvent.change(within(dlg).getByRole("searchbox", { name: "Buscar tarefas" }), { target: { value: "tarde" } });
+    // No computador a busca fica no cabeçalho e continua filtrando junto.
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar tarefas", hidden: true }), { target: { value: "tarde" } });
     expect(screen.queryByText("Ligar cedo")).toBeNull();
     expect(screen.getByText("Ligar à tarde")).toBeTruthy();
-    expect(within(btn).getByLabelText("1 filtro ativo")).toBeTruthy();
+    // O contador é só dos filtros da janela: a busca está à vista, ao lado.
+    expect(within(btn).queryByLabelText(/filtro/)).toBeNull();
     fireEvent.click(within(dlg).getByRole("button", { name: "Minhas" }));
     expect(p.onScopeChange).toHaveBeenCalledWith("mine");
     // O período abre por cima: o Esc fecha só ele, os filtros continuam.

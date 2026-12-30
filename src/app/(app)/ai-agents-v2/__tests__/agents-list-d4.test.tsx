@@ -154,8 +154,7 @@ describe("Agentes de IA (D4)", () => {
   it("tabela continua disponível e a escolha é guardada", async () => {
     await setup();
     await waitFor(() => card("Suporte"));
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações" }));
-    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Tabela" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Formato da lista" })).getByRole("button", { name: "Lista" }));
     const row = within(screen.getByRole("link", { name: "Ana · Recepção" }).closest("tr") as HTMLElement);
     expect(row.getByText("128 conversas")).toBeTruthy();
     expect(row.getByText("≈ US$ 1,84")).toBeTruthy();
