@@ -169,6 +169,8 @@ function PendingBlock({ children }: { children: React.ReactNode }) {
 const STAGE_VARS = ["--d-stage-1", "--d-stage-2", "--d-stage-3", "--d-stage-4", "--status-success"];
 const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
+const VS = "vs. período anterior";
+
 export function SalesKpis({ compare }: { compare: ReportQuery<SalesCompare> }) {
   const cur = compare.data?.current;
   const prev = compare.data?.previous;
@@ -176,10 +178,10 @@ export function SalesKpis({ compare }: { compare: ReportQuery<SalesCompare> }) {
   const d = (f: (m: NonNullable<typeof cur>) => number) => (cur && prev ? delta(f(cur), f(prev)) : undefined);
   return (
     <section className="d4-ag-kpis d4-rp-kpis" aria-label="Indicadores de vendas">
-      <D4Kpi icon={<IconCash aria-hidden />} label="Receita ganha" value={v((m) => m.totalRevenue, brl0)} delta={d((m) => m.totalRevenue)} />
-      <D4Kpi icon={<IconTrophy aria-hidden />} label="Negócios ganhos" value={v((m) => m.wonDeals, num)} delta={d((m) => m.wonDeals)} />
-      <D4Kpi icon={<IconPercentage aria-hidden />} label="Taxa de conversão" value={v((m) => m.conversionRate, pct1)} delta={d((m) => m.conversionRate)} />
-      <D4Kpi icon={<IconReceipt aria-hidden />} label="Ticket médio" value={v((m) => m.avgDealSize, brl0)} delta={d((m) => m.avgDealSize)} />
+      <D4Kpi icon={<IconCash aria-hidden />} label="Receita ganha" value={v((m) => m.totalRevenue, brl0)} delta={d((m) => m.totalRevenue)} vs={VS} />
+      <D4Kpi icon={<IconTrophy aria-hidden />} label="Negócios ganhos" value={v((m) => m.wonDeals, num)} delta={d((m) => m.wonDeals)} vs={VS} />
+      <D4Kpi icon={<IconPercentage aria-hidden />} label="Taxa de conversão" value={v((m) => m.conversionRate, pct1)} delta={d((m) => m.conversionRate)} vs={VS} />
+      <D4Kpi icon={<IconReceipt aria-hidden />} label="Ticket médio" value={v((m) => m.avgDealSize, brl0)} delta={d((m) => m.avgDealSize)} vs={VS} />
     </section>
   );
 }

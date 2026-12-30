@@ -20,6 +20,7 @@ export function D4Kpi({
   help,
   hint,
   text = false,
+  vs = "vs período anterior",
 }: {
   icon: ReactNode;
   /** Cor do quadrado do ícone; sem ela, a cor padrão. */
@@ -37,6 +38,8 @@ export function D4Kpi({
   hint?: ReactNode;
   /** Valor em texto (ex.: nome do motivo): fonte menor e quebra de linha. */
   text?: boolean;
+  /** Texto ao lado da variação. */
+  vs?: string;
 }) {
   const hasDelta = typeof delta === "number" && Number.isFinite(delta);
   const up = hasDelta && delta >= 0;
@@ -70,7 +73,7 @@ export function D4Kpi({
                 {up ? <IconTrendingUp aria-hidden="true" /> : <IconTrendingDown aria-hidden="true" />}
                 <span>{deltaText}</span>
               </span>
-              <span className="d4-kpi-vs">vs período anterior</span>
+              <span className="d4-kpi-vs">{vs}</span>
             </>
           ) : null}
           {hint ? <span className="d4-kpi-hint">{hint}</span> : null}
