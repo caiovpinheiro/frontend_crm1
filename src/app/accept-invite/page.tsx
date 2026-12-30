@@ -53,7 +53,9 @@ export default async function AcceptInvitePage({ searchParams }: Props) {
         message =
           "Não foi possível validar o convite. Peça um novo link ao administrador.";
       }
-      return <InviteProblem title="Convite inválido" message={message} />;
+      // 5xx é falha do servidor, não uma resposta sobre o convite.
+      const failure = res.status >= 500 ? ("other" as const) : undefined;
+      return <InviteProblem title="Convite inválido" message={message} failure={failure} />;
     }
     const data = (await res.json()) as InviteValidation;
     if (!data?.invite) {
@@ -82,6 +84,6 @@ export default async function AcceptInvitePage({ searchParams }: Props) {
     );
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Convite inválido.";
-    return <InviteProblem title="Convite inválido" message={msg} networkFailure={isNetworkFailure(e)} />;
+    return <InviteProblem title="Convite inválido" message={msg} failure={isNetworkFailure(e) ? "network" : "other"} />;
   }
 }

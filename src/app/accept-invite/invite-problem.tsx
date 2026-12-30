@@ -8,20 +8,20 @@ import { NETWORK_FAILURE_TEXT } from "@/lib/network-failure";
 export function InviteProblem({
   title,
   message,
-  networkFailure = false,
+  failure,
 }: {
   title: string;
   message: string;
-  /** Falha de conexão (não é resposta do servidor): a nova interface não mostra o texto técnico. */
-  networkFailure?: boolean;
+  /** O texto não é uma frase do servidor para a pessoa (sem conexão ou outra falha): a nova interface não o mostra. */
+  failure?: "network" | "other";
 }) {
   const d4 = useUiD4Active();
   if (d4) {
     return (
       <AuthScreenD4>
         <AuthHeadingD4
-          title={networkFailure ? "Não foi possível abrir o convite" : title}
-          text={networkFailure ? NETWORK_FAILURE_TEXT : message}
+          title={failure ? "Não foi possível abrir o convite" : title}
+          text={failure === "network" ? NETWORK_FAILURE_TEXT : failure ? "Tente de novo." : message}
         />
       </AuthScreenD4>
     );
