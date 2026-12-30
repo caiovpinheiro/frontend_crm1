@@ -984,7 +984,9 @@
 .ui-d4 .d4-ix-acts .d4-ix-tool { width: 40px; height: 40px; }
 .ui-d4 .d4-ix-acts .d4-ix-tool[aria-pressed="true"], .ui-d4 .d4-ix-acts .d4-ix-tool[aria-expanded="true"] { background: var(--d-field-hover); }
 .ui-d4 .d4-ix-acts .d4-ix-tool > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-ix-own, .ui-d4 .d4-ix-resolve, .ui-d4 .d4-ix-side { flex: none; min-width: 36px; }
+.ui-d4 .d4-ix-own, .ui-d4 .d4-ix-take, .ui-d4 .d4-ix-resolve, .ui-d4 .d4-ix-side { flex: none; min-width: 36px; }
+.ui-d4 .d4-ix-take { height: 36px; padding: 0 12px; gap: 6px; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ix-take > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ix-own > .d4-avatar { flex: none; }
 .ui-d4 .d4-ix-own > svg, .ui-d4 .d4-ix-resolve > svg, .ui-d4 .d4-ix-side > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ix-cmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-popover, 50); }
@@ -1004,7 +1006,8 @@
 .ui-d4 .d4-cfind-n { flex: none; font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cfind .d4-search-clear:disabled { opacity: 0.4; cursor: default; }
 @container d4conv (max-width: 640px) {
-  .ui-d4 .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-ix-take { width: 36px; padding: 0; }
+  .ui-d4 .d4-ix-own .d4-ix-own-n, .ui-d4 .d4-ix-take > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container d4conv (max-width: 500px) {
   /* (o protótipo declara gap 8 / padding-inline 12 aqui, mas a regra base
@@ -1040,7 +1043,7 @@
 @media (max-width: 767px) {
   .ui-d4 .d4-ix-head { padding: 10px 10px 10px 6px; gap: 8px; }
   .ui-d4 .d4-ix-head .d4-btn { min-height: 36px; }
-  .ui-d4 .d4-ix-head .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  .ui-d4 .d4-ix-head .d4-btn[data-variant="icon"], .ui-d4 .d4-ix-head .d4-ix-take { width: 44px; height: 44px; }
   /* celular: o Encerrar fica no "+" do composer e no ⋯ (protótipo) */
   .ui-d4 .d4-ix-head .d4-ix-resolve { display: none; }
 }

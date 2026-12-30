@@ -91,6 +91,7 @@ import { useInboxSelection } from "@/features/inbox-v2/hooks/use-inbox-selection
 import { useInboxVisibleTabs } from "@/features/inbox-v2/hooks/use-inbox-visible-tabs";
 import {
   AssigneePopover,
+  AssumeConversationButtonD4,
   ConversationActionsMenu,
   ConversationTimelineTab,
   InboxFilterButton,
@@ -1125,6 +1126,7 @@ export default function InboxV2ClientPage({
           <>
             {d4Ui ? (
               <>
+                <AssumeConversationButtonD4 conversationId={conversationApiId} assigneeType={activeRow.assignedTo?.type ?? null} />
                 <RequirePermission
                   permission="conversation:reassign_others"
                   fallback={
