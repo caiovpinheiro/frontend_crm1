@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { useRedistributeResponsible } from "@/features/distribution/hooks";
 import { type DistributionResponsibleDto, type RedistributeMode, type RedistributeQueueScope } from "@/features/distribution/types";
 import { classifyPresence } from "@/features/distribution/derive";
+import { RedistributeD4, conversas } from "@/app/(app)/widgets/distribution/d4/redistribute-d4";
+import { displayName, firstName } from "@/app/(app)/widgets/distribution/d4/dist-parts";
 
 export function RedistributeDialog({
   source,
@@ -65,7 +67,6 @@ export function RedistributeDialog({
   // Foco preso, devolvido e atributos de diálogo valem só na D4: a interface atual fica como era.
   const d4 = useUiD4Active();
   useModalA11y(panelRef, d4);
-  const part = (name: string) => (d4 ? { "data-d4-part": name } : {});
 
   if (typeof document === "undefined") return null;
 
@@ -98,15 +99,19 @@ export function RedistributeDialog({
       {
         onSuccess: ({ result }) => {
           if (result.moved === 0) {
-            toast.message("Nenhum lead movido.", {
+            toast.message(d4 ? "Nenhuma conversa mudou de dono." : "Nenhum lead movido.", {
               description:
                 result.total === 0
                   ? "Não havia conversas na fila selecionada."
-                  : `${result.skipped} conversa(s) não puderam ser reatribuídas.`,
+                  : d4
+                    ? `${conversas(result.skipped)} não ${result.skipped === 1 ? "pôde" : "puderam"} mudar de responsável.`
+                    : `${result.skipped} conversa(s) não puderam ser reatribuídas.`,
             });
           } else if (mode === "to_pending") {
             toast.success(
-              `${result.moved} lead(s) enviados para a Fila de espera.`,
+              d4
+                ? `${conversas(result.moved)} ${result.moved === 1 ? "voltou" : "voltaram"} para a fila de espera.`
+                : `${result.moved} lead(s) enviados para a Fila de espera.`,
               {
                 description:
                   "Serão distribuídos automaticamente quando um consultor ficar online.",
@@ -118,7 +123,9 @@ export function RedistributeDialog({
               .map((r) => `${r.name ?? "Consultor"}: ${r.received}`)
               .join(" · ");
             toast.success(
-              `${result.moved} lead(s) redistribuído(s).`,
+              d4
+                ? `${conversas(result.moved)} ${result.moved === 1 ? "redistribuída" : "redistribuídas"}.`
+                : `${result.moved} lead(s) redistribuído(s).`,
               detail ? { description: detail } : undefined,
             );
           }
@@ -128,6 +135,54 @@ export function RedistributeDialog({
       },
     );
   };
+
+  if (d4) {
+    return createPortal(
+      // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
+      <div
+        data-d4-part="dlg"
+        role="dialog"
+        aria-modal
+        aria-labelledby="d4-redist-title"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        <form ref={panelRef} tabIndex={-1} data-d4-part="dlg-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit} className="d4-dist-form">
+          <div className="d4-dist-fh">
+            <div>
+              <h2 id="d4-redist-title" data-d4-part="dlg-title">
+                Redistribuir a fila de {firstName(source.name, source.email)}
+              </h2>
+              <p data-d4-part="dlg-desc">
+                {conversas(source.queueCount)} {source.queueCount === 1 ? "está" : "estão"} na fila de {displayName(source)}.
+              </p>
+            </div>
+            <button type="button" onClick={onClose} aria-label="Fechar" data-d4-part="dlg-close">
+              <IconX aria-hidden />
+            </button>
+          </div>
+          <RedistributeD4
+            source={source}
+            onlineCount={onlineCandidates.length}
+            {...{ mode, setMode, queueScope, setQueueScope, selectedIds, toggleRecipient }}
+            candidates={filteredCandidates}
+            search={recipientSearch}
+            setSearch={setRecipientSearch}
+          />
+          <div data-d4-part="dlg-foot" className="flex justify-end gap-2">
+            <button type="button" data-d4-role="cancel" onClick={onClose}>
+              Cancelar
+            </button>
+            <button type="submit" disabled={!canSubmit}>
+              {mut.isPending ? <IconLoader2 size={16} className="animate-spin" aria-hidden /> : null}
+              {mut.isPending ? "Redistribuindo…" : "Redistribuir"}
+            </button>
+          </div>
+        </form>
+      </div>,
+      document.body,
+    );
+  }
 
   const scopeOptions: { value: RedistributeQueueScope; label: string; hint: string }[] = [
     {
@@ -149,25 +204,18 @@ export function RedistributeDialog({
 
   return createPortal(
     <div
-      {...part("dlg")}
-      // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
-      role={d4 ? "dialog" : undefined}
-      aria-modal={d4 ? true : undefined}
-      aria-labelledby={d4 ? "d4-redist-title" : undefined}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
         ref={panelRef}
-        tabIndex={d4 ? -1 : undefined}
-        {...part("dlg-panel")}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] p-6 shadow-[var(--glass-shadow)]"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id={d4 ? "d4-redist-title" : undefined} {...part("dlg-title")} className="font-display text-[17px] font-bold text-[var(--text-primary)]">
+            <h2 className="font-display text-[17px] font-bold text-[var(--text-primary)]">
               Redistribuir fila
             </h2>
             <p className="font-body text-[13px] text-[var(--text-muted)]">
@@ -180,7 +228,6 @@ export function RedistributeDialog({
             onClick={onClose}
             className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--glass-bg-overlay)]"
             aria-label="Fechar"
-            {...part("dlg-close")}
           >
             <IconX size={18} />
           </button>
@@ -378,7 +425,7 @@ export function RedistributeDialog({
             </div>
           )}
 
-          <div {...part("dlg-foot")} className="flex justify-end gap-2 pt-1">
+          <div className="flex justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}

@@ -1,0 +1,166 @@
+/** @vitest-environment jsdom */
+/** Editar e Redistribuir na D4: desenho do protótipo, e o MESMO envio da interface clássica. */
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { DistributionResponsibleDto } from "../types";
+
+const h = vi.hoisted(() => ({ d4: true, update: vi.fn(), redis: vi.fn(), toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() } }));
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }));
+vi.mock("sonner", () => ({ toast: h.toast }));
+vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({
+  useDepartments: () => ({ data: [{ id: "d1", name: "Comercial" }, { id: "d2", name: "Suporte" }] }),
+}));
+vi.mock("../hooks", () => ({
+  useUpdateResponsible: () => ({ mutate: h.update, isPending: false }),
+  useRedistributeResponsible: () => ({ mutate: h.redis, isPending: false }),
+}));
+
+import { EditResponsibleDialog } from "../edit-responsible-dialog";
+import { RedistributeDialog } from "../redistribute-dialog";
+
+const person = (over: Partial<DistributionResponsibleDto> = {}) =>
+  ({
+    userId: "u1",
+    name: "Ana Souza",
+    email: "ana@x.com",
+    role: "MEMBER",
+    participates: true,
+    queueLimit: 10,
+    volume: 2,
+    type: "vendas",
+    paused: false,
+    preLunchStopMinutes: 30,
+    lastExecutionAt: null,
+    status: "ONLINE",
+    hasSchedule: true,
+    schedule: { startTime: "08:00", lunchStart: "12:00", lunchEnd: "13:00", endTime: "18:00", timezone: "America/Sao_Paulo", weekdays: [1, 2, 3], saturdayEnabled: true, saturdayStart: "08:00", saturdayEnd: "12:00" },
+    queueCount: 4,
+    eligible: true,
+    blockedReasons: [],
+    departments: [{ id: "d1", name: "Comercial", weight: 3 }],
+    systemOnline: true,
+    ...over,
+  }) as DistributionResponsibleDto;
+
+const submit = () => fireEvent.submit(document.querySelector("form")!);
+
+beforeEach(() => {
+  h.d4 = true;
+  vi.clearAllMocks();
+});
+afterEach(() => cleanup());
+
+describe("Editar pessoa", () => {
+  it("mostra a pessoa e a situação, e os campos sem função ficam desligados com o selo", () => {
+    render(<EditResponsibleDialog responsible={person()} onClose={() => {}} />);
+    const dlg = screen.getByRole("dialog", { name: "Distribuição de Ana" });
+    expect(within(dlg).getByText("Ana Souza")).toBeTruthy();
+    expect(within(dlg).getByText("Elegível")).toBeTruthy();
+    expect(within(dlg).getByText("Está com o CRM aberto agora.")).toBeTruthy();
+    expect(within(dlg).getAllByText("Dado pendente")).toHaveLength(4);
+    expect((within(dlg).getByLabelText(/^Presença/) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(dlg).getByLabelText(/^Cotas por leads/) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(dlg).getByLabelText("Seg") as HTMLInputElement).disabled).toBe(true);
+    expect((within(dlg).getByLabelText("Qui") as HTMLInputElement).checked).toBe(false);
+    expect(dlg.textContent).not.toMatch(/Default|round-robin|\(s\)|\(es\)/);
+  });
+
+  it("grava o mesmo corpo da interface clássica", () => {
+    const classic = () => {
+      h.d4 = false;
+      render(<EditResponsibleDialog responsible={person()} onClose={() => {}} />);
+      submit();
+      const body = h.update.mock.calls[0]![0];
+      cleanup();
+      h.update.mockClear();
+      return body;
+    };
+    const body = classic();
+    h.d4 = true;
+    render(<EditResponsibleDialog responsible={person()} onClose={() => {}} />);
+    submit();
+    expect(h.update.mock.calls[0]![0]).toEqual(body);
+  });
+
+  it("cada campo da janela vai para o envio", () => {
+    render(<EditResponsibleDialog responsible={person()} onClose={() => {}} />);
+    const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.click(screen.getByRole("switch", { name: "Participa da distribuição" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Em pausa" }));
+    type("Limite de fila", "7");
+    type("Perfil (opcional)", "suporte");
+    type("Peso no rodízio", "5");
+    type("Início", "09:00");
+    type("Almoço começa", "11:00");
+    type("Almoço termina", "12:00");
+    type("Fim", "17:00");
+    type("Sábado, início", "10:00");
+    type("Sábado, fim", "11:00");
+    type("Parar de receber antes do almoço e do fim (minutos)", "15");
+    fireEvent.click(screen.getByLabelText("Suporte"));
+    type("Peso em Suporte", "4");
+    submit();
+    expect(h.update.mock.calls[0]![0]).toEqual({
+      userId: "u1",
+      input: {
+        participates: false,
+        paused: true,
+        queueLimit: 7,
+        volume: 5,
+        type: "suporte",
+        departmentIds: ["d1", "d2"],
+        departmentWeights: { d1: 3, d2: 4 },
+        preLunchStopMinutes: 15,
+        schedule: { startTime: "09:00", lunchStart: "11:00", lunchEnd: "12:00", endTime: "17:00", timezone: "America/Sao_Paulo", weekdays: [1, 2, 3], saturdayEnabled: true, saturdayStart: "10:00", saturdayEnd: "11:00" },
+      },
+    });
+  });
+});
+
+describe("Redistribuir a fila", () => {
+  const people = [person({ userId: "u2", name: "Bruno Lima" }), person({ userId: "u3", name: "Carla Dias", eligible: false, blockedReasons: ["ON_PAUSE"], paused: true })];
+  const open = (n = 4) => render(<RedistributeDialog source={person({ queueCount: n })} candidates={people} onClose={() => {}} />);
+
+  it("textos no plural certo, sem termo técnico", () => {
+    open(1);
+    const dlg = screen.getByRole("dialog", { name: "Redistribuir a fila de Ana" });
+    expect(within(dlg).getByText("1 conversa está na fila de Ana Souza.")).toBeTruthy();
+    expect(within(dlg).getByText("Só entre quem está online: 1 consultor agora.")).toBeTruthy();
+    expect(dlg.textContent).not.toMatch(/round-robin|\(s\)|\(es\)|\(is\)/);
+    cleanup();
+    open(4);
+    expect(screen.getByText("4 conversas estão na fila de Ana Souza.")).toBeTruthy();
+  });
+
+  it("abre dividindo a fila toda, como a clássica", () => {
+    open();
+    submit();
+    expect(h.redis.mock.calls[0]![0]).toEqual({ userId: "u1", input: { mode: "equal", queueScope: "all" } });
+  });
+
+  it("escolher pessoas: só envia com alguém marcado, e envia os escolhidos", () => {
+    open();
+    fireEvent.click(screen.getByLabelText(/^Para pessoas que eu escolher/));
+    fireEvent.click(screen.getByLabelText(/^Só as que aguardam resposta/));
+    const go = screen.getByRole("button", { name: "Redistribuir" }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    submit();
+    expect(h.redis).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText(/Bruno Lima/));
+    expect(screen.getByText("1 pessoa escolhida")).toBeTruthy();
+    submit();
+    expect(h.redis.mock.calls[0]![0]).toEqual({ userId: "u1", input: { mode: "specific", queueScope: "aguardando", recipientUserIds: ["u2"] } });
+  });
+
+  it("fila de espera: mesmo envio e aviso no singular", () => {
+    open();
+    fireEvent.click(screen.getByLabelText(/^Devolver para a fila de espera/));
+    fireEvent.click(screen.getByLabelText(/ainda não foram respondidas/));
+    submit();
+    const [body, opts] = h.redis.mock.calls[0]!;
+    expect(body).toEqual({ userId: "u1", input: { mode: "to_pending", queueScope: "entrada" } });
+    opts.onSuccess({ result: { moved: 1, skipped: 0, total: 1, recipients: [] } });
+    expect(h.toast.success.mock.calls[0]![0]).toBe("1 conversa voltou para a fila de espera.");
+  });
+});
