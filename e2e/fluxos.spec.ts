@@ -1052,7 +1052,7 @@ test("Automações: filtros, erro, menu, tabela e Nova automação", async ({ pa
     await expect(page.getByRole("menuitem", { name: "Editar fluxo" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(mais).toBeFocused();
-    // Cartões|Lista fica no segmentado do cabeçalho.
+    // Cartões|Lista fica à vista no cabeçalho padrão.
     await page.getByRole("group", { name: "Formato da lista" }).getByRole("button", { name: "Lista" }).click();
     await expect(page.getByRole("row")).toHaveCount(11);
     await page.getByRole("link", { name: "Nova automação" }).click();
