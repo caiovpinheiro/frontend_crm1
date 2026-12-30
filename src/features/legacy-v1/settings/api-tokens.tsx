@@ -144,20 +144,19 @@ export default function ApiTokensPage() {
           onRevoke={(t) =>
             void confirm({
               title: "Revogar chave de API?",
-              description: (
-                <>
-                  Todas as integrações que usam esta chave deixarão de funcionar imediatamente. Esta ação não pode
-                  ser desfeita.
-                  <span className="d4-cj-sub">
-                    {t.name} · {t.tokenPrefix}...
-                  </span>
-                </>
+              description:
+                "Todas as integrações que usam esta chave deixarão de funcionar imediatamente. Esta ação não pode ser desfeita.",
+              extra: (
+                <p className="d4-meta">
+                  {t.name} · {t.tokenPrefix}...
+                </p>
               ),
               confirmLabel: "Revogar",
               pendingLabel: "Revogando...",
               destructive: true,
               // Nova interface: sem volta, modelo 2 com a lixeira (protótipo confirmDlg, icon "trash").
               model2: true,
+              icon: <Trash2 size={24} stroke={2} />,
               closeButton: true,
               action: () => deleteMutation.mutateAsync(t.id),
             })
