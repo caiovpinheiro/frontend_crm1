@@ -145,6 +145,18 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.queryByRole("button", { name: /Editar/ })).toBeNull();
   });
 
+  it("enviando: a mesma barra, com quantos faltam; em processamento o total ainda cresce e ela não aparece", () => {
+    const at = (status: string) => (
+      <CampaignDetailD4 campaign={{ ...campaign, status } as CampaignDetail} total={580} sent={312} delivered={300} read={100} replied={22} failed={7} busy={false} onAction={vi.fn()} retry={null} recipients={null} tagLabel="—" />
+    );
+    const { rerender } = render(at("SENDING"));
+    expect(screen.getByText("319 de 580 processados · faltam 261")).toBeTruthy();
+    for (const status of ["PROCESSING", "COMPLETED"]) {
+      rerender(at(status));
+      expect(screen.queryByText(/processados/)).toBeNull();
+    }
+  });
+
   it("pausada: barra de processados com os números do detalhe e Retomar como ação principal", () => {
     const onAction = vi.fn();
     render(
@@ -152,7 +164,7 @@ describe("Detalhe da campanha (D4)", () => {
     );
     expect(screen.getByText("150 de 320 processados · envio pausado")).toBeTruthy();
     expect(screen.getByRole("img", { name: "47% do envio concluído" })).toBeTruthy();
-    const resume = screen.getByRole("button", { name: "Retomar" });
+    const resume = screen.getByRole("button", { name: "Retomar envio" });
     expect(resume.hasAttribute("data-d4-cta")).toBe(true);
     fireEvent.click(resume);
     expect(onAction.mock.calls).toEqual([["resume"]]);

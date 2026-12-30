@@ -151,7 +151,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
   ) : canResume ? (
     <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled={p.busy} onClick={() => p.onAction("resume")}>
       <IconPlayerPlay aria-hidden />
-      <span>Retomar</span>
+      <span>Retomar envio</span>
     </button>
   ) : null;
 
@@ -250,7 +250,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 </dd>
               </div>
             </dl>
-            {canResume ? <Progress campaign={{ status: c.status, sentCount: sent, failedCount: failed, totalRecipients: total }} /> : null}
+            {canResume || c.status === "SENDING" ? <Progress campaign={{ status: c.status, sentCount: sent, failedCount: failed, totalRecipients: total }} /> : null}
           </section>
 
           {notStarted ? (
