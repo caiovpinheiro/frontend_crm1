@@ -4,6 +4,7 @@ import { RotateCw, CircleHelp, Info } from "lucide-react";
 import { IconChartBar, IconHelpCircle, type Icon as TablerIcon } from "@tabler/icons-react";
 
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { unavailableNoticeText } from "@/features/dashboard-v2/service-availability";
 import { cn } from "@/lib/utils";
@@ -114,6 +115,20 @@ export function InfoHint({ text, className }: { text: string; className?: string
 }
 
 export function PainelSkeleton({ className }: { className?: string }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo d4.html skBody("bento"): cartão branco com linhas cinza. O bloco de
+    // baixo só ocupa a altura que sobra (some nos cartões baixos, como os de KPI).
+    return (
+      <div className={cn("d4-dz-sk", className)}>
+        <D4Skeleton width="55%" height={12} />
+        <D4Skeleton width="70%" height={22} radius={10} className="d4-dz-sk-v" />
+        <div className="d4-dz-sk-fill">
+          <D4Skeleton height="100%" radius={16} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       className={cn(
