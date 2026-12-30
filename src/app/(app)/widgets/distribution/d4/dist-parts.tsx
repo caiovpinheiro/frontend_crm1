@@ -30,10 +30,10 @@ export function ViewModeBar({ view, onChange }: { view: "smart" | "leads"; onCha
       </span>
       <div className="d4-seg" role="group" aria-labelledby="d4-dist-view-l">
         <button type="button" className="d4-seg-item" aria-pressed={view === "smart"} onClick={() => onChange("smart")}>
-          Inteligente
+          <span data-l="Inteligente">Inteligente</span>
         </button>
         <button type="button" className="d4-seg-item" aria-pressed={view === "leads"} onClick={() => onChange("leads")}>
-          Por Leads
+          <span data-l="Por Leads">Por Leads</span>
         </button>
       </div>
     </div>

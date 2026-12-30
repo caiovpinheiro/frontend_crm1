@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Distribuição na nova interface (D4): cabeçalho de uma linha com as abas, os
- * controles da aba aberta, o interruptor geral e "Simular próximo lead"; e estados de página. O casco busca
+ * Distribuição na nova interface (D4): cabeçalho padrão com os
+ * controles da aba aberta, o interruptor geral e "Simular próximo lead", as abas embaixo; e estados de página. O casco busca
  * o que todas as abas usam e entrega em `DistTabContext`; o conteúdo de cada
  * aba vem de `tab-registry.tsx`.
  */
@@ -14,6 +14,7 @@ import { IconAlertTriangle, IconLock, IconPlayerPlay, IconPlugConnected } from "
 import { toast } from "sonner";
 
 import { D4State } from "@/components/crm/d4";
+import { D4SectionTabs } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -319,17 +320,6 @@ export function DistributionD4() {
     );
   }
 
-  const onTabKey = (e: React.KeyboardEvent) => {
-    const i = visibleTabs.findIndex((t) => t.id === tab);
-    const to =
-      e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? visibleTabs.length - 1 : null;
-    if (to === null) return;
-    e.preventDefault();
-    const target = visibleTabs[(to + visibleTabs.length) % visibleTabs.length]!;
-    goTab(target.id);
-    document.getElementById(`d4-dist-t-${target.id}`)?.focus();
-  };
-
   const interactive = (smartInstalled || coverageOnly) && accessReady && canOpen;
   const showActions = smartInstalled && accessReady && canOpen;
   return (
@@ -341,83 +331,74 @@ export function DistributionD4() {
           className="d4-dist-ph"
           title="Distribuição"
           hint="Quem recebe cada conversa, por departamento e por pessoa, ao vivo"
-          tabs={
-            interactive ? (
-              <div className="d4-dist-tabs" role="tablist" aria-label="Seções da distribuição" onKeyDown={onTabKey}>
-                {visibleTabs.map((t) => (
-                  <button
-                    key={t.id}
-                    id={`d4-dist-t-${t.id}`}
-                    type="button"
-                    role="tab"
-                    className="d4-dist-tab"
-                    aria-selected={tab === t.id}
-                    aria-controls={tab === t.id && !panelShown ? undefined : `d4-dist-p-${t.id}`}
-                    tabIndex={tab === t.id ? 0 : -1}
-                    onClick={() => goTab(t.id)}
-                  >
-                    {t.label}
-                    {t.id === "aovivo" && pendingTotal !== undefined ? <span className="d4-count">{num(pendingTotal)}</span> : null}
+          standard={{
+            summary: interactive && pendingTotal !== undefined ? { items: [<><strong>{num(pendingTotal)}</strong> aguardando</>] } : undefined,
+            filters:
+              showActions && panelShown && onAoVivo ? (
+                <AoVivoControls
+                  enabled={enabled}
+                  paused={paused}
+                  setPaused={setPaused}
+                  updatedAt={respQuery.dataUpdatedAt}
+                  departments={ctx.departments}
+                  deptId={liveDept}
+                  setDeptId={setLiveDept}
+                />
+              ) : null,
+            views:
+              showActions && panelShown && (tab === "equipe" || tab === "historico" || tab === "departamentos") ? (
+                <ViewModeBar view={viewMode} onChange={setViewOverride} />
+              ) : null,
+            secondary: showActions ? (
+              <span className="d4-swl d4-dist-onoff" data-long={settingsFailed ? "" : undefined}>
+                <span id="d4-dist-onoff-l" role={settingsFailed ? "status" : undefined}>
+                  {settingsFailed ? "Não foi possível carregar a configuração" : `Distribuição ${enabled ? "ligada" : "desligada"}`}
+                </span>
+                {/* celular e pouco espaço: ao lado do título "Distribuição" basta a situação */}
+                {settingsFailed ? null : (
+                  <span className="d4-dist-onoff-m" aria-hidden>
+                    {enabled ? "Ligada" : "Desligada"}
+                  </span>
+                )}
+                {settingsFailed ? (
+                  <button type="button" className="d4-btn" onClick={() => void settingsQuery.refetch()}>
+                    Tentar de novo
                   </button>
-                ))}
-              </div>
-            ) : null
-          }
-          tools={
-            showActions ? (
-              <>
-                {panelShown && onAoVivo ? (
-                  <AoVivoControls
-                    enabled={enabled}
-                    paused={paused}
-                    setPaused={setPaused}
-                    updatedAt={respQuery.dataUpdatedAt}
-                    departments={ctx.departments}
-                    deptId={liveDept}
-                    setDeptId={setLiveDept}
+                ) : canManage ? (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={enabled}
+                    aria-labelledby="d4-dist-onoff-l"
+                    className="d4-sw"
+                    data-size="lg"
+                    aria-disabled={updateSettings.isPending || settingsQuery.isLoading}
+                    onClick={toggleEnabled}
                   />
                 ) : null}
-                {panelShown && (tab === "equipe" || tab === "historico" || tab === "departamentos") ? (
-                  <ViewModeBar view={viewMode} onChange={setViewOverride} />
-                ) : null}
-                <span className="d4-swl d4-dist-onoff" data-long={settingsFailed ? "" : undefined}>
-                  <span id="d4-dist-onoff-l" role={settingsFailed ? "status" : undefined}>
-                    {settingsFailed ? "Não foi possível carregar a configuração" : `Distribuição ${enabled ? "ligada" : "desligada"}`}
-                  </span>
-                  {/* celular: ao lado do título "Distribuição" basta a situação */}
-                  {settingsFailed ? null : (
-                    <span className="d4-dist-onoff-m" aria-hidden>
-                      {enabled ? "Ligada" : "Desligada"}
-                    </span>
-                  )}
-                  {settingsFailed ? (
-                    <button type="button" className="d4-btn" onClick={() => void settingsQuery.refetch()}>
-                      Tentar de novo
-                    </button>
-                  ) : canManage ? (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={enabled}
-                      aria-labelledby="d4-dist-onoff-l"
-                      className="d4-sw"
-                      data-size="lg"
-                      aria-disabled={updateSettings.isPending || settingsQuery.isLoading}
-                      onClick={toggleEnabled}
-                    />
-                  ) : null}
-                </span>
-              </>
-            ) : null
-          }
-          primary={
-            showActions ? (
+              </span>
+            ) : null,
+            primary: showActions ? (
               <button type="button" className="d4-btn d4-btn-primary" aria-haspopup="dialog" title="Simular próximo lead" onClick={() => setSimOpen(true)}>
                 <IconPlayerPlay aria-hidden />
                 <span>Simular próximo lead</span>
               </button>
-            ) : null
-          }
+            ) : null,
+            tabs: interactive ? (
+              <D4SectionTabs
+                label="Seções da distribuição"
+                idPrefix="d4-dist-t-"
+                panelId={(id) => (tab === id && !panelShown ? undefined : `d4-dist-p-${id}`)}
+                tabs={visibleTabs.map((t) => ({
+                  id: t.id,
+                  label: t.label,
+                  count: t.id === "aovivo" && pendingTotal !== undefined ? num(pendingTotal) : undefined,
+                }))}
+                value={tab}
+                onChange={(id) => goTab(id as DistTab)}
+              />
+            ) : null,
+          }}
         />
 
         {body}
