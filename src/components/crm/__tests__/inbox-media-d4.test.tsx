@@ -74,7 +74,7 @@ describe("AudioPlayer (D4)", () => {
 });
 
 describe("Cartões de arquivo e mídia (D4 .bub-file)", () => {
-  it("documento: link de download com ladrilho, nome e tipo", () => {
+  it("documento: link de download com ladrilho e o nome inteiro (o tamanho não vem na mensagem)", () => {
     render(<LazyChatDocument url="https://cdn.example/proposta.pdf" fileName="proposta.pdf" />);
     const a = document.querySelector("a.d4-bub-file")!;
     expect(a.getAttribute("href")).toBe("https://cdn.example/proposta.pdf");
@@ -82,7 +82,8 @@ describe("Cartões de arquivo e mídia (D4 .bub-file)", () => {
     expect(a.hasAttribute("download")).toBe(true);
     expect(a.querySelector(".d4-bub-tile")?.getAttribute("aria-hidden")).toBe("true");
     expect(a.querySelector("strong")?.textContent).toBe("proposta.pdf");
-    expect(a.querySelector(".d4-bub-file-tx > span")?.textContent).toBe("Documento");
+    expect(a.querySelector("strong")?.className).toBe("d4-bub-file-full");
+    expect(a.querySelector(".d4-bub-file-tx > span")).toBeNull();
   });
 
   it("imagem ainda não carregada: botão Ver chama a ação", () => {
