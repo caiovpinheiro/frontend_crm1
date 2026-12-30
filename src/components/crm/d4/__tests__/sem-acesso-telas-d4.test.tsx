@@ -121,3 +121,13 @@ it("Permissões: 403 só na lista de pessoas (um pedaço) não vira sem acesso",
   await new Promise((r) => setTimeout(r, 30));
   expect(screen.queryByText(/Você não tem acesso/)).toBeNull();
 });
+
+it("Logs: a busca diz só o que ela procura na nova interface; a clássica mantém o texto", async () => {
+  mount(LogsPage, /\/api\/activity-feed/, 500);
+  expect(await screen.findByPlaceholderText("Buscar por pessoa ou contato")).toBeTruthy();
+  cleanup();
+  document.documentElement.classList.remove("ui-d4");
+  mount(LogsPage, /\/api\/activity-feed/, 500);
+  expect(await screen.findByPlaceholderText("Pesquisar e filtrar eventos...")).toBeTruthy();
+  expect(screen.queryByPlaceholderText("Buscar por pessoa ou contato")).toBeNull();
+});

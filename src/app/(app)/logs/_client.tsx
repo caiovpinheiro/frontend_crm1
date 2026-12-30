@@ -984,7 +984,7 @@ export default function LogsClientPage() {
             }
             searchBar={
               <FeedSearchFilterBar
-                d4Placeholder="Buscar por pessoa, negócio ou identificador"
+                d4Placeholder="Buscar por pessoa ou contato"
                 d4FiltersOpen={d4FiltersOpen}
                 onD4FiltersOpenChange={setD4FiltersOpen}
                 d4AfterSearch={
