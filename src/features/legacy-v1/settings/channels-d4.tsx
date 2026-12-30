@@ -19,14 +19,17 @@ import {
 
 import { D4Badge, D4Callout, D4Menu, D4SettingsCard, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
 import type { ApiChannel } from "@/components/channels/types";
 
+const GREETING = "Saudação automática";
 /** Fatos do cartão do protótipo que a lista de canais da API ainda não traz. */
 const PENDING_FACTS: { label: string; why: string }[] = [
   { label: "Conversas abertas", why: "a lista de canais não traz a contagem de conversas abertas por canal." },
   { label: "Equipe padrão", why: "o Bwipo ainda não guarda uma equipe padrão por canal." },
-  { label: "Saudação automática", why: "o Bwipo ainda não guarda uma saudação por canal." },
+  // No webchat a saudação existe: fica no Configurar do canal (`webchat-config-panel.tsx`).
+  { label: GREETING, why: "o Bwipo ainda não guarda uma saudação por canal." },
 ];
 
 /** Cor do ícone por canal (d4-pieces.css `[data-d4-channel]`, como o `data-channel` do protótipo). */
@@ -233,14 +236,23 @@ export function ChannelsCardsD4({
                   </p>
                 ) : (
                   <dl className="d4-cj-ch-facts">
-                    {PENDING_FACTS.map((f) => (
-                      <div key={f.label}>
-                        <dt>
-                          {f.label} <D4PendingBadge title={`Dado pendente: ${f.why}`} />
-                        </dt>
-                        <dd>—</dd>
-                      </div>
-                    ))}
+                    {PENDING_FACTS.map((f) => {
+                      const seeIn = f.label === GREETING && ch.type === "WEBCHAT";
+                      return (
+                        <div key={f.label}>
+                          <dt>
+                            {f.label}
+                            {seeIn ? null : (
+                              <>
+                                {" "}
+                                <D4PendingBadge title={`Dado pendente: ${f.why}`} />
+                              </>
+                            )}
+                          </dt>
+                          <dd>{seeIn ? <D4SeeIn screen="Configurar" onSelect={() => onConfigure(ch)} /> : "—"}</dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                 )}
                 <div className="d4-cj-ch-act">

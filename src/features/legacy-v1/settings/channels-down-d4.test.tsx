@@ -11,7 +11,7 @@ afterEach(cleanup);
 const ch = (id: string, name: string, status: string, provider = "META_CLOUD_API", type = "WHATSAPP") =>
   ({ id, name, status, provider, type, phoneNumber: null, createdAt: "2026-01-01T10:00:00Z" }) as unknown as ApiChannel;
 
-function Host({ all, onConnect = vi.fn() }: { all: ApiChannel[]; onConnect?: (c: ApiChannel) => void }) {
+function Host({ all, onConnect = vi.fn(), onConfigure = vi.fn() }: { all: ApiChannel[]; onConnect?: (c: ApiChannel) => void; onConfigure?: (c: ApiChannel) => void }) {
   return (
     <ChannelsCardsD4
       all={all}
@@ -26,7 +26,7 @@ function Host({ all, onConnect = vi.fn() }: { all: ApiChannel[]; onConnect?: (c:
       onClearFilters={vi.fn()}
       onConnect={onConnect}
       onQr={vi.fn()}
-      onConfigure={vi.fn()}
+      onConfigure={onConfigure}
       onDisconnect={vi.fn()}
       onDelete={vi.fn()}
     />
@@ -76,4 +76,16 @@ it("⋯ do canal: teste e identificador desligados; Desconectar em vermelho só 
   open("Insta");
   expect(screen.getByRole("menuitem", { name: /^Desconectar/ })).toBeTruthy();
   expect(screen.queryByText("Para de receber mensagens")).toBeNull();
+});
+
+it("Saudação automática: no webchat leva ao Configurar daquele canal; nos outros o selo fica", () => {
+  const onConfigure = vi.fn();
+  render(<Host all={[ch("1", "Vendas", "CONNECTED"), ch("2", "Site", "CONNECTED", "WEBCHAT", "WEBCHAT")]} onConfigure={onConfigure} />);
+  const [zap, site] = [...document.querySelectorAll("dt")].filter((e) => e.textContent?.startsWith("Saudação automática"));
+  expect(zap!.querySelector(".d4-badge")?.textContent).toBe("Dado pendente");
+  expect(zap!.nextElementSibling?.textContent).toBe("—");
+  expect(site!.querySelector(".d4-badge")).toBeNull();
+  expect(site!.nextElementSibling?.textContent).toBe("Veja em Configurar");
+  fireEvent.click(within(site!.nextElementSibling as HTMLElement).getByRole("button", { name: "Configurar" }));
+  expect(onConfigure).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "2" }));
 });
