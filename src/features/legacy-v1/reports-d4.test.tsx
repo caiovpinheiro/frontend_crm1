@@ -322,3 +322,55 @@ describe("ReportsD4 — estados do protótipo (Atendimento com erro, Financeiro 
     expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
   });
 });
+
+describe("ReportsD4 — indicadores e gráficos como no protótipo", () => {
+  const q = <T,>(data: T) => ({ data, loading: false, error: false, refetch: vi.fn() });
+  const metrics = (o: object) => ({ totalDeals: 40, wonDeals: 9, lostDeals: 20, totalRevenue: 61400, avgDealSize: 6822, conversionRate: 23.8, ...o });
+  const sales = (previous: object, revenueTo = "2026-11-15") => ({
+    compare: q({ current: metrics({}), previous: metrics(previous) }),
+    funnel: q([{ stageName: "Lead novo", stagePosition: 0, dealCount: 10, totalValue: 0, conversionFromPrevious: null }]),
+    funnelName: "Vendas",
+    revenue: q([
+      { date: "2026-10-01T00:00:00.000Z", revenue: 52000, count: 1 },
+      { date: "2026-11-01T00:00:00.000Z", revenue: 58000, count: 1 },
+    ]),
+    revenueTo,
+    team: q([]),
+  });
+
+  it("SLA e Satisfação: valor '—' e selo ao lado do nome, nunca no lugar do valor", () => {
+    const { container } = render(<Page initialTab="atendimento" />);
+    for (const nome of ["SLA cumprido", "Satisfação"]) {
+      const kpi = [...container.querySelectorAll(".d4-kpi")].find((k) => k.querySelector(".d4-kpi-l")?.textContent === nome)!;
+      expect(kpi.querySelector(".d4-kpi-value")!.textContent).toBe("—");
+      expect(kpi.querySelector(".d4-kpi-label .d4-badge")!.textContent).toBe("Dado pendente");
+      expect(kpi.querySelector(".d4-kpi-label .d4-badge")!.getAttribute("title")).toBeTruthy();
+      expect(kpi.querySelector(".d4-kpi-foot")).toBeNull();
+    }
+    expect(container.textContent).not.toMatch(/\bAPI\b|backend|protótipo/);
+  });
+
+  it("taxa de conversão varia em pontos; os outros, em %", () => {
+    render(<Page sales={sales({ conversionRate: 25.4, totalRevenue: 50000 })} />);
+    expect(screen.getByText("−1,6")).toBeTruthy();
+    expect(screen.getByText("pontos vs. período anterior")).toBeTruthy();
+    expect(screen.getByText("+22,8%")).toBeTruthy();
+  });
+
+  it("sem negócio decidido no período anterior não inventa diferença de taxa", () => {
+    render(<Page sales={sales({ conversionRate: 0, wonDeals: 0, lostDeals: 0 })} />);
+    expect(screen.queryByText("pontos vs. período anterior")).toBeNull();
+  });
+
+  it("receita: meses em minúscula, mês em andamento marcado e legenda", () => {
+    const { container } = render(<Page sales={sales({})} />);
+    const bars = [...container.querySelectorAll(".d4-rp-mbars > li")];
+    expect(bars.map((b) => b.querySelector(".d4-rp-mbar-l")!.textContent)).toEqual(["out", "nov (parcial)"]);
+    expect(bars.map((b) => b.hasAttribute("data-partial"))).toEqual([false, true]);
+    expect(screen.getByText("Mês fechado")).toBeTruthy();
+    expect(screen.getByText("Novembro parcial, até o dia 15")).toBeTruthy();
+    cleanup();
+    const fechado = render(<Page sales={sales({}, "2026-11-30")} />);
+    expect(fechado.container.querySelector("[data-partial]")).toBeNull();
+  });
+});
