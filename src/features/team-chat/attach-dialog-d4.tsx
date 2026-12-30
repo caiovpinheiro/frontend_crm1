@@ -148,7 +148,7 @@ export function AttachDialogD4({
                       className="d4-btn d4-chat-ax-pick"
                       disabled
                       aria-label={`Anexar ${f.name || "arquivo"}`}
-                      title="Reenviar um arquivo da conversa: dado pendente (a API só aceita arquivo novo)"
+                      title="Dado pendente: ainda não dá para reenviar um arquivo da conversa; só um arquivo novo."
                     >
                       Anexar
                     </button>

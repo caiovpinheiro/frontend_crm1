@@ -120,7 +120,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
             className="d4-tchip"
             aria-pressed={!f.off && filter === f.value}
             disabled={f.off}
-            title={f.off ? "Dado pendente: a API ainda não filtra quem respondeu" : undefined}
+            title={f.off ? "Dado pendente: ainda não dá para filtrar quem respondeu." : undefined}
             onClick={() => onFilterChange(f.value)}
           >
             {f.label} <span className="d4-ag-n">{nf(f.n)}</span>
@@ -186,7 +186,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                   <td className="d4-cd-when" data-label="Atualizado">{shortWhen(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
                   <td className="d4-cd-act" data-label="Ação">
                     {r.repliedAt ? (
-                      <button type="button" className="d4-btn" data-variant="ghost" disabled title="Ver conversa: dado pendente (a API não devolve a conversa da resposta)">
+                      <button type="button" className="d4-btn" data-variant="ghost" disabled title="Dado pendente: ainda não recebemos qual é a conversa da resposta.">
                         Ver conversa
                       </button>
                     ) : (

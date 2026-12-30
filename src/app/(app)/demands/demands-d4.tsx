@@ -64,7 +64,7 @@ import {
 } from "@/features/demands/types";
 
 export const DEMAND_ARCHIVE_PENDING = "Dado pendente: o CRM ainda não arquiva demandas.";
-export const DEMAND_PENDING = "Dado pendente: o servidor ainda não devolve esta informação.";
+export const DEMAND_PENDING = "Dado pendente: esta opção ainda não está disponível.";
 
 export const KIND_META: Record<DemandItemKind, { tone: D4Tone; icon: TablerIcon }> = {
   BUG: { tone: "danger", icon: IconAlertCircle },

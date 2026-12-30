@@ -21,7 +21,7 @@ import { usePipelines } from "@/features/pipeline-v2/hooks";
 
 import { useLostStageReasons, type PipelineLossMeta } from "./lost-stage-reasons";
 
-const USES_PENDING = pendingTitle("a API ainda não conta os negócios perdidos por motivo");
+const USES_PENDING = pendingTitle("ainda não recebemos quantos negócios foram perdidos por motivo.");
 const SECTION = "Motivos de perda";
 
 function plural(n: number, one: string, many: string) {

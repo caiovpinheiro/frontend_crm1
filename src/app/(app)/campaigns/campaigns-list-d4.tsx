@@ -550,7 +550,7 @@ function CardIconActions({ campaign: c, onDelete }: { campaign: CampaignListItem
         data-variant="icon"
         disabled
         aria-label={`Duplicar ${c.name}`}
-        title="Duplicar: dado pendente (precisa de rota no backend)"
+        title="Dado pendente: ainda não dá para duplicar uma campanha."
       >
         <IconCopy aria-hidden />
       </button>

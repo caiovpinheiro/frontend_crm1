@@ -543,7 +543,7 @@ async function fetchChannels(): Promise<ChannelRow[]> {
 }
 
 const ENTRY_HINT = "Hoje todos os canais criam na etapa de entrada";
-const CHANNEL_PENDING = pendingTitle("a API ainda não escolhe a etapa por canal: todo negócio novo entra na etapa de entrada");
+const CHANNEL_PENDING = pendingTitle("ainda não dá para escolher a etapa por canal: todo negócio novo entra na etapa de entrada.");
 
 function AutomationsTab(p: PipelineSettingsD4Props) {
   const channels = useQuery({ queryKey: ["settings-pipeline-d4", "channels"], queryFn: fetchChannels, staleTime: 60_000 });

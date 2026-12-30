@@ -539,7 +539,7 @@ function CustomFieldsPage() {
           label: "Empresas",
           icon: <IconBuilding aria-hidden />,
           disabled: true,
-          title: pendingTitle("a API ainda não tem campos personalizados de empresa"),
+          title: pendingTitle("ainda não dá para personalizar os dados de empresas."),
         },
       ]}
     />

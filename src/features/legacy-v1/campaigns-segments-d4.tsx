@@ -45,8 +45,8 @@ import { apiUrl } from "@/lib/api";
 import { describeFilters } from "@/features/campaigns/describe-filters";
 
 export const SEGMENTS_PENDING_OR =
-  "Dado pendente: o CRM ainda só junta as condições com E (o contato precisa atender a todas). “Qualquer condição (OU)” depende do servidor.";
-export const SEGMENTS_PENDING_USE = "Dado pendente: o servidor ainda não conta as campanhas que usam o segmento.";
+  "Dado pendente: o CRM ainda só junta as condições com E (o contato precisa atender a todas). “Qualquer condição (OU)” ainda não está disponível.";
+export const SEGMENTS_PENDING_USE = "Dado pendente: ainda não recebemos quantas campanhas usam o segmento.";
 
 export type SegmentD4 = {
   id: string;

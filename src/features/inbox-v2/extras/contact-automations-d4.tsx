@@ -60,7 +60,7 @@ import {
 } from "@/features/inbox-v2/api/conversations";
 
 const MIN = 60_000;
-const SOON = "Em breve: o servidor ainda não tem esta ação.";
+const SOON = "Dado pendente: esta ação ainda não está disponível.";
 
 /**
  * Rótulo que o servidor manda em `stepLabel` para cada tipo de passo

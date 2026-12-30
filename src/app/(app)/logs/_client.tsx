@@ -307,7 +307,7 @@ const ENTITY_LINK_D4: Record<string, string> = {
   ACTIVITY: "Abrir tarefa",
 };
 
-const LOGS_TYPE_PENDING = "Dado pendente: o filtro de eventos da API ainda não tem este tipo.";
+const LOGS_TYPE_PENDING = "Dado pendente: ainda não dá para filtrar os eventos por este tipo.";
 
 /**
  * Chips de tipo na ordem do protótipo (Todos, Negócios, Conversas, Ligações, Contatos,
@@ -1010,7 +1010,7 @@ export default function LogsClientPage() {
                           .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR"))
                           .map((u) => ({ value: u.id, label: u.name || "Sem nome" })),
                         { value: "__sys", label: "Automações e sistema", description: "Veja em Mais filtros › Ator" },
-                        { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: a API não filtra eventos feitos por contatos" },
+                        { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: ainda não dá para filtrar os eventos feitos por contatos." },
                       ]}
                     />
                   </>

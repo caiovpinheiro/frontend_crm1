@@ -336,7 +336,7 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
                 <D4OptionCard key={s.mode} name="d4-bulk-scope" title={s.label} checked={scopeMode === s.mode} onChange={() => setScopeMode(s.mode)} />
               ))}
               {scopeMode !== "selected" ? (
-                <p className="d4-fld-hint">Os negócios são resolvidos no servidor respeitando os filtros e a sua visibilidade. Máximo de 5.000 por operação.</p>
+                <p className="d4-fld-hint">A mudança vale para os negócios que batem com os filtros e que você pode ver. Máximo de 5.000 por vez.</p>
               ) : null}
             </D4OptionGroup>
           ) : null}

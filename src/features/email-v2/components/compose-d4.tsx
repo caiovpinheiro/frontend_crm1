@@ -48,7 +48,7 @@ import { EMAIL_ATTACHMENTS_MAX_FILES, EMAIL_ATTACHMENTS_MAX_TOTAL_BYTES, formatB
 import { useComposeState } from "./compose-view";
 import { EmailRichEditor } from "./email-rich-editor";
 
-export const EMAIL_PENDING = "Dado pendente: o servidor ainda não devolve esta informação.";
+export const EMAIL_PENDING = "Dado pendente: esta opção ainda não está disponível.";
 
 const D4_TITLES = { new: "Novo e-mail", reply: "Responder e-mail", forward: "Encaminhar e-mail" } as const;
 

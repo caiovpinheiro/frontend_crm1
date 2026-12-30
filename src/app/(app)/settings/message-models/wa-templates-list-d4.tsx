@@ -63,7 +63,7 @@ type StatusKey = "Aprovado" | "Em análise" | "Reprovado";
 type Filter = "all" | StatusKey;
 type Cat = "all" | "UTILITY" | "MARKETING" | "AUTHENTICATION";
 
-const FIX_PENDING = pendingTitle("a API ainda não edita um template na Meta; para corrigir, crie outro");
+const FIX_PENDING = pendingTitle("o CRM ainda não edita um template que já foi para a Meta; para corrigir, crie outro.");
 const AUTO_PENDING = pendingTitle("nenhuma automação usa este template, ou o CRM não conseguiu saber qual");
 
 const DOCS = [

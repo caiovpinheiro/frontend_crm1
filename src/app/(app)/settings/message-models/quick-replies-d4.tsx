@@ -35,7 +35,7 @@ import {
 } from "@/features/conversations-settings/hooks/use-quick-replies";
 import { DEFAULT_QUICK_REPLIES } from "@/features/inbox-v2/extras/quick-reply-catalog";
 
-export const QR_SHORTCUT_PENDING = pendingTitle("a API ainda não tem atalho próprio; o “/” da conversa busca pelo título");
+export const QR_SHORTCUT_PENDING = pendingTitle("a resposta rápida ainda não tem atalho próprio; o “/” da conversa busca pelo título.");
 const MAX_BODY = 1000;
 /** Mesmos tipos da janela clássica. */
 const MEDIA_ACCEPT_QR = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm";

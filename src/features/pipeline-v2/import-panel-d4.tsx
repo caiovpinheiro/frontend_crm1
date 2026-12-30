@@ -299,7 +299,7 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
             ) : null}
             <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p d4-imp-off" disabled>
               <span>Ver importados</span>
-              <D4PendingBadge title="Dado pendente: a importação ainda não devolve a lista do que entrou." />
+              <D4PendingBadge title="Dado pendente: ainda não recebemos a lista do que entrou na importação." />
             </ButtonGlass>
           </>
         ) : null}
@@ -594,7 +594,7 @@ export function ResultD4({ result, um, varios }: { result: ImportResult; um: str
       {skipped || failed.length ? (
         <p className="d4-imp-model">
           <IconDownload aria-hidden />
-          <Pending why="a importação ainda não devolve as linhas puladas para baixar.">
+          <Pending why="ainda não dá para baixar as linhas puladas.">
             <button type="button" className="d4-link" disabled>Baixar as linhas puladas</button>
           </Pending>
         </p>
