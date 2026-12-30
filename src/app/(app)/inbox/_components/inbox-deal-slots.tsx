@@ -21,7 +21,10 @@ export function InboxDealOwnerSlot({
   conversationAssigneeId,
   confirmDialog,
   variant,
+  openRequest,
 }: {
+  /** Nova interface: cada incremento abre a escolha ("Trocar responsável" do ⋯). */
+  openRequest?: number;
   /** Nova interface: a pílula branca do protótipo (`b-own`: avatar 24 + nome + seta) e o vazio "Sem responsável". */
   variant?: "d4";
   dealId: string;
@@ -33,6 +36,7 @@ export function InboxDealOwnerSlot({
 }) {
   return (
     <DealOwnerPopover
+      openRequest={openRequest}
       dealId={dealId}
       currentOwnerId={firstDealDetail?.owner?.id ?? null}
       currentOwnerName={

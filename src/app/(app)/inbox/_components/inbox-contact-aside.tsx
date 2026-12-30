@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { IconArrowsExchange, IconDots, IconExternalLink, IconPin, IconPinned } from "@tabler/icons-react";
 
 import { RequirePermission } from "@/components/auth/require-permission";
@@ -12,6 +13,7 @@ import type { ContactAsideView } from "@/features/inbox-v2/adapters";
 import type { ContactDetail } from "@/features/inbox-v2/api";
 import type { useInboxFirstDeal } from "@/features/inbox-v2/hooks/use-inbox-first-deal";
 import { useViewportLayout } from "@/hooks/use-media-query";
+import { useCan } from "@/hooks/use-my-permissions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { InboxDealOwnerSlot, InboxDealStageSlot } from "./inbox-deal-slots";
@@ -32,6 +34,9 @@ const WebchatSitePanel = dynamic(
   { ssr: false },
 );
 const InboxDealStageD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.InboxDealStageD4 })), {
+  ssr: false,
+});
+const InboxDealMenuD4 = dynamic(() => import("./inbox-deal-menu-d4").then((m) => ({ default: m.InboxDealMenuD4 })), {
   ssr: false,
 });
 const WebchatSitePanelD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.WebchatSitePanelD4 })), {
@@ -100,16 +105,34 @@ export function InboxContactAside({
   // D4 no celular: a ficha abre como folha sobre a conversa (protótipo), com o Fechar no cartão
   // azul (volta à conversa). Sem recolher: a folha é a ficha inteira.
   const fullPane = useViewportLayout() === "mobile" && d4;
-  const StageSlot = d4 ? InboxDealStageD4 : InboxDealStageSlot;
   const DealTags = d4 ? DealTagsD4 : DealTagsTray;
+
+  // "Mover de etapa" e "Trocar responsável" do ⋯ abrem os mesmos controles do cartão, com as mesmas permissões.
+  const [moveRequest, setMoveRequest] = useState(0);
+  const [ownerRequest, setOwnerRequest] = useState(0);
+  const canMoveStage = useCan("deal:change_stage");
+  const canTransferOwner = useCan("deal:transfer_owner");
+  const canEditDeal = useCan("deal:edit");
+  const canChangeOwner = canTransferOwner || (canEditDeal && !!firstDealDetail && !firstDealDetail.owner?.id);
 
   const router = useRouter();
   // Nova interface: ⋯ do cartão azul — abre a página do negócio (mesma rota do Pipeline) e
   // troca entre os negócios do contato (antes, uma faixa escura acima do cartão; o protótipo
   // não tem essa faixa). Ao lado, o "Fixar painel" do protótipo.
-  const dealMenu = (d: { id: string; number: number | null; title: string }, switchTo: D4MenuItem[] = [], extra: D4MenuItem[] = []) =>
+  const dealMenu = (d: { id: string; number: number | null; title: string; status?: string | null }, switchTo: D4MenuItem[] = [], extra: D4MenuItem[] = []) =>
     d4 ? (
       <>
+        {d.id === firstDealId ? (
+          <InboxDealMenuD4
+            deal={d}
+            pipelineId={firstDealPipelineId}
+            onOpenPage={() => router.push(`/pipeline?deal=${encodeURIComponent(String(d.number ?? d.id))}`)}
+            onMoveStage={canMoveStage && boardStages.length > 0 && firstDealStageId ? () => setMoveRequest((n) => n + 1) : undefined}
+            onChangeOwner={canChangeOwner ? () => setOwnerRequest((n) => n + 1) : undefined}
+            switchTo={switchTo}
+            extra={extra}
+          />
+        ) : (
         <D4Menu
           label={`Mais ações de ${d.title}`}
           menuLabel="Ações do negócio"
@@ -127,6 +150,7 @@ export function InboxContactAside({
             ...extra.map((item, i) => (i === 0 ? { ...item, separated: true } : item)),
           ]}
         />
+        )}
         {d4Pin ? (
           <D4FichaButton
             label={
@@ -157,6 +181,7 @@ export function InboxContactAside({
           conversationAssigneeId={conversationAssigneeId}
           confirmDialog={confirmDialog}
           variant={d4 ? "d4" : undefined}
+          openRequest={d4 ? ownerRequest : undefined}
         />
       ) : undefined;
 
@@ -175,12 +200,22 @@ export function InboxContactAside({
             funnelSegments: firstDealFunnelSegments,
             stageDropdownSlot:
               firstDealId && firstDealStageId ? (
-                <StageSlot
-                  dealId={firstDealId}
-                  stageId={firstDealStageId}
-                  pipelineId={firstDealPipelineId}
-                  stages={boardStages}
-                />
+                d4 ? (
+                  <InboxDealStageD4
+                    dealId={firstDealId}
+                    stageId={firstDealStageId}
+                    pipelineId={firstDealPipelineId}
+                    stages={boardStages}
+                    openRequest={moveRequest}
+                  />
+                ) : (
+                  <InboxDealStageSlot
+                    dealId={firstDealId}
+                    stageId={firstDealStageId}
+                    pipelineId={firstDealPipelineId}
+                    stages={boardStages}
+                  />
+                )
               ) : undefined,
           }
         : {}),
