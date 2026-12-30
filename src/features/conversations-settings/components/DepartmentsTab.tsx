@@ -1398,13 +1398,6 @@ function DepartmentsListD4({
       Criar departamento
     </button>
   );
-  // No cabeçalho do cartão o texto vira só ícone no celular (regra do .d4-btn-primary com <span>).
-  const headCreateBtn = (
-    <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
-      <IconPlus aria-hidden />
-      <span>Criar departamento</span>
-    </button>
-  );
 
   const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
   const showChecks = selecting && rows.length > 0;
@@ -1417,7 +1410,7 @@ function DepartmentsListD4({
       meta={isLoading ? undefined : meta}
       actions={
         <>
-          {headCreateBtn}
+          {createBtn}
           <D4Menu
             icon={IconDots}
             label="Mais ações de departamentos"

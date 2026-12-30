@@ -343,7 +343,7 @@ export function ExpedienteTab({
           actions={
             <button type="button" className="d4-btn d4-btn-primary" onClick={() => onNewExpedienteOpenChange(true)}>
               <IconPlus aria-hidden />
-              <span>Novo expediente</span>
+              Novo expediente
             </button>
           }
         >
