@@ -111,6 +111,17 @@ export function d4FieldTypeIcon(type?: string | null): React.ReactNode {
   }
 }
 
+/**
+ * Número no formato brasileiro ("2400" → "2.400"), sem perder casas decimais. Fica como veio o que
+ * não é quantidade: zero à esquerda (código) e 11 dígitos ou mais (CPF, CNPJ, telefone).
+ */
+function d4NumberText(raw: string): string {
+  const m = /^-?(\d+)(?:\.(\d+))?$/.exec(raw);
+  if (!m || (m[1].length > 1 && m[1].startsWith("0")) || m[1].length >= 11) return raw;
+  const decimals = Math.min(m[2]?.length ?? 0, 20);
+  return Number(raw).toLocaleString("pt-BR", { maximumFractionDigits: decimals });
+}
+
 /** O valor pronto para a tela, por tipo. Vazio: `null` (quem usa mostra "Sem valor"). */
 export function D4FieldValue({ type, value }: { type?: string | null; value: string | null | undefined }) {
   const raw = (value ?? "").trim();
@@ -127,6 +138,7 @@ export function D4FieldValue({ type, value }: { type?: string | null; value: str
     );
   }
   if (t === "DATE") return <>{d4DateLong(raw)}</>;
+  if (t === "NUMBER" || t === "DECIMAL") return <>{d4NumberText(raw)}</>;
   if (t === "MULTI_SELECT") {
     const opts = d4MultiOptions(raw);
     if (opts.length === 0) return null;
@@ -170,10 +182,7 @@ export function d4FieldPlainText(type: string | null | undefined, value: string 
   }
   if (t === "DATE") return d4DateLong(raw);
   if (t === "MULTI_SELECT") return d4MultiOptions(raw).join(", ") || null;
-  if (t === "NUMBER" || t === "DECIMAL") {
-    const n = Number(raw);
-    return Number.isFinite(n) ? n.toLocaleString("pt-BR") : raw;
-  }
+  if (t === "NUMBER" || t === "DECIMAL") return d4NumberText(raw);
   if (t === "URL") return raw.replace(/^https?:\/\//i, "").replace(/\/$/, "");
   return raw;
 }
