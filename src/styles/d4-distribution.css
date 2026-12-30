@@ -60,8 +60,8 @@
 
 /* Grade e cartões */
 .ui-d4 .d4-dist-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 20px; }
-.ui-d4 .d4-dist-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .ui-d4 .d4-dist-ctitle { flex: 0 1 auto; }
+.ui-d4 .d4-dist-cmeta { margin-left: auto; }
 .ui-d4 .d4-dist-card .d4-state { padding: 24px 8px; }
 .ui-d4 .d4-dist-num { font-variant-numeric: tabular-nums; }
 
