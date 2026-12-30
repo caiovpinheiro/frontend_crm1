@@ -71,6 +71,7 @@ import {
 import { listTableHeadRowClass } from "@/components/crm/sortable-header";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { D4Badge, D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4Checkbox, D4Section, D4Switch } from "@/components/crm/d4/d4-field-controls";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
@@ -245,7 +246,7 @@ function CustomFieldsPage() {
     [activeEntity],
   );
 
-  const { data: fields = NO_FIELDS, isLoading, isFetching, refetch } = useQuery({
+  const { data: fields = NO_FIELDS, isLoading, isFetching, isLoadingError, error, refetch } = useQuery({
     queryKey,
     queryFn: () => fetchFields(activeEntity),
   });
@@ -656,6 +657,8 @@ function CustomFieldsPage() {
           </D4CfgToolbar>
           {isLoading ? (
             <D4State kind="loading" icon={IconForms} title="Carregando campos" headingLevel={3} />
+          ) : isLoadingError ? (
+            <D4LoadError error={error} onRetry={() => void refetch()} />
           ) : filtered.length === 0 ? (
             <D4State
               icon={IconForms}

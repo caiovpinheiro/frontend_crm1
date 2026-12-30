@@ -8,6 +8,7 @@ import {
   IconKey,
   IconMail,
   IconPencil,
+  IconRefresh,
   IconSearch,
   IconTrash,
   IconSitemap,
@@ -15,7 +16,8 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Badge, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Callout, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4SelectHint, useD4SelectMode } from "../_components/d4-select-mode";
@@ -73,7 +75,7 @@ export function TeamUsersD4({
   onEdit,
   onPassword,
   onDelete,
-  error,
+  failure,
   footer,
   toolbar,
   onOpenSchedules,
@@ -102,7 +104,8 @@ export function TeamUsersD4({
   onEdit: (id: string) => void;
   onPassword: (id: string) => void;
   onDelete: (id: string) => void;
-  error?: string | null;
+  /** A consulta de usuários falhou. Sem ninguém carregado, toma o lugar da lista; com a lista, vira aviso. */
+  failure?: D4LoadFailure | null;
   footer?: ReactNode;
   /** Busca e Filtrar, dentro do cartão. */
   toolbar?: ReactNode;
@@ -145,7 +148,7 @@ export function TeamUsersD4({
       className="d4-cj-userscard"
       icon={IconUsers}
       title="Usuários e equipes"
-      meta={meta}
+      meta={failure && totalUsers === 0 ? undefined : meta}
       actions={
         <>
           {inviteBtn}
@@ -164,13 +167,24 @@ export function TeamUsersD4({
         <D4SelectHint text="Marque os usuários para agir em massa." onCancel={stopSelecting} />
       ) : null}
 
-      {error ? (
-        <div className="d4-callout" data-d4-tone="danger" role="alert">
-          <p className="d4-callout-text">{error}</p>
-        </div>
+      {failure && totalUsers > 0 ? (
+        <D4Callout
+          tone="danger"
+          title="Não foi possível atualizar"
+          actions={
+            <button type="button" className="d4-btn" onClick={failure.onRetry}>
+              <IconRefresh aria-hidden />
+              Tentar de novo
+            </button>
+          }
+        >
+          Você está vendo a última lista carregada.
+        </D4Callout>
       ) : null}
 
-      {rows.length === 0 ? (
+      {failure && totalUsers === 0 ? (
+        <D4LoadError {...failure} />
+      ) : rows.length === 0 ? (
         hasFilters ? (
           <D4State
             icon={IconSearch}

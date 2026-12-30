@@ -15,6 +15,9 @@ import { PageActionsMenu } from "@/components/crm/page-toolbar";
 import { SettingsListFilterBar } from "@/components/crm/settings-filter-bar";
 import { useSettingsHeaderSlots } from "@/app/(app)/settings/_v2-shell";
 import { apiUrl } from "@/lib/api";
+import { isDeniedError, loadError } from "@/lib/load-error";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
@@ -49,7 +52,7 @@ async function fetchQuotas(search: string): Promise<QuotaRow[]> {
   const params = new URLSearchParams();
   if (search) params.set("search", search);
   const res = await fetch(apiUrl(`/api/quotas?${params}`));
-  if (!res.ok) throw new Error("Erro ao carregar cotas");
+  if (!res.ok) throw loadError("Erro ao carregar cotas", res.status);
   const data = (await res.json()) as { quotas: QuotaRow[] };
   return data.quotas;
 }
@@ -92,7 +95,7 @@ export function QuotasPage() {
   const [catDialogOpen, setCatDialogOpen] = React.useState(false);
   const queryClient = useQueryClient();
 
-  const { data: quotas = [], isLoading } = useQuery({
+  const { data: quotas = [], isLoading, isLoadingError, error, refetch } = useQuery({
     queryKey: ["quotas", search],
     queryFn: () => fetchQuotas(search),
   });
@@ -210,11 +213,13 @@ export function QuotasPage() {
         </div>
         {tab === "categories" ? (
           <CategoriesPage search={search} onSearch={setSearch} />
+        ) : isLoadingError && isDeniedError(error) ? (
+          <D4DeniedState to="a Cotas" />
         ) : (
           <D4SettingsCard
             icon={IconTicket}
             title="Cotas avulsas"
-            meta={quotas.length ? `${quotas.length} ${quotas.length === 1 ? "cota" : "cotas"} · ${activeCount} ${activeCount === 1 ? "ativa" : "ativas"}` : "Nenhuma cota avulsa"}
+            meta={quotas.length ? `${quotas.length} ${quotas.length === 1 ? "cota" : "cotas"} · ${activeCount} ${activeCount === 1 ? "ativa" : "ativas"}` : isLoadingError ? undefined : "Nenhuma cota avulsa"}
             actions={createBtn}
           >
             {quotas.length > 0 || search ? (
@@ -224,6 +229,8 @@ export function QuotasPage() {
             ) : null}
             {isLoading ? (
               <D4State kind="loading" icon={IconTicket} title="Carregando cotas" headingLevel={3} />
+            ) : isLoadingError ? (
+              <D4LoadError error={error} onRetry={() => void refetch()} />
             ) : quotas.length === 0 ? (
               <D4State
                 icon={IconTicket}

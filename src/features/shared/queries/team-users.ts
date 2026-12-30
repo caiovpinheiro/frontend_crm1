@@ -19,6 +19,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 
 export interface CanonicalTeamUser {
   id: string;
@@ -61,8 +62,9 @@ export async function fetchTeamUsers<T = CanonicalTeamUser>(opts?: {
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     const message = (data as { message?: unknown } | null)?.message;
-    throw new Error(
+    throw loadError(
       typeof message === "string" ? message : "Erro ao carregar equipe",
+      res.status,
     );
   }
   return normalizeUserList<T>(data);

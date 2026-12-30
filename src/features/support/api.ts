@@ -1,4 +1,5 @@
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 import type {
   SupportMessage,
   SupportMeta,
@@ -9,7 +10,7 @@ import type {
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(data.message ?? "Erro na requisição de suporte.");
+    throw loadError(data.message ?? "Erro na requisição de suporte.", res.status);
   }
   return res.json() as Promise<T>;
 }

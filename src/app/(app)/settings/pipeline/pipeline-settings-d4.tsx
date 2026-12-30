@@ -33,6 +33,7 @@ import { toast } from "sonner";
 
 import { D4Checkbox, D4ChannelIcon, D4Field, D4Input, D4Menu, D4SaveBar, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { d4TriggerText } from "./add-trigger-dialog-d4";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -67,6 +68,10 @@ export interface FunnelStageD4 {
 }
 
 export interface PipelineSettingsD4Props {
+  /** Funis ou etapas falharam sem nenhum dado carregado. */
+  stagesFailure?: D4LoadFailure | null;
+  /** As automações falharam sem nenhum dado carregado (os gatilhos saem delas). */
+  triggersFailure?: D4LoadFailure | null;
   pipelines: { id: string; name: string; isDefault?: boolean }[];
   pipelineId: string | null;
   onPipelineChange: (id: string) => void;
@@ -250,6 +255,8 @@ function StagesTab(p: PipelineSettingsD4Props) {
       >
         {p.loading ? (
           <D4State kind="loading" icon={IconLayoutKanban} title="Carregando etapas" headingLevel={3} />
+        ) : p.stages.length === 0 && p.stagesFailure ? (
+          <D4LoadError {...p.stagesFailure} />
         ) : p.stages.length === 0 ? (
           <D4State icon={IconLayoutKanban} title="Nenhuma etapa neste funil" text="Escolha outro funil ou adicione a primeira etapa." headingLevel={3} />
         ) : (
@@ -271,12 +278,14 @@ function StagesTab(p: PipelineSettingsD4Props) {
             })}
           </ol>
         )}
-        <div>
-          <button type="button" className="d4-btn d4-j2-addstage" onClick={p.onAddStage} disabled={!p.pipelineId}>
-            <IconPlus aria-hidden />
-            Adicionar etapa
-          </button>
-        </div>
+        {p.stages.length === 0 && p.stagesFailure ? null : (
+          <div>
+            <button type="button" className="d4-btn d4-j2-addstage" onClick={p.onAddStage} disabled={!p.pipelineId}>
+              <IconPlus aria-hidden />
+              Adicionar etapa
+            </button>
+          </div>
+        )}
       </D4SettingsCard>
       <RequiredFieldsDialogD4 stage={fieldsFor} pipelineId={p.pipelineId} onClose={() => setFieldsFor(null)} />
       {dialog}
@@ -658,7 +667,11 @@ function TriggersCard(p: PipelineSettingsD4Props) {
       title="Gatilhos por etapa"
       meta="O que acontece sozinho quando um negócio é criado, entra ou sai de cada etapa"
     >
-      {p.stages.length === 0 ? (
+      {p.stages.length === 0 && p.stagesFailure ? (
+        <D4LoadError {...p.stagesFailure} />
+      ) : p.triggersFailure ? (
+        <D4LoadError {...p.triggersFailure} />
+      ) : p.stages.length === 0 ? (
         <p className="d4-meta">Nenhuma etapa neste funil.</p>
       ) : (
         <div className="d4-j2-dpcols" tabIndex={0} role="group" aria-label="Etapas e seus gatilhos">

@@ -24,6 +24,7 @@ import {
 import { toast } from "sonner";
 
 import { D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -87,7 +88,7 @@ export function FlowsListD4() {
   const [deleting, setDeleting] = React.useState<FlowRow | null>(null);
 
   // Mesma consulta da clássica: erro vira lista vazia.
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const { data, isLoading, isFetching, isLoadingError, error, refetch } = useQuery({
     queryKey: ["whatsapp-flow-definitions"],
     queryFn: async () => {
       const r = await fetch(apiUrl("/api/whatsapp-flow-definitions"));
@@ -159,7 +160,7 @@ export function FlowsListD4() {
       <D4SettingsCard
         icon={IconHierarchy}
         title="Flows"
-        meta={[plural(flows.length, "flow", "flows"), plural(published, "publicado", "publicados"), `${linked.toLocaleString("pt-BR")} na Meta`].join(" · ")}
+        meta={isLoadingError ? undefined : [plural(flows.length, "flow", "flows"), plural(published, "publicado", "publicados"), `${linked.toLocaleString("pt-BR")} na Meta`].join(" · ")}
         actions={
           <>
             <D4CfgRefresh label="Flows" onClick={() => void refetch()} busy={isFetching && !isLoading} />
@@ -208,6 +209,8 @@ export function FlowsListD4() {
 
         {isLoading ? (
           <D4State kind="loading" title="Carregando flows…" headingLevel={3} />
+        ) : isLoadingError ? (
+          <D4LoadError error={error} onRetry={() => void refetch()} />
         ) : flows.length === 0 ? (
           <D4State
             icon={IconHierarchy}

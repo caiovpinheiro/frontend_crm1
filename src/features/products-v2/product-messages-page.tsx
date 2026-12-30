@@ -17,6 +17,9 @@ import {
 } from "@/components/ui/form-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { apiUrl } from "@/lib/api";
+import { isDeniedError, loadError } from "@/lib/load-error";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import {
   D4Badge,
   D4Field,
@@ -68,7 +71,7 @@ const KINDS: ProductKind[] = ["PHYSICAL", "SERVICE", "COURSE", "JOB_OPENING"];
 
 async function fetchTemplates(): Promise<Template[]> {
   const res = await fetch(apiUrl("/api/product-messages"));
-  if (!res.ok) throw new Error("Erro ao carregar mensagens");
+  if (!res.ok) throw loadError("Erro ao carregar mensagens", res.status);
   const data = (await res.json()) as { templates: Template[] };
   return data.templates;
 }
@@ -115,7 +118,7 @@ export function ProductMessagesPage() {
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Template | null>(null);
 
-  const { data: templates = [], isLoading } = useQuery({
+  const { data: templates = [], isLoading, isLoadingError, error, refetch } = useQuery({
     queryKey: ["product-messages"],
     queryFn: fetchTemplates,
   });
@@ -164,6 +167,7 @@ export function ProductMessagesPage() {
   );
 
   if (d4) {
+    if (isLoadingError && isDeniedError(error)) return <D4DeniedState to="a Mensagens de produto" />;
     // Nova interface: cartão com a explicação na linha de contexto e a lista
     // (o protótipo não desenhou esta aba; vocabulário de Tags e Produtos).
     const newBtn = (
@@ -182,6 +186,8 @@ export function ProductMessagesPage() {
         >
           {isLoading ? (
             <D4State kind="loading" icon={IconMessage} title="Carregando mensagens" headingLevel={3} />
+          ) : isLoadingError ? (
+            <D4LoadError error={error} onRetry={() => void refetch()} />
           ) : templates.length === 0 ? (
             <D4State
               icon={IconMessage}

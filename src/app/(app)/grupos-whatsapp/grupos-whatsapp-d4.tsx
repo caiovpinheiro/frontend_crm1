@@ -33,6 +33,9 @@ import {
 
 import { D4Avatar, D4Badge, D4Skeleton, D4State } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
+import { isDeniedError } from "@/lib/load-error";
 import { MessageContent } from "@/components/crm/message-bubble/message-content";
 import { QuotedPreview, ReactionBadge } from "@/components/crm/message-bubble/bubble-parts";
 import { MessageActionsMenu } from "@/components/crm/message-bubble/message-actions-menu";
@@ -76,6 +79,8 @@ function CmdkSlot() {
 
 export interface GruposWhatsAppD4Props {
   loading: boolean;
+  /** A lista falhou sem nenhum dado carregado (não é "nenhum WhatsApp conectado"). */
+  failure?: D4LoadFailure | null;
   connected: boolean;
   accountPhone: string | null;
   groups: WhatsAppGroupListItem[];
@@ -140,6 +145,21 @@ export function GruposWhatsAppD4(p: GruposWhatsAppD4Props) {
           <ConvSkeleton />
         </div>
         <span className="d4-sr">Carregando…</span>
+      </div>
+    );
+  }
+
+  if (p.failure) {
+    return (
+      <div className="d4-ix-page d4-wg-page">
+        {head}
+        <section className="d4-wg-off">
+          {isDeniedError(p.failure.error) ? (
+            <D4DeniedState to="a Grupos WhatsApp" card={false} />
+          ) : (
+            <D4LoadError {...p.failure} headingLevel={2} />
+          )}
+        </section>
       </div>
     );
   }

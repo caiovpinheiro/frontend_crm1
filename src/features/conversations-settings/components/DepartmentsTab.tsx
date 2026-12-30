@@ -39,6 +39,9 @@ import { toast } from "sonner";
 import { D4Callout, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -654,7 +657,7 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export function DepartmentsTab() {
-  const { data: departments = [], isLoading } = useDepartments();
+  const { data: departments = [], isLoading, isLoadingError, error, refetch } = useDepartments();
   const deleteMut = useDeleteDepartment();
   const queryClient = useQueryClient();
   const headerSlots = useSettingsHeaderSlots();
@@ -867,8 +870,11 @@ export function DepartmentsTab() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
-      {d4 ? (
+      {d4 && isLoadingError && isDeniedError(error) ? (
+        <D4DeniedState to="a Departamentos" />
+      ) : d4 ? (
         <DepartmentsListD4
+          failure={isLoadingError ? { error, onRetry: () => void refetch() } : null}
           rows={sorted}
           stats={stats}
           isLoading={isLoading}
@@ -1354,6 +1360,7 @@ function DeleteBlockedD4(p: {
  * membros continua no cabeçalho. Não busca nem grava nada.
  */
 function DepartmentsListD4({
+  failure,
   rows,
   stats,
   isLoading,
@@ -1373,6 +1380,8 @@ function DepartmentsListD4({
   onEdit,
   onDelete,
 }: {
+  /** A consulta falhou sem nenhum departamento carregado. */
+  failure?: D4LoadFailure | null;
   rows: Department[];
   stats: { total: number; members: number; conversations: number };
   isLoading: boolean;
@@ -1417,7 +1426,7 @@ function DepartmentsListD4({
       className="d4-cj-depcard"
       icon={IconBuilding}
       title="Departamentos"
-      meta={isLoading ? undefined : meta}
+      meta={isLoading || failure ? undefined : meta}
       actions={
         <>
           {headCreateBtn}
@@ -1435,6 +1444,8 @@ function DepartmentsListD4({
       {showChecks ? <D4SelectHint text="Marque os departamentos para agir em massa." onCancel={stopSelecting} /> : null}
       {isLoading ? (
         <D4State kind="loading" title="Carregando departamentos" headingLevel={3} />
+      ) : failure ? (
+        <D4LoadError {...failure} />
       ) : rows.length === 0 ? (
         hasFilters ? (
           <D4State

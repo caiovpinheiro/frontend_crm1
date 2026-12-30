@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 
 export type DepartmentOperatingHours = {
   start: string;
@@ -46,7 +47,7 @@ async function fetchDepartments(): Promise<Department[]> {
   const res = await fetch(apiUrl("/api/settings/departments"), {
     credentials: "include",
   });
-  if (!res.ok) throw new Error("Erro ao carregar departamentos");
+  if (!res.ok) throw loadError("Erro ao carregar departamentos", res.status);
   return normalizeDepartmentList(await res.json().catch(() => null));
 }
 

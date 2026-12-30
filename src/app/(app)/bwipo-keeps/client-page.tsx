@@ -17,6 +17,9 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4Menu, D4State } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
+import { isDeniedError } from "@/lib/load-error";
 import { useSession } from "next-auth/react";
 import { IconArchive, IconBulb, IconDotsVertical, IconPalette, IconSearch, IconTrash } from "@tabler/icons-react";
 
@@ -205,6 +208,8 @@ export default function BwipoKeepsClientPage() {
   }, []);
 
   const items = useMemo(() => notesQuery.data?.items ?? [], [notesQuery.data?.items]);
+  // Nova interface: a consulta falhou sem nenhuma nota carregada (não é "Nenhuma nota ainda").
+  const d4Failed = d4 && notesQuery.isLoadingError;
   const categories = categoriesQuery.data?.items ?? [];
   const usedColors = (notesQuery.data?.usedColors ?? []).filter((c): c is KeepNoteColorId =>
     KEEP_NOTE_COLORS.includes(c as KeepNoteColorId),
@@ -273,7 +278,7 @@ export default function BwipoKeepsClientPage() {
   // A API não devolve contagem por pasta: cada chip só mostra número quando a própria pasta está carregada
   // (Notas → Todas/Fixadas/Listas; Arquivadas e Lixeira quando abertas). Compartilhadas não existe no CRM.
   const d4Counts: Partial<Record<KeepsChipD4, number>> =
-    notesQuery.isLoading || q || colorFilter.length
+    notesQuery.isLoading || d4Failed || q || colorFilter.length
       ? {}
       : folder === "notes"
         ? { all: items.length, pinned: items.filter((n) => n.pinned).length, lists: items.filter(keepIsList).length }
@@ -515,7 +520,7 @@ export default function BwipoKeepsClientPage() {
                 className="d4-ix-ph d4-kp-ph"
                 sticky={false}
                 title="Bwipo Keeps"
-                subtitle={folder === "notes" && !notesQuery.isLoading && !q && colorFilter.length === 0 ? <KeepsSubtitleD4 items={items} /> : undefined}
+                subtitle={folder === "notes" && !notesQuery.isLoading && !d4Failed && !q && colorFilter.length === 0 ? <KeepsSubtitleD4 items={items} /> : undefined}
                 globalSearch={<KeepsCmdkD4 />}
                 menu={
                   <span className="d4-kp-hmenu" data-tour="keeps-actions">
@@ -764,6 +769,14 @@ export default function BwipoKeepsClientPage() {
         ) : null}
         {notesQuery.isLoading || (categoriesMode && categoriesQuery.isLoading) ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
+        ) : d4Failed ? (
+          <div className="d4-kp-empty">
+            {isDeniedError(notesQuery.error) ? (
+              <D4DeniedState to="a Bwipo Keeps" card={false} />
+            ) : (
+              <D4LoadError error={notesQuery.error} onRetry={() => void notesQuery.refetch()} headingLevel={2} />
+            )}
+          </div>
         ) : (d4 ? d4Items.length === 0 : items.length === 0) && !categoriesMode ? (
           <div data-tour="keeps-board">
           {d4 ? (
