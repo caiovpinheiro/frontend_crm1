@@ -121,4 +121,27 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByRole("button", { name: /^Enviados/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("button", { name: /^Respostas/ })).toBeNull();
   });
+
+  const early = (over: Partial<CampaignDetail>, onAction = vi.fn()) =>
+    render(
+      <CampaignDetailD4 campaign={{ ...campaign, totalRecipients: 0, ...over } as CampaignDetail} total={0} sent={0} delivered={0} read={0} replied={0} failed={0} busy={false} onAction={onAction} retry={null} recipients={<p>tabela de destinatários</p>} tagLabel="—" />,
+    );
+
+  it("rascunho: explica o estado no lugar do funil zerado, sem botão de editar", () => {
+    early({ status: "DRAFT" });
+    expect(screen.getByRole("heading", { name: "Esta campanha ainda é um rascunho" })).toBeTruthy();
+    expect(screen.queryByText("Funil de entrega")).toBeNull();
+    expect(screen.queryByText("tabela de destinatários")).toBeNull();
+    expect(screen.queryByText(/0 contatos/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Lançar" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Editar|Continuar edição/ })).toBeNull();
+  });
+
+  it("agendada: mostra quando sai e que dá para cancelar, sem funil", () => {
+    early({ status: "SCHEDULED", scheduledAt: "2026-12-30T12:00:00Z" });
+    expect(screen.getByRole("heading", { name: /^Agendada para 30\/12 às/ })).toBeTruthy();
+    expect(screen.queryByText("Falhas por motivo")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cancelar agendamento" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Editar/ })).toBeNull();
+  });
 });
