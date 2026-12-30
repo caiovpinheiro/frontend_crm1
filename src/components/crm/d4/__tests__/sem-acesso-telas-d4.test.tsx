@@ -131,3 +131,48 @@ it("Logs: a busca diz só o que ela procura na nova interface; a clássica mant�
   expect(await screen.findByPlaceholderText("Pesquisar e filtrar eventos...")).toBeTruthy();
   expect(screen.queryByPlaceholderText("Buscar por pessoa ou contato")).toBeNull();
 });
+
+describe("Logs, primeira abertura", () => {
+  /** A lista de eventos não responde; o resto da tela, sim. Devolve os pedidos feitos. */
+  function abre() {
+    mount(LogsPage, /\/api\/activity-feed/, 200);
+    const rest = globalThis.fetch;
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", (input: RequestInfo | URL) => {
+      const url = String(input);
+      asked.push(url.split("?")[0]);
+      return url.includes("/api/activity-feed") ? new Promise(() => {}) : rest(input);
+    });
+    cleanup();
+    asked.length = 0;
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { container } = render(
+      <QueryClientProvider client={qc}>
+        <TooltipProvider>
+          <ConfirmProvider>
+            <LogsPage />
+          </ConfirmProvider>
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+    return { container, asked };
+  }
+
+  it("nova interface: título e desenho de carregamento, uma só busca de eventos", async () => {
+    const { container, asked } = abre();
+    expect(await screen.findByRole("heading", { name: "Logs" })).toBeTruthy();
+    expect(container.querySelector(".d4-k1-lg-sk")).not.toBeNull();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(asked.filter((u) => u.endsWith("/api/activity-feed"))).toHaveLength(1);
+    expect(screen.queryByText(/Nenhum evento/)).toBeNull();
+  });
+
+  it("clássica: a tela de espera continua como era", async () => {
+    document.documentElement.classList.remove("ui-d4");
+    const { container } = abre();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(screen.getByLabelText("Carregando logs").childElementCount).toBe(0);
+    expect(screen.queryByRole("heading", { name: "Logs" })).toBeNull();
+    expect(container.querySelector(".d4-k1-lg-sk")).toBeNull();
+  });
+});

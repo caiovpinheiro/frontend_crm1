@@ -726,7 +726,8 @@ export default function LogsClientPage() {
 
   if (accessReady && !canOpen) return <RestrictedScreen />;
 
-  if (feedBooting && !feedChromeReady) {
+  // Na D4 a primeira abertura já mostra o título e o desenho de carregamento da lista (LogsFeedD4).
+  if (!d4 && feedBooting && !feedChromeReady) {
     return (
       <div className="v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-3 overflow-hidden p-3 sm:gap-4 sm:p-4">
         <NavRailSpacer />
