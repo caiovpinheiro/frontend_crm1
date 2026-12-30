@@ -24,6 +24,7 @@ import {
 import type { Activity } from "@/lib/activities-data";
 import { dateKey, isTaskCompleted, taskEnd, taskMatchesSituation, taskStart } from "@/lib/tasks-data";
 import { byStart, hhmm, keyOf, longDay, shortDay, typeOf, type Item } from "./tasks-d4-meta";
+import { d4PortalZoom, d4LayoutRect, d4Viewport } from "@/lib/ui-variant";
 
 /** Faixa e escala do protótipo: 7h às 21h, 52 px por hora (estica se houver tarefa fora). */
 export const GRID_H0 = 7;
@@ -325,12 +326,13 @@ export function EventPop({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const r = anchor.getBoundingClientRect();
+    const r = d4LayoutRect(anchor);
+    const vp = d4Viewport();
     const w = el.offsetWidth;
     const h = el.offsetHeight;
-    const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    const left = Math.max(8, Math.min(r.left, vp.width - w - 8));
     let top = r.bottom + 6;
-    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+    if (top + h > vp.height - 8) top = Math.max(8, r.top - h - 6);
     setPos({ left, top });
   }, [anchor]);
 
@@ -371,6 +373,7 @@ export function EventPop({
       role="dialog"
       aria-labelledby={titleId}
       style={{
+        ...d4PortalZoom(),
         position: "fixed",
         left: pos?.left ?? 0,
         top: pos?.top ?? 0,

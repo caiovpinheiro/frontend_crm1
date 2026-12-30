@@ -30,6 +30,7 @@ import {
   TabulationDialog,
 } from "@/features/inbox-v2/extras";
 import type { InboxFilters } from "@/features/inbox-v2/api";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 /** Menu "+" da coluna de conversas: notificações sonoras e modo de seleção. */
 export function InboxColumnMoreMenu({
@@ -298,6 +299,7 @@ export function InboxListMenuD4({
               aria-label="Mais ações da lista"
               className="d4-menu"
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 top: pos.top,
                 left: Math.max(8, rect.right - 264),

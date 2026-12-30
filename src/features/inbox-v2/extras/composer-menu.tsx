@@ -40,6 +40,7 @@ import { ScheduleDialog } from "./schedule-dialog";
 import { TaskDialog } from "./task-dialog";
 import { AgentAutomationPickerModal } from "./agent-automation-picker-modal";
 import { InternalTemplatePickerModal } from "./internal-template-picker-modal";
+import { d4Scale } from "@/lib/ui-variant";
 
 /** Faixa horizontal em que o menu aparece inteiro: a janela (8px de folga) menos o que os
  *  antepassados com `overflow` cortam. */
@@ -288,7 +289,8 @@ export function ComposerMenu({
         const anchor = el.parentElement?.getBoundingClientRect();
         x = Math.max(clip.left, Math.min(anchor?.right ?? clip.right, clip.right) - r.width);
       }
-      el.style.left = `${x - r.left}px`;
+      // O menu mora dentro da área com zoom: o deslocamento é em px de layout.
+      el.style.left = `${(x - r.left) / d4Scale()}px`;
     };
     place();
     window.addEventListener("resize", place);

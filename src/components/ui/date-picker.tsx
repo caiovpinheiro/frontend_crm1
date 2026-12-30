@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { FILTER_FIELD_TRIGGER_CLASS } from "@/components/crm/dropdown-glass";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { d4PortalZoom, d4LayoutRect, d4Scale, d4Viewport } from "@/lib/ui-variant";
 
 /** Clique no calendário portado não deve fechar o Período (outro portal). */
 export const DATE_PICKER_PORTAL_SELECTOR = "[data-date-picker-portal]";
@@ -71,13 +72,13 @@ export function DatePicker({
   const updateCoords = React.useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger) return;
-    const r = trigger.getBoundingClientRect();
+    const r = d4LayoutRect(trigger);
     const panel = panelRef.current;
     const ch = panel?.offsetHeight ?? 0;
     const cw = panel?.offsetWidth ?? 280;
     const margin = 8;
-    const vh = window.innerHeight;
-    const vw = document.documentElement.clientWidth;
+    const vh = d4Viewport().height;
+    const vw = document.documentElement.clientWidth / d4Scale();
     const spaceBelow = vh - r.bottom;
     const openUp = ch > 0 && spaceBelow < ch + margin && r.top > spaceBelow;
     const top = openUp
@@ -176,6 +177,7 @@ export function DatePicker({
               role="dialog"
               aria-label="Calendário"
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 top: coords?.top ?? 0,
                 left: coords?.left ?? 0,

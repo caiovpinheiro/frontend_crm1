@@ -144,7 +144,7 @@ export const D4MenuLayer = React.forwardRef<HTMLDivElement, D4MenuLayerProps>(fu
   const phone = useMediaQuery("(max-width: 760px)");
   const asSheet = sheet && phone;
   useSheetOpenMark(asSheet);
-  const placement = useLayerPosition(!asSheet, anchor, menuRef, { side, align, offset });
+  const placement = useLayerPosition(!asSheet, anchor, menuRef, { side, align, offset, scaled: "self" });
   const dismiss = useLayerDismiss(true, anchor, menuRef, (reason) => onClose(reason === "esc"));
   const ready = asSheet || placement !== null;
 

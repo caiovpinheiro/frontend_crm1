@@ -7,6 +7,7 @@ import { IconCheck, IconChevronDown as ChevronDown } from "@tabler/icons-react";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
+import { d4PortalZoom, d4LayoutRect, d4Viewport } from "@/lib/ui-variant";
 
 export interface SelectNativeProps
   extends React.SelectHTMLAttributes<HTMLSelectElement> {}
@@ -214,17 +215,18 @@ function SelectContent({
     const updatePosition = () => {
       const trigger = triggerRef.current;
       if (!trigger) return;
-      const rect = trigger.getBoundingClientRect();
+      const rect = d4LayoutRect(trigger);
+      const vh = d4Viewport().height;
       // Posição fixa = coordenadas da janela. Perto do fim da tela a lista
       // abria para baixo e ficava cortada: sem espaço embaixo, abre para cima,
       // e a altura acompanha o espaço que sobra.
       const margin = 8;
-      const below = window.innerHeight - rect.bottom - margin;
+      const below = vh - rect.bottom - margin;
       const above = rect.top - margin;
       const wanted = Math.min(ref.current?.scrollHeight ?? LIST_MAX_HEIGHT, LIST_MAX_HEIGHT);
       const up = below < wanted && above > below;
       setPosition({
-        ...(up ? { bottom: window.innerHeight - rect.top } : { top: rect.bottom }),
+        ...(up ? { bottom: vh - rect.top } : { top: rect.bottom }),
         left: rect.left,
         width: rect.width,
         maxHeight: Math.max(120, Math.min(LIST_MAX_HEIGHT, up ? above : below)),
@@ -268,6 +270,7 @@ function SelectContent({
       ref={ref}
       data-slot="select-content"
       style={{
+        ...d4PortalZoom(),
         position: "fixed",
         top: position.top,
         bottom: position.bottom,

@@ -41,6 +41,7 @@ import {
   useCachedConversationDepartmentId,
   useDepartmentKeepsDealOwner,
 } from "./deal-owner-scope-choice";
+import { d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
 
 interface AssigneePopoverProps {
   conversationId: string | null;
@@ -111,15 +112,15 @@ export function AssigneePopover({
   const pos = computePopoverPosition(rect, 336, 256);
   // D4: o painel muda de altura entre as abas; abre preso ao gatilho no lado
   // com espaço e a lista rola no que couber. Janela baixa: encosta no rodapé.
-  const spaceBelow = rect ? window.innerHeight - rect.bottom - 12 : 0;
+  const spaceBelow = rect ? d4Viewport().height - rect.bottom - 12 : 0;
   const spaceAbove = rect ? rect.top - 12 : 0;
   const d4Vertical = !rect
     ? {}
     : spaceBelow >= 380
       ? { top: rect.bottom + 4, maxHeight: spaceBelow }
       : spaceAbove >= 380
-        ? { bottom: window.innerHeight - rect.top + 4, maxHeight: spaceAbove }
-        : { bottom: 8, maxHeight: window.innerHeight - 16 };
+        ? { bottom: d4Viewport().height - rect.top + 4, maxHeight: spaceAbove }
+        : { bottom: 8, maxHeight: d4Viewport().height - 16 };
   // "Fulano (IA)" vem do adapter; no D4 o nome aparece sem o sufixo.
   const cleanName = (currentAssigneeName ?? "").replace(/ \(IA\)$/, "");
   const isAiAssignee = (currentAssigneeType ?? "").toUpperCase() === "AI";
@@ -208,6 +209,7 @@ export function AssigneePopover({
                 data-assignee-popover=""
                 className="d4-menu d4-own"
                 style={{
+                  ...d4PortalZoom(),
                   position: "fixed",
                   ...d4Vertical,
                   left: pos.left,
@@ -393,6 +395,7 @@ export function AssigneePopover({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 top: pos.top,
                 left: pos.left,

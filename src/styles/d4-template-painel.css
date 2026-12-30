@@ -1,6 +1,6 @@
 /* ═══ Inbox D4: painel de template com variáveis (template-compose-panel.tsx). Protótipo: d4-c2.js tpDetail, d4-c2.css .c2-stage/.c2-var/.c2-vars ═══ */
 /* z-index: acima das carinhas de reagir das mensagens (z-10), que no toque ficam sempre à vista. */
-.ui-d4 .d4-tplp { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-height: max(240px, min(640px, 100dvh - 260px)); overflow: hidden; border-radius: var(--radius-card); background: var(--card); color: var(--foreground); box-shadow: var(--elev-3); }
+.ui-d4 .d4-tplp { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-height: max(240px, min(640px, 100dvh / var(--d-scale, 1) - 260px)); overflow: hidden; border-radius: var(--radius-card); background: var(--card); color: var(--foreground); box-shadow: var(--elev-3); }
 .ui-d4 .d4-tplp p { margin: 0; }
 .ui-d4 .d4-tplp-head { display: flex; flex: none; align-items: flex-start; gap: 12px; padding: 16px 12px 8px 20px; }
 .ui-d4 .d4-tplp-head > div { flex: 1; min-width: 0; }
@@ -30,7 +30,7 @@
 .ui-d4 .d4-tplp-acts > .d4-btn { height: var(--control-h-md); padding: 0 18px; }
 @media (max-width: 760px) {
   /* Do cabeçalho da conversa até o compositor: o campo da variável aparece sem rolar. */
-  .ui-d4 .d4-tplp { max-height: max(240px, 100dvh - 190px); }
+  .ui-d4 .d4-tplp { max-height: max(240px, 100dvh / var(--d-scale, 1) - 190px); }
   .ui-d4 .d4-tplp-foot .d4-tplp-chan { height: 44px; }
   .ui-d4 .d4-tplp-flow > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-tplp-acts { flex-direction: column-reverse; width: 100%; }

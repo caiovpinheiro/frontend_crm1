@@ -59,6 +59,7 @@ import {
 import { TooltipHost } from "@/components/ui/tooltip";
 import { useCan } from "@/hooks/use-my-permissions";
 import { D4StagePill, type D4StageTone } from "@/components/crm/d4";
+import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
 
 type StatusFilter = "OPEN" | "WON" | "LOST" | "ALL";
 
@@ -266,7 +267,7 @@ export function DealMoveStageButton({
   // bottom) para o menu não ficar descolado do botão quando é mais baixo
   // que a altura máxima estimada. A rolagem fica só na lista interna.
   const { left: popoverLeft } = computePopoverPosition(rect, MOVE_TO_STAGE_MENU_MAX_HEIGHT, 240);
-  const viewportH = typeof window !== "undefined" ? window.innerHeight : 800;
+  const viewportH = typeof window !== "undefined" ? d4Viewport().height : 800;
   const openUp = rect
     ? viewportH - rect.bottom < MOVE_TO_STAGE_MENU_MAX_HEIGHT && rect.top > viewportH - rect.bottom
     : false;
@@ -309,9 +310,9 @@ export function DealMoveStageButton({
     if (!deal && open) close();
   }, [deal, open, close]);
 
-  const d4Width = typeof window !== "undefined" ? Math.min(340, window.innerWidth - 16) : 340;
+  const d4Width = typeof window !== "undefined" ? Math.min(340, d4Viewport().width - 16) : 340;
   const d4Left = rect && typeof window !== "undefined"
-    ? Math.max(8, Math.min(rect.left, window.innerWidth - d4Width - 8))
+    ? Math.max(8, Math.min(rect.left, d4Viewport().width - d4Width - 8))
     : 8;
 
   return (
@@ -369,6 +370,7 @@ export function DealMoveStageButton({
                   : "overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_12px_32px_rgba(15,23,42,0.18)] v2-dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
               }
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 ...(openUp
                   ? { bottom: viewportH - rect.top + 4 }
@@ -504,13 +506,14 @@ export function HubStageDropdown({
 
   React.useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;
-    const b = triggerRef.current.getBoundingClientRect();
+    const b = d4LayoutRect(triggerRef.current);
+    const vw = d4Viewport().width;
     const longest = stages.reduce((n, s) => Math.max(n, s.name.length), 0);
     const menuWidth = Math.min(
       Math.max(240, longest * 9 + 72),
-      Math.min(340, window.innerWidth - 16),
+      Math.min(340, vw - 16),
     );
-    const wouldOverflow = b.left + menuWidth > window.innerWidth - 8;
+    const wouldOverflow = b.left + menuWidth > vw - 8;
     const left = wouldOverflow ? Math.max(8, b.right - menuWidth) : b.left;
     setPos({ top: b.bottom + 6, left, width: menuWidth });
   }, [open, stages]);
@@ -552,7 +555,7 @@ export function HubStageDropdown({
               <div
                 id="hub-stage-dropdown-menu"
                 role="listbox"
-                style={{ position: "fixed", top: pos.top, left: pos.left, width: pos.width }}
+                style={{ ...d4PortalZoom(), position: "fixed", top: pos.top, left: pos.left, width: pos.width }}
                 className="z-(--z-popover) overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white py-1 shadow-[0_8px_24px_rgba(15,20,40,0.14)] v2-dark:bg-[#1a1f2e] v2-dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
               >
                 <MoveToStageMenu

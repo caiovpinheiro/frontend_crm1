@@ -81,6 +81,7 @@ import { formatPhoneDisplay } from "@/lib/phone";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
 import { lifecycleLabel } from "./lifecycle";
+import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
 
 /**
  * Ficha do contato na nova interface (D4) — protótipo `contactPage`
@@ -304,8 +305,8 @@ function ContactMoreMenu({
 
   useEffect(() => {
     if (!open) return;
-    const rect = wrapRef.current?.getBoundingClientRect();
-    if (rect) setPos({ top: rect.bottom + 6, right: window.innerWidth - rect.right });
+    const rect = wrapRef.current ? d4LayoutRect(wrapRef.current) : null;
+    if (rect) setPos({ top: rect.bottom + 6, right: d4Viewport().width - rect.right });
     function onDown(e: MouseEvent) {
       const t = e.target as Node;
       if (!wrapRef.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
@@ -380,7 +381,7 @@ function ContactMoreMenu({
               role="menu"
               aria-label="Mais ações do contato"
               onKeyDown={onMenuKey}
-              style={{ position: "fixed", top: pos.top, right: pos.right, zIndex: "var(--z-popover)" }}
+              style={{ ...d4PortalZoom(), position: "fixed", top: pos.top, right: pos.right, zIndex: "var(--z-popover)" }}
             >
               {canEdit ? (
                 <button

@@ -251,7 +251,7 @@
 /* ═══ Detalhes (.aside do protótipo: coluna a partir de 1280px; antes, painel por cima) ═══ */
 .ui-d4 .d4-chat-aside { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
 @media (max-width: 1279px) {
-  .ui-d4 .d4-chat-aside { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 45; width: min(var(--d-aside-w, 380px), calc(100vw - 24px)); border-radius: var(--radius-shell); background: var(--d-pane); box-shadow: var(--elev-4); }
+  .ui-d4 .d4-chat-aside { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 45; width: min(var(--d-aside-w, 380px), calc(100vw / var(--d-scale, 1) - 24px)); border-radius: var(--radius-shell); background: var(--d-pane); box-shadow: var(--elev-4); }
 }
 
 /* ═══ Esqueleto ═══ */
@@ -394,7 +394,7 @@
 
 /* ═══ Visualizador de imagem (protótipo .c2-dlg.c2-lb: janela grande, cabeçalho com o arquivo e as ações, palco em --d-work) ═══ */
 .ui-d4 .d4-lb-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px 12px; background: var(--d-scrim, oklch(0.2 0.02 262 / 0.45)); }
-.ui-d4 .d4-lb { display: flex; flex-direction: column; width: min(1080px, calc(100vw - 24px)); height: calc(100dvh - 48px); overflow: hidden; border-radius: 28px; background: var(--d-pane, var(--card)); box-shadow: var(--elev-4); color: var(--foreground); font: var(--d-type-body); outline: 0; }
+.ui-d4 .d4-lb { display: flex; flex-direction: column; zoom: var(--d-scale, 1); width: min(1080px, calc((100vw - 24px) / var(--d-scale, 1))); height: calc((100dvh - 48px) / var(--d-scale, 1)); overflow: hidden; border-radius: 28px; background: var(--d-pane, var(--card)); box-shadow: var(--elev-4); color: var(--foreground); font: var(--d-type-body); outline: 0; }
 .ui-d4 .d4-lb-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 20px 24px 16px; }
 .ui-d4 .d4-lb-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-lb-who > div { min-width: 0; }
@@ -418,7 +418,7 @@
 .ui-d4 .d4-lb-thumb > img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 760px) {
   .ui-d4 .d4-lb-back { padding: 0; }
-  .ui-d4 .d4-lb { width: 100vw; height: 100dvh; border-radius: 0; }
+  .ui-d4 .d4-lb { width: calc(100vw / var(--d-scale, 1)); height: calc(100dvh / var(--d-scale, 1)); border-radius: 0; }
   .ui-d4 .d4-lb-head { padding: 12px; }
   .ui-d4 .d4-lb-tool { width: 44px; height: 44px; }
   .ui-d4 .d4-lb-body { padding: 8px; gap: 4px; }

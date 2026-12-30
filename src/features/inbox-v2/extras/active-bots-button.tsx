@@ -51,6 +51,7 @@ import {
   toneClasses,
   type AutomationHistoryItem,
 } from "./automations-data";
+import { d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
 
 const POPOVER_W = 448;
 const POPOVER_GAP = 8;
@@ -73,8 +74,8 @@ function computeAboveEndPosition(
   if (!rect) {
     return { bottom: 0, left: 0, width: popoverWidth, maxHeight: 420 };
   }
-  const viewportW = typeof window !== "undefined" ? window.innerWidth : 1200;
-  const viewportH = typeof window !== "undefined" ? window.innerHeight : 800;
+  const viewportW = typeof window !== "undefined" ? d4Viewport().width : 1200;
+  const viewportH = typeof window !== "undefined" ? d4Viewport().height : 800;
   const width = Math.min(
     popoverWidth,
     Math.max(280, viewportW - POPOVER_MARGIN * 2),
@@ -342,6 +343,7 @@ export function ActiveBotsButton({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 bottom: pos.bottom,
                 left: pos.left,

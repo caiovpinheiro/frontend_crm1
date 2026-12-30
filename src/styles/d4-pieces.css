@@ -217,7 +217,7 @@
 
 /* ═══ Menu "⋯ Mais ações" (K15) ═══ */
 .ui-d4 .d4-deal-more { display: flex; flex: none; margin: -4px -6px 0 0; }
-.ui-d4 .d4-menu { min-width: 240px; max-width: min(340px, calc(100vw - 24px)); padding: 6px; border-radius: 18px; background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: var(--elev-4, var(--elev-3)); }
+.ui-d4 .d4-menu { min-width: 240px; max-width: min(340px, calc((100vw - 24px) / var(--d-scale, 1))); padding: 6px; border-radius: 18px; background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: var(--elev-4, var(--elev-3)); }
 .ui-d4 .d4-menu-item { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; cursor: pointer; }
 .ui-d4 .d4-menu-item > svg { width: 20px; height: 20px; flex: none; color: var(--muted-foreground); }
 /* item com descrição (protótipo: "Mover de etapa / Escolher outra etapa do funil") */
@@ -629,7 +629,7 @@
   .ui-d4 .d4-mtop-me .d4-avatar[data-size="sm"] { width: 32px; height: 32px; font-size: 0.75rem; }
   .ui-d4 .d4-mtop-org:focus-visible, .ui-d4 .d4-mtop-me:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 12px; }
 
-  .ui-d4 .d4-tabbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-3); }
+  .ui-d4 .d4-tabbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); z-index: 60; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-3); }
   .ui-d4 .d4-tb-item { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 56px; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); text-decoration: none; cursor: pointer; }
   .ui-d4 .d4-tb-item > svg { width: 20px; height: 20px; flex: none; }
   .ui-d4 .d4-tb-item[aria-current] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; }
@@ -643,7 +643,7 @@
   .ui-d4 .d4-sheet-backdrop { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); cursor: default; }
   /* Mais, perfil e notificações só escurecem o fundo (protótipo dialog.nav-pop) */
   .ui-d4 .d4-sheet-wrap[data-nav] > .d4-sheet-backdrop { backdrop-filter: none; }
-  .ui-d4 .d4-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: calc(100dvh - 40px); padding-bottom: env(safe-area-inset-bottom, 0px); border-radius: var(--radius-shell) var(--radius-shell) 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
+  .ui-d4 .d4-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: calc(100dvh / var(--d-scale, 1) - 40px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); border-radius: var(--radius-shell) var(--radius-shell) 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
   .ui-d4 .d4-sheet::before { content: ""; align-self: center; flex: none; width: 40px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--border-control); }
   .ui-d4 .d4-sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 24px 24px 8px; }
   .ui-d4 .d4-sheet-title { flex: 1; min-width: 0; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); }
@@ -655,7 +655,7 @@
   .ui-d4 .d4-tile-link > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
   .ui-d4 .d4-tile-link .d4-count { display: inline-grid; vertical-align: middle; }
   /* "Ativar notificações" não passa por cima das folhas */
-  .ui-d4 .d4-alerts { z-index: 55; }
+  .ui-d4 .d4-alerts { zoom: var(--d-scale, 1); z-index: 55; }
   .ui-d4 .d4-tile-link { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 84px; text-decoration: none; padding: 14px 6px 12px; border: 0; border-radius: 16px; background: var(--d-work); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; cursor: pointer; }
   .ui-d4 .d4-tile-link:hover { background: var(--d-chrome-hover); }
   .ui-d4 .d4-tile-link:focus-visible, .ui-d4 .d4-sheet-close:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
@@ -668,9 +668,9 @@
 /* mapa de rolagem do quadro (protótipo .smap): colado à direita; no celular, logo acima da barra de baixo */
 .ui-d4 .d4-smap { right: 0; }
 @media (max-width: 767px) {
-  .ui-d4 .d4-smap { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .ui-d4 .d4-smap { bottom: calc(88px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); }
   /* o quadro vai até o pé da tela e os cards passam por baixo da barra flutuante, como no protótipo */
-  .ui-d4 .d4-col-list { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .ui-d4 .d4-col-list { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); }
   /* "Ativar notificações" acima do mapa de rolagem e da barra de baixo */
   .ui-d4 .d4-alerts { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -768,7 +768,7 @@
 .ui-d4 .d4-own-empty { margin: 0; padding: 10px; color: var(--muted-foreground); font: 400 0.8125rem/1.125rem var(--font-sans); }
 
 /* Mover de etapa (protótipo b-stg): funil, busca, etapas em linha do tempo, Ganho/Perdido no pé */
-.ui-d4 .d4-mv-pop { width: min(340px, calc(100vw - 16px)); max-width: none; padding: 8px; }
+.ui-d4 .d4-mv-pop { width: min(340px, calc((100vw - 16px) / var(--d-scale, 1))); max-width: none; padding: 8px; }
 .ui-d4 .d4-mv { display: flex; flex-direction: column; gap: 6px; }
 .ui-d4 .d4-mv-h { margin: 0; padding: 4px 8px 0; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-mv-q { position: relative; display: block; }
@@ -961,7 +961,7 @@
 }
 @media (max-width: 767px) {
   .ui-d4 .d4-ix-qscrim { display: block; position: fixed; inset: 0; z-index: var(--z-above, 60); background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
-  .ui-d4 .d4-ix-qpop { inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: calc(100dvh - 40px); padding-bottom: env(safe-area-inset-bottom, 0px); border-radius: var(--radius-shell) var(--radius-shell) 0 0; animation-name: d4-sheet-up; }
+  .ui-d4 .d4-ix-qpop { inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: calc((100dvh - 40px) / var(--d-scale, 1)); padding-bottom: env(safe-area-inset-bottom, 0px); border-radius: var(--radius-shell) var(--radius-shell) 0 0; animation-name: d4-sheet-up; }
   .ui-d4 .d4-ix-qpop::before { content: ""; align-self: center; flex: none; width: 40px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--border-control); }
 }
 /* contato recolhido: duas colunas, como no protótipo (sem o vão sobrando à direita) */
@@ -1070,7 +1070,7 @@
 /* celular com a conversa aberta: modo imersivo (só o cabeçalho com Voltar, o fio e o composer) */
 .ui-d4 .d4-ix-head .d4-ix-back { flex: none; width: 44px; height: 44px; }
 .ui-d4 .d4-ix-back > svg { width: 22px; height: 22px; }
-.ui-d4 .d4-ix-mconv { padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.ui-d4 .d4-ix-mconv { padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); }
 @media (max-width: 767px) {
   .ui-d4 .d4-ix-head { padding: 10px 10px 10px 6px; gap: 8px; }
   .ui-d4 .d4-ix-head .d4-btn { min-height: 36px; }
@@ -1251,7 +1251,7 @@
 .ui-d4 .d4-bub-react-btn:hover { color: var(--foreground); }
 .ui-d4 .d4-bub-react-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 @media (hover: none) { .ui-d4 .d4-bub-react-btn { opacity: 1; pointer-events: auto; } }
-.ui-d4 .d4-msg-menu { z-index: 100; width: 232px; max-width: calc(100vw - 16px); padding: 6px; }
+.ui-d4 .d4-msg-menu { z-index: 100; width: 232px; max-width: calc((100vw - 16px) / var(--d-scale, 1)); padding: 6px; }
 .ui-d4 .d4-msg-menu-wide { width: 296px; }
 .ui-d4 .d4-msg-emos { padding: 4px 0; }
 .ui-d4 .d4-msg-emos > .d4-chat-emo-all { width: auto; }
@@ -2616,7 +2616,7 @@
 .ui-d4 .d4-cal-side { position: sticky; top: 0; }
 
 /* Janelinha do evento (protótipo .cal-pop) */
-.ui-d4 .d4-tk-pop { display: grid; gap: 12px; font: 400 0.875rem/1.25rem var(--font-sans); width: min(340px, calc(100vw - 16px)); min-width: 0; max-width: none; padding: 16px; border-radius: var(--radius-popover); }
+.ui-d4 .d4-tk-pop { display: grid; gap: 12px; font: 400 0.875rem/1.25rem var(--font-sans); width: min(340px, calc((100vw - 16px) / var(--d-scale, 1))); min-width: 0; max-width: none; padding: 16px; border-radius: var(--radius-popover); }
 .ui-d4 .d4-tk-pop-h { display: flex; align-items: flex-start; gap: 12px; }
 .ui-d4 .d4-tk-pop-h > div { flex: 1; min-width: 0; }
 .ui-d4 .d4-tk-pop-tile { --d4-tc: var(--tag-azul); display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in oklab, var(--d4-tc) 18%, var(--card)); color: var(--foreground); }
@@ -2670,7 +2670,7 @@
 /* Celular: Semana vira um cartão por dia (protótipo .cal-wk-m) */
 @media (max-width: 720px) {
   .ui-d4 .d4-tk-page { --d4-cal-gut: 44px; }
-  .ui-d4 .d4-cal-tg-body { max-height: 60dvh; }
+  .ui-d4 .d4-cal-tg-body { max-height: calc(60dvh / var(--d-scale, 1)); }
   .ui-d4 .d4-tk-wk-m { display: flex; }
   .ui-d4 .d4-tk-cal[data-has-mobile] { display: none; }
   .ui-d4 .d4-tk-range { order: -1; flex: 1 1 100%; }
@@ -2843,10 +2843,10 @@
 
 /* ═══ Painéis da barra: Notificações e Conta (protótipo .dlg.nav-pop, d4.html l.511-528) ═══
    Presos em (barra + 4px, 60px do chão), nos três modos; sem fundo escurecido. */
-.ui-d4 .d4-navpop { position: fixed; left: calc(var(--nav-rail-w, 74px) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
-.ui-d4 .d4-navpop[data-kind="notifications"] { width: min(400px, calc(100vw - 24px)); }
+.ui-d4 .d4-navpop { zoom: var(--d-scale, 1); position: fixed; left: calc(var(--nav-rail-w, 74px) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc((100vw - 24px) / var(--d-scale, 1))); max-height: calc((100dvh - 84px) / var(--d-scale, 1)); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
+.ui-d4 .d4-navpop[data-kind="notifications"] { width: min(400px, calc((100vw - 24px) / var(--d-scale, 1))); }
 .ui-d4 .d4-navpop:focus { outline: none; }
-.ui-d4 .d4-navpop[data-kind="me"] { width: min(320px, calc(100vw - 24px)); }
+.ui-d4 .d4-navpop[data-kind="me"] { width: min(320px, calc((100vw - 24px) / var(--d-scale, 1))); }
 .ui-d4 .d4-navpop-head { display: flex; flex: none; align-items: center; gap: 8px; padding: 24px 24px 8px; }
 .ui-d4 .d4-navpop-title { flex: 1; min-width: 0; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); }
 .ui-d4 .d4-navpop-x { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; margin: -4px -8px -4px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
@@ -3145,7 +3145,7 @@
 .ui-d4 .d4-ag-pick > button { position: relative; gap: 0; }
 .ui-d4 .d4-ag-pick > button > svg { flex: none; margin-left: auto; color: inherit; }
 .ui-d4 .d4-ag-restart:disabled { opacity: 0.55; }
-.ui-d4 .d4-ag-log { display: grid; flex: 1 1 auto; align-content: start; gap: 10px; min-height: 220px; max-height: 60dvh; padding: 4px 2px; overflow-y: auto; overscroll-behavior: contain; }
+.ui-d4 .d4-ag-log { display: grid; flex: 1 1 auto; align-content: start; gap: 10px; min-height: 220px; max-height: calc(60dvh / var(--d-scale, 1)); padding: 4px 2px; overflow-y: auto; overscroll-behavior: contain; }
 .ui-d4 .d4-ag-log:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; border-radius: 12px; }
 .ui-d4 .d4-ag-side .d4-ag-log { max-height: none; }
 .ui-d4 .d4-ag-log > p { margin: 0; }
@@ -4185,3 +4185,17 @@
 .ui-d4 .d4-st-ck { flex: none; width: 20px; height: 20px; }
 /* Erro genérico da tela (app/(app)/error.tsx) na D4: estado no meio da área de conteúdo */
 .ui-d4 .d4-err-page { display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; }
+
+/* ═══ Celular: alvos de toque do tamanho da interface atual ═══
+   Tamanho na tela = px × --d-scale, por isso a divisão: etapas 34, reações rápidas 32 e abas do responsável 28 na tela,
+   com qualquer escala. Fonte não muda. Os dias do calendário estão em globals-v2.css. */
+@media (max-width: 767px) {
+  .ui-d4 .d4-mv-o { min-height: calc(34px / var(--d-scale, 1)); }
+  .ui-d4 .d4-mv-won, .ui-d4 .d4-mv-lost { height: calc(34px / var(--d-scale, 1)); }
+  /* com escala 1 (iPhone) as reações já têm 34 e o menu 232 */
+  .ui-d4 .d4-msg-emo { flex: none; width: max(34px, calc(32px / var(--d-scale, 1))); height: max(34px, calc(32px / var(--d-scale, 1))); }
+  .ui-d4 .d4-msg-menu:not(.d4-msg-menu-wide) { width: max(232px, calc(218px / var(--d-scale, 1))); }
+  .ui-d4 .d4-own-seg { height: calc(28px / var(--d-scale, 1) + 8px); }
+  /* "Conversa e negócio / Só a conversa": mesma altura das abas logo acima */
+  .ui-d4 .d4-scope-seg { height: calc(28px / var(--d-scale, 1) + 8px); }
+}

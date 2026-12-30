@@ -17,6 +17,7 @@ import { EmojiPicker } from "@/components/inbox/emoji-picker"
 import { EmojiPickerD4 } from "@/features/team-chat/emoji-picker-d4"
 import { QUICK_REACTIONS } from "./constants"
 import type { Message } from "./types"
+import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant"
 
 /**
  * Menu de contexto estilo WhatsApp — qualquer bolha não-nota (recebidas
@@ -94,13 +95,14 @@ export function MessageActionsMenu({
     if (!trigger) return
 
     const update = () => {
-      const r = trigger.getBoundingClientRect()
+      const r = d4LayoutRect(trigger)
+      const vp = d4Viewport()
       const content = contentRef.current
       const ch = content?.offsetHeight ?? (emojiPickerOpen ? 420 : 280)
       const cw = content?.offsetWidth ?? (emojiPickerOpen ? 288 : 240)
       const margin = 6
 
-      const spaceBelow = window.innerHeight - r.bottom
+      const spaceBelow = vp.height - r.bottom
       const spaceAbove = r.top
       const openUp = spaceBelow < ch + margin && spaceAbove > spaceBelow
       const top = openUp
@@ -109,7 +111,7 @@ export function MessageActionsMenu({
 
       // Ancora à direita do chevron por padrão, mas clampa se estourar.
       const desiredLeft = r.right - cw
-      const maxLeft = window.innerWidth - cw - 8
+      const maxLeft = vp.width - cw - 8
       const left = Math.min(Math.max(8, desiredLeft), Math.max(8, maxLeft))
 
       setCoords({ top, left })
@@ -232,7 +234,7 @@ export function MessageActionsMenu({
               aria-label="Ações da mensagem"
               style={
                 d4
-                  ? { position: "fixed", top: coords.top, left: coords.left }
+                  ? { ...d4PortalZoom(), position: "fixed", top: coords.top, left: coords.left }
                   : {
                       position: "fixed",
                       top: coords.top,

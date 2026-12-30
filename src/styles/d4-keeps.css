@@ -41,7 +41,7 @@
 .ui-d4 .d4-kp-sect > svg { width: 16px; height: 16px; color: var(--muted-foreground); }
 .ui-d4 .d4-kp-meta { margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--d-gap); align-items: start; }
-.ui-d4 .d4-kp-empty { display: flex; align-items: center; justify-content: center; min-height: min(60vh, 520px); }
+.ui-d4 .d4-kp-empty { display: flex; align-items: center; justify-content: center; min-height: min(60vh / var(--d-scale, 1), 520px); }
 
 /* Cartão da nota */
 .ui-d4 .d4-kp-card { --d4-k: var(--card); position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px 18px 12px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--d4-k) var(--d4-kp-mix, 55%), var(--card)); box-shadow: var(--d-card-shadow); color: var(--foreground); font: var(--d-type-body); }

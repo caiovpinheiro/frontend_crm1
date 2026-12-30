@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/crm/empty-state";
 import { D4DashTable, D4TableToggle } from "@/components/crm/dashboard/d4-dash-pieces";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
+import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
 
 export type PipelineProgressStage = {
   id: string;
@@ -227,9 +228,8 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
   const place = useCallback(() => {
     const btn = buttonRef.current;
     if (!btn || typeof window === "undefined") return;
-    const rect = btn.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const rect = d4LayoutRect(btn);
+    const { width: vw, height: vh } = d4Viewport();
     const left = Math.max(8, Math.min(rect.left, vw - POPOVER_WIDTH - 8));
     const below = vh - rect.bottom;
     if (below < 200 && rect.top > below) {
@@ -410,6 +410,7 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
                 open === "hover" && "pointer-events-none",
               )}
               style={{
+                ...d4PortalZoom(),
                 width: POPOVER_WIDTH,
                 maxWidth: "calc(100vw - 16px)",
                 left: pos.left,

@@ -11,9 +11,11 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { d4LayoutRect, d4Viewport } from "@/lib/ui-variant";
 
 export interface PortalPopoverState {
   open: boolean;
+  /** Em px de layout: o popover leva o zoom da D4 (`d4PortalZoom`). */
   rect: DOMRect | null;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   popoverRef: React.RefObject<HTMLDivElement | null>;
@@ -32,7 +34,7 @@ export function usePortalPopover(): PortalPopoverState {
   // depender apenas do efeito custa um frame (e falha se o ref só for
   // preenchido depois, como em triggers com Slot/asChild).
   const toggle = useCallback(() => {
-    if (triggerRef.current) setRect(triggerRef.current.getBoundingClientRect());
+    if (triggerRef.current) setRect(d4LayoutRect(triggerRef.current));
     setOpen((v) => !v);
   }, []);
 
@@ -41,7 +43,7 @@ export function usePortalPopover(): PortalPopoverState {
     if (!open) return;
     function updatePosition() {
       if (triggerRef.current) {
-        setRect(triggerRef.current.getBoundingClientRect());
+        setRect(d4LayoutRect(triggerRef.current));
       }
     }
     updatePosition();
@@ -145,8 +147,8 @@ export function computePopoverPosition(
   margin = 8,
 ): { top: number; left: number } {
   if (!rect) return { top: 0, left: 0 };
-  const viewportH = typeof window !== "undefined" ? window.innerHeight : 800;
-  const viewportW = typeof window !== "undefined" ? window.innerWidth : 1200;
+  const viewportH = typeof window !== "undefined" ? d4Viewport().height : 800;
+  const viewportW = typeof window !== "undefined" ? d4Viewport().width : 1200;
 
   const spaceBelow = viewportH - rect.bottom;
   const flipUp = spaceBelow < popoverHeight && rect.top > popoverHeight;

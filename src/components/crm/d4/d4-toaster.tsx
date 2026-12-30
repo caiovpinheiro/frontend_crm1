@@ -144,7 +144,7 @@ export function D4Toaster() {
       richColors={false}
       closeButton={false}
       offset={24}
-      mobileOffset={atTop ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)", left: 12, right: 12 } : { bottom: 88, left: 12, right: 12 }}
+      mobileOffset={atTop ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)", left: 12, right: 12 } : { bottom: "calc(88px * var(--d-scale, 1))", left: 12, right: 12 }}
       icons={ICONS}
     />,
     host,

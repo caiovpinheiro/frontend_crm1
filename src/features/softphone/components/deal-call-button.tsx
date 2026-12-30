@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 
 import { useDealDial } from "../hooks/use-deal-dial";
 import { useCallsWidget } from "../hooks/use-calls-widget";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 interface DealCallButtonProps {
   /** Opcional: no inbox a ligação pode ter só contato, sem negócio. */
@@ -60,6 +61,7 @@ export function DealCallButton({ dealId, phone, contactId, fab = false }: DealCa
   return createPortal(
     <div
       className="pointer-events-none fixed z-(--z-sheet) right-[max(1rem,calc(env(safe-area-inset-right,0px)+1rem))] bottom-[max(1rem,calc(env(safe-area-inset-bottom,0px)+1rem))]"
+      style={d4PortalZoom()}
     >
       <div className="pointer-events-auto">{button}</div>
     </div>,

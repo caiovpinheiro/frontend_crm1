@@ -23,6 +23,7 @@ import {
   usePortalPopover,
 } from "@/features/pipeline-v2/extras/use-portal-popover";
 import { cn } from "@/lib/utils";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 type Props = {
   dealId: string;
@@ -133,6 +134,7 @@ export function DealLostReasonField({ dealId, value, compact = true, className }
               ref={popoverRef}
               role="menu"
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 top: pos.top,
                 left: pos.left,

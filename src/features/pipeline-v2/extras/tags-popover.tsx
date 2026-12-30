@@ -25,6 +25,7 @@ import type { StatusFilter } from "@/features/pipeline-v2/api";
 import { cn } from "@/lib/utils";
 
 import { computePopoverPosition, usePortalPopover } from "./use-portal-popover";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 /**
  * Trigger compacto do TagsPopover nos DealCards (kanban / Flow).
@@ -241,6 +242,7 @@ export function TagsPopover({
             ref={popoverRef}
             className="rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] p-2 shadow-[var(--glass-shadow-lg)] backdrop-blur-xl"
             style={{
+              ...d4PortalZoom(),
               position: "fixed",
               top: position.top,
               left: position.left,

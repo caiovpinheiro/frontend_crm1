@@ -33,6 +33,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4Avatar } from "@/components/crm/d4";
 
 import { computePopoverPosition, usePortalPopover } from "./use-portal-popover";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 interface AssigneePopoverProps {
   dealId: string | null;
@@ -228,6 +229,7 @@ export function AssigneePopover({
             data-assignee-popover=""
             className="d4-menu d4-own"
             style={{
+              ...d4PortalZoom(),
               position: "fixed",
               top: position.top,
               left: position.left,
@@ -317,6 +319,7 @@ export function AssigneePopover({
             data-assignee-popover=""
             className="rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] p-2 shadow-[var(--glass-shadow-lg)] backdrop-blur-xl"
             style={{
+              ...d4PortalZoom(),
               position: "fixed",
               top: position.top,
               left: position.left,

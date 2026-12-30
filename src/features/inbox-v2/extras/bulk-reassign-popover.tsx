@@ -29,6 +29,7 @@ import {
 } from "@/features/pipeline-v2/extras/use-portal-popover";
 
 import { DealOwnerScopeChoice } from "./deal-owner-scope-choice";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 interface BulkReassignPopoverProps {
   conversationIds: string[];
@@ -176,6 +177,7 @@ export function BulkReassignPopover({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 top: pos.top,
                 left: pos.left,

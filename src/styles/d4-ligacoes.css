@@ -168,7 +168,7 @@
 }
 /* painel da ligação no celular: preso no topo, sem arrastar (d4-m3.css, 760px) */
 @media (max-width: 760px) {
-  .ui-d4 .d4-cl-dock:not([data-inline]) { inset: 8px 12px auto 12px !important; width: auto; max-width: none; max-height: calc(100dvh - 160px); }
+  .ui-d4 .d4-cl-dock:not([data-inline]) { inset: 8px 12px auto 12px !important; width: auto; max-width: none; max-height: calc(100dvh / var(--d-scale, 1) - 160px); }
   .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-grip { display: none; }
   .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-dockhead { padding-left: 12px; }
 }
