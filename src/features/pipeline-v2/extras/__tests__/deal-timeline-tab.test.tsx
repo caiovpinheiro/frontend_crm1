@@ -73,6 +73,28 @@ describe("Linha do tempo do negócio (D4)", () => {
     expect(screen.getByRole("link", { name: "via automação «Boas-vindas» · card #3" }).getAttribute("href")).toBe("/automations/a1");
   });
 
+  it("todo item mostra o horário, e o número de atividades é o dos itens recolhidos do dia", () => {
+    const { container } = setup({
+      data: [
+        ev({ id: "1", type: "STAGE_CHANGED", createdAt: "2020-12-04T15:52:00" }),
+        ev({ id: "2", type: "TAG_ADDED", createdAt: "2020-12-04T14:05:00" }),
+        ev({ id: "3", type: "NOTE_ADDED", createdAt: "2020-12-04T09:30:00" }),
+        ev({ id: "4", type: "ALGO_NOVO", createdAt: "2020-12-04T00:07:00" }),
+        ev({ id: "5", type: "TAG_REMOVED", createdAt: "2020-12-03T08:01:00" }),
+        ev({ id: "6", type: "CREATED", createdAt: "2020-12-02T10:14:00" }),
+      ],
+    });
+    const items = [...container.querySelectorAll(".d4-tl-item")];
+    expect(items.map((i) => i.querySelector("time")?.textContent)).toEqual(["15:52", "14:05", "09:30", "00:07", "08:01", "10:14"]);
+    const more = [...container.querySelectorAll("details")];
+    expect(more.map((d) => [d.querySelector("summary")?.textContent, d.querySelectorAll(".d4-tl-item").length])).toEqual([
+      ["3 atividades em detalhe", 3],
+      ["1 atividade em detalhe", 1],
+    ]);
+    // Dentro do "em detalhe" o horário também está lá, no dia aberto e no recolhido.
+    expect(more.map((d) => d.querySelectorAll("time").length)).toEqual([3, 1]);
+  });
+
   it("carregando, erro e vazio", () => {
     setup({ isLoading: true });
     expect(screen.getByText("Carregando a linha do tempo")).toBeTruthy();
