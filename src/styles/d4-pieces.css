@@ -2377,10 +2377,13 @@
 /* Chips de tipo (protótipo .chip com aria-pressed; ícone na cor do tipo no calendário) */
 .ui-d4 .d4-tk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-tchip { display: inline-flex; flex: none; align-items: center; gap: 6px; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
-.ui-d4 .d4-tchip:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-tchip:where(:not(:disabled):not([aria-disabled="true"])):hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-tchip > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-tchip[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-tchip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+/* desligada: esmaecida, sem a sombra de botão e sem reagir ao mouse; 0,65 mantém o texto acima de 4,5:1 (a contagem fica na cor do texto) */
+.ui-d4 .d4-tchip:disabled, .ui-d4 .d4-tchip[aria-disabled="true"] { box-shadow: none; opacity: 0.65; cursor: not-allowed; }
+.ui-d4 .d4-tchip:disabled > .d4-ag-n, .ui-d4 .d4-tchip[aria-disabled="true"] > .d4-ag-n { color: inherit; }
 .ui-d4 .d4-tchip[data-tc="ligacao"] > svg { color: var(--tag-azul); }
 .ui-d4 .d4-tchip[data-tc="reuniao"] > svg { color: var(--tag-magenta); }
 .ui-d4 .d4-tchip[data-tc="email"] > svg { color: var(--tag-ceu); }
@@ -3089,7 +3092,7 @@
 .ui-d4 .d4-ag-qr > .d4-tchip:enabled:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-ag-c > .d4-ag-row > .d4-btn { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-ag-c > .d4-ag-row > .d4-btn:hover { background: var(--d-field-hover); }
-.ui-d4 .d4-ag-qr > .d4-tchip:disabled { cursor: default; }
+.ui-d4 .d4-ag-qr > .d4-tchip:disabled { opacity: 1; cursor: default; }
 .ui-d4 .d4-ag-whyb { padding-inline: 8px; }
 .ui-d4 .d4-ag-whyp { display: grid; gap: 6px; width: 100%; max-width: 520px; }
 .ui-d4 .d4-ag-why { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--d-field); font: var(--d-type-meta); }
