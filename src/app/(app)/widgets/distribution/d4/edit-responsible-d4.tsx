@@ -29,6 +29,8 @@ const EXTRA_DAYS = [
   { value: 6, label: "Sáb" },
   { value: 0, label: "Dom" },
 ];
+// No sábado o servidor só olha a chave "Trabalha no sábado" (eligibility.ts:242): "Sáb" espelha a chave e não se marca aqui.
+const SAT = 6;
 const noop = () => undefined;
 
 /** Atalhos da janela: Equipe em Inteligente, Equipe em Por Leads, ou Cobertura. */
@@ -109,6 +111,7 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
   const saved = r.schedule?.weekdays;
   const daysEditable = p.canEditCoverage && Array.isArray(saved);
   const days = [...DAYS, ...EXTRA_DAYS.filter((d) => saved?.includes(d.value))];
+  const freeDays = weekdays.filter((d) => d !== SAT);
   const toggleDay = (day: number) =>
     p.setWeekdays(weekdays.includes(day) ? weekdays.filter((d) => d !== day) : [...weekdays, day].sort((a, b) => a - b));
   const goTeam = (view: "smart" | "leads", what: string) =>
@@ -208,9 +211,9 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
         </div>
         <div className="d4-dist-chks" role="group" aria-label="Dias da semana">
           {days.map((d) => {
-            const on = weekdays.includes(d.value);
+            const on = d.value === SAT ? p.saturdayEnabled : weekdays.includes(d.value);
             // A API recusa expediente sem nenhum dia: o último marcado não sai.
-            const off = !daysEditable || (on && weekdays.length === 1);
+            const off = d.value === SAT || !daysEditable || (on && freeDays.length === 1);
             return (
               <label key={d.value} className="d4-dist-chk" data-off={off ? "" : undefined}>
                 <input type="checkbox" className="d4-check" checked={on} disabled={off} onChange={() => !off && toggleDay(d.value)} />
@@ -221,7 +224,7 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
         </div>
         {!saved ? (
           <p className="d4-meta">Sem expediente cadastrado: ao salvar, vale de segunda a sexta.</p>
-        ) : daysEditable && weekdays.length === 1 ? (
+        ) : daysEditable && freeDays.length === 1 ? (
           <p className="d4-meta">Deixe pelo menos um dia marcado.</p>
         ) : null}
         <p className="d4-meta">

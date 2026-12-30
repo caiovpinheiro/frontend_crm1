@@ -189,6 +189,24 @@ describe("Editar pessoa: dias e lista de cobertura", () => {
     expect(sent().schedule.weekdays).toEqual([0]);
   });
 
+  it("sábado cadastrado: na lista é só leitura e acompanha a chave; salvar sem mexer envia o corpo de sempre", () => {
+    const schedule = { ...base.schedule, weekdays: [1, 2, 6], saturdayEnabled: false };
+    open({ schedule });
+    const key = screen.getByRole("switch", { name: "Trabalha no sábado" });
+    expect([day("Sáb").checked, day("Sáb").disabled]).toEqual([false, true]);
+    submit();
+    expect(sent()).toStrictEqual({ ...base, schedule });
+    fireEvent.click(day("Sáb"));
+    expect(key.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(key);
+    expect([day("Sáb").checked, day("Sáb").disabled]).toEqual([true, true]);
+    submit();
+    expect(sent()).toStrictEqual({ ...base, schedule: { ...schedule, saturdayEnabled: true } });
+    // "Sáb" não conta como o dia que sobra: o último dos outros fica preso.
+    fireEvent.click(day("Seg"));
+    expect(day("Ter").disabled).toBe(true);
+  });
+
   it("sem mudança, os atalhos vão direto e não gravam", () => {
     const onGo = vi.fn();
     open({}, { onGo });
