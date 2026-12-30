@@ -129,7 +129,13 @@
 .ui-d4 .d4-ct-list > :first-child > .d4-ct-hmenu { padding: 0 var(--d4-ct-pad); }
 .ui-d4 .d4-ct-list > :first-child * { font: 500 0.8125rem/1.125rem var(--font-sans); letter-spacing: normal; text-transform: none; color: var(--muted-foreground); }
 .ui-d4 .d4-ct-list > :first-child > .d4-ct-check { padding: 0; }
-.ui-d4 .d4-ct-list > :first-child > :nth-child(2):not(.d4-ct-hmenu):not(.d4-ct-check) { padding-left: 52px; }
+.ui-d4 .d4-ct-list > :first-child button[data-sort] { padding-left: 0; }
+/* o título da 1ª coluna alinha com a foto; só abre espaço quando a caixa "Selecionar todas" aparece no lugar da foto */
+@media (hover: hover) {
+  .ui-d4 .d4-ct-list > :first-child:hover > .d4-ct-check + *,
+  .ui-d4 .d4-ct-list > :first-child:focus-within > .d4-ct-check + *,
+  .ui-d4 .d4-ct-sel > :first-child > .d4-ct-check + * { padding-left: 52px; }
+}
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] { position: relative; gap: 0; min-height: 64px; padding: 8px 0; border-radius: 16px; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > * { padding: 0 var(--d4-ct-pad); min-width: 0; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > .d4-ct-check { padding: 0; }
