@@ -349,7 +349,8 @@
 .ui-d4 .d4-k1-ad-main > * { flex: none; }
 .ui-d4 .d4-k1-bi-meta { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-bi-search { flex: 1 1 280px; max-width: 420px; }
-.ui-d4 .d4-k1-bi-err { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-meta); font-weight: 600; }
+/* "Acima do limite em…": corpo de texto, como o .b-auto-err do protótipo */
+.ui-d4 .d4-k1-bi-err { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-body); font-weight: 500; }
 .ui-d4 .d4-k1-bi-err > svg { flex: none; width: 16px; height: 16px; }
 .ui-d4 .d4-k1-bi-orgs { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
 .ui-d4 .d4-k1-bi-use { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field); }
