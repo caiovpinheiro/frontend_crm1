@@ -8,10 +8,11 @@
  * e destino sem departamento).
  */
 import { useState } from "react";
-import { IconBuilding, IconClockHour4, IconPlayerPlay } from "@tabler/icons-react";
+import { IconBuilding, IconClockHour4, IconPlayerPlay, IconUsers } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Avatar, D4Badge, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Field, D4Select, D4State } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useUpdateDepartment, type Department } from "@/features/conversations-settings/hooks/use-departments";
 import { useDistributionDepartmentStats } from "@/features/distribution/hooks";
 import {
@@ -30,6 +31,10 @@ import type { LeadsDepartmentSummaryDto } from "@/features/distribution/leads-ty
 import { DeptOrgCard } from "./dept-org-card";
 import { DistSwitch, displayName, num } from "./dist-parts";
 import type { DistTabContext } from "./tabs";
+
+const noop = () => undefined;
+const DEPT_PENDING =
+  "O tipo, o que fazer quando ninguém pode receber, o alerta de espera e os membros ainda não mudam por departamento nesta tela.";
 
 const DAY_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -94,7 +99,23 @@ function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext
           <dd data-tone={stat && stat.pending > 0 ? "warning" : undefined}>{stat ? num(stat.pending) : "—"}</dd>
         </div>
       </dl>
-      <p className="d4-meta">Tipo: {ctx.mode === "leads" ? "Por Leads" : "Inteligente"} (organização)</p>
+      {/* Um selo só por cartão: os três campos e "Membros" têm o mesmo motivo. */}
+      <D4Field label="Tipo de distribuição" badge={<D4PendingBadge title={DEPT_PENDING} />} disabled>
+        <D4Select
+          value=""
+          disabled
+          onValueChange={noop}
+          options={[{ value: "", label: `${ctx.mode === "leads" ? "Por Leads" : "Inteligente"}, para a organização inteira` }]}
+        />
+      </D4Field>
+      <div className="d4-dist-fg">
+        <D4Field label="Se ninguém puder receber" disabled>
+          <D4Select value="" disabled onValueChange={noop} options={[{ value: "", label: "—" }]} />
+        </D4Field>
+        <D4Field label="Alerta de espera" disabled>
+          <D4Select value="" disabled onValueChange={noop} options={[{ value: "", label: "—" }]} />
+        </D4Field>
+      </div>
       <footer className="d4-dist-dfoot">
         <span className="d4-dist-avs" role="group" aria-label={`Membros: ${people.map(displayName).join(", ") || "nenhum"}`}>
           {people.slice(0, 5).map((r) => (
@@ -106,6 +127,10 @@ function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext
           <IconClockHour4 aria-hidden /> {hoursLabel(d)}
         </span>
         <span className="d4-tk-spacer" />
+        <button type="button" className="d4-btn" data-variant="ghost" disabled title="Os membros ainda não mudam por aqui.">
+          <IconUsers aria-hidden />
+          <span>Membros</span>
+        </button>
         <button type="button" className="d4-btn" aria-haspopup="dialog" onClick={ctx.openSimulate}>
           <IconPlayerPlay aria-hidden />
           <span>Simular</span>
