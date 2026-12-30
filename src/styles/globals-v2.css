@@ -1456,8 +1456,9 @@ html.ui-d4 .v2-root {
 /* Nova interface: a área que rola a página é a referência dos elementos absolutos dentro dela (`.d4-sr`, `.sr-only`, campo escondido):
    sem isso eles esticam o documento e sobra um vazio para rolar depois do fim. Sem z-index, para não mudar camadas. */
 .ui-d4 [data-page-scroll], .ui-d4 main.overflow-auto { position: relative; }
-/* quem recorta é a área que rola; a moldura em volta não recorta, senão corta o contorno de foco do cabeçalho */
-.ui-d4 div:has(> [data-page-scroll]) { overflow: visible; }
+/* cabeçalho com campo de busca (Contatos, Empresas): a busca encosta no topo da moldura, que cortava o contorno de foco.
+   Quem recorta o que rola continua sendo a própria área que rola. */
+.ui-d4 div:has(> [data-page-scroll]):has(> :not([data-page-scroll]) .d4-ph-search) { overflow: visible; }
 
 /* Celular D4: barra do topo fixa (52px) e barra de baixo flutuante
    (64px + 12px da borda) — o miolo das telas fica entre as duas. */
