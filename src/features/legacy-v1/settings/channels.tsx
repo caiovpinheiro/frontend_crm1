@@ -475,6 +475,7 @@ export default function SettingsChannelsPage({
       ...(d4
         ? {
             title: "Excluir canal?",
+            closeButton: true,
             description: (
               <>
                 Você está prestes a excluir <strong>{ch.name}</strong>. Não dá para desfazer.
