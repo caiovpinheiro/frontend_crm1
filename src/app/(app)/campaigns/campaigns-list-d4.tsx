@@ -8,6 +8,7 @@
  * CRM e ficam (decisões D1, D4, D7, D13, D15 do levantamento). Duplicar,
  * Arquivar e o canal e-mail do protótipo precisam do backend e ficam fora.
  */
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import * as React from "react";
@@ -80,6 +81,8 @@ export interface CampaignsListD4Props {
   /** Todas as campanhas (KPIs e contagens dos chips); `undefined` carregando. */
   kpiItems?: CampaignListItem[];
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   query: string;
@@ -251,6 +254,8 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
         ))}
       </div>
     );
+  } else if (props.denied && rows.length === 0) {
+    body = <D4DeniedState to="a Campanhas" />;
   } else if (error && rows.length === 0) {
     body = (
       <D4State
@@ -398,6 +403,11 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
                   })}
                 </div>
                 <div className="d4-cpn-end">
+                  {updatedTime ? (
+                    <span className="d4-meta d4-cpn-upd" suppressHydrationWarning>
+                      Atualizado às {updatedTime}
+                    </span>
+                  ) : null}
                   <button
                     type="button"
                     className="d4-btn"
@@ -630,7 +640,7 @@ function MainActions({
 }
 
 /** Barra + "X de Y processados · faltam N" (sem minutos — D6). */
-function Progress({ campaign: c }: { campaign: CampaignListItem }) {
+export function Progress({ campaign: c }: { campaign: Pick<CampaignListItem, "status" | "sentCount" | "failedCount" | "totalRecipients"> }) {
   const done = (c.sentCount || 0) + (c.failedCount || 0);
   const totalR = c.totalRecipients || 0;
   const left = Math.max(0, totalR - done);

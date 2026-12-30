@@ -10,7 +10,6 @@
  *  - Custom fields de negócio (quando o usuário tem acesso às definições).
  */
 
-import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { IconForms } from "@tabler/icons-react";
@@ -22,6 +21,7 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Section } from "@/components/crm/d4/d4-field-controls";
+import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { D4PickList, D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
@@ -292,7 +292,7 @@ export function AddDealDialog({
                 ))}
               </div>
             </div>
-            <D4Field label={<>Empresa<D4Pend why="empresa na criação do negócio" /></>}>
+            <D4Field label="Empresa" hint={<>Depois de criar o negócio. <D4SeeIn screen="Ficha do negócio" /></>}>
               <D4Select aria-label="Empresa" disabled options={[{ value: "", label: "Sem empresa" }]} value="" />
             </D4Field>
           </div>

@@ -38,6 +38,8 @@ import {
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useSettingsHeaderSlots } from "@/app/(app)/settings/_v2-shell";
 import { apiUrl } from "@/lib/api";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { cn } from "@/lib/utils";
 
 import { ProductDialog } from "@/features/products-v2/product-dialog";
@@ -66,7 +68,7 @@ export function CatalogsManager() {
   const slots = useSettingsHeaderSlots();
   const d4 = useUiD4Active();
   const queryClient = useQueryClient();
-  const { data: catalogs = [], isLoading } = useCatalogs();
+  const { data: catalogs = [], isLoading, isLoadingError, error, refetch } = useCatalogs();
   const templateMutation = useSaveAsTemplate();
 
   const [query, setQuery] = React.useState("");
@@ -264,8 +266,11 @@ export function CatalogsManager() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
-      {d4 ? (
+      {d4 && isLoadingError && isDeniedError(error) ? (
+        <D4DeniedState to="a Catálogos" />
+      ) : d4 ? (
         <CatalogsListD4
+          failure={isLoadingError ? { error, onRetry: () => void refetch() } : null}
           stats={stats}
           rows={sorted}
           query={query.trim()}

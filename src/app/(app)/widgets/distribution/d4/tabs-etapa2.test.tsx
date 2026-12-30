@@ -121,6 +121,7 @@ describe("Histórico (Inteligente)", () => {
     expect(screen.getByText("Marina Duarte")).toBeTruthy();
     expect(screen.getByText("Sérgio Paiva")).toBeTruthy();
     const row = rows()[0]!;
+    expect(row.textContent).toBe("Ver detalhes");
     fireEvent.click(row);
     expect(row.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("ASSIGNED")).toBeTruthy();

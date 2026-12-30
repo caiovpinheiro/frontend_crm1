@@ -61,6 +61,8 @@ export type ConfirmOptions = {
   icon?: React.ReactNode;
   /** Só D4: X "Fechar" também no modelo 2. */
   closeButton?: boolean;
+  /** Só D4: `warning` deixa o quadrado do ícone laranja (protótipo "Sair sem salvar?"); o botão segue vermelho. */
+  tone?: "warning";
 };
 
 type ConfirmState = ConfirmOptions & {
@@ -147,6 +149,7 @@ export function useConfirm() {
       extra={state?.extra}
       icon={state?.icon}
       closeButton={state?.closeButton}
+      tone={state?.tone}
       turn={state?.turn}
       pending={pending}
       error={error}

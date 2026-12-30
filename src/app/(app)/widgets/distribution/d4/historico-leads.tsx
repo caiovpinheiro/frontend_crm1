@@ -126,7 +126,7 @@ export function HistoricoLeads({ ctx }: { ctx: DistTabContext }) {
             <ul className="d4-dist-log">
               {visible.map((i) => (
                 <li key={i.id} className="d4-dist-lg">
-                  <div className="d4-dist-lgb" data-static="">
+                  <div className="d4-dist-lgb">
                     <time className="d4-meta d4-dist-num d4-dist-lgt" dateTime={i.createdAt}>
                       {formatDateTime(i.createdAt)}
                     </time>

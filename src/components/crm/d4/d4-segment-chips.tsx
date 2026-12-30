@@ -10,7 +10,7 @@ import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 /** Chip sem filtro no backend: dica D4 "Dado pendente" (o chip segue focável, com aria-disabled). */
 function PendingTip({ pending, children }: { pending?: boolean; children: React.ReactElement<{ title?: string }> }) {
-  return pending ? <D4Tip label="Dado pendente: o backend ainda não devolve este filtro.">{children}</D4Tip> : children;
+  return pending ? <D4Tip label="Este filtro ainda não está disponível.">{children}</D4Tip> : children;
 }
 
 export type D4SegmentChip = {
@@ -39,7 +39,7 @@ export function D4SegmentChips({ chips, label, className, trailing }: { chips: D
           aria-pressed={c.active}
           aria-disabled={c.pending || undefined}
           onClick={() => {
-            if (c.pending) toast.info(`“${c.label}”: dado pendente, o backend ainda não devolve este filtro.`);
+            if (c.pending) toast.info(`“${c.label}”: este filtro ainda não está disponível.`);
             else c.onSelect();
           }}
         >

@@ -42,6 +42,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { blockKeyForStepType, getBlockMeta } from "@/components/crm/flow-block-icon";
 import { fetchAgentAutomations } from "@/features/automations-v2/api";
@@ -402,6 +403,8 @@ export function ContactAutomationsDialogD4({
           </h3>
           {history.isLoading ? (
             <p className="d4-cau-meta">Carregando histórico…</p>
+          ) : history.isLoadingError ? (
+            <D4LoadError error={history.error} onRetry={() => void history.refetch()} headingLevel={4} />
           ) : done.length ? (
             <ul className="d4-cau-hist">
               {done.map((h) => (

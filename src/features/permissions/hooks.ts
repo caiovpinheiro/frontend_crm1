@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 
 import type {
   EffectivePermissions,
@@ -27,7 +28,7 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(apiUrl(path), options);
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error((body as { message?: string }).message ?? `Erro ${res.status}`);
+    throw loadError((body as { message?: string }).message ?? `Erro ${res.status}`, res.status);
   }
   return res.json() as Promise<T>;
 }

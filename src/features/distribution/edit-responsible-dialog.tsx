@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconCheck, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -8,6 +8,9 @@ import { useModalA11y } from "@/features/distribution/use-modal-a11y";
 import { useSheetOpenMark } from "@/components/crm/d4/d4-sheet-open";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
+import { DialogDiscardPrompt } from "@/components/ui/dialog-discard";
+import { EditResponsibleD4, type EditShortcut } from "@/app/(app)/widgets/distribution/d4/edit-responsible-d4";
+import { firstName } from "@/app/(app)/widgets/distribution/d4/dist-parts";
 import { useUpdateResponsible } from "@/features/distribution/hooks";
 import { type DistributionResponsibleDto } from "@/features/distribution/types";
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments";
@@ -16,9 +19,15 @@ import { buildDepartmentWeights } from "@/features/distribution/department-weigh
 export function EditResponsibleDialog({
   responsible,
   onClose,
+  canEditCoverage = false,
+  onGo,
 }: {
   responsible: DistributionResponsibleDto;
   onClose: () => void;
+  /** Só D4: pode mudar dias e "aparece na cobertura" (quem abre a janela do Expediente na aba Cobertura). */
+  canEditCoverage?: boolean;
+  /** Só D4: atalhos para onde presença, cotas e fim de semana mudam. Com mudança não salva, pergunta antes. */
+  onGo?: (to: EditShortcut) => void;
 }) {
   const updateMut = useUpdateResponsible();
   const deptsQuery = useDepartments();
@@ -51,6 +60,11 @@ export function EditResponsibleDialog({
   const [satEnd, setSatEnd] = useState(
     responsible.schedule?.saturdayEnd ?? "13:00",
   );
+  // Só a D4 muda estes dois; na clássica seguem o valor recebido.
+  const [weekdays, setWeekdays] = useState<number[]>(
+    responsible.schedule?.weekdays ?? [1, 2, 3, 4, 5],
+  );
+  const [visible, setVisible] = useState(responsible.visibleInCoverage);
   const [deptIds, setDeptIds] = useState<string[]>(
     responsible.departments?.map((d) => d.id) ?? [],
   );
@@ -64,6 +78,34 @@ export function EditResponsibleDialog({
     ),
   );
 
+  // Retrato dos campos para saber se há mudança não salva (a ordem de marcar não conta).
+  const fields = JSON.stringify([
+    participates, paused, queueLimit, volume, type, startTime, endTime, lunchStart, lunchEnd, preLunchStop,
+    saturdayEnabled, satStart, satEnd, visible,
+    [...weekdays].sort(),
+    [...deptIds].sort(),
+    Object.entries(deptWeights).filter(([, v]) => v !== "").sort(([a], [b]) => a.localeCompare(b)),
+  ]);
+  const [initialFields] = useState(fields);
+  const [leaving, setLeaving] = useState<EditShortcut | null>(null);
+  // Esc com a pergunta aberta responde só a ela (o valor cai depois do evento que a fechou).
+  const asking = useRef(false);
+  const go = onGo
+    ? (to: EditShortcut) => {
+        if (fields === initialFields) return onGo(to);
+        asking.current = true;
+        setLeaving(to);
+      }
+    : undefined;
+  const answerLeave = (discard: boolean) => {
+    const to = leaving;
+    setLeaving(null);
+    window.setTimeout(() => {
+      asking.current = false;
+    }, 0);
+    if (discard && to) onGo?.(to);
+  };
+
   const toggleDept = (id: string) =>
     setDeptIds((cur) =>
       cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
@@ -71,7 +113,7 @@ export function EditResponsibleDialog({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !asking.current) onClose();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -82,7 +124,6 @@ export function EditResponsibleDialog({
   // Janela própria (não é <dialog>): no celular, avisos sobem ao topo e não cobrem o Salvar.
   useSheetOpenMark(d4);
   useModalA11y(panelRef, d4);
-  const part = (name: string) => (d4 ? { "data-d4-part": name } : {});
 
   if (typeof document === "undefined") return null;
 
@@ -101,6 +142,8 @@ export function EditResponsibleDialog({
         userId: responsible.userId,
         input: {
           participates,
+          // Vai só quando mudou: sem mexer, o corpo é o de sempre.
+          ...(visible !== responsible.visibleInCoverage ? { visibleInCoverage: visible } : {}),
           paused,
           queueLimit: limit,
           volume: weight,
@@ -114,7 +157,7 @@ export function EditResponsibleDialog({
             startTime: toHhmm(startTime),
             endTime: toHhmm(endTime),
             timezone: responsible.schedule?.timezone ?? "America/Sao_Paulo",
-            weekdays: responsible.schedule?.weekdays ?? [1, 2, 3, 4, 5],
+            weekdays,
             saturdayEnabled,
             saturdayStart: toHhmm(satStart),
             saturdayEnd: toHhmm(satEnd),
@@ -131,27 +174,75 @@ export function EditResponsibleDialog({
     );
   };
 
+  if (d4) {
+    const panel = createPortal(
+      // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
+      <div
+        data-d4-part="dlg"
+        role="dialog"
+        aria-modal
+        aria-labelledby="d4-edit-title"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        onClick={onClose}
+      >
+        <form ref={panelRef} tabIndex={-1} data-d4-part="dlg-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSave} className="d4-dist-form">
+          <div className="d4-dist-fh">
+            <div>
+              <h2 id="d4-edit-title" data-d4-part="dlg-title">
+                Distribuição de {firstName(responsible.name, responsible.email)}
+              </h2>
+              <p data-d4-part="dlg-desc">Vale para todos os departamentos da pessoa.</p>
+            </div>
+            <button type="button" onClick={onClose} aria-label="Fechar" data-d4-part="dlg-close">
+              <IconX aria-hidden />
+            </button>
+          </div>
+          <EditResponsibleD4
+            r={responsible}
+            {...{ participates, setParticipates, paused, setPaused, queueLimit, setQueueLimit, volume, setVolume, type, setType }}
+            {...{ startTime, setStartTime, endTime, setEndTime, lunchStart, setLunchStart, lunchEnd, setLunchEnd, preLunchStop, setPreLunchStop }}
+            {...{ saturdayEnabled, setSaturdayEnabled, satStart, setSatStart, satEnd, setSatEnd, deptIds, toggleDept, deptWeights }}
+            {...{ weekdays, setWeekdays, visible, setVisible, canEditCoverage, onGo: go }}
+            departments={deptsQuery.data}
+            departmentsLoading={deptsQuery.isLoading}
+            setDeptWeight={(id, v) => setDeptWeights((cur) => ({ ...cur, [id]: v }))}
+          />
+          <div data-d4-part="dlg-foot" className="flex justify-end gap-2">
+            <button type="button" data-d4-role="cancel" onClick={onClose}>
+              Cancelar
+            </button>
+            <button type="submit" disabled={updateMut.isPending}>
+              {updateMut.isPending ? <IconLoader2 size={16} className="animate-spin" aria-hidden /> : null}
+              Salvar
+            </button>
+          </div>
+        </form>
+      </div>,
+      document.body,
+    );
+    // Fora do painel: o clique na pergunta não pode chegar ao fundo dele, que fecha a janela.
+    return (
+      <>
+        {panel}
+        {leaving ? <DialogDiscardPrompt onAnswer={answerLeave} /> : null}
+      </>
+    );
+  }
+
   return createPortal(
     <div
-      {...part("dlg")}
-      // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
-      role={d4 ? "dialog" : undefined}
-      aria-modal={d4 ? true : undefined}
-      aria-labelledby={d4 ? "d4-edit-title" : undefined}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
         ref={panelRef}
-        tabIndex={d4 ? -1 : undefined}
-        {...part("dlg-panel")}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSave}
         className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] p-6 shadow-[var(--glass-shadow)]"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id={d4 ? "d4-edit-title" : undefined} {...part("dlg-title")} className="font-display text-[17px] font-bold text-[var(--text-primary)]">
+            <h2 className="font-display text-[17px] font-bold text-[var(--text-primary)]">
               Editar responsável
             </h2>
             <p className="font-body text-[13px] text-[var(--text-muted)]">
@@ -163,7 +254,6 @@ export function EditResponsibleDialog({
             onClick={onClose}
             className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--glass-bg-overlay)]"
             aria-label="Fechar"
-            {...part("dlg-close")}
           >
             <IconX size={18} />
           </button>
@@ -400,7 +490,7 @@ export function EditResponsibleDialog({
           </div>
         </div>
 
-        <div {...part("dlg-foot")} className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
@@ -434,19 +524,16 @@ function ToggleField({
   checked: boolean;
   onChange: (v: boolean) => void;
 }) {
-  const d4 = useUiD4Active();
-  const labelId = useId();
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p id={d4 ? labelId : undefined} className="font-body text-[13px] font-semibold text-[var(--text-primary)]">{label}</p>
+        <p className="font-body text-[13px] font-semibold text-[var(--text-primary)]">{label}</p>
         <p className="text-[11px] text-[var(--text-muted)]">{hint}</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
-        aria-labelledby={d4 ? labelId : undefined}
         onClick={() => onChange(!checked)}
         className={cn(
           "relative h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors",

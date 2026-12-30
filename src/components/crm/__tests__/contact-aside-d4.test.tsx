@@ -10,11 +10,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const session = vi.hoisted(() => ({ role: undefined as string | undefined }));
 vi.mock("next-auth/react", () => ({
-  useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
+  useSession: () => ({ data: { user: { id: "me", name: "Ana", role: session.role } }, status: "authenticated" }),
 }));
-const perms = vi.hoisted(() => ({ denied: [] as string[] }));
-vi.mock("@/hooks/use-my-permissions", () => ({ useCan: (key: string) => !perms.denied.includes(key) }));
+const perms = vi.hoisted(() => ({ denied: [] as string[], keys: [] as string[] }));
+vi.mock("@/hooks/use-my-permissions", () => ({
+  useCan: (key: string) => !perms.denied.includes(key),
+  useMyPermissions: () => ({ data: { permissions: perms.keys } }),
+}));
 vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => <p>cotas do negócio</p> }));
 vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
   DealCompaniesSection: () => null,
@@ -94,6 +98,9 @@ function wrap(ui: ReactNode) {
 beforeEach(() => document.documentElement.classList.add("ui-d4"));
 afterEach(() => {
   cleanup();
+  session.role = undefined;
+  perms.denied = [];
+  perms.keys = [];
   document.documentElement.classList.remove("ui-d4");
   window.localStorage.clear();
 });
@@ -114,6 +121,62 @@ describe("ContactAside (D4)", () => {
     expect(onToggle).toHaveBeenCalled();
     // sem a abinha lateral da interface atual
     expect(screen.queryByRole("button", { name: "Recolher painel de contato" })).toBeNull();
+  });
+
+  it("Organizar seções: quadro com Concluir e linhas com setas, que gravam a mesma ordem do arrastar", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    expect(document.querySelector(".d4-so-bar")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Organizar seções desta lateral" }));
+    const ban = screen.getByRole("group", { name: "Organizar seções" });
+    const names = () => [...document.querySelectorAll(".d4-so-n")].map((e) => e.textContent);
+    const [a, b] = names();
+    expect([a, b].sort()).toEqual(["Contato", "Negócio"]);
+    fireEvent.click(screen.getByRole("button", { name: `Descer ${a}` }));
+    expect(names()).toEqual([b, a]);
+    expect(Object.values({ ...window.localStorage }).some((v) => String(v).includes("campos-negocio"))).toBe(true);
+    fireEvent.click(within(ban).getByRole("button", { name: "Concluir" }));
+    expect(document.querySelector(".d4-so-bar")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Organizar seções" })).toBeNull();
+  });
+
+  it("Organizar seções: admin e gestor abrem o Configurar campos; os outros só leem onde fica", async () => {
+    const abre = () => {
+      cleanup();
+      render(wrap(<ContactAside contact={contact} contactFieldConfigSlot={<p>blocos do painel</p>} />));
+      fireEvent.click(screen.getByRole("button", { name: "Organizar seções desta lateral" }));
+      return screen.getByRole("group", { name: "Organizar seções" });
+    };
+    const semAtalho = (ban: HTMLElement) => {
+      expect(ban.textContent).toContain("Veja em Configurar campos");
+      expect(within(ban).queryByRole("button", { name: "Configurar campos" })).toBeNull();
+    };
+    session.role = "MEMBER";
+    semAtalho(abre());
+    session.role = "ADMIN";
+    perms.denied = ["settings:custom_fields"];
+    semAtalho(abre());
+    perms.denied = [];
+    session.role = "MANAGER";
+    fireEvent.click(within(abre()).getByRole("button", { name: "Configurar campos" }));
+    expect(screen.getByText("blocos do painel")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Organizar seções" })).toBeNull();
+    await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("Fechar configurações"));
+  });
+
+  it("conversa sem negócio: bloco Negócio vinculado, com Criar negócio desligado e o caminho por Contatos", () => {
+    render(wrap(<ContactAside contact={{ ...contact, deals: [] } as unknown as Contact} />));
+    const block = screen.getByRole("region", { name: "Negócio vinculado" });
+    expect(within(block).getByText("Nenhum negócio vinculado a esta conversa.")).toBeTruthy();
+    expect((within(block).getByRole("button", { name: "Criar negócio" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(block).queryByText("Dado pendente")).toBeNull();
+    // Quem não vê Contatos no menu lê o caminho, sem atalho.
+    expect(block.textContent).toContain("Veja em Contatos");
+    expect(within(block).queryByRole("link")).toBeNull();
+    cleanup();
+    perms.keys = ["*"];
+    render(wrap(<ContactAside contact={{ ...contact, deals: [] } as unknown as Contact} />));
+    expect(screen.getByRole("link", { name: "Contatos" }).getAttribute("href")).toBe("/contacts");
+    expect(screen.queryByRole("region", { name: "Campos do negócio" })).toBeNull();
   });
 
   it("Campos do negócio: campos fora do painel ficam em 'Mais N campos', vazio vira 'Sem valor'", () => {

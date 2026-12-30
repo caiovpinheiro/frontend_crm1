@@ -124,6 +124,13 @@
 .ui-d4 .d4-pm .d4-pm-ask > .d4-btn { gap: 8px; height: var(--d-control); padding: 0 18px; background: var(--d-field); box-shadow: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); opacity: 1; }
 .ui-d4 .d4-pm-ask > .d4-btn > svg { width: 20px; height: 20px; }
 
+/* Sem acesso em qualquer tela (D4DeniedState): o mesmo desenho de Permissões. */
+.ui-d4 .d4-denied { display: flex; min-height: 380px; }
+.ui-d4 .d4-denied .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; text-decoration: none; }
+.ui-d4 .d4-ask { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.ui-d4 .d4-denied .d4-ask > .d4-btn { gap: 8px; height: var(--d-control); padding: 0 18px; background: var(--d-field); box-shadow: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); opacity: 1; }
+.ui-d4 .d4-ask > .d4-btn > svg { width: 20px; height: 20px; }
+
 /* Coluna do módulo estreita: o selo encolhe para caber ao lado do nome. */
 @media (max-width: 1420px) {
   .ui-d4 .d4-pm-mx > tbody .d4-pm-mod { gap: 8px; }
@@ -134,7 +141,7 @@
 
 /* Celular: cada módulo vira um cartão com pílulas (protótipo, ≤760px) */
 @media (max-width: 760px) {
-  .ui-d4 .d4-pm .d4-pm-ask > .d4-btn, .ui-d4 .d4-pm-denied .d4-state-actions > .d4-btn { height: 44px; }
+  .ui-d4 .d4-pm .d4-pm-ask > .d4-btn, .ui-d4 .d4-pm-denied .d4-state-actions > .d4-btn, .ui-d4 .d4-denied .d4-ask > .d4-btn, .ui-d4 .d4-denied .d4-state-actions > .d4-btn { height: 44px; }
   .ui-d4 .d4-pm .d4-scard-acts { width: 100%; margin-left: 0; }
   .ui-d4 .d4-pm .d4-scard-acts > .d4-btn { height: 44px; }
   .ui-d4 .d4-pm .d4-btn.d4-pm-new, .ui-d4 .d4-pm .d4-btn.d4-pm-addb, .ui-d4 .d4-pm .d4-btn.d4-pm-savep, .ui-d4 .d4-pm-add > .d4-btn { height: 44px; }

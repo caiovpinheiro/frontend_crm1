@@ -48,6 +48,7 @@ import {
   StepReview,
   StepSchedule,
   TYPE_OPTIONS,
+  languageLabel,
   type ReviewFact,
   type StepErrors,
 } from "./new-campaign-d4-steps";
@@ -240,7 +241,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
     p.onCreate();
   }
 
-  const tplLabel = p.selectedTemplate ? `${p.selectedTemplate.name} (${p.templateLanguage.trim() || "sem idioma"})` : p.templateName;
+  const tplLabel = p.selectedTemplate ? `${p.selectedTemplate.name} · ${languageLabel(p.templateLanguage) || "sem idioma"}` : p.templateName;
   const segName = p.segments.items.find((s) => s.id === p.segmentId)?.name ?? "";
   const channelName = p.useLastConversationChannel
     ? "Último canal conversado"
@@ -385,9 +386,10 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   <span>Voltar</span>
                 </button>
               )}
-              <button type="button" className="d4-btn" data-variant="ghost" disabled title="Salvar rascunho: dado pendente (a API só cria o rascunho no último passo)">
+              <button type="button" className="d4-btn" data-variant="ghost" disabled>
                 <span>Salvar rascunho</span>
               </button>
+              <D4PendingBadge title="Ainda não dá para guardar a campanha pela metade: ela só é criada no último passo, em Criar campanha." />
               </div>
               {step < 4 ? (
                 <button

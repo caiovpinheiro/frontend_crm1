@@ -39,7 +39,11 @@ describe("Adicionar card (D4)", () => {
     const add = screen.getByText("Adicionar").closest("button")!;
     expect(add.disabled).toBe(true);
     const funnel = screen.getByText("Funil e progresso").closest("button")!;
+    expect(funnel.querySelector("svg.d4-dz-cat-plus.tabler-icon-plus")?.getAttribute("aria-hidden")).toBe("true");
+    expect(has.querySelector(".d4-dz-cat-plus")).toBeNull();
     fireEvent.click(funnel);
+    expect(funnel.querySelector(".tabler-icon-plus")).toBeNull();
+    expect(funnel.querySelector(".tabler-icon-check")).not.toBeNull();
     expect(funnel.getAttribute("aria-pressed")).toBe("true");
     expect(fns.onAddPreset).not.toHaveBeenCalled();
     fireEvent.click(add);

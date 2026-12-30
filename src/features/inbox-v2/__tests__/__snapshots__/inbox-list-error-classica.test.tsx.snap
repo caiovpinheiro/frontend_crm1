@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`lista da Inbox na clássica com resposta 403 > mesmas chamadas, mesmos campos e momentos, mesma tela 1`] = `
+{
+  "cache": {
+    "dado": null,
+    "erro": "Error: falhou",
+    "falhas": 2,
+    "status": "error",
+  },
+  "calls": [
+    "/api/conversations?perPage=50&tab=todos",
+    "/api/conversations?counts=1",
+    "/api/conversations?perPage=50&tab=todos",
+  ],
+  "html": "<section aria-label="Lista de conversas" class="@container relative flex flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-2 pb-2 pt-1.5 backdrop-blur-md shadow-[var(--glass-shadow)]"><div class="mb-2 flex items-center gap-1.5"><div data-tour="inbox-queues" class="mr-0.5 min-w-0 flex-1"><button type="button" title="Todas" aria-haspopup="listbox" aria-expanded="false" aria-label="Todas" class="flex h-9 min-w-0 w-full flex-1 items-center gap-2 rounded-full border border-border bg-card px-2 text-left shadow-sm"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3.5 w-3.5" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></span><span class="min-w-0 truncate text-sm font-semibold text-foreground"><span class="@max-[340px]:hidden">Todas as conversas</span><span class="hidden @max-[340px]:inline">Todas</span></span><span class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">4</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></div><div data-tour="inbox-list" class="min-h-0 flex-1 overflow-y-auto overscroll-contain py-0.5 [-webkit-overflow-scrolling:touch]"><div class="flex min-h-full flex-col gap-2"><div class="flex flex-col gap-2"></div><div class="px-2 py-6 text-center text-xs text-[var(--text-muted)]">Nenhuma conversa encontrada.</div></div></div></section>",
+  "renders": [
+    "[null,false,false,false,"fn",true,[],null,null]",
+    "[null,false,false,false,"fn",true,[],{"todos":4,"abertas":0,"entrada":0,"esperando":0,"respondidas":0,"ligar":0,"agente_ia":0,"automacao":0,"resolvidos":0,"finalizados":0,"erro":0},4]",
+    "[null,false,false,false,"fn",false,[],{"todos":4,"abertas":0,"entrada":0,"esperando":0,"respondidas":0,"ligar":0,"agente_ia":0,"automacao":0,"resolvidos":0,"finalizados":0,"erro":0},4]",
+  ],
+}
+`;
+
+exports[`lista da Inbox na clássica com resposta 500 > mesmas chamadas, mesmos campos e momentos, mesma tela 1`] = `
+{
+  "cache": {
+    "dado": null,
+    "erro": "Error: falhou",
+    "falhas": 2,
+    "status": "error",
+  },
+  "calls": [
+    "/api/conversations?perPage=50&tab=todos",
+    "/api/conversations?counts=1",
+    "/api/conversations?perPage=50&tab=todos",
+  ],
+  "html": "<section aria-label="Lista de conversas" class="@container relative flex flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-2 pb-2 pt-1.5 backdrop-blur-md shadow-[var(--glass-shadow)]"><div class="mb-2 flex items-center gap-1.5"><div data-tour="inbox-queues" class="mr-0.5 min-w-0 flex-1"><button type="button" title="Todas" aria-haspopup="listbox" aria-expanded="false" aria-label="Todas" class="flex h-9 min-w-0 w-full flex-1 items-center gap-2 rounded-full border border-border bg-card px-2 text-left shadow-sm"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3.5 w-3.5" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></span><span class="min-w-0 truncate text-sm font-semibold text-foreground"><span class="@max-[340px]:hidden">Todas as conversas</span><span class="hidden @max-[340px]:inline">Todas</span></span><span class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">4</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></div><div data-tour="inbox-list" class="min-h-0 flex-1 overflow-y-auto overscroll-contain py-0.5 [-webkit-overflow-scrolling:touch]"><div class="flex min-h-full flex-col gap-2"><div class="flex flex-col gap-2"></div><div class="px-2 py-6 text-center text-xs text-[var(--text-muted)]">Nenhuma conversa encontrada.</div></div></div></section>",
+  "renders": [
+    "[null,false,false,false,"fn",true,[],null,null]",
+    "[null,false,false,false,"fn",true,[],{"todos":4,"abertas":0,"entrada":0,"esperando":0,"respondidas":0,"ligar":0,"agente_ia":0,"automacao":0,"resolvidos":0,"finalizados":0,"erro":0},4]",
+    "[null,false,false,false,"fn",false,[],{"todos":4,"abertas":0,"entrada":0,"esperando":0,"respondidas":0,"ligar":0,"agente_ia":0,"automacao":0,"resolvidos":0,"finalizados":0,"erro":0},4]",
+  ],
+}
+`;

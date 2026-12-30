@@ -14,6 +14,7 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Field } from "@/components/crm/d4/d4-field";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
 import { describeSystemPresence } from "@/components/crm/system-presence-indicator";
@@ -186,14 +187,12 @@ export function TransferDialogD4({
           ) : null}
 
           <p className="d4-xfd-cap">
-            {mode === "person" ? "Conversas abertas de cada pessoa" : "Quem está online e tempo de espera de cada departamento"}
-            <D4PendingBadge
-              title={
-                mode === "person"
-                  ? "O sistema ainda não informa quantas conversas cada pessoa tem abertas."
-                  : "O sistema ainda não informa quem está online nem o tempo de espera por departamento."
-              }
-            />
+            {mode === "person" ? "Fila de conversas de cada pessoa" : "Quem está online e tempo de espera de cada departamento"}
+            {mode === "person" ? (
+              <D4SeeInNav to="distribution" newTab />
+            ) : (
+              <D4PendingBadge title="O sistema ainda não informa quem está online nem o tempo de espera por departamento." />
+            )}
           </p>
 
           {mode === "person" ? (
@@ -231,7 +230,7 @@ export function TransferDialogD4({
                               </span>
                             ) : null}
                             <span className="d4-sr">{presence}</span>
-                            {/* Lugar da carga do protótipo: o dado ainda não vem (selo no rótulo de cima). */}
+                            {/* Lugar da carga do protótipo: a fila fica em Distribuição (atalho no rótulo de cima). */}
                             <span className="d4-xfd-load" aria-hidden>
                               <span>—</span>
                               <span className="d4-xfd-meter" />

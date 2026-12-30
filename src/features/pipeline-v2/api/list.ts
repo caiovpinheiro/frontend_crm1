@@ -8,6 +8,7 @@
  */
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 
 export type DealListStatusDto = "OPEN" | "WON" | "LOST";
 
@@ -153,7 +154,7 @@ export async function fetchDealsList(params: FetchDealsListParams = {}): Promise
     } catch {
       /* corpo não-JSON (HTML de login) */
     }
-    throw new Error(message);
+    throw loadError(message, res.status);
   }
   if (!text.trim()) {
     throw new Error("Sessão expirada ou backend indisponível. Recarregue e faça login.");

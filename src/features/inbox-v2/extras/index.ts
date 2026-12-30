@@ -18,7 +18,7 @@ export { TaskDialog } from "./task-dialog";
 export { AssigneePopover } from "./assignee-popover";
 export { BulkReassignPopover } from "./bulk-reassign-popover";
 export { TagsPopover } from "./tags-popover";
-export { ConversationActionsMenu } from "./conversation-actions-menu";
+export { AssumeConversationButtonD4, ConversationActionsMenu } from "./conversation-actions-menu";
 export { TabulationDialog } from "./tabulation-dialog";
 export { ResolveConfirmDialog } from "./skip-automations-option";
 export { TransferPopover } from "./transfer-popover";

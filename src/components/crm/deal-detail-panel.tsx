@@ -23,6 +23,7 @@ import {
   formatDealStageCaptionD4,
   type D4FunnelStage,
 } from "@/components/crm/d4"
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
 import { D4UnreadCount } from "@/components/crm/d4/d4-unread-count"
 import {
   D4DealCard,
@@ -478,7 +479,8 @@ export function DealDetailPanel({
   const isMobile = useIsMobile()
   // Mobile: esconde bottom nav global enquanto o chat do deal estiver aberto
   // (o ChatArea dentro do chatSlot também chama o hook — é contado).
-  useMobileChatChrome(Boolean(!crmOnly && isOpen && chatSlot))
+  // Negócio que não existe (D4): as barras do celular continuam à vista.
+  useMobileChatChrome(Boolean(!crmOnly && isOpen && chatSlot && !(d4 && !deal && loadError?.notFound)))
 
   // Switcher mobile Chat/Negócio — default Chat, resetado a cada novo deal
   // ou reabertura do painel.
@@ -788,7 +790,7 @@ export function DealDetailPanel({
       const missing = (
         <D4State
           icon={IconBriefcase}
-          headingLevel={crmOnly ? 2 : 1}
+          headingLevel={2}
           title="Negócio não encontrado"
           text="Volte ao funil para escolher outro negócio."
           actions={
@@ -800,8 +802,9 @@ export function DealDetailPanel({
       );
       if (crmOnly) return <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">{missing}</div>;
       return (
-        <div className="fixed inset-0 z-50" data-d4-part="dws-root">
-          <div className="flex h-full flex-col p-4 d4-dws">{missing}</div>
+        <div className="d4-deal-404" role="region" aria-label="Negócio">
+          <D4PageHeader title="Negócio" sticky={false} />
+          {missing}
         </div>
       );
     }
@@ -1786,7 +1789,25 @@ export function DealDetailPanel({
                       organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
                     />
                   ) : null}
-                  {organizingD4 ? <D4OrganizeBanner onDone={() => setOrganizeD4(false)} /> : null}
+                  {organizingD4 ? (
+                    <D4OrganizeBanner
+                      onDone={() => setOrganizeD4(false)}
+                      onConfigure={
+                        !sectionHiddenMap["contato"] && resolvedContactConfig
+                          ? () => {
+                              setOrganizeD4(false)
+                              setContactSectionOpen(true)
+                              setContactConfigOpen(true)
+                            }
+                          : showDealFieldsD4 && resolvedDealConfig
+                            ? () => {
+                                setOrganizeD4(false)
+                                setDealConfigOpen(true)
+                              }
+                            : undefined
+                      }
+                    />
+                  ) : null}
                   <DragDropContext onDragEnd={handleSidebarDragEnd}>
                     <Droppable droppableId="sidebar-sections">
                       {(droppableProvided) => (

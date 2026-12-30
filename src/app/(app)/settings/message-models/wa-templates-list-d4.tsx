@@ -38,11 +38,13 @@ import {
 
 import { D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { apiUrl } from "@/lib/api";
+import { formatMetaChannelLabel } from "@/lib/meta-whatsapp/meta-cloud-channels";
 
 export type WaTplRowD4 = {
   id: string;
@@ -142,6 +144,10 @@ function TplBody({ text, examples }: { text: string; examples: string[] }) {
 }
 
 type Usage = { automations?: Array<{ id: string; name: string; active: boolean }> };
+
+/** "Nome · +55 (11) 98765-4321": o rótulo de sempre, com o número na mesma máscara de Canais. */
+export const waChannelLabel = (c: Parameters<typeof formatMetaChannelLabel>[0]) =>
+  formatMetaChannelLabel({ ...c, phoneNumber: c.phoneNumber ? (formatPhoneText(c.phoneNumber) ?? c.phoneNumber) : c.phoneNumber });
 
 export type WaTemplatesListD4Props = {
   rows: WaTplRowD4[];
@@ -470,9 +476,9 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
                     {crm.length ? <p className="d4-meta d4-j2-tplcrm">{crm.join(" · ")}</p> : null}
                     <div className="d4-j2-tplact">
                       {st.key === "Reprovado" ? (
-                        <button type="button" className="d4-btn d4-btn-primary" aria-disabled="true" title={FIX_PENDING} onClick={(e) => e.preventDefault()}>
+                        <button type="button" className="d4-btn d4-btn-primary" aria-disabled="true" aria-label={`Corrigir e reenviar ${r.name} (indisponível)`} title={FIX_PENDING} onClick={(e) => e.preventDefault()}>
                           <IconPencil aria-hidden />
-                          Corrigir e reenviar<span className="d4-sr"> {r.name} (indisponível)</span>
+                          Corrigir e reenviar
                         </button>
                       ) : (
                         <button type="button" className="d4-btn" onClick={() => p.onOpen(r)}>

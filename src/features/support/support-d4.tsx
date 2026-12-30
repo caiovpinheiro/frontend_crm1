@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Select, D4SettingsCard, D4State, D4UnreadCount } from "@/components/crm/d4";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
 
 import { SUPPORT_CATEGORIES, categoryLabel, type SupportMessage, type SupportTicket } from "./types";
 
@@ -50,6 +51,7 @@ export function SupportListD4({
   onMode,
   tickets,
   loading,
+  failure,
   selectedId,
   hideOnSmall,
   onSelect,
@@ -60,6 +62,8 @@ export function SupportListD4({
   onMode: (m: Mode) => void;
   tickets: SupportTicket[];
   loading: boolean;
+  /** A consulta falhou sem nenhum chamado carregado. */
+  failure?: D4LoadFailure | null;
   selectedId: string | null;
   /** No celular a lista dá lugar ao chamado aberto. */
   hideOnSmall: boolean;
@@ -68,7 +72,9 @@ export function SupportListD4({
 }) {
   const meta = loading
     ? "Carregando…"
-    : `${tickets.length.toLocaleString("pt-BR")} ${tickets.length === 1 ? "chamado" : "chamados"}`;
+    : failure
+      ? undefined
+      : `${tickets.length.toLocaleString("pt-BR")} ${tickets.length === 1 ? "chamado" : "chamados"}`;
   return (
     <div className="d4-s1-sup-col" data-d4-hide={hideOnSmall || undefined}>
       <D4SettingsCard
@@ -93,7 +99,9 @@ export function SupportListD4({
             ))}
           </div>
         ) : null}
-        {!loading && tickets.length === 0 ? (
+        {failure ? (
+          <D4LoadError {...failure} />
+        ) : !loading && tickets.length === 0 ? (
           <D4State
             icon={IconLifebuoy}
             title={mode === "agent" ? "Nenhum chamado na fila" : "Você ainda não abriu chamados"}

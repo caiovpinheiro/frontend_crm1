@@ -30,6 +30,18 @@ describe("aba Linha do tempo (D4)", () => {
     expect(timelineEntryD4(ev({ type: "NOTE_ADDED", meta: { preview: "Pediu desconto" } })).tone).toBe("note");
   });
 
+  it("valor do negócio: número puro vira dinheiro; o resto fica como estava", () => {
+    const text = (meta: Record<string, unknown>, type = "FIELD_UPDATED") => timelineEntryD4(ev({ type, meta })).text.replace(/\u00a0/g, " ");
+    expect(text({ field: "value", from: "15900", to: "18400.5" })).toBe("Alterou o valor de R$ 15.900,00 para R$ 18.400,50");
+    expect(text({ field: "value", from: "0", to: "10" })).toBe("Alterou o valor de R$ 0,00 para R$ 10,00");
+    expect(text({ field: "value", from: "15900", to: "a combinar" })).toBe("Campo atualizado: Valor: 15900 → a combinar");
+    expect(text({ field: "value", from: "15.900,00", to: "18400" })).toBe("Campo atualizado: Valor: 15.900,00 → 18400");
+    expect(text({ field: "value", from: "", to: "18400" })).toBe("Campo atualizado: Valor: vazio → 18400");
+    expect(text({ field: "value", from: "15900", to: null })).toBe("Campo atualizado: Valor: 15900 → vazio");
+    expect(text({ field: "title", from: "10", to: "20" })).toBe("Campo atualizado: Título: 10 → 20");
+    expect(text({ field: "value", from: "10", to: "20" }, "CONTACT_FIELD_CHANGED")).not.toContain("R$");
+  });
+
   it("agrupa por dia, com o resto em detalhe", () => {
     setup([
       ev({ id: "1", type: "STATUS_CHANGED", occurredAt: "2020-12-04T15:52:00", meta: { from: "OPEN", to: "WON" } }),

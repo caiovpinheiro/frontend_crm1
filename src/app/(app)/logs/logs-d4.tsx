@@ -36,6 +36,7 @@ import {
   type TablerIcon,
 } from "@tabler/icons-react";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Avatar, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -47,7 +48,9 @@ export const LOGS_PENDING_BADGE = "Dado pendente";
 
 /**
  * Frase do protótipo ("Ana Souza criou o negócio Plano Pro — Acme Ltda"): verbo por tipo de evento.
- * Só os tipos em que o nome da entidade é o objeto da frase; os outros mantêm o rótulo.
+ * Só os tipos em que o nome gravado no evento é, com certeza, o objeto da frase. Nos outros a linha fica neutra
+ * ("Ana Souza · Tarefa criada · Acme Ltda"). "Nota adicionada" fica de fora: o evento grava o nome de quem
+ * escreveu, não o do contato ou negócio.
  */
 export const LOGS_VERB_D4: Record<string, string> = {
   CREATED: "criou o negócio",
@@ -61,7 +64,6 @@ export const LOGS_VERB_D4: Record<string, string> = {
   TAG_REMOVED: "removeu uma tag de",
   PRODUCT_ADDED: "adicionou um produto a",
   PRODUCT_REMOVED: "removeu um produto de",
-  NOTE_ADDED: "adicionou uma nota em",
   CONTACT_CREATED: "criou o contato",
   CONTACT_DELETED: "excluiu o contato",
   CONTACT_FIELD_CHANGED: "atualizou um campo de",
@@ -117,6 +119,8 @@ export interface LogsTypeChip {
 export interface LogsFeedD4Props {
   rows: LogRowD4[];
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: boolean;
   onRetry: () => void;
   demoBanner: React.ReactNode;
@@ -125,6 +129,8 @@ export interface LogsFeedD4Props {
   /** Barra: busca + Filtrar (peça da tela) com o período e a pessoa no meio. */
   searchBar: React.ReactNode;
   filtering: boolean;
+  /** Texto buscado (o que já foi para a API), para o vazio dizer o que não foi encontrado. */
+  query?: string;
   onClearFilters: () => void;
   types: LogsTypeChip[];
   type: string;
@@ -263,12 +269,16 @@ function LogItem({ row, open, onToggle, onCopyId, onCopyLink }: { row: LogRowD4;
                 <b>{row.actor.label}</b> <span>{row.verb}</span> <b>{row.entityLabel}</b>
               </>
             ) : null}
-            {person && !(row.verb && row.entityLabel) ? <b>{row.actor.label} </b> : null}
+            {person && !(row.verb && row.entityLabel) ? (
+              <>
+                <b>{row.actor.label}</b> <span className="d4-k1-lg-in">·</span>{" "}
+              </>
+            ) : null}
             {person && row.verb && row.entityLabel ? null : <span>{row.label}</span>}
             {row.entityLabel && !(person && row.verb) ? (
               <>
                 {" "}
-                <span className="d4-k1-lg-in">em</span> <b>{row.entityLabel}</b>
+                <span className="d4-k1-lg-in">·</span> <b>{row.entityLabel}</b>
               </>
             ) : null}
           </p>
@@ -374,6 +384,8 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
         ))}
       </div>
     );
+  } else if (p.denied) {
+    body = <D4DeniedState to="aos Logs" />;
   } else if (p.error) {
     body = (
       <div className="d4-cl-day d4-k1-lg-fill">
@@ -396,7 +408,12 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
           <D4State
             icon={IconSearch}
             title="Nenhum evento com esses filtros"
-            text="Mude o tipo, a pessoa ou o período para ver mais eventos."
+            // A API procura no nome de quem fez e no nome gravado no evento; não procura por identificador.
+            text={
+              p.query
+                ? `Nada encontrado para “${p.query}”. Busque pelo nome da pessoa ou do contato.`
+                : "Mude o tipo, a pessoa ou o período para ver mais eventos."
+            }
             actions={
               <button type="button" className="d4-btn d4-k1-primary" onClick={p.onClearFilters}>
                 <IconX aria-hidden />

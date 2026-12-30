@@ -94,6 +94,19 @@ describe("Testar › Comparar com a equipe", () => {
     expect(screen.getByText("A pessoa respondeu sem conteúdo.")).toBeTruthy();
   });
 
+  it("estimativa em dólar com vírgula; na clássica continua com ponto", async () => {
+    d4(<CompareHuman agentId="ag-1" />);
+    expect(await screen.findByText("US$ 0,84")).toBeTruthy();
+    expect(screen.queryByText("US$ 0.84")).toBeNull();
+    cleanup();
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <CompareHuman agentId="ag-1" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("US$ 0.84")).toBeTruthy();
+  });
+
   it("começa com a versão e o período escolhidos", async () => {
     d4(<CompareHuman agentId="ag-1" />);
     await screen.findByRole("region", { name: "Por assunto" });

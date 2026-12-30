@@ -12,6 +12,7 @@
  */
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 import type { AutomationStats, StatsPeriod } from "@/lib/automation-stats-types";
 import type { AuditReport } from "@/lib/automation-auditor";
 import { isPageMockMode } from "@/lib/page-mock-mode";
@@ -32,7 +33,7 @@ async function getJson<T>(
     } catch {
       /* corpo não-JSON */
     }
-    throw new Error(message);
+    throw loadError(message, res.status);
   }
   if (!text.trim()) {
     throw new Error("Sessão expirada ou backend indisponível. Recarregue e faça login.");
@@ -286,7 +287,7 @@ async function sendJson<T>(
     } catch {
       /* corpo não-JSON */
     }
-    throw new Error(message);
+    throw loadError(message, res.status);
   }
   if (!text.trim()) return undefined as unknown as T;
   try {

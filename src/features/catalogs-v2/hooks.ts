@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 import type {
   CapabilityPayload,
   CatalogTemplate,
@@ -19,7 +20,7 @@ async function jsonFetch<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error((data as { message?: string })?.message ?? "Erro na requisição");
+    throw loadError((data as { message?: string })?.message ?? "Erro na requisição", res.status);
   }
   return data as T;
 }

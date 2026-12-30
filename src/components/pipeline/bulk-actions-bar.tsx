@@ -3,7 +3,7 @@
 import { apiUrl } from "@/lib/api";
 import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconArrowsLeftRight as ArrowRightLeft, IconCircleCheck as CheckCircle2, IconChevronDown as ChevronDown, IconLoader2 as Loader2, IconPencil as Pencil, IconTag as Tag, IconTrash as Trash2, IconTrophy as Trophy, IconUserCog as UserCog, IconX as X, IconCircleX as XCircle } from "@tabler/icons-react";
+import { IconArrowsLeftRight as ArrowRightLeft, IconCircleCheck as CheckCircle2, IconChevronDown as ChevronDown, IconLoader2 as Loader2, IconPencil as Pencil, IconTag as Tag, IconTrash as Trash2, IconTrophy as Trophy, IconUserCog as UserCog, IconUserOff, IconX as X, IconCircleX as XCircle } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import {
@@ -18,6 +18,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { describeSystemPresence } from "@/components/crm/system-presence-indicator";
+import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -27,7 +29,14 @@ import { useCan } from "@/hooks/use-my-permissions";
 import { usePipelineLossReasons } from "@/features/pipeline-v2/hooks";
 
 type StageOption = { id: string; name: string; color?: string; isLost?: boolean };
-type UserOption = { id: string; name: string };
+type UserOption = {
+  id: string;
+  name: string;
+  /** Só a nova interface usa (foto e linha de apoio no menu Responsável). */
+  avatarUrl?: string | null;
+  systemOnline?: boolean;
+  lastSeenAt?: string | null;
+};
 
 type BulkActionsBarProps = {
   selectedCount: number;
@@ -392,15 +401,29 @@ export function BulkActionsBar({
                     label: "Responsável",
                     icon: UserCog,
                     disabled: mutation.isPending,
+                    // Mesmo desenho do menu de responsável do card: foto, nome e linha de apoio.
                     items: [
-                      {
-                        label: "Sem responsável",
-                        onSelect: () => mutation.mutate({ dealIds, action: "change_owner", ownerId: null }),
-                      },
                       ...users.map((u) => ({
                         label: u.name,
+                        group: "Responsável",
+                        iconNode: (
+                          <D4Avatar
+                            name={u.name}
+                            imageUrl={u.avatarUrl ?? null}
+                            size="sm"
+                            presence={u.systemOnline ? "online" : null}
+                            srLabel={false}
+                          />
+                        ),
+                        description: describeSystemPresence({ systemOnline: u.systemOnline, lastSeenAt: u.lastSeenAt }),
                         onSelect: () => mutation.mutate({ dealIds, action: "change_owner", ownerId: u.id }),
                       })),
+                      {
+                        label: "Sem responsável",
+                        icon: IconUserOff,
+                        separated: true,
+                        onSelect: () => mutation.mutate({ dealIds, action: "change_owner", ownerId: null }),
+                      },
                     ],
                   },
                 ]

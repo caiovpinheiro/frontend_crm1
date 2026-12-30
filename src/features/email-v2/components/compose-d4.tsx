@@ -140,7 +140,7 @@ export function ComposeDialogD4({
         bodyClassName="d4-em-dbody"
         headerAccessory={
           <span className="d4-em-hbtns">
-            <button type="button" className="d4-em-hbtn" disabled aria-label="Minimizar para o canto da tela" title={EMAIL_PENDING}>
+            <button type="button" className="d4-em-hbtn" disabled aria-label="Minimizar para o canto da tela" title="Dado pendente: ainda não dá para minimizar a janela do e-mail.">
               <IconMinus aria-hidden />
             </button>
             <button type="button" className="d4-em-hbtn d4-em-wide" aria-pressed={full} aria-label="Tela cheia" onClick={() => setFull((f) => !f)}>
@@ -155,10 +155,13 @@ export function ComposeDialogD4({
               Descartar
             </button>
             <span className="d4-em-foot-sp" />
-            <button type="button" className="d4-btn d4-em-sec" disabled title={EMAIL_PENDING}>
-              <IconCalendarTime aria-hidden />
-              Agendar envio
-            </button>
+            <span className="d4-em-later">
+              <D4PendingBadge title="Ainda não dá para agendar: o e-mail sai na hora, em Enviar." />
+              <button type="button" className="d4-btn d4-em-sec" disabled>
+                <IconCalendarTime aria-hidden />
+                Agendar envio
+              </button>
+            </span>
             <button type="button" className="d4-btn d4-em-primary" onClick={() => void c.handleSend()} disabled={c.loading}>
               {c.loading ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconSend aria-hidden />}
               {c.loading ? "Enviando…" : "Enviar"}
@@ -178,16 +181,18 @@ export function ComposeDialogD4({
           <label className="d4-em-lbl" htmlFor="d4-em-from">
             De
           </label>
-          <D4Select
-            id="d4-em-from"
-            className="d4-em-ctl"
-            aria-label="De"
-            value={c.accountId}
-            onValueChange={c.setAccountId}
-            disabled={accounts.length < 2}
-            options={accounts.map((a) => ({ value: a.id, label: a.email }))}
-            placeholder="Escolha a conta"
-          />
+          <div title={accounts.length === 1 ? "Só há uma conta de e-mail conectada. Conecte outra para escolher." : accounts.length === 0 ? "Nenhuma conta de e-mail conectada." : undefined}>
+            <D4Select
+              id="d4-em-from"
+              className="d4-em-ctl"
+              aria-label="De"
+              value={c.accountId}
+              onValueChange={c.setAccountId}
+              disabled={accounts.length < 2}
+              options={accounts.map((a) => ({ value: a.id, label: a.email }))}
+              placeholder="Escolha a conta"
+            />
+          </div>
           {c.errors.accountId ? <p className="d4-em-err d4-em-full">{c.errors.accountId}</p> : null}
 
           <label className="d4-em-lbl" htmlFor="d4-em-to">
@@ -208,12 +213,15 @@ export function ComposeDialogD4({
                   });
               }}
             />
-            <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled title={EMAIL_PENDING}>
-              Cc
-            </button>
-            <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled title={EMAIL_PENDING}>
-              Cco
-            </button>
+            <span className="d4-em-ccs">
+              <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled>
+                Cc
+              </button>
+              <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled>
+                Cco
+              </button>
+              <D4PendingBadge title="Ainda não dá para mandar cópia (Cc) nem cópia oculta (Cco). Para mais gente, ponha os endereços em Para." />
+            </span>
           </div>
           {c.errors.to ? (
             <p id="d4-em-to-err" className="d4-em-err d4-em-full">
@@ -229,7 +237,10 @@ export function ComposeDialogD4({
           <label className="d4-em-lbl" htmlFor="d4-em-tpl">
             Modelo
           </label>
-          <D4Select id="d4-em-tpl" className="d4-em-ctl d4-em-tpl" aria-label="Modelo" value="" disabled title={EMAIL_PENDING} onValueChange={() => undefined} options={[{ value: "", label: "Em branco" }]} />
+          <div className="d4-em-tplrow">
+            <D4Select id="d4-em-tpl" className="d4-em-ctl" aria-label="Modelo" value="" disabled onValueChange={() => undefined} options={[{ value: "", label: "Em branco" }]} />
+            <D4PendingBadge title="Ainda não há modelos de e-mail para escolher." />
+          </div>
         </div>
 
         <EmailRichEditor

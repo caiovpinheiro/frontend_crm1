@@ -778,9 +778,7 @@ export function DealProductsD4({ dealId, hideTitle = false, d4Block }: DealProdu
                 }}
               >
                 <IconSend aria-hidden />
-                <span>
-                  {sendingCourseOfferId != null ? "Preparando…" : selectedItems.length > 1 ? "Enviar produtos" : "Enviar produto"}
-                </span>
+                {sendingCourseOfferId != null ? "Preparando…" : selectedItems.length > 1 ? "Enviar produtos" : "Enviar produto"}
               </button>
               {canSelectProducts ? (
                 <p className="d4-prod-help">

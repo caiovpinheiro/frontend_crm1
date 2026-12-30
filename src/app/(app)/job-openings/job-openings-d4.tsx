@@ -19,7 +19,9 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Badge, D4Field, D4Input, D4Select, D4State, type D4Tone } from "@/components/crm/d4";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
@@ -54,6 +56,8 @@ export const JOB_STATUS_FILTERS: Array<{ val: string; label: string }> = [
 export interface JobOpeningsD4Props {
   jobs: JobOpening[];
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: boolean;
   onRetry: () => void;
   status: string;
@@ -103,6 +107,8 @@ export function JobOpeningsD4(p: JobOpeningsD4Props) {
                 <Skeleton key={i} className="d4-k1-jb-sk" />
               ))}
             </div>
+          ) : p.denied ? (
+            <D4DeniedState to="a Vagas" />
           ) : p.error ? (
             <div className="d4-scard">
               <D4State
@@ -226,7 +232,7 @@ function JobCardD4({ job }: { job: JobOpening }) {
 }
 
 function CandidatesD4({ id, jobId, pipelineId }: { id: string; jobId: string; pipelineId: string | null }) {
-  const { data: candidates = [], isLoading } = useJobCandidates(jobId);
+  const { data: candidates = [], isLoading, isLoadingError, error, refetch } = useJobCandidates(jobId);
   const { data: detail } = useJobOpening(jobId);
   return (
     <div className="d4-k1-lg-detail d4-k1-jb-detail" id={id}>
@@ -244,6 +250,8 @@ function CandidatesD4({ id, jobId, pipelineId }: { id: string; jobId: string; pi
           <Skeleton className="d4-k1-jb-sk2" />
           <Skeleton className="d4-k1-jb-sk2" />
         </div>
+      ) : isLoadingError ? (
+        <D4LoadError error={error} onRetry={() => void refetch()} headingLevel={4} />
       ) : candidates.length === 0 ? (
         <p className="d4-k1-lg-meta">Sem candidatos no funil ainda.</p>
       ) : (

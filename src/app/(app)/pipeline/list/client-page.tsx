@@ -27,6 +27,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import {
@@ -371,6 +373,24 @@ export default function V2PipelineListClientPage() {
 
   // D4: a tela inteira é o único <main> (cabeçalho e abas dentro dele).
   const Root = d4 ? "main" : "div";
+  const bulkBar = pipelineId ? (
+    <BulkActionsBar
+      selectedCount={selectedIds.size}
+      selectedIds={selectedIds}
+      onClear={() => setSelectedIds(new Set())}
+      pipelineId={pipelineId}
+      stages={stages}
+      users={teamUsers.map((u) => ({
+        id: u.id,
+        name: u.name,
+        avatarUrl: u.avatarUrl,
+        systemOnline: u.systemOnline,
+        lastSeenAt: u.lastSeenAt,
+      }))}
+      scopeContext={scopeContext}
+    />
+  ) : null;
+
   return (
     <Root
       className={cn(
@@ -554,6 +574,7 @@ export default function V2PipelineListClientPage() {
           <ListStateD4
             pipelinesFailed={pipelinesQuery.isError && !pipelineId}
             dealsFailed={!!dealsQuery.error || dealsStuck}
+            denied={isDeniedError(pipelinesQuery.error) || isDeniedError(dealsQuery.error)}
             noPipeline={!pipelineId}
             filtered={hasActiveFilters}
             onRetry={() => {
@@ -631,19 +652,11 @@ export default function V2PipelineListClientPage() {
           className={selectedIds.size > 0 ? "relative z-50" : undefined}
         />
         </div>
+        {/* Nova interface: dentro do que rola, a folga da barra fica no fim da lista em vez de cortá-la. */}
+        {d4 ? bulkBar : null}
       </PageChrome>
 
-      {pipelineId ? (
-        <BulkActionsBar
-          selectedCount={selectedIds.size}
-          selectedIds={selectedIds}
-          onClear={() => setSelectedIds(new Set())}
-          pipelineId={pipelineId}
-          stages={stages}
-          users={teamUsers.map((u) => ({ id: u.id, name: u.name }))}
-          scopeContext={scopeContext}
-        />
-      ) : null}
+      {d4 ? null : bulkBar}
 
       <AddDealDialog
         open={addOpen}
@@ -1052,6 +1065,7 @@ function ImportExportModal({
 function ListStateD4({
   pipelinesFailed,
   dealsFailed,
+  denied,
   noPipeline,
   filtered,
   onRetry,
@@ -1059,11 +1073,14 @@ function ListStateD4({
 }: {
   pipelinesFailed: boolean;
   dealsFailed: boolean;
+  /** O servidor respondeu 403 aos funis ou aos negócios. */
+  denied: boolean;
   noPipeline: boolean;
   filtered: boolean;
   onRetry: () => void;
   onClear: () => void;
 }) {
+  if (denied && (pipelinesFailed || dealsFailed)) return <D4DeniedState to="ao Pipeline" />;
   if (pipelinesFailed || dealsFailed) {
     return (
       <D4State

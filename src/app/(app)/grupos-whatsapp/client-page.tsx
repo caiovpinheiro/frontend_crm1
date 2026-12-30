@@ -124,6 +124,7 @@ export default function GruposWhatsAppClientPage() {
         {d4 ? (
           <GruposWhatsAppD4
             loading={list.isLoading}
+            failure={list.isLoadingError ? { error: list.error, onRetry: () => void list.refetch() } : null}
             connected={connected}
             accountPhone={channel?.phoneNumber ?? null}
             groups={filtered}

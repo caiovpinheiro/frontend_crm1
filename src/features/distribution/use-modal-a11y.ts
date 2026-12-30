@@ -26,6 +26,9 @@ export function useModalA11y(panelRef: RefObject<HTMLElement | null>, enabled = 
     first.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
+      // Uma janela por cima (confirmação) cuida do próprio foco.
+      const above = document.activeElement?.closest("dialog[open]");
+      if (above && !above.contains(panel)) return;
       const list = items();
       if (list.length === 0) {
         e.preventDefault();

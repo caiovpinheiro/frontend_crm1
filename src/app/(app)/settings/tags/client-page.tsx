@@ -12,6 +12,7 @@ import {
   IconTag,
   IconTrash,
   IconUser,
+  IconUsers,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
@@ -55,6 +56,8 @@ import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/com
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4CfgColorPick } from "@/components/crm/d4/d4-config-j2";
 import { apiUrl } from "@/lib/api";
+import { isDeniedError, loadError } from "@/lib/load-error";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { AppLoading } from "@/components/crm/app-loading";
 import { cn } from "@/lib/utils";
 
@@ -89,7 +92,7 @@ const LIST_GRID = "32px minmax(0,1fr) 80px 90px 90px max-content";
 
 async function fetchTags(): Promise<TagRow[]> {
   const res = await fetch(apiUrl("/api/tags?counts=1"));
-  if (!res.ok) throw new Error("Erro ao carregar tags");
+  if (!res.ok) throw loadError("Erro ao carregar tags", res.status);
   return res.json();
 }
 
@@ -138,7 +141,7 @@ function TagsPage() {
   const [sortBy, setSortBy] = React.useState<SortField>("name");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("asc");
 
-  const { data: tags = [], isLoading, isFetching, refetch } = useQuery({
+  const { data: tags = [], isLoading, isFetching, isLoadingError, error, refetch } = useQuery({
     queryKey: ["tags-settings"],
     queryFn: fetchTags,
   });
@@ -387,8 +390,11 @@ function TagsPage() {
     <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
       {isLoading ? (
         <AppLoading variant="inline" className="min-h-0 flex-1" />
+      ) : d4 && isLoadingError && isDeniedError(error) ? (
+        <D4DeniedState to="a Tags" />
       ) : d4 ? (
         <TagsListD4
+          failure={isLoadingError ? { error, onRetry: () => void refetch() } : null}
           all={tags.length}
           rows={sorted}
           unusedCount={unusedCount}
@@ -636,6 +642,7 @@ function TagsPage() {
           destructive
           title={deleting ? `Excluir a tag ${deleting.name}?` : ""}
           description="Os registros continuam existindo, só ficam sem a tag. Esta ação não pode ser desfeita."
+          closeButton
           consequences={
             deleting
               ? [
@@ -648,6 +655,15 @@ function TagsPage() {
                   !deleting.contactCount && !deleting.dealCount ? "Nenhum registro usa esta tag hoje" : null,
                 ].filter((x): x is string => Boolean(x))
               : []
+          }
+          consequenceIcons={
+            deleting
+              ? [
+                  deleting.contactCount ? <IconUsers key="c" size={16} aria-hidden /> : null,
+                  deleting.dealCount ? <IconBriefcase key="d" size={16} aria-hidden /> : null,
+                  !deleting.contactCount && !deleting.dealCount ? <IconTag key="t" size={16} aria-hidden /> : null,
+                ].filter(Boolean)
+              : undefined
           }
           confirmLabel="Excluir tag"
           pendingLabel="Excluindo…"

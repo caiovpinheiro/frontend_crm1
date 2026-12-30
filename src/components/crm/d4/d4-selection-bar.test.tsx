@@ -97,6 +97,14 @@ describe("D4SelectionBar", () => {
     expect(screen.queryByRole("button", { name: "Selecionar todos" })).toBeNull();
   });
 
+  it("no celular todas as ações continuam à vista com texto (a barra rola), sem ⋯", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+    const many = ["A", "B", "C", "D"].map((k) => ({ key: k, label: `Ação ${k}`, onSelect: vi.fn() }));
+    render(<D4SelectionBar count={2} onClear={onClear} actions={many} onSelectAll={onAll} />);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Ação A", "Ação B", "Ação C", "Ação D", "Selecionar todos", ""]);
+    expect(screen.queryByRole("button", { name: "Mais ações" })).toBeNull();
+  });
+
   it("reserva vão no fluxo só com fixed + reserveSpace", () => {
     const { container, rerender } = render(<D4SelectionBar count={1} onClear={onClear} actions={actions()} />);
     expect(container.querySelector(".d4-selbar-gap")).not.toBeNull();

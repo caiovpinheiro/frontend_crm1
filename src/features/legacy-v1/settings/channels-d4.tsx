@@ -5,26 +5,32 @@ import Link from "next/link";
 import {
   IconAlertTriangle,
   IconCircleCheck,
+  IconCopy,
   IconDots,
   IconMessageCircle,
   IconPlug,
   IconPlus,
   IconQrcode,
   IconRefresh,
+  IconSend,
   IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
 
 import { D4Badge, D4Callout, D4Menu, D4SettingsCard, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
+import { copySharedPhone } from "@/components/crm/message-bubble/shared-contact-card";
 import type { ApiChannel } from "@/components/channels/types";
 
+const GREETING = "Saudação automática";
 /** Fatos do cartão do protótipo que a lista de canais da API ainda não traz. */
 const PENDING_FACTS: { label: string; why: string }[] = [
   { label: "Conversas abertas", why: "a lista de canais não traz a contagem de conversas abertas por canal." },
   { label: "Equipe padrão", why: "o Bwipo ainda não guarda uma equipe padrão por canal." },
-  { label: "Saudação automática", why: "o Bwipo ainda não guarda uma saudação por canal." },
+  // No webchat a saudação existe: fica no Configurar do canal (`webchat-config-panel.tsx`).
+  { label: GREETING, why: "o Bwipo ainda não guarda uma saudação por canal." },
 ];
 
 /** Cor do ícone por canal (d4-pieces.css `[data-d4-channel]`, como o `data-channel` do protótipo). */
@@ -36,11 +42,17 @@ const CHANNEL_KEY: Record<string, string> = {
   WEBCHAT: "webchat",
 };
 
+/** Identificador escrito no cartão (só o telefone). É o único valor que "Copiar identificador" copia. */
+const shownId = (c: ApiChannel) => (c.phoneNumber ? (formatPhoneText(c.phoneNumber) ?? c.phoneNumber) : null);
+
 const isDown = (c: ApiChannel) => c.status === "DISCONNECTED" || c.status === "FAILED";
 /** Só o WhatsApp por QR Code conecta lendo o código. */
 const byQr = (c: ApiChannel) => c.provider === "BAILEYS_MD";
 /** Instagram e Facebook: o servidor não barra as mensagens de um canal desconectado. */
 const stillReceives = (c: ApiChannel) => c.type === "INSTAGRAM" || c.type === "FACEBOOK";
+
+/** WhatsApp e Webchat desconectados não recebem (backend: `lib/meta-webhook/handler.ts` inboundPaused, sessão do QR fechada e `lib/webchat/session.ts`). */
+const stopsReceiving = (c: ApiChannel) => c.type === "WHATSAPP" || c.type === "WEBCHAT";
 
 /**
  * Canais na nova interface (protótipo d4-s2.js `channelsHtml` / `chCard`): um
@@ -104,7 +116,8 @@ export function ChannelsCardsD4({
         <>
           <button
             type="button"
-            className="d4-btn d4-btn-ghost d4-btn-icon"
+            className="d4-btn d4-btn-icon"
+            data-variant="ghost"
             aria-label="Atualizar Canais"
             title="Atualizar"
             onClick={onRefresh}
@@ -179,8 +192,29 @@ export function ChannelsCardsD4({
             const off = isDown(ch);
             const qr = ch.status === "QR_READY" || ch.status === "CONNECTING";
             const busy = pendingId === ch.id;
+            const id = shownId(ch);
             const items: D4MenuItem[] = [
-              ...(connected ? [{ label: "Desconectar", icon: IconPlug, onSelect: () => onDisconnect(ch) }] : []),
+              { label: "Enviar mensagem de teste", icon: IconSend, disabled: true, pending: "o envio de uma mensagem de teste por aqui ainda não existe." },
+              {
+                label: "Copiar identificador",
+                icon: IconCopy,
+                disabled: !id,
+                description: id ? undefined : "Este canal não mostra um identificador",
+                onSelect: () => {
+                  if (id) copySharedPhone(id);
+                },
+              },
+              ...(connected
+                ? [
+                    {
+                      label: "Desconectar",
+                      description: stopsReceiving(ch) ? "Para de receber mensagens" : undefined,
+                      icon: IconPlug,
+                      tone: "danger" as const,
+                      onSelect: () => onDisconnect(ch),
+                    },
+                  ]
+                : []),
               { label: "Excluir canal", icon: IconTrash, tone: "danger" as const, onSelect: () => onDelete(ch) },
             ];
             const type = typeLabel[ch.type] ?? ch.type;
@@ -194,7 +228,7 @@ export function ChannelsCardsD4({
                     <h3 className="d4-cj-ch-name">{ch.name}</h3>
                     <p className="d4-meta">
                       {type}
-                      {ch.phoneNumber ? ` · ${formatPhoneText(ch.phoneNumber) ?? ch.phoneNumber}` : ""}
+                      {id ? ` · ${id}` : ""}
                     </p>
                   </div>
                   <D4Badge
@@ -215,14 +249,23 @@ export function ChannelsCardsD4({
                   </p>
                 ) : (
                   <dl className="d4-cj-ch-facts">
-                    {PENDING_FACTS.map((f) => (
-                      <div key={f.label}>
-                        <dt>{f.label}</dt>
-                        <dd>
-                          <D4PendingBadge title={`Dado pendente: ${f.why}`} />
-                        </dd>
-                      </div>
-                    ))}
+                    {PENDING_FACTS.map((f) => {
+                      const seeIn = f.label === GREETING && ch.type === "WEBCHAT";
+                      return (
+                        <div key={f.label}>
+                          <dt>
+                            {f.label}
+                            {seeIn ? null : (
+                              <>
+                                {" "}
+                                <D4PendingBadge title={`Dado pendente: ${f.why}`} />
+                              </>
+                            )}
+                          </dt>
+                          <dd>{seeIn ? <D4SeeIn screen="Configurar" onSelect={() => onConfigure(ch)} /> : "—"}</dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                 )}
                 <div className="d4-cj-ch-act">

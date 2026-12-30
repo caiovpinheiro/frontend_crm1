@@ -9,11 +9,18 @@ import { IconArrowsSplit, IconClock, IconHistory, IconPlus, type Icon } from "@t
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4Timeline, type D4TimelineEntry } from "@/components/crm/d4/d4-timeline";
 import { EVENT_CONFIG, eventDescription, type FeedEvent } from "@/components/crm/feed/event-config";
+import { formatCurrency } from "@/lib/utils";
 
 const NOTE_TYPES = new Set(["NOTE_ADDED", "NOTE_UPDATED", "NOTE_DELETED"]);
 
 /** Ícones do protótipo (d4-b.js, `TL_IC`) que diferem dos da interface clássica. */
 const TL_ICON: Record<string, Icon> = { CREATED: IconPlus, STAGE_CHANGED: IconArrowsSplit };
+
+/** O servidor grava o valor do negócio como texto ("15900", "15900.5"). Só número puro vira dinheiro. */
+function plainMoney(v: unknown): string | null {
+  const text = typeof v === "number" ? String(v) : v;
+  return typeof text === "string" && /^\d+(\.\d+)?$/.test(text) ? formatCurrency(Number(text)) : null;
+}
 
 function sentence(ev: FeedEvent, label: string): string {
   const name = (side: unknown) => (side as { name?: string } | undefined)?.name;
@@ -23,6 +30,11 @@ function sentence(ev: FeedEvent, label: string): string {
     const from = name(ev.meta?.from) ?? ev.oldValue;
     const to = name(ev.meta?.to) ?? ev.newValue;
     if (from && to) return `Moveu de ${from} para ${to}`;
+  }
+  if (ev.type === "FIELD_UPDATED" && (ev.meta?.field ?? ev.field) === "value") {
+    const from = plainMoney(ev.meta?.from ?? ev.oldValue);
+    const to = plainMoney(ev.meta?.to ?? ev.newValue);
+    if (from && to) return `Alterou o valor de ${from} para ${to}`;
   }
   const desc = eventDescription(ev);
   return desc ? `${label}: ${desc}` : label;

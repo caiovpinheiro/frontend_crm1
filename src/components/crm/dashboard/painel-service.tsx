@@ -61,7 +61,16 @@ import {
   D4TableToggle,
   useD4TableView,
 } from "@/components/crm/dashboard/d4-dash-pieces";
+import {
+  D4ChartTooltip,
+  D4_END_LABEL_MARGIN,
+  D4_LINE_MARGIN,
+  D4_LINE_PLOT_H,
+  d4EndDot,
+  d4EndLabelsFit,
+} from "@/components/crm/dashboard/d4-chart-parts";
 import { HeatmapGrid } from "@/components/crm/heatmap-grid";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { KpiCard } from "@/components/crm/kpi-card";
 import {
@@ -640,7 +649,7 @@ function VolumeDayChart({ chartData, d4 = false }: { chartData: VolumeDay[]; d4?
       <div className="h-[168px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} barGap={4}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <CartesianGrid strokeDasharray={d4 ? undefined : "3 3"} stroke="var(--border)" vertical={false} />
             <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
             <YAxis
               tickLine={false}
@@ -650,7 +659,7 @@ function VolumeDayChart({ chartData, d4 = false }: { chartData: VolumeDay[]; d4?
               domain={clipped ? [0, analysis.cap] : [0, "auto"]}
               allowDataOverflow={clipped}
             />
-            <Tooltip />
+            {d4 ? <D4ChartTooltip bars /> : <Tooltip />}
             <Bar dataKey="started" name="Iniciadas" fill="var(--color-primary)" radius={[4, 4, 0, 0]}>
               {chartData.map((d) => (
                 <Cell
@@ -861,6 +870,8 @@ function msToMinutes(ms: number | null): number | null {
   return Math.round((ms / 60_000) * 10) / 10;
 }
 
+const minutesLabel = (v: number) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} min`;
+
 function MsDayChart({
   title,
   subtitle,
@@ -909,8 +920,8 @@ function MsDayChart({
       ) : (
         <div className="h-[160px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <AreaChart data={chartData} margin={d4 ? D4_LINE_MARGIN : undefined}>
+              <CartesianGrid strokeDasharray={d4 ? undefined : "3 3"} stroke="var(--border)" vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
               <YAxis
                 tickLine={false}
@@ -919,15 +930,20 @@ function MsDayChart({
                 width={36}
                 tickFormatter={(v) => `${v}m`}
               />
-              <Tooltip formatter={(v) => [`${v} min`, title]} />
+              {d4 ? (
+                <D4ChartTooltip format={minutesLabel} />
+              ) : (
+                <Tooltip formatter={(v) => [`${v} min`, title]} />
+              )}
               <Area
-                type="monotone"
+                type={d4 ? "linear" : "monotone"}
                 dataKey="minutes"
                 name={title}
                 stroke={color}
                 fill={color}
-                fillOpacity={0.18}
+                fillOpacity={d4 ? 0.1 : 0.18}
                 strokeWidth={2}
+                dot={d4 ? d4EndDot(chartData.map((d) => d.minutes), color) : false}
                 connectNulls={false}
               />
             </AreaChart>
@@ -968,6 +984,10 @@ function DailySeriesChart({
   const hasValue = points.some((p) => series.some((s) => (p.values[s.key] ?? 0) > 0));
   const showTable = d4 && table && !empty && hasValue;
   const fmt = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  // Protótipo: nome no fim da linha só no computador e quando um não cobre o outro.
+  const narrow = useMediaQuery("(max-width: 760px)");
+  const endLabels =
+    d4 && !narrow && d4EndLabelsFit(series.map((s) => points.map((p) => p.values[s.key] ?? 0)), D4_LINE_PLOT_H);
   return (
     <PainelCard
       title={title}
@@ -999,29 +1019,36 @@ function DailySeriesChart({
           <div className="h-[168px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               {variant === "line" ? (
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <LineChart
+                  data={chartData}
+                  margin={d4 ? { ...D4_LINE_MARGIN, right: endLabels ? D4_END_LABEL_MARGIN : D4_LINE_MARGIN.right } : undefined}
+                >
+                  <CartesianGrid strokeDasharray={d4 ? undefined : "3 3"} stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-                  <Tooltip />
+                  {d4 ? <D4ChartTooltip /> : <Tooltip />}
                   {series.map((s) => (
                     <Line
                       key={s.key}
-                      type="monotone"
+                      type={d4 ? "linear" : "monotone"}
                       dataKey={s.key}
                       name={s.label}
                       stroke={s.color}
                       strokeWidth={2}
-                      dot={false}
+                      dot={
+                        d4
+                          ? d4EndDot(points.map((p) => p.values[s.key] ?? 0), s.color, endLabels ? s.label : undefined)
+                          : false
+                      }
                     />
                   ))}
                 </LineChart>
               ) : useBars ? (
                 <BarChart data={chartData} barGap={2}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                  <CartesianGrid strokeDasharray={d4 ? undefined : "3 3"} stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-                  <Tooltip />
+                  {d4 ? <D4ChartTooltip bars total /> : <Tooltip />}
                   {series.map((s, i) => (
                     <Bar
                       key={s.key}
@@ -1034,21 +1061,23 @@ function DailySeriesChart({
                   ))}
                 </BarChart>
               ) : (
-                <AreaChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <AreaChart data={chartData} margin={d4 ? D4_LINE_MARGIN : undefined}>
+                  <CartesianGrid strokeDasharray={d4 ? undefined : "3 3"} stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-                  <Tooltip />
+                  {d4 ? <D4ChartTooltip total /> : <Tooltip />}
                   {series.map((s) => (
                     <Area
                       key={s.key}
-                      type="monotone"
+                      type={d4 ? "linear" : "monotone"}
                       dataKey={s.key}
                       name={s.label}
                       stackId="a"
                       stroke={s.color}
                       fill={s.color}
-                      fillOpacity={0.55}
+                      fillOpacity={d4 ? 0.22 : 0.55}
+                      strokeWidth={d4 ? 2 : undefined}
+                      dot={d4 ? d4EndDot(points.map((p) => p.values[s.key] ?? 0), s.color) : false}
                     />
                   ))}
                 </AreaChart>
@@ -1056,7 +1085,7 @@ function DailySeriesChart({
             </ResponsiveContainer>
           </div>
           {d4 ? (
-            <D4DashLegend items={series.map((s) => ({ label: s.label, color: s.color }))} />
+            <D4DashLegend line={variant === "line"} items={series.map((s) => ({ label: s.label, color: s.color }))} />
           ) : (
             <SeriesLegend series={series} />
           )}

@@ -9,9 +9,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
   unobserve() {}
   disconnect() {}
 };
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: { permissions: ["*"] } }), useCan: () => true }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ role: "ADMIN", isSuperAdmin: false }) }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
 
-import { SegmentsD4, type SegmentsD4Props } from "./campaigns-segments-d4";
+import { SegmentsD4, updatedAgo, type SegmentsD4Props } from "./campaigns-segments-d4";
 
 const fetchMock = vi.fn();
 const onSave = vi.fn();
@@ -38,6 +40,14 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("SegmentsD4", () => {
+  it("a lista diz há quanto tempo o segmento mudou", () => {
+    const now = new Date(2026, 11, 29, 9, 0);
+    const at = (d: number, h = 23) => updatedAgo(new Date(2026, 11, d, h).toISOString(), now);
+    expect([at(29, 1), at(28), at(26)]).toEqual(["hoje", "ontem", "há 3 dias"]);
+    expect(updatedAgo(new Date(2026, 9, 5).toISOString(), now)).toBe("em 05/10/2026");
+    expect([updatedAgo(undefined), updatedAgo("x")]).toEqual(["", ""]);
+  });
+
   it("abre o primeiro segmento no editor; OU fica desligado com dado pendente", async () => {
     ui();
     expect(screen.getByRole("heading", { name: "Editar segmento" })).toBeTruthy();
@@ -56,7 +66,7 @@ describe("SegmentsD4", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.queryByText(/Marina/)).toBeNull();
     const count = document.querySelector(".d4-k1-sg-count")!;
-    expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos de —");
+    expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos. Total da base: Veja em Contatos");
     expect(count.querySelector(".d4-k1-sg-meter")?.childElementCount).toBe(0);
     expect(count.querySelector(".d4-k1-sg-meta")?.textContent).toContain("bia");
     // Lista: "—" em cada segmento; os selos ficam só no cabeçalho (Campanhas e Contatos).
@@ -68,7 +78,7 @@ describe("SegmentsD4", () => {
     // Produção (campaigns-segments.tsx:331-333): só o número; a API manda nomes, a tela não mostra.
     // O total da base pediria outra chamada: fica "—" e a barra, vazia.
     const total = await screen.findByText("12");
-    expect(total.closest("p")?.textContent).toBe("12contatos de —");
+    expect(total.closest("p")?.textContent).toBe("12contatos. Total da base: Veja em Contatos");
     expect(screen.queryByText(/Marina|Por exemplo/)).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -116,9 +126,8 @@ describe("SegmentsD4", () => {
     expect(dlg.textContent).toContain("Confira antes se alguma campanha em rascunho ou agendada usa este segmento.");
     // Como no protótipo: X "Fechar" no canto e foco inicial em Cancelar.
     expect(dlg.querySelector('[aria-label="Fechar"]')).not.toBeNull();
-    // O X não muda o desenho: ícone em cima do título e repetido no botão.
-    expect(dlg.querySelector('[data-d4-part="confirm-stack"]')?.hasAttribute("data-d4-row")).toBe(false);
-    expect(dlg.querySelector('[data-d4-part="confirm-go-ic"]')).not.toBeNull();
+    // Ícone à esquerda do título.
+    expect(dlg.querySelector('[data-d4-part="confirm-stack"]')?.firstElementChild?.getAttribute("data-d4-part")).toBe("confirm-ic");
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/Cancelar/));
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click([...dlg.querySelectorAll("button")].find((b) => /Excluir segmento/.test(b.textContent ?? ""))!);

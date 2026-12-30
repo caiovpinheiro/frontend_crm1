@@ -198,6 +198,7 @@ function inboxFilterChips(
       id: "owner",
       title: "Sem responsável",
       count: 1,
+      textD4: "Sem responsável",
       onRemove: () =>
         onChange({ ...filters, withoutOwner: undefined, ownerIds: undefined, ownerId: undefined }),
     });
@@ -259,6 +260,7 @@ function inboxFilterChips(
       id: "session-hours",
       title: "Sessão expira",
       count: 1,
+      textD4: `Sessão expira: ${String(filters.sessionExpiresWithinHours).replace(".", ",")}h`,
       onRemove: () =>
         onChange({ ...filters, sessionExpiresWithinHours: undefined }),
     });
@@ -268,6 +270,7 @@ function inboxFilterChips(
       id: "window",
       title: "Sessão da Meta",
       count: 1,
+      textD4: `Sessão da Meta: ${filters.windowState === "open" ? "Aberta" : "Fechada"}`,
       onRemove: () => onChange({ ...filters, windowState: undefined }),
     });
   }
@@ -276,6 +279,7 @@ function inboxFilterChips(
       id: "direction",
       title: "Última msg",
       count: 1,
+      textD4: `Última msg: ${filters.lastMessageDirection === "out" ? "Agente" : "Cliente"}`,
       onRemove: () =>
         onChange({ ...filters, lastMessageDirection: undefined }),
     });
@@ -292,11 +296,26 @@ function inboxFilterChips(
       id: "exception",
       title: titles[filters.painelException],
       count: 1,
+      textD4: titles[filters.painelException],
       onRemove: () => onChange({ ...filters, painelException: undefined }),
     });
   }
 
   return chips;
+}
+
+/** Só a nova interface (protótipo `q1-asort`): a ordem fora do padrão aparece junto dos filtros. Tirar volta a "Mais recentes". */
+function inboxSortChip(filters: InboxFilters, onChange: (next: InboxFilters) => void): ActiveFilterChipModel[] {
+  const id = sortIdFromFilters(filters);
+  const label = SORT_OPTIONS.find((o) => o.id === id)?.label;
+  if (id === DEFAULT_SORT_ID || !label) return [];
+  return [{ id: "sort", title: label, textD4: label, onRemove: () => onChange(withDefaultSort(filters)) }];
+}
+
+/** O mesmo valor que escolher "Mais recentes" no painel. Sem ordem escolhida, não mexe. */
+function withDefaultSort(f: InboxFilters): InboxFilters {
+  const def = SORT_OPTIONS.find((o) => o.id === DEFAULT_SORT_ID)!;
+  return sortIdFromFilters(f) === DEFAULT_SORT_ID ? f : { ...f, sortBy: def.sortBy, sortOrder: def.sortOrder };
 }
 
 /** Há filtro que corta a lista (chips; ordenação não conta). */
@@ -518,8 +537,11 @@ export function InboxSearchFilterBar({
   const [open, setOpen] = React.useState(false);
   const activeCount = countActive(filters);
   const chips = React.useMemo(
-    () => inboxFilterChips(filters, onChangeFilters),
-    [filters, onChangeFilters],
+    () => [
+      ...inboxFilterChips(filters, onChangeFilters),
+      ...(d4 ? inboxSortChip(filters, onChangeFilters) : []),
+    ],
+    [filters, onChangeFilters, d4],
   );
   const hits = useInboxOmnisearch(search, search.trim().length >= 3);
   const flatHits = flattenInboxSearchHits(hits.contacts, hits.deals);
@@ -594,8 +616,9 @@ export function InboxSearchFilterBar({
             variant={d4 ? "d4" : undefined}
             filterLabel={d4 ? false : undefined}
             onClearChips={
-              d4 ? () => onChangeFilters(clearInboxChipFilters(filters)) : undefined
+              d4 ? () => onChangeFilters(withDefaultSort(clearInboxChipFilters(filters))) : undefined
             }
+            clearChipsLabel={d4 ? "Limpar" : undefined}
           />
         </div>
         {rowEnd ? (

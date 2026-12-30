@@ -1126,7 +1126,7 @@ export function DashboardEmptyD4({ onAdd }: { onAdd: () => void }) {
       actions={
         <button type="button" className="d4-btn d4-btn-primary" onClick={onAdd}>
           <IconPlus aria-hidden="true" />
-          <span>Adicionar card</span>
+          Adicionar card
         </button>
       }
     />

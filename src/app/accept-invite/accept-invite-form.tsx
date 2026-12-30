@@ -4,11 +4,14 @@ import { apiUrl } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
-import { IconLoader2 as Loader2 } from "@tabler/icons-react";
+import { IconLoader2 as Loader2, IconLogin as LogIn } from "@tabler/icons-react";
 
+import { AuthErrorD4, AuthScreenD4 } from "@/components/ui/auth-screen-d4";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { isNetworkFailure, NETWORK_FAILURE_TEXT } from "@/lib/network-failure";
 
 type Props = {
   token: string;
@@ -37,6 +40,7 @@ export default function AcceptInviteForm({
   organization,
 }: Props) {
   const router = useRouter();
+  const d4 = useUiD4Active();
   const [name, setName] = useState(invite.inviteeName?.trim() ?? "");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -61,6 +65,8 @@ export default function AcceptInviteForm({
       return;
     }
     setSubmitting(true);
+    /** Frase que o servidor mandou para a pessoa (convite vencido etc.); o resto é texto técnico. */
+    let serverText: string | null = null;
     try {
       const res = await fetch(apiUrl("/api/invites/accept"), {
         method: "POST",
@@ -68,7 +74,10 @@ export default function AcceptInviteForm({
         body: JSON.stringify({ token, name, password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.message ?? "Erro ao aceitar convite.");
+      if (!res.ok) {
+        if (res.status < 500 && typeof data?.message === "string") serverText = data.message.trim() || null;
+        throw new Error(data?.message ?? "Erro ao aceitar convite.");
+      }
 
       const signInRes = await signIn("credentials", {
         email: invite.email,
@@ -83,9 +92,83 @@ export default function AcceptInviteForm({
       router.push("/");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro inesperado.");
+      if (d4) setError(serverText ?? (isNetworkFailure(err) ? NETWORK_FAILURE_TEXT : "Não foi possível aceitar o convite. Tente de novo."));
+      else setError(err instanceof Error ? err.message : "Erro inesperado.");
       setSubmitting(false);
     }
+  }
+
+  if (d4) {
+    // Nova interface: o desenho da tela Entrar, com os mesmos campos e regras da clássica.
+    const field = "mt-1.5 h-11 text-base sm:h-10 sm:text-sm";
+    return (
+      <AuthScreenD4>
+        <div className="flex items-center gap-3">
+          <span
+            className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg font-bold text-white"
+            style={{ backgroundColor: bg }}
+            aria-hidden
+          >
+            {organization.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={organization.logoUrl} alt="" className="size-10 object-contain p-1" />
+            ) : (
+              organization.name.slice(0, 2).toUpperCase()
+            )}
+          </span>
+          <h1 className="min-w-0 break-words text-xl font-bold text-foreground">Convite para {organization.name}</h1>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Você foi convidado como <strong>{ROLE_LABEL[invite.role]}</strong>. Crie sua senha para entrar no CRM.
+        </p>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {error ? <AuthErrorD4>{error}</AuthErrorD4> : null}
+          <div>
+            <Label htmlFor="name">Nome completo</Label>
+            <Input
+              id="name"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Seu nome"
+              className={field}
+            />
+          </div>
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" readOnly value={invite.email} className={field} />
+          </div>
+          <div>
+            <Label htmlFor="pass">Senha</Label>
+            <Input
+              id="pass"
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={field}
+            />
+          </div>
+          <div>
+            <Label htmlFor="pass2">Confirmar senha</Label>
+            <Input
+              id="pass2"
+              type="password"
+              required
+              minLength={8}
+              value={passwordConfirm}
+              onChange={(e) => setPasswordConfirm(e.target.value)}
+              className={field}
+            />
+          </div>
+          <Button type="submit" disabled={submitting} className="h-auto min-h-11 w-full whitespace-normal sm:min-h-10">
+            {submitting ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
+            Entrar no {organization.name}
+          </Button>
+        </form>
+      </AuthScreenD4>
+    );
   }
 
   return (

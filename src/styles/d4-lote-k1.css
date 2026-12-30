@@ -26,6 +26,12 @@
 .ui-d4 .d4-k1-lg .d4-callout-text { font: 400 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-lg-tools { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ui-d4 .d4-k1-lg-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+@media (min-width: 761px) {
+  /* A caixa da busca ocupa só o que usa: "Limpar filtros" fica na mesma linha. */
+  .ui-d4 .d4-k1-lg-bar > .relative { flex: 0 1 auto; width: auto; }
+  /* Busca e tipos presos no topo ao rolar. A sombra cobre a lista que passa por baixo e pelos lados, sem margem negativa. */
+  .ui-d4 .d4-k1-lg > .d4-k1-lg-tools { position: sticky; top: 0; z-index: 5; background: var(--d-canvas); box-shadow: 0 8px 0 var(--d-canvas), -8px 0 0 var(--d-canvas), 8px 0 0 var(--d-canvas), -8px 8px 0 var(--d-canvas), 8px 8px 0 var(--d-canvas); }
+}
 .ui-d4 .d4-k1-lg-bar .d4-sfb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .ui-d4 .d4-k1-lg-bar .d4-search { flex: 0 1 380px; width: 380px; }
 .ui-d4 .d4-k1-lg-bar .d4-search > svg { width: 20px; height: 20px; }
@@ -163,6 +169,10 @@
 .ui-d4 .d4-k1-jb-bar { display: flex; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--d-chart-fill, var(--d-field)); }
 .ui-d4 .d4-k1-jb-filled { display: block; height: 100%; background: var(--status-success); }
 .ui-d4 .d4-k1-jb-reserved { display: block; height: 100%; background: var(--status-warning); }
+/* Legenda com a mesma cor do trecho da barra. */
+.ui-d4 .d4-k1-jb-key { display: inline-flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-k1-jb-key::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 3px; background: var(--status-warning); }
+.ui-d4 .d4-k1-jb-key[data-k="filled"]::before { background: var(--status-success); }
 .ui-d4 .d4-k1-jb-strong { color: var(--foreground); }
 .ui-d4 .d4-k1-jb-detail { padding: 4px 0 0; border-top: 1px solid var(--d-divider); padding-top: 12px; }
 .ui-d4 .d4-k1-jb-dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -348,7 +358,8 @@
 .ui-d4 .d4-k1-ad-main > * { flex: none; }
 .ui-d4 .d4-k1-bi-meta { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-bi-search { flex: 1 1 280px; max-width: 420px; }
-.ui-d4 .d4-k1-bi-err { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-meta); font-weight: 600; }
+/* "Acima do limite em…": corpo de texto, como o .b-auto-err do protótipo */
+.ui-d4 .d4-k1-bi-err { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-body); font-weight: 500; }
 .ui-d4 .d4-k1-bi-err > svg { flex: none; width: 16px; height: 16px; }
 .ui-d4 .d4-k1-bi-orgs { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
 .ui-d4 .d4-k1-bi-use { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field); }
@@ -472,13 +483,13 @@
 /* Segmentado dentro de cartão ou janela branca: trilho cinza, como no protótipo (.card { --ctl-bg: var(--d-field) }). */
 .ui-d4 .d4-seg.d4-k1-oncard { background: var(--d-field); box-shadow: none; }
 /* Voltar escrito ("← Campanhas", protótipo .m2-back). */
-.ui-d4 .d4-ph-back.d4-k1-back { width: auto; gap: 6px; padding: 0 10px 0 6px; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ph-back.d4-k1-back { width: auto; gap: 6px; margin-right: 0; padding: 0; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-ph-back.d4-k1-back > svg { width: 16px; height: 16px; }
-.ui-d4 .d4-ph-back.d4-k1-back:hover { color: var(--foreground); }
+.ui-d4 .d4-ph-back.d4-k1-back:hover { background: transparent; color: var(--foreground); }
 @media (max-width: 767px) {
   /* Celular: o voltar numa linha, o título embaixo e o subtítulo embaixo do título. */
   .ui-d4 .d4-ph-id:has(> .d4-k1-back) { display: block; }
-  .ui-d4 .d4-ph-id > .d4-k1-back { display: inline-flex; height: 44px; margin: 0 0 0 -6px; }
+  .ui-d4 .d4-ph-id > .d4-k1-back { display: inline-flex; height: 44px; }
   .ui-d4 .d4-ph-id:has(> .d4-k1-back) > .d4-ph-title { display: block; }
   .ui-d4 .d4-ph-id:has(> .d4-k1-back) > .d4-ph-sub { display: block; }
 }

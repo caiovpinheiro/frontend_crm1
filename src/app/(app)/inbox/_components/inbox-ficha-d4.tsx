@@ -49,13 +49,21 @@ export function InboxDealStageD4({
   stageId,
   pipelineId,
   stages,
+  openRequest = 0,
 }: {
   dealId: string;
   stageId: string;
   pipelineId: string | null;
   stages: PipelineListStageDto[];
+  /** Cada incremento abre a escolha ("Mover de etapa" do ⋯). Quem pede já conferiu a permissão. */
+  openRequest?: number;
 }) {
   const [open, setOpen] = useState(false);
+  const [seenRequest, setSeenRequest] = useState(openRequest);
+  if (openRequest !== seenRequest) {
+    setSeenRequest(openRequest);
+    setOpen(true);
+  }
   const anchor = useRef<HTMLButtonElement>(null);
   const current = stages.find((s) => s.id === stageId);
   return (

@@ -190,8 +190,6 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
           </div>
         </section>
       ) : null}
-      <p className="d4-sr">{dateText} · expediente de cada consultor e quantas pessoas recebem leads em cada hora (pelo expediente cadastrado, não pela presença de agora).</p>
-
       <div className="d4-ag-tools d4-dist-tools">
         <label className="d4-search d4-ag-search">
           <IconSearch aria-hidden />
@@ -259,6 +257,18 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
         </span>
       </div>
 
+      <div className="d4-dist-cv-intro">
+        <p className="d4-meta">
+          {dateText} · expediente de cada consultor e quantas pessoas recebem leads em cada hora, pelo expediente cadastrado.
+        </p>
+        <ul className="d4-dist-cv-leg" aria-label="Legenda">
+          <li><span className="d4-dist-cv-sw" data-kind="work" aria-hidden /> Recebe leads</li>
+          <li><span className="d4-dist-cv-sw" data-kind="stop" aria-hidden /> Para antes do almoço ou do fim</li>
+          <li><span className="d4-dist-cv-sw" data-kind="lunch" aria-hidden /> Almoço</li>
+          <li><span className="d4-dist-cv-sw" data-kind="gap" aria-hidden /> Hora sem ninguém</li>
+        </ul>
+      </div>
+
       {cov.isLoading ? (
         <p className="d4-meta" role="status">
           Carregando os expedientes…
@@ -289,7 +299,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
           }
         />
       ) : (
-        groups.map((g, gi) => {
+        groups.map((g) => {
           const win = deptWindow(g.hours, weekday);
           const cells = hourCells(g.all, weekday, hours, win);
           const gaps = cells.filter((c) => c.gap);
@@ -304,14 +314,6 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
                 <span className="d4-meta">
                   {g.key === "none" ? "sem horário de departamento" : win.open ? `horário do departamento ${hourShort(win.start)}–${hourShort(win.end)}` : "departamento fechado neste dia"}
                 </span>
-                {gi === 0 ? (
-                  <ul className="d4-dist-cv-leg" aria-label="Legenda">
-                    <li><span className="d4-dist-cv-sw" data-kind="work" aria-hidden /> Recebe leads</li>
-                    <li><span className="d4-dist-cv-sw" data-kind="stop" aria-hidden /> Para antes do almoço ou do fim</li>
-                    <li><span className="d4-dist-cv-sw" data-kind="lunch" aria-hidden /> Almoço</li>
-                    <li><span className="d4-dist-cv-sw" data-kind="gap" aria-hidden /> Hora sem ninguém</li>
-                  </ul>
-                ) : null}
               </header>
               {gaps.length > 0 ? (
                 <section className="d4-callout" data-d4-tone="warning" aria-label={`Horas sem ninguém em ${g.name}`}>

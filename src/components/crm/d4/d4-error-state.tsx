@@ -1,10 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { IconAlertTriangle, IconLock, IconWifiOff } from "@tabler/icons-react";
+import { IconAlertTriangle, IconLock, IconRefresh, IconWifiOff } from "@tabler/icons-react";
 
 import { D4State, type D4StateHeadingLevel } from "@/components/crm/d4/d4-state";
-import { ApiError } from "@/lib/api";
+import { errorStatus } from "@/lib/load-error";
 import { signOutToLogin } from "@/lib/sign-out-to-login";
 
 function subscribeOnline(cb: () => void) {
@@ -25,12 +25,14 @@ export function useOnline(): boolean {
   );
 }
 
-export type D4ErrorKind = "offline" | "session" | "server";
+export type D4ErrorKind = "offline" | "session" | "denied" | "server";
 
-/** Qual dos três erros genéricos é: sem conexão, sessão expirada (401) ou falha do servidor (500 e o resto). */
+/** Qual dos erros genéricos é: sem conexão, sessão expirada (401), sem acesso (403) ou falha do servidor (500 e o resto). */
 export function d4ErrorKind(error: unknown, online: boolean): D4ErrorKind {
   if (!online) return "offline";
-  if (error instanceof ApiError && error.status === 401) return "session";
+  const status = errorStatus(error);
+  if (status === 401) return "session";
+  if (status === 403) return "denied";
   return "server";
 }
 
@@ -75,6 +77,36 @@ export function D4ErrorState({
       headingLevel={headingLevel}
       actions={
         <button type="button" className="d4-btn d4-btn-primary" onClick={onRetry}>
+          Tentar de novo
+        </button>
+      }
+    />
+  );
+}
+
+/** O que uma lista da D4 recebe quando a consulta falhou e não há nenhum dado para mostrar. */
+export type D4LoadFailure = { error: unknown; onRetry: () => void };
+
+/**
+ * No lugar do "vazio" quando a consulta falhou sem nenhum dado carregado: "Não foi possível
+ * atualizar" + "Tentar de novo" (protótipo d4-s2.js `errCallout`). `onRetry` é a nova busca que a
+ * tela já tem. Com lista na tela, não usar: a lista fica.
+ */
+export function D4LoadError({ error, onRetry, headingLevel = 3 }: D4LoadFailure & { headingLevel?: D4StateHeadingLevel }) {
+  const online = useOnline();
+  const kind = d4ErrorKind(error, online);
+  if (kind === "session") return <D4ErrorState error={error} onRetry={onRetry} headingLevel={headingLevel} />;
+  const offline = kind === "offline";
+  return (
+    <D4State
+      kind="error"
+      icon={offline ? IconWifiOff : undefined}
+      title="Não foi possível atualizar"
+      text={offline ? "Você está sem conexão com a internet. Confira e tente de novo." : "Os dados não chegaram agora. Nada foi perdido."}
+      headingLevel={headingLevel}
+      actions={
+        <button type="button" className="d4-btn" onClick={onRetry}>
+          <IconRefresh aria-hidden />
           Tentar de novo
         </button>
       }

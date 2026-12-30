@@ -47,4 +47,17 @@ describe("MobileShellD4", () => {
     await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
     expect(document.activeElement).toBe(lupa);
   });
+
+  it("plano da empresa sem dado: '—' com selo; Mais só escurece o fundo e Criar continua com desfoque", () => {
+    render(<QueryClientProvider client={new QueryClient()}><MobileShellD4 /></QueryClientProvider>);
+    const plan = document.querySelector(".d4-mtop-plan")!;
+    expect(plan.textContent).toBe("— Dado pendente");
+    expect(plan.querySelector(".d4-badge")?.getAttribute("title")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mais" }));
+    expect(document.querySelector(".d4-sheet-wrap")!.hasAttribute("data-nav")).toBe(true);
+    cleanup();
+    render(<QueryClientProvider client={new QueryClient()}><MobileShellD4 /></QueryClientProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Criar" }));
+    expect(document.querySelector(".d4-sheet-wrap")!.hasAttribute("data-nav")).toBe(false);
+  });
 });

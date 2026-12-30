@@ -30,6 +30,8 @@ import {
 import { Building2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { useCan } from "@/hooks/use-my-permissions";
 import {
   ImportPanel,
@@ -372,6 +374,9 @@ export default function V2CompaniesClientPage() {
     (filterCity ? 1 : 0) +
     (filterIndustry ? 1 : 0);
   const periodActive = !!(createdFrom || createdTo);
+  // Estado vazio da nova interface: segmento, filtro do painel e período contam como "sem resultado".
+  const segmentActive = segment != null && segment !== "todos";
+  const panelActive = activeFilterCount > 0 || periodActive;
 
   function clearPanelFilters() {
     setFilterState("");
@@ -680,7 +685,9 @@ export default function V2CompaniesClientPage() {
         )}
 
         <div className={LIST_PAGE_PANE_CLASS}>
-        {query.error && d4 ? (
+        {d4 && query.isLoadingError && isDeniedError(query.error) ? (
+          <D4DeniedState to="a Empresas" />
+        ) : query.error && d4 ? (
           <D4State
             kind="error"
             title="Não foi possível carregar as empresas"
@@ -689,14 +696,15 @@ export default function V2CompaniesClientPage() {
           />
         ) : displayItems.length === 0 && d4 ? (
           <D4State
-            kind={debounced || (segment != null && segment !== "todos") ? "noresults" : "empty"}
-            icon={IconBuilding}
-            title={debounced ? `Nenhuma empresa para “${debounced}”` : segment != null && segment !== "todos" ? "Nenhuma empresa neste segmento" : "Nenhuma empresa ainda"}
-            text={debounced || (segment != null && segment !== "todos") ? "Confira a grafia ou limpe a busca." : "Use o botão Nova empresa para cadastrar a primeira."}
-            clearLabel="Limpar busca"
+            kind={debounced || segmentActive || panelActive ? "noresults" : "empty"}
+            icon={debounced || segmentActive || panelActive ? IconSearch : IconBuilding}
+            title={debounced ? `Nenhuma empresa para “${debounced}”` : segmentActive || panelActive ? "Nenhuma empresa neste segmento" : "Nenhuma empresa ainda"}
+            text={panelActive ? "Confira a grafia ou limpe os filtros para ver todas as empresas." : debounced || segmentActive ? "Confira a grafia ou limpe a busca." : "Use o botão Nova empresa para cadastrar a primeira."}
+            clearLabel={panelActive ? "Limpar filtros" : "Limpar busca"}
             onClear={() => {
               setSearch("");
               setSegment(null);
+              clearPanelFilters();
             }}
           />
         ) : query.error ? (

@@ -49,6 +49,7 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 
+import { isDeniedError } from "@/lib/load-error";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { CallHistoryList } from "@/features/softphone/components/call-history-list";
 import {
@@ -573,7 +574,7 @@ export default function LogsClientPage() {
   }, [filterKey, limit]);
 
   const cursor = cursors[page - 1] ?? null;
-  const { data, isLoading, isError, refetch: refetchFeed } = useActivityFeed(filters, cursor);
+  const { data, isLoading, isError, isLoadingError, error, refetch: refetchFeed } = useActivityFeed(filters, cursor);
 
   const realItems = data?.items ?? [];
   const nextCursor = data?.nextCursor ?? null;
@@ -725,7 +726,8 @@ export default function LogsClientPage() {
 
   if (accessReady && !canOpen) return <RestrictedScreen />;
 
-  if (feedBooting && !feedChromeReady) {
+  // Na D4 a primeira abertura já mostra o título e o desenho de carregamento da lista (LogsFeedD4).
+  if (!d4 && feedBooting && !feedChromeReady) {
     return (
       <div className="v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-3 overflow-hidden p-3 sm:gap-4 sm:p-4">
         <NavRailSpacer />
@@ -965,6 +967,7 @@ export default function LogsClientPage() {
           <LogsFeedD4
             rows={d4Rows}
             loading={isLoading && allItems.length === 0 && !isError}
+            denied={isLoadingError && !isDemo && isDeniedError(error)}
             error={isError && !isDemo}
             onRetry={() => void refetchFeed()}
             scope={
@@ -982,7 +985,7 @@ export default function LogsClientPage() {
             }
             searchBar={
               <FeedSearchFilterBar
-                d4Placeholder="Buscar por pessoa, negócio ou identificador"
+                d4Placeholder="Buscar por pessoa ou contato"
                 d4FiltersOpen={d4FiltersOpen}
                 onD4FiltersOpenChange={setD4FiltersOpen}
                 d4AfterSearch={
@@ -996,7 +999,9 @@ export default function LogsClientPage() {
                       aria-label="Pessoa"
                       value={ownerUserIds.length === 1 ? ownerUserIds[0] : ownerUserIds.length > 1 ? "__many" : ""}
                       onValueChange={(v) => {
-                        if (v !== "__many") setOwnerUserIds(v ? [v] : []);
+                        // "Automações e sistema" é o filtro Ator: abre onde ele fica.
+                        if (v === "__sys") setD4FiltersOpen(true);
+                        else if (v !== "__many") setOwnerUserIds(v ? [v] : []);
                       }}
                       options={[
                         { value: "", label: "Todas as pessoas" },
@@ -1004,7 +1009,7 @@ export default function LogsClientPage() {
                         ...[...d4People]
                           .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR"))
                           .map((u) => ({ value: u.id, label: u.name || "Sem nome" })),
-                        { value: "__sys", label: "Automações e sistema", disabled: true, description: "Dado pendente: use Mais filtros › Ator" },
+                        { value: "__sys", label: "Automações e sistema", description: "Veja em Mais filtros › Ator" },
                         { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: a API não filtra eventos feitos por contatos" },
                       ]}
                     />
@@ -1027,6 +1032,7 @@ export default function LogsClientPage() {
               />
             }
             filtering={hasFilters}
+            query={qDebounced.trim()}
             onClearFilters={clearFeedFilters}
             types={d4Types}
             type={entity}

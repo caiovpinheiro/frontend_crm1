@@ -47,6 +47,7 @@ import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
 import { navAlertForHref, useNavMessageAlerts } from "@/components/layout/nav-message-alerts";
 import { requestCreate, type CreateIntent } from "@/hooks/use-create-intent";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useOrganization } from "@/hooks/use-organization";
 import { useUserRole } from "@/hooks/use-user-role";
 import { useSidebarPreferences } from "@/features/sidebar/hooks";
@@ -141,8 +142,10 @@ export function MobileShellD4() {
             )}
           </span>
           <span className="d4-mtop-name">
-            {/* linha do plano escondida até o backend mandar (o cartão do avatar segue com "dado pendente") */}
             <strong>{companyName || "Bwipo"}</strong>
+            <span className="d4-mtop-plan">
+              — <D4PendingBadge title="O plano da empresa ainda não chega nesta tela." />
+            </span>
           </span>
         </Link>
         <D4Cmdk variant="icon" />
@@ -239,6 +242,7 @@ export function MobileShellD4() {
       {bellOpen ? (
         <D4Sheet
           title="Notificações"
+          nav
           onClose={() => setBellOpen(false)}
           head={({ titleId, close }) => <NavNotificationsHead state={notices} titleId={titleId} close={close} />}
         >
@@ -249,6 +253,7 @@ export function MobileShellD4() {
       {profileOpen ? (
         <D4Sheet
           title="Perfil"
+          nav
           onClose={() => setProfileOpen(false)}
           head={({ titleId }) => (
             <NavAccountCard
@@ -337,7 +342,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string; onClose: () => voi
   ]).filter((item) => !PINNED.includes(item.href));
 
   return (
-    <D4Sheet title="Mais" onClose={onClose}>
+    <D4Sheet title="Mais" nav onClose={onClose}>
       <NavMoreTiles
         pathname={pathname}
         onNavigate={onClose}

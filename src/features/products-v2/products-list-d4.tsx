@@ -1,5 +1,6 @@
 "use client";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -63,6 +64,7 @@ const PENDING_BILLING = pendingTitle("o cadastro de produto ainda não informa o
  */
 export function ProductsListD4({
   total,
+  catalogTotal,
   search,
   onSearch,
   onRefresh,
@@ -73,6 +75,7 @@ export function ProductsListD4({
   kindFilter,
   onKindFilter,
   loading,
+  denied,
   error,
   onRetry,
   selected,
@@ -95,7 +98,10 @@ export function ProductsListD4({
   bulkPending,
   onBulkDelete,
 }: {
+  /** Produtos carregados agora: com busca, só o que ela achou. */
   total: number;
+  /** Tamanho do catálogo sem a busca; `undefined` se a tela não o tem mais. */
+  catalogTotal: number | undefined;
   search: string;
   onSearch: (v: string) => void;
   onRefresh: () => void;
@@ -107,6 +113,8 @@ export function ProductsListD4({
   kindFilter: ProductKindD4 | "";
   onKindFilter: (k: ProductKindD4 | "") => void;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   selected: Set<string>;
@@ -161,15 +169,19 @@ export function ProductsListD4({
     </button>
   ) : null;
 
+  // "Nenhum produto ainda" só com o catálogo de fato vazio: nem na busca, nem enquanto carrega.
+  const onlyKind = kindFilter ? ` · mostrando só ${KIND_BY_ID.get(kindFilter)?.label.toLowerCase()}` : "";
+  let meta: string | undefined;
+  if (loading) meta = "Carregando…";
+  else if (error) meta = undefined;
+  else if (search) meta = total ? `${plural(total, "produto encontrado", "produtos encontrados")}${onlyKind}` : "Nenhum produto encontrado";
+  else meta = total ? `${plural(total, "produto", "produtos")}${onlyKind}` : "Nenhum produto ainda";
+
   return (
     <D4SettingsCard
       icon={IconPackage}
       title="Produtos"
-      meta={
-        total
-          ? `${plural(total, "produto", "produtos")}${kindFilter ? ` · mostrando só ${KIND_BY_ID.get(kindFilter)?.label.toLowerCase()}` : ""}`
-          : "Nenhum produto ainda"
-      }
+      meta={meta}
       actions={
         <>
           <D4CfgRefresh label="Produtos" onClick={onRefresh} busy={refreshing} />
@@ -186,7 +198,7 @@ export function ProductsListD4({
             value="todos"
             onChange={() => {}}
             items={[
-              { value: "todos", label: "Todos", count: total },
+              { value: "todos", label: "Todos", count: catalogTotal },
               { value: "recorrentes", label: "Recorrentes", disabled: true, title: PENDING_BILLING },
               { value: "unica", label: "Cobrança única", disabled: true, title: PENDING_BILLING },
             ]}
@@ -201,6 +213,8 @@ export function ProductsListD4({
 
       {loading ? (
         <D4State kind="loading" icon={IconPackage} title="Carregando produtos" headingLevel={3} />
+      ) : denied ? (
+        <D4DeniedState to="a Produtos" card={false} headingLevel={3} />
       ) : error ? (
         <D4State
           kind="error"

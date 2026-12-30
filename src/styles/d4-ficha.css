@@ -124,6 +124,7 @@
 .ui-d4 .d4-ficha-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--d-divider); }
 .ui-d4 .d4-ficha-config { min-width: 0; padding: 12px; border-radius: 12px; background: var(--d-work); }
 .ui-d4 .d4-ficha-none { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-ficha-newdeal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 /* Resumo abaixo do título ("3 de 8 preenchidos") e #id no canto do bloco. */
 .ui-d4 .d4-ficha-sum { margin: -6px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-ficha-link { color: var(--primary-text); font: 500 0.8125rem/1.125rem var(--font-sans); text-decoration: underline; text-underline-offset: 2px; }

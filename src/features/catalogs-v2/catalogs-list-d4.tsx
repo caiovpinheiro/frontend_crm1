@@ -14,6 +14,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
 
 import { capabilityMeta } from "./constants";
 import type { CatalogView } from "./types";
@@ -32,6 +33,7 @@ function plural(n: number, one: string, many: string) {
  * editar, salvar como template e excluir (o catálogo padrão não exclui).
  */
 export function CatalogsListD4({
+  failure,
   stats,
   rows,
   query,
@@ -54,6 +56,8 @@ export function CatalogsListD4({
   onClearSelection,
   onBulkDelete,
 }: {
+  /** A consulta falhou sem nenhum catálogo carregado. */
+  failure?: D4LoadFailure | null;
   stats: { total: number; activeCapabilities: number; totalProducts: number; defaults: number; templates: number };
   rows: CatalogView[];
   query: string;
@@ -93,7 +97,9 @@ export function CatalogsListD4({
       ]
         .filter(Boolean)
         .join(" · ")
-    : "Nenhum catálogo ainda";
+    : failure
+      ? undefined
+      : "Nenhum catálogo ainda";
 
   return (
     <D4SettingsCard
@@ -117,6 +123,8 @@ export function CatalogsListD4({
 
       {loading ? (
         <D4State kind="loading" icon={IconBoxMultiple} title="Carregando catálogos" headingLevel={3} />
+      ) : failure ? (
+        <D4LoadError {...failure} />
       ) : rows.length === 0 ? (
         query ? (
           <D4State

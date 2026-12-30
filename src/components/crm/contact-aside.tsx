@@ -62,6 +62,7 @@ import {
   IconPackage,
   IconPencil,
   IconPhone,
+  IconPlus,
   IconSparkles,
   IconTag,
   IconSettings,
@@ -83,6 +84,8 @@ import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { TrackedInfoSection } from "@/components/crm/tracked-info-section"
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
+import { D4SeeInNav } from "@/components/crm/d4/d4-see-in"
+import { D4OrganizeBanner, D4OrganizeBar } from "@/components/crm/d4-organize-sections"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import { formatPhoneDisplay } from "@/lib/phone"
 import { DealProductsSection, DealQuotasSection } from "@/components/pipeline/deal-detail/sidebar"
@@ -300,6 +303,8 @@ const D4_TAB_ITEMS = [
 // ─────────────────────────────────────────────────────────────────
 
 const PLACEHOLDER = "—"
+/** D4: "Criar negócio" do protótipo na conversa sem negócio; a Inbox não cria, Contatos cria. */
+const NEW_DEAL_WHERE = "Em Contatos, “Abrir lead” cria o negócio de quem ainda não tem um."
 const isFilled = (v: string | undefined | null): v is string => !!v && v !== PLACEHOLDER
 const formatCurrency = (v: number) =>
   v ? `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : PLACEHOLDER
@@ -1029,8 +1034,9 @@ export function ContactAside({
       sectionOrder.filter((s) => {
         if (s === "negocios") return false
         if (SECTION_TAB[s] !== activeTab) return false
-        // D4: o bloco "Negócio" (valor, criado em, origem, canal) vive nesta seção; os campos decidem lá dentro.
-        if (d4 && s === "campos-negocio" && deals.length > 0 && !sectionHiddenMap["negocios"]) return true
+        // D4: o bloco "Negócio" (valor, criado em, origem, canal), ou "Negócio vinculado" quando não há
+        // negócio, vive nesta seção; os campos decidem lá dentro.
+        if (d4 && s === "campos-negocio" && !sectionHiddenMap["negocios"]) return true
         if (sectionHiddenMap[s]) return false
         if (s === "produtos" && deals.length === 0) return false
         if (
@@ -1052,15 +1058,20 @@ export function ContactAside({
     ],
   )
 
-  function handleDragEnd(result: DropResult) {
-    if (!result.destination) return
-    // Os índices do resultado são relativos à lista da aba atual;
-    // traduz de volta para a posição absoluta em `sectionOrder`.
-    const from = tabbedSections[result.source.index]
-    const to = tabbedSections[result.destination.index]
+  // Arrastar e setas (D4) gravam pela mesma função. Os índices são relativos à
+  // lista da aba atual; traduz de volta para a posição absoluta em `sectionOrder`.
+  function moveSection(fromIndex: number, toIndex: number) {
+    const from = tabbedSections[fromIndex]
+    const to = tabbedSections[toIndex]
     if (!from || !to) return
     reorder(sectionOrder.indexOf(from), sectionOrder.indexOf(to))
   }
+
+  function handleDragEnd(result: DropResult) {
+    if (!result.destination) return
+    moveSection(result.source.index, result.destination.index)
+  }
+  const organizingD4 = organizeD4 && activeTab === "perfil"
 
   /* ── Estado recolhido ──
      Kommo-style: o painel some por completo (a coluna vira 0px no grid do
@@ -1421,6 +1432,16 @@ export function ContactAside({
         </D4FichaBlock>
       ) : null
 
+    const dealConfigButton = resolvedDealConfig ? (
+      <D4FichaButton
+        label={dealConfigOpen ? "Fechar configurações" : "Configurar campos de negócio"}
+        data-active={dealConfigOpen || undefined}
+        onClick={() => setDealConfigOpen((v) => !v)}
+      >
+        {dealConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
+      </D4FichaButton>
+    ) : undefined
+
     const dealFieldsBlock = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
       <D4FichaBlock
         title="Campos do negócio"
@@ -1428,17 +1449,7 @@ export function ContactAside({
         className={activeDeal ? "d4-ficha-cf" : "d4-ficha-cf d4-ficha-cf-none"}
         meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
         dragHandleProps={dragHandleProps}
-        actions={
-          resolvedDealConfig ? (
-            <D4FichaButton
-              label={dealConfigOpen ? "Fechar configurações" : "Configurar campos de negócio"}
-              data-active={dealConfigOpen || undefined}
-              onClick={() => setDealConfigOpen((v) => !v)}
-            >
-              {dealConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
-            </D4FichaButton>
-          ) : undefined
-        }
+        actions={dealConfigButton}
       >
         {dealConfigOpen && resolvedDealConfig ? (
           <div className="d4-ficha-config">{resolvedDealConfig}</div>
@@ -1494,6 +1505,27 @@ export function ContactAside({
       </D4FichaBlock>
     )
 
+    // Protótipo (`ixAside`, sem negócio): "Negócio vinculado" no lugar dos campos. A engrenagem dos campos continua aqui.
+    const noDealBlock = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
+      <D4FichaBlock
+        title="Negócio vinculado"
+        icon={<IconBriefcase />}
+        className="d4-ficha-cf-none"
+        dragHandleProps={dragHandleProps}
+        actions={showDealFields ? dealConfigButton : undefined}
+      >
+        {showDealFields && dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
+        <p className="d4-ficha-none">Nenhum negócio vinculado a esta conversa.</p>
+        <div className="d4-ficha-newdeal">
+          <button type="button" className="d4-btn" disabled title={NEW_DEAL_WHERE}>
+            <IconPlus aria-hidden />
+            <span>Criar negócio</span>
+          </button>
+          <D4SeeInNav to="contacts" title={NEW_DEAL_WHERE} />
+        </div>
+      </D4FichaBlock>
+    )
+
     // Negócio e Campos do negócio andam juntos ao arrastar; a alça fica no primeiro que aparecer.
     const dealFieldsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
       <>
@@ -1508,7 +1540,7 @@ export function ContactAside({
           />
         ) : null}
         {showDealInfo ? dealInfoBlock(dragHandleProps) : null}
-        {showDealFields ? dealFieldsBlock(showDealInfo ? null : dragHandleProps) : null}
+        {deals.length === 0 && !dealsHidden ? noDealBlock(dragHandleProps) : showDealFields ? dealFieldsBlock(showDealInfo ? null : dragHandleProps) : null}
       </>
     )
 
@@ -1619,6 +1651,25 @@ export function ContactAside({
                 organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
               />
             ) : null}
+            {organizingD4 ? (
+              <D4OrganizeBanner
+                onDone={() => setOrganizeD4(false)}
+                onConfigure={
+                  showContactExtras && resolvedContactConfig
+                    ? () => {
+                        setOrganizeD4(false)
+                        setContactFieldsOpen(true)
+                        setContactConfigOpen(true)
+                      }
+                    : showDealFields && resolvedDealConfig
+                      ? () => {
+                          setOrganizeD4(false)
+                          setDealConfigOpen(true)
+                        }
+                      : undefined
+                }
+              />
+            ) : null}
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="aside-sections">
                 {(droppableProvided) => (
@@ -1626,7 +1677,7 @@ export function ContactAside({
                     ref={droppableProvided.innerRef}
                     {...droppableProvided.droppableProps}
                     className="d4-ficha-stack"
-                    data-d4-organize={organizeD4 || undefined}
+                    data-d4-organize={organizingD4 || undefined}
                   >
                     {tabbedSections.map((sectionId, index) => (
                       <Draggable key={sectionId} draggableId={sectionId} index={index}>
@@ -1637,11 +1688,21 @@ export function ContactAside({
                             className="d4-ficha-item"
                             data-dragging={snapshot.isDragging || undefined}
                           >
+                            {/* Organizando: só a linha compacta aparece; o bloco fica montado, sem perder o que está em edição. */}
+                            {organizingD4 ? (
+                              <D4OrganizeBar
+                                label={sectionId === "contato" ? "Contato" : "Negócio"}
+                                index={index}
+                                count={tabbedSections.length}
+                                onMove={moveSection}
+                                dragHandleProps={provided.dragHandleProps}
+                              />
+                            ) : null}
                             {sectionId === "contato"
-                              ? contactSection(provided.dragHandleProps)
+                              ? contactSection(organizingD4 ? null : provided.dragHandleProps)
                               : sectionId === "produtos"
                                 ? productsSection(provided.dragHandleProps)
-                                : dealFieldsSection(provided.dragHandleProps)}
+                                : dealFieldsSection(organizingD4 ? null : provided.dragHandleProps)}
                           </div>
                         )}
                       </Draggable>

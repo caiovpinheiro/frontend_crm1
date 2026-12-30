@@ -28,7 +28,6 @@ import {
   IconPhoneIncoming,
   IconPhoneOff,
   IconPhoneOutgoing,
-  IconPhoneX,
   IconPlayerPause,
   IconPlayerPlay,
   IconSearch,
@@ -37,7 +36,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Badge, D4Callout, D4Kpi, D4Select, D4State, type D4Tone } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Callout, D4Kpi, D4Select, D4State, formatPhoneText, type D4Tone } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -46,7 +46,7 @@ import { useDealDial } from "../hooks/use-deal-dial";
 import { useSoftphone } from "../hooks/use-softphone";
 import type { CallDirection, CallRecord, CallStatus } from "../api/types";
 
-export const CALLS_PENDING = "Dado pendente: o servidor ainda não devolve esta informação.";
+export const CALLS_PENDING = "Dado pendente: esta informação ainda não chega ao CRM.";
 
 export function callDuration(sec: number | null): string {
   if (!sec) return "—";
@@ -105,7 +105,7 @@ export function CallsToolbarD4({
     { id: "all", label: "Todas" },
     { id: "in", label: "Entrada", icon: <IconPhoneIncoming aria-hidden /> },
     { id: "out", label: "Saída", icon: <IconPhoneOutgoing aria-hidden /> },
-    { id: "missed", label: "Perdidas", icon: <IconPhoneX aria-hidden /> },
+    { id: "missed", label: "Perdidas", icon: <IconPhoneOff aria-hidden /> },
   ];
   return (
     <div className="d4-cl-tools">
@@ -158,6 +158,8 @@ export interface CallsListD4Props {
   stats: { answered: number; missed: number; avg: number; rate: number };
   toolbar: React.ReactNode;
   filtering: boolean;
+  /** Texto buscado: o vazio diz o que não foi encontrado. */
+  query?: string;
   onClearFilters: () => void;
   page: number;
   lastPage: number;
@@ -209,7 +211,7 @@ export function CallsListD4(p: CallsListD4Props) {
           <D4State
             icon={IconSearch}
             title="Nenhuma ligação com esses filtros"
-            text="Confira a grafia ou limpe os filtros."
+            text={p.query ? `Nada encontrado para “${p.query}”. Busque por nome ou número.` : "Mude o filtro de direção, de status ou o período."}
             actions={
               <button type="button" className="d4-btn d4-cl-primary" onClick={p.onClearFilters}>
                 <IconX aria-hidden />
@@ -248,8 +250,8 @@ export function CallsListD4(p: CallsListD4Props) {
     <>
       <div className="d4-cl-kpis" aria-label="Indicadores de ligações" role="group">
         <D4Kpi icon={<IconPhone />} label="Ligações no período" value={dash ? "—" : p.total.toLocaleString("pt-BR")} hint="Entrada e saída" />
-        <D4Kpi icon={<IconCheck />} tone="success" label="Atendidas" value={dash ? "—" : p.stats.answered} hint={dash ? undefined : `${p.stats.rate}% do total`} />
-        <D4Kpi icon={<IconPhoneX />} tone="danger" label="Perdidas" value={dash ? "—" : p.stats.missed} hint={!dash && p.stats.missed > 0 ? "Retorne ainda hoje" : undefined} />
+        <D4Kpi icon={<IconPhoneCall />} tone="success" label="Atendidas" value={dash ? "—" : p.stats.answered} hint={dash ? undefined : `${p.stats.rate}% do total`} />
+        <D4Kpi icon={<IconPhoneOff />} tone="danger" label="Perdidas" value={dash ? "—" : p.stats.missed} hint={!dash && p.stats.missed > 0 ? "Retorne ainda hoje" : undefined} />
         <D4Kpi icon={<IconClock />} tone="info" label="Duração média" value={dash ? "—" : callDuration(p.stats.avg)} />
       </div>
       <p className="d4-cl-scope">
@@ -257,10 +259,10 @@ export function CallsListD4(p: CallsListD4Props) {
         <span>Indicadores das ligações desta página da lista, com os filtros aplicados. &quot;Ligações no período&quot; conta todas as páginas.</span>
       </p>
       <div className="d4-cl-stick">{p.toolbar}</div>
-      <div className="d4-cl-body" aria-busy={p.loading}>
+      <div className="d4-cl-body" aria-busy={p.loading} data-fill={!dash && p.calls.length === 0 ? "" : undefined}>
         {list}
       </div>
-      {!p.loading && !p.error && p.total > 0 ? (
+      {!dash && (p.total > 0 || p.filtering) ? (
         <PaginationGlass
           variant="d4"
           total={p.total}
@@ -285,14 +287,17 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
   const missed = isMissed(call.status);
   const inbound = call.direction === "INBOUND";
   const dir = missed
-    ? { label: "Perdida", tone: "danger" as const, Icon: IconPhoneX }
+    ? { label: "Perdida", tone: "danger" as const, Icon: IconPhoneOff }
     : inbound
       ? { label: "Entrada", tone: "info" as const, Icon: IconPhoneIncoming }
       : { label: "Saída", tone: "neutral" as const, Icon: IconPhoneOutgoing };
   const st = STATUS[call.status] ?? { label: call.status, tone: "neutral" as const, Icon: IconInfoCircle };
   const StIcon = st.Icon;
-  const name = call.contact?.name ?? null;
   const phone = call.contact?.phone ?? call.phone;
+  const phoneText = formatPhoneText(phone) ?? phone;
+  // Contato criado sozinho pela ligação tem o próprio número como nome.
+  const rawName = call.contact?.name ?? null;
+  const name = rawName && /^[+\d\s()-]+$/.test(rawName) ? (formatPhoneText(rawName) ?? rawName) : rawName;
   const { dial, canDial, loading } = useDealDial({ phone, contactId: call.contact?.id ?? call.contactId ?? undefined });
   const detailId = `d4-cl-det-${call.id}`;
   const DirIcon = dir.Icon;
@@ -311,12 +316,12 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
           <span className="d4-cl-whot">
             {call.contact ? (
               <Link href={`/contacts/${call.contact.id}`} className="d4-cl-link">
-                {name ?? phone}
+                {name ?? phoneText}
               </Link>
             ) : (
-              <span className="d4-cl-name">{phone}</span>
+              <span className="d4-cl-name">{phoneText}</span>
             )}
-            {name ? <span className="d4-cl-meta">{phone}</span> : null}
+            {name ? <span className="d4-cl-meta">{phoneText}</span> : null}
           </span>
         </span>
         <span className="d4-cl-time">
@@ -359,7 +364,7 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
         <div className="d4-cl-detail" id={detailId}>
           {call.recordUrl ? (
             <>
-              <CallPlayerD4 autoPlay src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phone} />
+              <CallPlayerD4 autoPlay src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phoneText} />
               <CallSummaryD4 />
             </>
           ) : missed ? (
@@ -495,9 +500,9 @@ export function CallPlayerD4({
   );
 }
 
-const SUMMARY_PENDING = "Dado pendente: o servidor ainda não gera o resumo da gravação.";
+const SUMMARY_PENDING = "O CRM ainda não faz o resumo das gravações.";
 
-/** Resumo da Bwipo IA (bloco roxo do protótipo). A API não devolve transcrição nem resumo: fica desligado. */
+/** Resumo da Bwipo IA (bloco roxo do protótipo). A API não devolve transcrição nem resumo: fica desligado, com o selo. */
 export function CallSummaryD4() {
   return (
     <div className="d4-cl-sum" aria-disabled="true" title={SUMMARY_PENDING}>
@@ -505,9 +510,10 @@ export function CallSummaryD4() {
         <D4Badge tone="ai" icon={<IconSparkles aria-hidden />}>
           Resumo da Bwipo IA
         </D4Badge>
+        <D4PendingBadge title={SUMMARY_PENDING} />
         <span className="d4-cl-meta">Gerado a partir da transcrição. Confira antes de usar.</span>
       </p>
-      <p className="d4-cl-meta">{SUMMARY_PENDING}</p>
+      <p className="d4-cl-meta">—</p>
       <div className="d4-cl-sumgrid">
         <div>
           <p className="d4-cl-sumlabel">Assuntos</p>

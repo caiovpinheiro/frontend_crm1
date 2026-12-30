@@ -9,8 +9,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const session = vi.hoisted(() => ({ role: undefined as string | undefined }));
 vi.mock("next-auth/react", () => ({
-  useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
+  useSession: () => ({ data: { user: { id: "me", name: "Ana", role: session.role } }, status: "authenticated" }),
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
 vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => null }));
@@ -225,7 +226,10 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     fireEvent.click(screen.getByRole("button", { name: "Organizar seções desta lateral" }));
     const ban = screen.getByRole("group", { name: "Organizar seções" });
     expect((within(ban).getByRole("button", { name: "Restaurar padrão" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(within(ban).getByText("Dado pendente")).toBeTruthy();
+    // O selo fica só para "Restaurar padrão"; mostrar e esconder existe em outro lugar.
+    expect(within(ban).getByText("Dado pendente").getAttribute("title") ?? "").not.toMatch(/esconder/);
+    expect(ban.textContent).toContain("Veja em Configurar campos");
+    expect(within(ban).queryByRole("button", { name: "Configurar campos" })).toBeNull();
     expect((screen.getByRole("switch", { name: "Mostrar Contato" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole("button", { name: "Subir Negócio" }).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Subir Negócio" }));
@@ -239,6 +243,17 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     window.localStorage.clear();
   });
 
+  it("Organizar seções: admin abre a engrenagem do contato pelo quadro", () => {
+    session.role = "ADMIN";
+    renderPanel({});
+    fireEvent.click(screen.getByRole("button", { name: "Organizar seções desta lateral" }));
+    expect(screen.queryByText("config do contato")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Configurar campos" }));
+    expect(screen.getByText("config do contato")).toBeTruthy();
+    expect(screen.queryByText("config do negócio")).toBeNull();
+    session.role = undefined;
+  });
+
   it("bloco Contato: ficha completa, número e canal com o que a tela já tem", () => {
     renderPanel({ deal: { ...deal, contactChannel: "whatsapp" }, connection: null });
     const block = screen.getByRole("region", { name: "Contato" });
@@ -248,9 +263,12 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
   });
 
   it("negócio que não existe (404): aviso do protótipo, sem Tentar de novo", () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
     const onClose = vi.fn();
     renderPanel({ deal: undefined, onClose, loadError: { onRetry: vi.fn(), notFound: true } });
-    expect(screen.getByRole("heading", { name: "Negócio não encontrado" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Negócio", level: 1 })).toBeTruthy();
+    expect(document.documentElement.dataset.mobileChatOpen).toBeUndefined();
+    expect(screen.getByRole("heading", { name: "Negócio não encontrado", level: 2 })).toBeTruthy();
     expect(screen.queryByText("Não foi possível carregar o negócio")).toBeNull();
     expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Voltar ao Pipeline" }));

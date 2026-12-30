@@ -529,6 +529,7 @@ export function D4Menu({
   className,
   icon: TriggerIcon = IconDotsVertical,
   align = "start",
+  onOpenChange,
 }: {
   /** Nome do botão para leitor de tela. */
   label: string;
@@ -538,9 +539,15 @@ export function D4Menu({
   icon?: TablerIcon;
   /** Lado do botão em que o menu se alinha. Padrão: começo. */
   align?: "start" | "end";
+  /** Avisa quando abre e quando fecha (ex.: buscar só com o menu aberto o que um item precisa saber). */
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpenState] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
 
   return (
     <>
@@ -552,7 +559,7 @@ export function D4Menu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(!open)}
       >
         <TriggerIcon aria-hidden />
       </button>

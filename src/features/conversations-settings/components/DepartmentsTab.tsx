@@ -39,6 +39,9 @@ import { toast } from "sonner";
 import { D4Callout, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -654,7 +657,7 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export function DepartmentsTab() {
-  const { data: departments = [], isLoading } = useDepartments();
+  const { data: departments = [], isLoading, isLoadingError, error, refetch } = useDepartments();
   const deleteMut = useDeleteDepartment();
   const queryClient = useQueryClient();
   const headerSlots = useSettingsHeaderSlots();
@@ -867,8 +870,11 @@ export function DepartmentsTab() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
-      {d4 ? (
+      {d4 && isLoadingError && isDeniedError(error) ? (
+        <D4DeniedState to="a Departamentos" />
+      ) : d4 ? (
         <DepartmentsListD4
+          failure={isLoadingError ? { error, onRetry: () => void refetch() } : null}
           rows={sorted}
           stats={stats}
           isLoading={isLoading}
@@ -1332,9 +1338,6 @@ function DeleteBlockedD4(p: {
           <D4Tip label={`${p.calloutTitle}. ${p.reason}`}>
             {/* `aria-disabled` (e não `disabled`): recebe foco e mostra a dica; sem `onClick`, não faz nada. */}
             <ButtonGlass type="button" variant="danger" className="d4-btn-p" style={{ translate: "none" }} aria-disabled aria-describedby={reasonId}>
-              <span data-d4-part="confirm-go-ic" aria-hidden="true">
-                <IconTrash size={24} stroke={2} />
-              </span>
               {p.confirmLabel}
             </ButtonGlass>
           </D4Tip>
@@ -1354,6 +1357,7 @@ function DeleteBlockedD4(p: {
  * membros continua no cabeçalho. Não busca nem grava nada.
  */
 function DepartmentsListD4({
+  failure,
   rows,
   stats,
   isLoading,
@@ -1373,6 +1377,8 @@ function DepartmentsListD4({
   onEdit,
   onDelete,
 }: {
+  /** A consulta falhou sem nenhum departamento carregado. */
+  failure?: D4LoadFailure | null;
   rows: Department[];
   stats: { total: number; members: number; conversations: number };
   isLoading: boolean;
@@ -1401,13 +1407,6 @@ function DepartmentsListD4({
       Criar departamento
     </button>
   );
-  // No cabeçalho do cartão o texto vira só ícone no celular (regra do .d4-btn-primary com <span>).
-  const headCreateBtn = (
-    <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
-      <IconPlus aria-hidden />
-      <span>Criar departamento</span>
-    </button>
-  );
 
   const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
   const showChecks = selecting && rows.length > 0;
@@ -1417,10 +1416,10 @@ function DepartmentsListD4({
       className="d4-cj-depcard"
       icon={IconBuilding}
       title="Departamentos"
-      meta={isLoading ? undefined : meta}
+      meta={isLoading || failure ? undefined : meta}
       actions={
         <>
-          {headCreateBtn}
+          {createBtn}
           <D4Menu
             icon={IconDots}
             label="Mais ações de departamentos"
@@ -1435,6 +1434,8 @@ function DepartmentsListD4({
       {showChecks ? <D4SelectHint text="Marque os departamentos para agir em massa." onCancel={stopSelecting} /> : null}
       {isLoading ? (
         <D4State kind="loading" title="Carregando departamentos" headingLevel={3} />
+      ) : failure ? (
+        <D4LoadError {...failure} />
       ) : rows.length === 0 ? (
         hasFilters ? (
           <D4State

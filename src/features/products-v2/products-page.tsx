@@ -20,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { isDeniedError } from "@/lib/load-error";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -181,6 +182,8 @@ export function ProductsV2Page({
     queryKey: ["products", search],
     queryFn: () => fetchProducts(search),
   });
+  // Busca é no servidor: o total do catálogo vem da lista sem busca, já carregada ao abrir a tela.
+  const catalogTotal = search ? queryClient.getQueryData<ProductRow[]>(["products", ""])?.length : products.length;
 
   const deleteMut = useMutation({
     mutationFn: deleteProductRequest,
@@ -429,6 +432,7 @@ export function ProductsV2Page({
       {d4 ? (
         <ProductsListD4
           total={products.length}
+          catalogTotal={catalogTotal}
           search={search}
           onSearch={setSearch}
           onRefresh={() => void refetch()}
@@ -450,6 +454,7 @@ export function ProductsV2Page({
           kindFilter={kindFilter}
           onKindFilter={setKindFilter}
           loading={isLoading}
+          denied={isError && products.length === 0 && isDeniedError(error)}
           error={isError ? (error instanceof Error ? error.message : "Erro ao carregar produtos.") : null}
           onRetry={() => void refetch()}
           selected={selected}

@@ -45,6 +45,7 @@ type AiHandoffDeal = {
 };
 import { useSendToChat } from "@/features/team-chat/send-to-chat-dialog";
 import { messagesKey } from "@/features/inbox-v2/hooks/use-messages";
+import { useDepartments } from "@/features/conversations-settings/hooks/use-departments";
 import type { MessagesResponse } from "@/features/inbox-v2/api/types";
 import {
   DealOwnerScopeChoice,
@@ -70,6 +71,73 @@ function attendanceNamesFromThread(
     names.add(name);
   }
   return [...names];
+}
+
+/**
+ * "Assumir conversa": passa para quem está usando a conversa que está com a IA. Uma função só para o
+ * item do ⋯ e para o botão do cabeçalho da nova interface.
+ */
+function useAssumeConversation(
+  conversationId: string | null,
+  assigneeType: string | null | undefined,
+  assign: ReturnType<typeof useAssignConversation>,
+) {
+  const { data: session } = useSession();
+  const currentUserId = (session?.user as { id?: string } | undefined)?.id ?? null;
+  return {
+    currentUserId,
+    isAiAssignee: (assigneeType ?? "").toUpperCase() === "AI",
+    assume: (keepDealOwner: boolean, onDone?: () => void) => {
+      if (!conversationId || !currentUserId) {
+        toast.error("Sessão inválida para assumir.");
+        return;
+      }
+      assign.mutate(
+        { conversationId, assignedToId: currentUserId, keepDealOwner },
+        {
+          onSuccess: () => {
+            onDone?.();
+            toast.success("Você assumiu a conversa.");
+          },
+        },
+      );
+    },
+  };
+}
+
+/**
+ * Nova interface (protótipo `ix-take`): "Assumir atendimento" no cabeçalho, atalho para "Assumir conversa"
+ * do ⋯. Aparece quando o item aparece (conversa com a IA) e desliga quando ele desliga. O dono do negócio
+ * segue o padrão do departamento, como no menu; escolher outro é no ⋯.
+ */
+export function AssumeConversationButtonD4({
+  conversationId,
+  assigneeType,
+}: {
+  conversationId: string | null;
+  assigneeType?: string | null;
+}) {
+  const assign = useAssignConversation();
+  const { isAiAssignee, currentUserId, assume } = useAssumeConversation(conversationId, assigneeType, assign);
+  const departmentId = useCachedConversationDepartmentId(isAiAssignee ? conversationId : null);
+  // Sem a regra do departamento ainda, o dono do negócio poderia mudar sem querer: espera a lista (a mesma do ⋯).
+  const departments = useDepartments(isAiAssignee && !!departmentId);
+  const keepDealOwner = useDepartmentKeepsDealOwner(departmentId, isAiAssignee && !!departmentId);
+  if (!isAiAssignee || !conversationId) return null;
+  return (
+    <button
+      type="button"
+      className="d4-btn d4-btn-primary d4-ix-take"
+      aria-label="Assumir atendimento"
+      title="Assumir atendimento (a Bwipo IA está atendendo)"
+      aria-busy={assign.isPending || undefined}
+      disabled={assign.isPending || !currentUserId || (!!departmentId && departments.isLoading)}
+      onClick={() => assume(keepDealOwner)}
+    >
+      {assign.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconUser aria-hidden />}
+      <span>Assumir atendimento</span>
+    </button>
+  );
 }
 
 interface ConversationActionsMenuProps {
@@ -151,11 +219,8 @@ export function ConversationActionsMenu({
   const containerRef = useRef<HTMLDivElement>(null);
   const qc = useQueryClient();
   const { openShare } = useSendToChat();
-  const { data: session } = useSession();
-  const currentUserId =
-    (session?.user as { id?: string } | undefined)?.id ?? null;
   const assign = useAssignConversation();
-  const isAiAssignee = (assigneeType ?? "").toUpperCase() === "AI";
+  const { currentUserId, isAiAssignee, assume } = useAssumeConversation(conversationId, assigneeType, assign);
   const executeDist = useExecuteDistribution();
   const { hideEvents, toggleHideEvents } = useHideChatEvents();
 
@@ -332,19 +397,7 @@ export function ConversationActionsMenu({
   }
 
   function handleAssume() {
-    if (!conversationId || !currentUserId) {
-      toast.error("Sessão inválida para assumir.");
-      return;
-    }
-    assign.mutate(
-      { conversationId, assignedToId: currentUserId, keepDealOwner },
-      {
-        onSuccess: () => {
-          setOpen(false);
-          toast.success("Você assumiu a conversa.");
-        },
-      },
-    );
+    assume(keepDealOwner, () => setOpen(false));
   }
 
   function handleReturnToAi() {

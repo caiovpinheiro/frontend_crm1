@@ -73,11 +73,10 @@ import type {
 import { ContactTagsPopover } from "@/features/inbox-v2/extras/contact-tags-popover";
 import { TaskDialog } from "@/features/inbox-v2/extras/task-dialog";
 import { usePipelines } from "@/features/pipeline-v2/hooks/use-board";
-import { useConfirm } from "@/hooks/use-confirm";
 import { rewriteNumericPath } from "@/lib/public-path";
 import type { ActivityKind } from "@/lib/activities-data";
 
-import { ContactFormDialog, DuplicatesSheet } from "../client-page";
+import { ConfirmDeleteDialog, ContactFormDialog, DuplicatesSheet } from "../client-page";
 import { formatPhoneDisplay } from "@/lib/phone";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -295,7 +294,7 @@ function ContactMoreMenu({
   const canEdit = useCan("contact:edit");
   const canDelete = useCan("contact:delete");
   const router = useRouter();
-  const confirm = useConfirm();
+  const [deleting, setDeleting] = useState(false);
   const deleteMutation = useDeleteContact();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
@@ -341,30 +340,16 @@ function ContactMoreMenu({
     items[next]?.focus();
   }
 
-  async function askDelete() {
+  function askDelete() {
     setOpen(false);
     triggerRef.current?.focus();
-    const ok = await confirm({
-      title: "Excluir contato?",
-      description: contact.name ? (
-        <>
-          Você está prestes a excluir <strong>{contact.name}</strong>. Não dá para desfazer.
-        </>
-      ) : (
-        "Você está prestes a excluir o contato. Não dá para desfazer."
-      ),
-      confirmLabel: "Excluir contato",
-      variant: "destructive",
-      // O que o servidor faz hoje ao excluir (deleteContact): apaga conversas, notas e tarefas; o negócio fica.
-      consequences: [
-        "As conversas deste contato são apagadas, com todas as mensagens.",
-        "As notas e as tarefas do contato também são apagadas.",
-      ],
-      extra: <p className="d4-ct-kept">Os negócios ficam no funil, sem contato.</p>,
-    });
-    if (!ok) return;
+    setDeleting(true);
+  }
+
+  async function handleDelete() {
     try {
       await deleteMutation.mutateAsync(contact.id);
+      setDeleting(false);
       toast.success("Contato excluído");
       router.push("/contacts");
     } catch (err) {
@@ -455,6 +440,15 @@ function ContactMoreMenu({
             document.body,
           )
         : null}
+      {/* A mesma janela da lista de Contatos. */}
+      <ConfirmDeleteDialog
+        open={deleting}
+        count={1}
+        name={contact.name}
+        pending={deleteMutation.isPending}
+        onCancel={() => setDeleting(false)}
+        onConfirm={() => void handleDelete()}
+      />
     </div>
   );
 }
@@ -784,7 +778,7 @@ function TimelineCard({ contactId }: { contactId: string }) {
           placeholder="Escreva uma nota…"
           autoComplete="off"
         />
-        <button type="submit" className="d4-btn" disabled={!note.trim() || addNote.isPending}>
+        <button type="submit" className="d4-btn d4-btn-field" disabled={!note.trim() || addNote.isPending}>
           <IconNote aria-hidden="true" />
           <span>{addNote.isPending ? "Salvando…" : "Adicionar nota"}</span>
         </button>

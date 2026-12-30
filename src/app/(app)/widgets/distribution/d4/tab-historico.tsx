@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   IconAlertTriangle,
-  IconChevronDown,
+  IconCaretRightFilled,
   IconCircleCheck,
   IconClock,
   IconExternalLink,
@@ -20,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Select, D4State } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { inboxConversationHref } from "@/features/distribution/access";
 import { useDistributionDepartmentStats, useDistributionLogs } from "@/features/distribution/hooks";
@@ -44,7 +45,7 @@ function LogRow({ log, ctx, expanded, onToggle }: { log: DistributionLog; ctx: D
   const panelId = `d4-dist-lg-${log.id}`;
   return (
     <li className="d4-dist-lg" data-open={expanded ? "" : undefined}>
-      <button type="button" className="d4-dist-lgb" aria-expanded={expanded} aria-controls={panelId} onClick={onToggle}>
+      <div className="d4-dist-lgb">
         <time className="d4-meta d4-dist-num d4-dist-lgt" dateTime={log.createdAt}>
           {fmtDateTime(log.createdAt)}
         </time>
@@ -73,9 +74,19 @@ function LogRow({ log, ctx, expanded, onToggle }: { log: DistributionLog; ctx: D
             {log.departmentName ? <DeptTag name={log.departmentName} color={deptColor} /> : <span className="d4-meta">Sem departamento</span>}
             {log.triggerSource ? <span className="d4-meta">· {originLabel(log.triggerSource)}</span> : null}
           </span>
+          <button
+            type="button"
+            className="d4-dist-link d4-dist-lgsee"
+            aria-expanded={expanded}
+            aria-controls={expanded ? panelId : undefined}
+            aria-label={`Ver detalhes de ${contact}`}
+            onClick={onToggle}
+          >
+            <IconCaretRightFilled aria-hidden />
+            Ver detalhes
+          </button>
         </span>
-        <IconChevronDown className="d4-dist-lgc" aria-hidden />
-      </button>
+      </div>
       {expanded ? (
         <div id={panelId} className="d4-dist-lgd">
           <dl className="d4-dist-tech">
@@ -192,6 +203,17 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
           onValueChange={setDepartment}
           options={[{ value: "all", label: "Todos os departamentos" }, ...deptOptions.map((o) => ({ value: o.value, label: o.label }))]}
         />
+        <span className="d4-dist-pend">
+          <D4Select
+            className="d4-sel-sm"
+            aria-label="Consultor"
+            value="all"
+            disabled
+            onValueChange={() => undefined}
+            options={[{ value: "all", label: "Todos os consultores" }]}
+          />
+          <D4PendingBadge title="Ainda não dá para filtrar por consultor: o histórico chega aos poucos, e o filtro esconderia registros que ainda não vieram." />
+        </span>
         <D4Select
           className="d4-sel-sm"
           aria-label="Origem"
@@ -215,7 +237,7 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
         ) : null}
       </div>
 
-      <section className="d4-scard d4-dist-card" aria-label="Registros de distribuição">
+      <section className="d4-dist-loose" aria-label="Registros de distribuição">
         {visibleStats.length > 0 ? (
           <div className="d4-dist-chips" role="group" aria-label="Filtrar pelos números do departamento">
             {visibleStats.map((row) => {

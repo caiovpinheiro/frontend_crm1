@@ -101,7 +101,6 @@
 .ui-d4 .d4-wg-cp-bar .d4-wg-cp-rec { flex: 1; height: 40px; }
 .ui-d4 .d4-wg-cp-sig { display: flex; align-items: center; min-width: 0; }
 .ui-d4 .d4-wg-cp-bar > .d4-wg-send { position: relative; width: auto; margin-left: auto; height: var(--d-control); padding: 0 18px; gap: 8px; font: 500 14px / 20px var(--font-sans); }
-.ui-d4 .d4-wg-cp-bar > .d4-wg-send > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 .ui-d4 .d4-wg-send > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-wg-send:disabled { opacity: 0.45; cursor: default; }
 
@@ -119,8 +118,6 @@
   .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync { width: auto; height: 44px; padding: 0 14px; }
   .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-ix-page > .d4-wg-ph { margin-bottom: 6px; }
-  .ui-d4 .d4-wg-off .d4-wg-go { width: auto; padding: 0 24px; }
-  .ui-d4 .d4-wg-off .d4-wg-go > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   /* como o composer da Inbox no celular: o emoji sai para sobrar espaço */
   .ui-d4 .d4-wg-cp-bar > div:has(> span > button[aria-label="Emoji"]) { display: none; }
   .ui-d4 .d4-wg-mem-acts > .d4-btn { min-height: 36px; }

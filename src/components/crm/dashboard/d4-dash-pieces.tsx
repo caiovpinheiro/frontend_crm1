@@ -241,7 +241,10 @@ export function D4DashStats({
 /** Legenda (quadradinho + rótulo), como `legend()` do protótipo. */
 export function D4DashLegend({
   items,
+  line = false,
 }: {
+  /** Gráfico de linhas: a amostra é um traço, não um quadradinho. */
+  line?: boolean;
   items: { label: string; soft?: boolean; color?: string }[];
 }) {
   return (
@@ -251,6 +254,7 @@ export function D4DashLegend({
           <span
             className="d4-dz-legend-sw"
             data-soft={item.soft ? "" : undefined}
+            data-line={line ? "" : undefined}
             style={item.color ? { background: d4Fill(item.color, item.soft) } : undefined}
             aria-hidden="true"
           />

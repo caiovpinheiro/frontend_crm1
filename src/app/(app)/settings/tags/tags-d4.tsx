@@ -17,6 +17,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Menu, D4SettingsCard, D4SortTh, D4State, D4Tag, D4Usage } from "@/components/crm/d4";
+import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
 import {
   D4CfgRefresh,
   D4CfgSearch,
@@ -126,6 +127,7 @@ export const TAG_MERGE_PENDING = pendingTitle("a API ainda não junta duas tags 
  * junta tags.
  */
 export function TagsListD4({
+  failure,
   all,
   rows,
   unusedCount,
@@ -153,6 +155,8 @@ export function TagsListD4({
   onBulkDelete,
   onClearFilters,
 }: {
+  /** A consulta falhou sem nenhuma tag carregada. */
+  failure?: D4LoadFailure | null;
   all: number;
   rows: TagRowD4[];
   unusedCount: number;
@@ -184,7 +188,9 @@ export function TagsListD4({
   const max = Math.max(1, ...rows.map((t) => t.dealCount + t.contactCount));
   const meta = all
     ? `${plural(all, "tag", "tags")}${unusedCount ? ` · ${unusedCount.toLocaleString("pt-BR")} sem uso` : ""}`
-    : "Nenhuma tag ainda";
+    : failure
+      ? undefined
+      : "Nenhuma tag ainda";
 
   const router = useRouter();
   // Seleção em massa como em Usuários: as caixas só aparecem depois de "Selecionar vários" no ⋯.
@@ -271,7 +277,9 @@ export function TagsListD4({
         </div>
       ) : null}
 
-      {all === 0 ? (
+      {all === 0 && failure ? (
+        <D4LoadError {...failure} />
+      ) : all === 0 ? (
         <D4State
           icon={IconTag}
           title="Nenhuma tag ainda"

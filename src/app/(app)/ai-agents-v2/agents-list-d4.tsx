@@ -5,8 +5,9 @@
  * (`listPage`/`agentCard`): indicadores, busca com filtros, cartões e rodapé
  * da lista. A tabela, o modelo e o gasto do dia já existiam no CRM e ficam.
  */
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import * as React from "react";
 import Link from "next/link";
@@ -62,6 +63,8 @@ export interface AgentsListD4Props {
   visible: V2AgentRow[];
   modelNames?: Map<string, string>;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   query: string;
@@ -188,6 +191,8 @@ export function AgentsListD4(props: AgentsListD4Props) {
               ))}
             </div>
           </div>
+        ) : props.denied ? (
+          <D4DeniedState to="a Agentes de IA" />
         ) : error ? (
           <D4State
             kind="error"
@@ -310,7 +315,7 @@ function VersionBadge({ agent }: { agent: V2AgentRow }) {
   );
 }
 
-/** A lista só traz a quantidade de números: o nome e o telefone ficam como "Dado pendente" até a API devolvê-los. */
+/** A lista só traz a quantidade de números: o nome de cada um está na aba "Canais e horários" do agente. */
 function Channels({ agent }: { agent: V2AgentRow }) {
   const channels = agent.channelCount ?? 0;
   const testPhones = agent.testPhoneCount ?? 0;
@@ -322,7 +327,7 @@ function Channels({ agent }: { agent: V2AgentRow }) {
             <IconBrandWhatsapp aria-hidden stroke={2} />
             <span>{channels === 1 ? "WhatsApp" : plural(channels, "números de WhatsApp", "números de WhatsApp")}</span>
           </span>
-          <D4PendingBadge title="O nome e o número do WhatsApp ainda não aparecem aqui." />
+          <D4SeeIn screen="Canais e horários" href={`/ai-agents-v2/${agent.id}?section=canais`} />
         </>
       ) : (
         <span className="d4-meta">Nenhum número de WhatsApp</span>

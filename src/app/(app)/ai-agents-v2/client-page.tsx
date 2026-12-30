@@ -16,6 +16,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 
+import { isDeniedError } from "@/lib/load-error";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PageChrome } from "@/components/crm/page-header";
 import { SectionHeader } from "@/components/crm/section-header";
@@ -258,6 +259,7 @@ export default function AIAgentsV2ListClientPage() {
           visible={visible}
           modelNames={modelNames}
           loading={agentsQuery.isLoading}
+          denied={agentsQuery.isLoadingError && isDeniedError(agentsQuery.error)}
           error={
             agentsQuery.isError
               ? agentsQuery.error instanceof Error

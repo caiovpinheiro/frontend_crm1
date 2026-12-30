@@ -271,6 +271,9 @@ export function useUpdateResponsible() {
               ...(input.participates !== undefined
                 ? { participates: input.participates }
                 : {}),
+              ...(input.visibleInCoverage !== undefined
+                ? { visibleInCoverage: input.visibleInCoverage }
+                : {}),
               ...(input.paused !== undefined ? { paused: input.paused } : {}),
               ...(input.queueLimit !== undefined
                 ? { queueLimit: input.queueLimit }
@@ -331,6 +334,15 @@ export function useUpdateResponsible() {
         });
       }
       return { prev };
+    },
+    onSuccess: (_d, { userId, input }, ctx) => {
+      // A aba Cobertura lê outra consulta: só fica velha se mudou o que ela mostra e só a janela nova muda.
+      // Só na nova interface: a clássica não refaz consulta nenhuma ao salvar a pessoa.
+      if (typeof document === "undefined" || !document.documentElement.classList.contains("ui-d4")) return;
+      const before = ctx?.prev?.responsibles?.find((r) => r.userId === userId)?.schedule?.weekdays;
+      const days = input.schedule?.weekdays;
+      if (input.visibleInCoverage !== undefined || (before && days && before.join() !== days.join()))
+        void qc.invalidateQueries({ queryKey: ["agents-coverage"] });
     },
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(DISTRIBUTION_RESPONSIBLES_KEY, ctx.prev);

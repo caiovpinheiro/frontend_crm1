@@ -19,7 +19,10 @@ import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { EmptyState } from "@/components/crm/empty-state";
 import { GlassCard } from "@/components/crm/glass-card";
 import { Textarea } from "@/components/ui/textarea";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { isDeniedError } from "@/lib/load-error";
 import { cn } from "@/lib/utils";
 
 import {
@@ -42,7 +45,8 @@ export function SupportConsole() {
   const { data: session } = useSession();
   const meId = (session?.user as { id?: string } | undefined)?.id ?? "";
 
-  const { data: meta, isLoading: metaLoading } = useSupportMeta();
+  const metaQuery = useSupportMeta();
+  const { data: meta, isLoading: metaLoading } = metaQuery;
   const [mode, setMode] = useState<Mode>("mine");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
@@ -51,10 +55,8 @@ export function SupportConsole() {
 
   const isAgent = meta?.isAgent ?? false;
   const scope = mode === "agent" ? "all" : "mine";
-  const { data: tickets = [], isLoading: ticketsLoading } = useSupportTickets(
-    scope,
-    !!meta?.supportConfigured,
-  );
+  const ticketsQuery = useSupportTickets(scope, !!meta?.supportConfigured);
+  const { data: tickets = [], isLoading: ticketsLoading } = ticketsQuery;
 
   const selected = useMemo(
     () => tickets.find((t) => t.id === selectedId) ?? null,
@@ -66,6 +68,17 @@ export function SupportConsole() {
       <div className="flex items-center justify-center py-16 text-[13px] text-[var(--text-muted)]">
         Carregando…
       </div>
+    );
+  }
+
+  // Nova interface: falha ao carregar não é "não configurado" nem "sem chamados".
+  const failed = metaQuery.isLoadingError ? metaQuery : ticketsQuery.isLoadingError ? ticketsQuery : null;
+  if (d4 && failed && isDeniedError(failed.error)) return <D4DeniedState to="ao Suporte" />;
+  if (d4 && metaQuery.isLoadingError) {
+    return (
+      <section className="d4-scard">
+        <D4LoadError error={metaQuery.error} onRetry={() => void metaQuery.refetch()} headingLevel={2} />
+      </section>
     );
   }
 
@@ -91,6 +104,7 @@ export function SupportConsole() {
           onMode={(m) => { setMode(m); setSelectedId(null); setComposing(false); }}
           tickets={tickets}
           loading={ticketsLoading}
+          failure={ticketsQuery.isLoadingError ? { error: ticketsQuery.error, onRetry: () => void ticketsQuery.refetch() } : null}
           selectedId={selectedId}
           hideOnSmall={Boolean(selected) || composing}
           onSelect={(id) => { setSelectedId(id); setComposing(false); }}

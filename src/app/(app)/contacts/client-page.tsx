@@ -42,6 +42,8 @@ import { Pencil, Search, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useCreateIntent } from "@/hooks/use-create-intent";
 import { AppLoading } from "@/components/crm/app-loading";
@@ -976,7 +978,9 @@ export default function V2ContactsClientPage() {
         {/* Estados: erro / vazio / lista */}
         <div className={LIST_PAGE_PANE_CLASS}>
         {d4 && (hasError || displayItems.length === 0) ? <div className="d4-ct-menurow">{actionsMenu}</div> : null}
-        {hasError && d4 ? (
+        {d4 && query.isLoadingError && isDeniedError(query.error) ? (
+          <D4DeniedState to="a Contatos" />
+        ) : hasError && d4 ? (
           <D4State
             kind="error"
             title="Não foi possível carregar os contatos"
@@ -986,7 +990,7 @@ export default function V2ContactsClientPage() {
         ) : displayItems.length === 0 && d4 ? (
           <D4State
             kind={debounced || segment != null || activeFilterCount > 0 || periodActive ? "noresults" : "empty"}
-            icon={IconUsers}
+            icon={debounced || segment != null || activeFilterCount > 0 || periodActive ? IconSearch : IconUsers}
             title={debounced ? `Nenhum contato para “${debounced}”` : segment != null || activeFilterCount > 0 || periodActive ? "Nenhum contato neste segmento" : "Nenhum contato ainda"}
             text={debounced || segment != null || activeFilterCount > 0 || periodActive ? "Confira a grafia ou limpe os filtros para ver todos os contatos." : "Crie contatos no Inbox, pelo botão Novo contato ou importando uma planilha."}
             onClear={() => {
