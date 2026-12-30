@@ -32,6 +32,7 @@ import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
 import { filterSettingsNav, type Viewer } from "@/lib/nav-visibility";
 import { UserRole } from "@/lib/prisma-enum-types";
+import { d4Scale } from "@/lib/ui-variant";
 import {
   SETTINGS_NAV,
   SETTINGS_PERSONAL,
@@ -317,9 +318,9 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
     const a = nav.getBoundingClientRect();
     const b = cur.getBoundingClientRect();
     if (getComputedStyle(nav).flexDirection === "row") {
-      nav.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+      nav.scrollLeft += (b.left - a.left - (a.width - b.width) / 2) / d4Scale();
     } else if (b.top < a.top || b.bottom > a.bottom) {
-      nav.scrollTop += b.top - a.top - (a.height - b.height) / 2;
+      nav.scrollTop += (b.top - a.top - (a.height - b.height) / 2) / d4Scale();
     }
   }, [pathname, groups, activeId]);
 

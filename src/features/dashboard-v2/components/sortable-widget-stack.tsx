@@ -13,6 +13,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { armSuppressClickAfterDrag } from "@/features/dashboard-v2/click-vs-drag";
 import { useReportSeen } from "@/features/dashboard-v2/use-seen-widgets";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { d4DragStyle } from "@/lib/d4-drag-style";
 import { cn } from "@/lib/utils";
 
 import { WidgetOrganizeRail, WidgetOverflowMenu } from "./sortable-widget-grid";
@@ -146,6 +147,7 @@ export function SortableWidgetStack({
                   <section
                     ref={dragProvided.innerRef}
                     {...dragProvided.draggableProps}
+                    style={d4DragStyle(dragProvided.draggableProps.style)}
                     className={cn(
                       "flex min-w-0 items-stretch gap-1",
                       snapshot.isDragging && "z-20",
