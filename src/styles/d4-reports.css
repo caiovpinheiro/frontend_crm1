@@ -170,11 +170,13 @@
 .ui-d4 .d4-rp-data > summary {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 28px;
   color: var(--primary-text, var(--primary));
   font: var(--d-type-label);
   cursor: pointer;
 }
+.ui-d4 .d4-rp-data > summary > svg { flex: none; width: 16px; height: 16px; }
 .ui-d4 .d4-rp-data > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 6px; }
 .ui-d4 .d4-rp-tbl td { height: auto; padding: 10px 16px; }
 .ui-d4 .d4-rp-total > td { border-top: 1px solid var(--d-divider); background: var(--d-field); font-weight: 600; }
@@ -247,6 +249,9 @@
 .ui-d4 .d4-rp-mbar-v { font-weight: 600; color: var(--foreground); }
 .ui-d4 .d4-rp-mbar-col { width: 100%; max-width: 44px; height: calc(var(--v) * 0.78); border-radius: 8px; background: var(--d-chart-1); }
 .ui-d4 .d4-rp-mbar-l { color: var(--d-chart-axis); }
+.ui-d4 .d4-rp-mbars > [data-partial] > .d4-rp-mbar-col { background: var(--d-chart-fill); outline: 2px dashed var(--d-chart-1); outline-offset: -2px; }
+.ui-d4 .d4-rp-mk { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--d-chart-1); }
+.ui-d4 .d4-rp-mk[data-partial] { background: var(--d-chart-fill); outline: 2px dashed var(--d-chart-1); outline-offset: -2px; }
 
 /* Ranking (protótipo .rank) */
 .ui-d4 .d4-rp-rank { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -274,10 +279,14 @@
   .ui-d4 .d4-rp-funnel > li { grid-template-columns: minmax(0, 1fr) auto; }
   .ui-d4 .d4-rp-fn-track { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
   .ui-d4 .d4-rp-mbars { height: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .ui-d4 .d4-rp-mbars > li { flex-direction: row; justify-content: flex-start; }
-  .ui-d4 .d4-rp-mbar-col { width: calc(var(--v) * 0.6); height: 20px; max-width: none; }
-  .ui-d4 .d4-rp-rank > li { grid-template-columns: 28px 44px minmax(0, 1fr); }
-  .ui-d4 .d4-rp-rank > li > strong:last-child { grid-column: 3; }
+  /* protótipo (.m2-rep .bar): mês, valor e barra */
+  .ui-d4 .d4-rp-mbars > li { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 24px; }
+  .ui-d4 .d4-rp-mbar-l { order: -1; flex: none; width: 32px; }
+  .ui-d4 .d4-rp-mbar-col { flex: none; width: calc(var(--v) * 0.68); height: 14px; max-width: none; }
+  /* protótipo: sem foto no celular, para o valor caber à direita da barra */
+  .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li > .d4-avatar { display: none; }
+  .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li > strong:last-child { white-space: nowrap; }
   .ui-d4 .d4-rp-scope { width: auto; flex: 1 1 100%; }
   /* protótipo: "Este mês" e "Toda a organização" escritos, lado a lado, à esquerda */
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-tk-spacer { display: none; }
@@ -300,3 +309,12 @@
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head { align-items: center; }
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head > div:not(.d4-k1-card-act) { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head > div > .d4-rp-meta { margin: 0; text-align: right; }
+/* Cartão mais alto por causa do vizinho: título e conteúdo ficam no alto, a sobra fica embaixo (protótipo). */
+.ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card { align-content: start; }
+/* "vs. período anterior" à vista (no Dashboard ele continua só para leitor de tela no computador). */
+@media (min-width: 761px) {
+  .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-kpis .d4-kpi-vs { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+}
+/* Selo "Dado pendente" ao lado do nome do cartão e do indicador */
+.ui-d4 .d4-rp-tt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.ui-d4 .d4-rp-kpis .d4-kpi-label { flex-wrap: wrap; row-gap: 4px; }

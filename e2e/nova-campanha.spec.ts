@@ -106,7 +106,7 @@ test("Nova campanha (D4): as 4 etapas com template com variável criam só o ras
   await expect(page.getByRole("heading", { name: "O que será enviado", level: 2 })).toBeVisible();
   await expect(page.getByText(/Etapa 2 de 4/)).toBeVisible();
   await escolher(page, "WhatsApp Vendas");
-  await escolher(page, /boas_vindas[\s\S]*pt_BR/);
+  await escolher(page, /boas_vindas[\s\S]*Português \(Brasil\)/);
   await expect(page.getByRole("region", { name: "Prévia da mensagem" }).first()).toContainText("{Primeiro nome do contato}");
   await page.getByRole("button", { name: "Continuar" }).click();
 
@@ -166,7 +166,7 @@ test("Nova campanha (D4): no celular de 412px não há rolagem horizontal", asyn
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByRole("heading", { name: "O que será enviado", level: 2 })).toBeVisible();
   await escolher(page, "WhatsApp Vendas");
-  await escolher(page, /boas_vindas[\s\S]*pt_BR/);
+  await escolher(page, /boas_vindas[\s\S]*Português \(Brasil\)/);
   await expect(page.getByRole("region", { name: "Prévia da mensagem" }).first()).toBeVisible();
   expect(await semRolagem()).toBe(true);
   expect(pageErrors).toEqual([]);

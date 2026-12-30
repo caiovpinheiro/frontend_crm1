@@ -1482,9 +1482,10 @@ html.ui-d4 .v2-root {
   }
   /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
-  /* Bwipo Chat e Grupos com a conversa aberta: as barras somem, e a folga delas também */
+  /* Bwipo Chat, Grupos e E-mail com a conversa aberta: as barras somem, e a folga delas também */
   html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-chat-page),
-  html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-wg-page) {
+  html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-wg-page),
+  html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-em-page) {
     padding-top: calc(12px + env(safe-area-inset-top, 0px));
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }

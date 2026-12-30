@@ -5,6 +5,10 @@
 /* rodapé da paginação no fim da lista, como no protótipo: o sticky da peça grudava 72 px acima do pé
    (o padding-bottom de .d4-tk-page recua a área do sticky) e as linhas passavam por baixo dele */
 .ui-d4 .d4-cl-page > .d4-lp-foot { position: static; }
+/* e no pé da tela quando a lista é curta: sem os 72 px de respiro da página, que aqui sobravam embaixo dele */
+@media (min-width: 761px) {
+  .ui-d4 .d4-cl-page:has(> .d4-lp-foot) { padding-bottom: 0; }
+}
 .ui-d4 .d4-cl-menuwrap { position: relative; display: inline-flex; }
 .ui-d4 .d4-cl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 2px; }
 .ui-d4 .d4-cl-scope { display: flex; align-items: flex-start; gap: 6px; margin: -8px 0 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
@@ -18,6 +22,9 @@
 .ui-d4 .d4-cl-chip:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-cl-tools .d4-cl-sel { width: 190px; flex: none; background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-cl-body { display: flex; flex-direction: column; gap: 20px; min-width: 0; margin-top: -6px; }
+/* sem linhas: o cartão ocupa a altura que sobra até o rodapé (protótipo .m3-fill) */
+.ui-d4 .d4-cl-body[data-fill] { flex: 1 0 auto; }
+.ui-d4 .d4-cl-body[data-fill] > .d4-cl-day { flex: 1 0 auto; }
 .ui-d4 .d4-cl-primary { height: var(--d-control); padding: 0 18px; background: var(--primary); box-shadow: var(--elev-1); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-decoration: none; }
 .ui-d4 .d4-cl-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
 .ui-d4 .d4-cl-page .d4-tk-new:disabled { background: var(--primary); opacity: 0.5; cursor: not-allowed; }
@@ -169,8 +176,12 @@
   .ui-d4 .d4-btn.d4-cl-dockbtn { width: 44px; height: 44px; }
   .ui-d4 .d4-cl-grip { width: 44px; height: 44px; }
 }
-/* celular: o selo do Discar desce para baixo dos botões e devolve a largura ao título; o grupo fica da largura do selo */
+/* celular: ⋮ e Discar na mesma linha; o selo do Discar desce para baixo deles e devolve a largura ao título */
 @media (max-width: 479px) {
-  .ui-d4 .d4-cl-page .d4-ph-do { flex-wrap: wrap; justify-content: flex-end; width: min-content; }
-  .ui-d4 .d4-cl-page .d4-ph-do > .d4-badge { order: 1; }
+  .ui-d4 .d4-cl-page .d4-ph-do { display: grid; grid-template-columns: auto auto; justify-items: end; }
+  .ui-d4 .d4-cl-page .d4-ph-do > .d4-badge { order: 1; grid-column: 1 / -1; }
+}
+/* o nome do indicador quebra ao lado do ícone, não embaixo dele */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cl-kpis .d4-kpi-label { flex-wrap: nowrap; }
 }

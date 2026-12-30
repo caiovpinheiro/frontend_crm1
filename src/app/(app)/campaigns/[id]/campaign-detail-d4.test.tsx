@@ -121,4 +121,52 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByRole("button", { name: /^Enviados/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("button", { name: /^Respostas/ })).toBeNull();
   });
+
+  const early = (over: Partial<CampaignDetail>, onAction = vi.fn()) =>
+    render(
+      <CampaignDetailD4 campaign={{ ...campaign, totalRecipients: 0, ...over } as CampaignDetail} total={0} sent={0} delivered={0} read={0} replied={0} failed={0} busy={false} onAction={onAction} retry={null} recipients={<p>tabela de destinatários</p>} tagLabel="—" />,
+    );
+
+  it("rascunho: explica o estado no lugar do funil zerado, sem botão de editar", () => {
+    early({ status: "DRAFT" });
+    expect(screen.getByRole("heading", { name: "Esta campanha ainda é um rascunho" })).toBeTruthy();
+    expect(screen.queryByText("Funil de entrega")).toBeNull();
+    expect(screen.queryByText("tabela de destinatários")).toBeNull();
+    expect(screen.queryByText(/0 contatos/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Lançar" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Editar|Continuar edição/ })).toBeNull();
+  });
+
+  it("agendada: mostra quando sai e que dá para cancelar, sem funil", () => {
+    early({ status: "SCHEDULED", scheduledAt: "2026-12-30T12:00:00Z" });
+    expect(screen.getByRole("heading", { name: /^Agendada para 30\/12 às/ })).toBeTruthy();
+    expect(screen.queryByText("Falhas por motivo")).toBeNull();
+    expect(screen.getByRole("button", { name: "Cancelar agendamento" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Editar/ })).toBeNull();
+  });
+
+  it("enviando: a mesma barra, com quantos faltam; em processamento o total ainda cresce e ela não aparece", () => {
+    const at = (status: string) => (
+      <CampaignDetailD4 campaign={{ ...campaign, status } as CampaignDetail} total={580} sent={312} delivered={300} read={100} replied={22} failed={7} busy={false} onAction={vi.fn()} retry={null} recipients={null} tagLabel="—" />
+    );
+    const { rerender } = render(at("SENDING"));
+    expect(screen.getByText("319 de 580 processados · faltam 261")).toBeTruthy();
+    for (const status of ["PROCESSING", "COMPLETED"]) {
+      rerender(at(status));
+      expect(screen.queryByText(/processados/)).toBeNull();
+    }
+  });
+
+  it("pausada: barra de processados com os números do detalhe e Retomar como ação principal", () => {
+    const onAction = vi.fn();
+    render(
+      <CampaignDetailD4 campaign={{ ...campaign, status: "PAUSED" } as CampaignDetail} total={320} sent={145} delivered={140} read={92} replied={18} failed={5} busy={false} onAction={onAction} retry={null} recipients={null} tagLabel="—" />,
+    );
+    expect(screen.getByText("150 de 320 processados · envio pausado")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "47% do envio concluído" })).toBeTruthy();
+    const resume = screen.getByRole("button", { name: "Retomar envio" });
+    expect(resume.hasAttribute("data-d4-cta")).toBe(true);
+    fireEvent.click(resume);
+    expect(onAction.mock.calls).toEqual([["resume"]]);
+  });
 });

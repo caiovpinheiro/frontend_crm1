@@ -13,7 +13,7 @@ vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: 
 vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ role: "ADMIN", isSuperAdmin: false }) }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
 
-import { SegmentsD4, type SegmentsD4Props } from "./campaigns-segments-d4";
+import { SegmentsD4, updatedAgo, type SegmentsD4Props } from "./campaigns-segments-d4";
 
 const fetchMock = vi.fn();
 const onSave = vi.fn();
@@ -40,6 +40,14 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("SegmentsD4", () => {
+  it("a lista diz há quanto tempo o segmento mudou", () => {
+    const now = new Date(2026, 11, 29, 9, 0);
+    const at = (d: number, h = 23) => updatedAgo(new Date(2026, 11, d, h).toISOString(), now);
+    expect([at(29, 1), at(28), at(26)]).toEqual(["hoje", "ontem", "há 3 dias"]);
+    expect(updatedAgo(new Date(2026, 9, 5).toISOString(), now)).toBe("em 05/10/2026");
+    expect([updatedAgo(undefined), updatedAgo("x")]).toEqual(["", ""]);
+  });
+
   it("abre o primeiro segmento no editor; OU fica desligado com dado pendente", async () => {
     ui();
     expect(screen.getByRole("heading", { name: "Editar segmento" })).toBeTruthy();

@@ -63,6 +63,14 @@ describe("CallsListD4", () => {
     expect(screen.getByText("Completada").closest(".d4-badge")?.querySelector("svg")).toBeTruthy();
   });
 
+  it("ícones do protótipo: telefone em Atendidas e telefone cortado em Perdidas", () => {
+    render(<CallsListD4 {...props()} />);
+    const icon = (label: string) => screen.getByText(label).closest(".d4-kpi")?.querySelector("svg")?.getAttribute("class");
+    expect(icon("Atendidas")).toContain("phone-call");
+    expect(icon("Perdidas")).toContain("phone-off");
+    expect(document.querySelector('.d4-cl-dir[data-d4-tone="danger"] svg')?.getAttribute("class")).toContain("phone-off");
+  });
+
   it("Retornar liga pelo softphone e Detalhes abre o aviso de perdida", () => {
     render(<CallsListD4 {...props()} />);
     fireEvent.click(screen.getByRole("button", { name: /Retornar/ }));
@@ -93,8 +101,31 @@ describe("CallsListD4", () => {
     pause.mockRestore();
   });
 
+  it("telefone com a máscara de Canais; número que não é telefone fica como veio", () => {
+    const base = props().calls[0];
+    render(
+      <CallsListD4
+        {...props({
+          calls: [
+            { ...base, id: "a", contact: { id: "ca", name: "Helena", phone: "+5511987654321" } },
+            { ...base, id: "b", contact: null, contactId: null, phone: "8533224455" },
+            { ...base, id: "c", contact: null, contactId: null, phone: "2041" },
+            { ...base, id: "d", contact: { id: "cd", name: "+5531988887777", phone: null }, phone: "0800" },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText("+55 (11) 98765-4321")).toBeTruthy();
+    expect(screen.getByText("+55 (85) 3322-4455")).toBeTruthy();
+    expect(screen.getByText("2041")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "+55 (31) 98888-7777" })).toBeTruthy();
+  });
+
   it("vazio por filtro oferece Limpar filtros", () => {
-    render(<CallsListD4 {...props({ calls: [], total: 0, filtering: true })} />);
+    render(<CallsListD4 {...props({ calls: [], total: 0, filtering: true, query: "zzzz" })} />);
+    expect(screen.getByText("Nada encontrado para “zzzz”. Busque por nome ou número.")).toBeTruthy();
+    expect(screen.getByText("0 ligações")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Páginas" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Limpar filtros/ }));
     expect(onClear).toHaveBeenCalled();
   });
@@ -153,7 +184,11 @@ describe("CallPlayerD4 / CallSummaryD4", () => {
     const { container } = render(<CallSummaryD4 />);
     const box = container.querySelector(".d4-cl-sum") as HTMLElement;
     expect(box.getAttribute("aria-disabled")).toBe("true");
-    expect(box.getAttribute("title")).toMatch(/^Dado pendente: /);
+    const badge = screen.getByText("Dado pendente");
+    expect(badge.previousElementSibling?.textContent).toBe("Resumo da Bwipo IA");
+    expect(badge.title).toBe("O CRM ainda não faz o resumo das gravações.");
+    expect(screen.getAllByText("—")).toHaveLength(3);
+    expect(container.innerHTML).not.toMatch(/servidor/i);
     expect(screen.getByText("Assuntos")).toBeTruthy();
     expect(screen.getByText("Próximo passo")).toBeTruthy();
   });

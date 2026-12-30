@@ -456,7 +456,23 @@ function LoadCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number; 
           ))}
         </ul>
       )}
-      {editing ? <EditResponsibleDialog responsible={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <EditResponsibleDialog
+          responsible={editing}
+          onClose={() => setEditing(null)}
+          canEditCoverage={ctx.canOpen}
+          onGo={
+            ctx.canOpen
+              ? (to) => {
+                  setEditing(null);
+                  if (to === "cobertura") return ctx.goTab("cobertura");
+                  ctx.setViewMode(to);
+                  ctx.goTab("equipe");
+                }
+              : undefined
+          }
+        />
+      ) : null}
     </section>
   );
 }
@@ -470,12 +486,10 @@ function FeedCard({ ctx }: { ctx: DistTabContext }) {
         <span className="d4-scard-ic" data-d4-tone="info" aria-hidden>
           <IconBolt />
         </span>
-        <div className="d4-scard-t">
-          <h2 id="d4-dist-f" className="d4-scard-title d4-dist-ctitle">
-            Agora mesmo
-          </h2>
-          <p className="d4-meta">Últimos 10 registros de distribuição</p>
-        </div>
+        <h2 id="d4-dist-f" className="d4-scard-title d4-dist-ctitle">
+          Agora mesmo
+        </h2>
+        <span className="d4-meta d4-dist-cmeta">Últimos 10 registros</span>
       </header>
       {logs.isLoading ? (
         <p className="d4-meta" role="status">
@@ -527,12 +541,10 @@ export function TabAoVivo({ ctx }: { ctx: DistTabContext }) {
     <div className="d4-ag-body d4-dist-body">
       <Kpis ctx={ctx} now={now} />
       <div className="d4-dist-grid">
-        <div className="d4-dist-col">
-          <QueueCard ctx={ctx} now={now} deptFilter={deptFilter} />
-          <FeedCard ctx={ctx} />
-        </div>
+        <QueueCard ctx={ctx} now={now} deptFilter={deptFilter} />
         <LoadCard ctx={ctx} now={now} deptFilter={deptFilter} />
       </div>
+      <FeedCard ctx={ctx} />
     </div>
   );
 }

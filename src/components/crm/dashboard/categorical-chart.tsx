@@ -173,12 +173,15 @@ export function CategoricalChart({
   formatValue,
   average,
   className,
+  columnColor,
 }: {
   type: DashboardChartType;
   rows: CategoricalChartRow[];
   formatValue: (value: number) => string;
   average?: number;
   className?: string;
+  /** Colunas numa cor só (nova interface). Sem ela, uma cor por coluna. */
+  columnColor?: string;
 }) {
   const colored = rows.map((row, index) => ({
     ...row,
@@ -290,7 +293,7 @@ export function CategoricalChart({
           <Tooltip content={<ChartTooltip formatValue={formatValue} />} />
           <Bar dataKey="value" radius={[8, 8, 0, 0]} barSize={28}>
             {colored.map((row) => (
-              <Cell key={row.id} fill={row.color} />
+              <Cell key={row.id} fill={columnColor ?? row.color} />
             ))}
           </Bar>
         </BarChart>

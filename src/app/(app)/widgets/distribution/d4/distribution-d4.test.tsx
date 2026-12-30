@@ -31,6 +31,8 @@ const m = vi.hoisted(() => ({
   realtime: vi.fn(),
   respOpts: [] as unknown[],
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
+  role: "ADMIN",
+  perms: [] as string[],
 }));
 
 // O cabeçalho publica a própria altura; o jsdom não tem ResizeObserver.
@@ -59,6 +61,8 @@ vi.mock("sonner", () => ({ toast: m.toast }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => m.d4 }));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 vi.mock("@/lib/page-mock-mode", () => ({ isPageMockMode: () => false }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ role: m.role, isSuperAdmin: false, isManagerUp: true, ready: true }) }));
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: { permissions: m.perms }, isFetched: true }) }));
 vi.mock("@/features/widgets/hooks", () => ({ useWidgets: () => m.widgets }));
 vi.mock("@/features/conversations-settings/hooks/use-departments", async (orig) => ({
   ...(await orig<typeof import("@/features/conversations-settings/hooks/use-departments")>()),
@@ -101,7 +105,13 @@ vi.mock("./historico-leads", () => ({ HistoricoLeads: () => <div>histórico por 
 vi.mock("./tab-equipe-leads", () => ({ TabEquipeLeads: () => <div>visão por leads</div> }));
 vi.mock("../client-page", () => ({ default: () => <div>tela clássica</div> }));
 vi.mock("@/features/distribution/edit-responsible-dialog", () => ({
-  EditResponsibleDialog: ({ responsible }: { responsible: { name: string } }) => <div role="dialog">editar {responsible.name}</div>,
+  EditResponsibleDialog: (p: { responsible: { name: string }; canEditCoverage?: boolean; onGo?: (v: "smart" | "leads" | "cobertura") => void }) => (
+    <div role="dialog" data-cov={String(p.canEditCoverage)}>
+      editar {p.responsible.name}
+      <button onClick={() => p.onGo?.("leads")}>atalho cotas</button>
+      <button onClick={() => p.onGo?.("cobertura")}>atalho fim de semana</button>
+    </div>
+  ),
 }));
 vi.mock("@/features/distribution/redistribute-dialog", () => ({
   RedistributeDialog: ({ source }: { source: { name: string } }) => <div role="dialog">redistribuir {source.name}</div>,
@@ -381,6 +391,60 @@ describe("Distribuição D4 — Equipe", () => {
     m.access = { ...m.access, canManage: false };
     render(<DistributionEntry />);
     expect(screen.queryByLabelText("Limite de fila")).toBeNull();
+  });
+});
+
+describe("Distribuição D4 — membros do departamento", () => {
+  const link = () => screen.queryAllByRole("link", { name: "Membros" });
+  beforeEach(() => {
+    m.search = "tab=departamentos";
+  });
+  afterEach(() => {
+    m.role = "ADMIN";
+    m.perms = [];
+  });
+  it("diz onde os membros mudam e leva até lá", () => {
+    render(<DistributionEntry />);
+    expect(screen.getAllByText("Os membros mudam em Configurações › Equipe › Departamentos")).toHaveLength(2);
+    expect(link()[0]!.getAttribute("href")).toBe("/settings/team?tab=departamentos");
+  });
+  it("gestor só tem o atalho com a permissão de Equipe do menu; quem não é gestor nunca tem", () => {
+    m.role = "MANAGER";
+    const a = render(<DistributionEntry />);
+    expect(link()).toHaveLength(0);
+    expect(screen.getAllByText(/^Os membros mudam em/)).toHaveLength(2);
+    a.unmount();
+    m.perms = ["settings:team"];
+    const b = render(<DistributionEntry />);
+    expect(link()).toHaveLength(2);
+    b.unmount();
+    m.role = "MEMBER";
+    m.access = { ...m.access, canManage: false };
+    render(<DistributionEntry />);
+    expect(link()).toHaveLength(0);
+  });
+});
+
+describe("Distribuição D4 — atalho de Editar pessoa", () => {
+  it("leva à Equipe em Por Leads, fecha a janela e não grava; quem abre a tela edita a cobertura", () => {
+    const view = render(<DistributionEntry />);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Editar / })[0]!);
+    expect(screen.getByRole("dialog").dataset.cov).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "atalho cotas" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(m.replace.mock.calls.at(-1)![0]).toContain("tab=equipe");
+    m.search = "tab=equipe";
+    view.rerender(<QueryClientProvider client={new QueryClient()}><DistributionEntry /></QueryClientProvider>);
+    expect(screen.getByText("visão por leads")).toBeTruthy();
+    expect(m.updateResp).not.toHaveBeenCalled();
+    expect(m.updateSettings).not.toHaveBeenCalled();
+  });
+  it("fim de semana leva à Cobertura", () => {
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Editar / })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "atalho fim de semana" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(m.replace.mock.calls.at(-1)![0]).toContain("tab=cobertura");
   });
 });
 

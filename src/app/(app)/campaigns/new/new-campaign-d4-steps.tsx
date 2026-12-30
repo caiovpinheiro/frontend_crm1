@@ -50,15 +50,26 @@ import { D4Badge, D4Select } from "@/components/crm/d4";
 export type StepErrors = Partial<Record<string, string>>;
 
 export const TYPE_OPTIONS: { type: CampaignType; title: string; desc: string; label: string }[] = [
-  { type: "TEMPLATE", title: "Template Meta", desc: "Template aprovado via API oficial", label: "Template Meta" },
-  { type: "TEXT", title: "Texto livre", desc: "Mensagem de texto (janela 24h)", label: "Texto livre" },
+  { type: "TEMPLATE", title: "Template Meta", desc: "Template aprovado pela Meta", label: "Template Meta" },
+  { type: "TEXT", title: "Texto livre", desc: "Para quem falou com você nas últimas 24 horas", label: "Texto livre" },
   { type: "AUTOMATION", title: "Automação", desc: "Fluxo com botões, tags e etapas", label: "Automação" },
 ];
 
 export function providerPill(provider: string): string {
-  if (provider === "META_CLOUD_API") return "Meta Cloud API";
-  if (provider === "BAILEYS_MD") return "Baileys";
+  if (provider === "META_CLOUD_API") return "WhatsApp oficial";
+  if (provider === "BAILEYS_MD") return "WhatsApp por QR Code";
   return provider;
+}
+
+/** Nome do idioma para a tela ("pt_BR" → "Português (Brasil)"). O que vai ao servidor segue sendo o código. */
+export function languageLabel(code: string): string {
+  const raw = code.trim();
+  try {
+    const name = new Intl.DisplayNames(["pt-BR"], { type: "language" }).of(raw.replace(/_/g, "-"));
+    return name ? name.charAt(0).toLocaleUpperCase("pt-BR") + name.slice(1) : raw;
+  } catch {
+    return raw;
+  }
 }
 
 export const tplKey = (t: { name: string; language: string }) => `${t.name}|${t.language}`;
@@ -628,7 +639,7 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
             desc={
               <>
                 <span className="d4-meta">
-                  {t.language}
+                  {languageLabel(t.language)}
                   {t.category ? ` · ${CATEGORY_LABELS[t.category.toUpperCase()] ?? t.category}` : ""}
                 </span>
                 {t.bodyPreview ? <span className="d4-cn-clamp">{t.bodyPreview}</span> : null}
@@ -692,9 +703,55 @@ function AutomationList({ p, errors }: { p: NewCampaignD4Props; errors: StepErro
 }
 
 export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; errors: StepErrors; attempted: boolean }) {
+  // O campo aceita qualquer código; fora da digitação mostra o nome do idioma.
+  const [typingLang, setTypingLang] = React.useState(false);
   const chErr = errors.channel;
   const otherLang =
     !!p.selectedTemplate && !!p.templateLanguage.trim() && p.selectedTemplate.language !== p.templateLanguage;
+  // O protótipo não tem este bloco: fica junto da lista que depende dele ("logo abaixo").
+  const channel = (
+    <fieldset className="d4-cn-opts" id="d4cn-channel" aria-describedby={chErr ? "d4cn-ch-err" : undefined}>
+      <legend className="d4-flabel">Canal de envio</legend>
+      {p.channels.loading ? (
+        <p className="d4-ag-hint" role="status">
+          Carregando canais…
+        </p>
+      ) : (
+        <>
+          <Opt
+            name="d4cn-channel"
+            inputId="d4cn-channel-first"
+            checked={p.useLastConversationChannel}
+            onChange={() => p.onChannelChange({ useLast: true, channelId: "" })}
+            title="Último canal conversado"
+            desc="Usa o canal da última conversa de cada contato."
+            extra="Por contato"
+            describedBy={chErr ? "d4cn-ch-err" : undefined}
+          />
+          {p.channels.error ? (
+            <LoadError what="os canais" onRetry={p.channels.onRetry} />
+          ) : p.channels.items.length === 0 ? (
+            <p className="d4-ag-hint">
+              Nenhum canal compatível conectado. Conecte um canal WhatsApp em Configurações → Canais.
+            </p>
+          ) : (
+            p.channels.items.map((ch) => (
+              <Opt
+                key={ch.id}
+                name="d4cn-channel"
+                checked={!p.useLastConversationChannel && p.channelId === ch.id}
+                onChange={() => p.onChannelChange({ useLast: false, channelId: ch.id })}
+                title={ch.name}
+                extra={providerPill(ch.provider)}
+                describedBy={chErr ? "d4cn-ch-err" : undefined}
+              />
+            ))
+          )}
+        </>
+      )}
+      {chErr ? <FieldError id="d4cn-ch-err">{chErr}</FieldError> : null}
+    </fieldset>
+  );
   return (
     <div className="d4-cn-msg">
       <div className="d4-cn-col">
@@ -705,6 +762,7 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
               <TemplateList p={p} errors={errors} />
               {errors.template ? <FieldError id="d4cn-tpl-err">{errors.template}</FieldError> : null}
             </fieldset>
+            {channel}
             <div className="d4-ag-field">
               <label htmlFor="d4cn-lang" className="d4-flabel">
                 Idioma
@@ -712,9 +770,11 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
               <input
                 id="d4cn-lang"
                 className="d4-cn-input"
-                value={p.templateLanguage}
+                value={typingLang ? p.templateLanguage : languageLabel(p.templateLanguage)}
+                onFocus={() => setTypingLang(true)}
+                onBlur={() => setTypingLang(false)}
                 onChange={(e) => p.onTemplateLanguageChange(e.target.value)}
-                placeholder="pt_BR"
+                placeholder="Português (Brasil)"
                 autoComplete="off"
                 aria-invalid={errors.language ? true : undefined}
                 aria-describedby={errors.language ? "d4cn-lang-err" : otherLang ? "d4cn-lang-warn" : undefined}
@@ -723,7 +783,7 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
                 <FieldError id="d4cn-lang-err">{errors.language}</FieldError>
               ) : otherLang ? (
                 <p id="d4cn-lang-warn" className="d4-ag-hint" role="status">
-                  Não há versão aprovada de “{p.templateName}” em {p.templateLanguage}. A Meta pode recusar o envio.
+                  Não há versão aprovada de “{p.templateName}” em {languageLabel(p.templateLanguage)}. A Meta pode recusar o envio.
                 </p>
               ) : null}
             </div>
@@ -753,6 +813,8 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
           </div>
         )}
 
+        {p.type === "TEMPLATE" ? null : channel}
+
         <fieldset className="d4-cn-opts">
           <legend className="d4-flabel">Tipo</legend>
           {TYPE_OPTIONS.map((o) => (
@@ -766,49 +828,6 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
             />
           ))}
         </fieldset>
-
-        <fieldset className="d4-cn-opts" id="d4cn-channel" aria-describedby={chErr ? "d4cn-ch-err" : undefined}>
-          <legend className="d4-flabel">Canal de envio</legend>
-          {p.channels.loading ? (
-            <p className="d4-ag-hint" role="status">
-              Carregando canais…
-            </p>
-          ) : (
-            <>
-              <Opt
-                name="d4cn-channel"
-                inputId="d4cn-channel-first"
-                checked={p.useLastConversationChannel}
-                onChange={() => p.onChannelChange({ useLast: true, channelId: "" })}
-                title="Último canal conversado"
-                desc="Usa o canal da última conversa de cada contato."
-                extra="Por contato"
-                describedBy={chErr ? "d4cn-ch-err" : undefined}
-              />
-              {p.channels.error ? (
-                <LoadError what="os canais" onRetry={p.channels.onRetry} />
-              ) : p.channels.items.length === 0 ? (
-                <p className="d4-ag-hint">
-                  Nenhum canal compatível conectado. Conecte um canal WhatsApp em Configurações → Canais.
-                </p>
-              ) : (
-                p.channels.items.map((ch) => (
-                  <Opt
-                    key={ch.id}
-                    name="d4cn-channel"
-                    checked={!p.useLastConversationChannel && p.channelId === ch.id}
-                    onChange={() => p.onChannelChange({ useLast: false, channelId: ch.id })}
-                    title={ch.name}
-                    extra={providerPill(ch.provider)}
-                    describedBy={chErr ? "d4cn-ch-err" : undefined}
-                  />
-                ))
-              )}
-            </>
-          )}
-          {chErr ? <FieldError id="d4cn-ch-err">{chErr}</FieldError> : null}
-        </fieldset>
-
       </div>
       <MessagePreview p={p} />
     </div>

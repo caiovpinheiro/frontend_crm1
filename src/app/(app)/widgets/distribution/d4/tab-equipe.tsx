@@ -362,7 +362,23 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
         </div>
       )}
 
-      {editing ? <EditResponsibleDialog responsible={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <EditResponsibleDialog
+          responsible={editing}
+          onClose={() => setEditing(null)}
+          canEditCoverage={ctx.canOpen}
+          onGo={
+            ctx.canOpen
+              ? (to) => {
+                  setEditing(null);
+                  if (to === "cobertura") return ctx.goTab("cobertura");
+                  ctx.setViewMode(to);
+                  ctx.goTab("equipe");
+                }
+              : undefined
+          }
+        />
+      ) : null}
       {redistributing ? (
         <RedistributeDialog
           source={redistributing}

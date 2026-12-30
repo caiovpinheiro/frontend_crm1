@@ -57,6 +57,8 @@ export interface DistributionResponsibleDto {
   hasSchedule: boolean;
   /** Expediente (null se não configurado). */
   schedule?: ResponsibleScheduleDto | null;
+  /** Aparece na aba Cobertura. Ausente = a API não mandou (não se sabe o valor). */
+  visibleInCoverage?: boolean;
   queueCount: number;
   eligible: boolean;
   blockedReasons: DistributionBlockReason[];
@@ -148,6 +150,7 @@ export interface RedistributeResult {
 }
 
 export interface UpdateResponsibleInput {
+  visibleInCoverage?: boolean;
   participates?: boolean;
   paused?: boolean;
   queueLimit?: number;

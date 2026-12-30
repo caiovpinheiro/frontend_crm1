@@ -85,6 +85,12 @@ describe("Tarefas D4", () => {
     expect(badge.closest("li")!.querySelector(".d4-tk-end .d4-tk-tile svg")).not.toBeNull();
   });
 
+  it("Lista: a tarefa de amanhã diz 'amanhã 10:00'; a de hoje, só a hora", () => {
+    setup();
+    expect(within(section("Amanhã")).getByText("amanhã 10:00")).toBeTruthy();
+    expect(within(section("Tarde")).getByText("16:00")).toBeTruthy();
+  });
+
   it("Dia: na agenda o selo leva a cor do tipo e o ícone não se repete na ponta da linha", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Dia" }));

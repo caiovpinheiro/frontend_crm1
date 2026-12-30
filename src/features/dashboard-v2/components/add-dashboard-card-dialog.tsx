@@ -380,7 +380,9 @@ export function AddDashboardCardDialog({
                         <span>Já no painel</span>
                       ) : presetId === item.id ? (
                         <IconCheck aria-hidden="true" className="d4-dz-cat-plus" />
-                      ) : null}
+                      ) : (
+                        <IconPlus aria-hidden="true" className="d4-dz-cat-plus" />
+                      )}
                     </button>
                   </li>
                 );
