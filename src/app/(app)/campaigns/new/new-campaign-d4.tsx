@@ -48,6 +48,7 @@ import {
   StepReview,
   StepSchedule,
   TYPE_OPTIONS,
+  languageLabel,
   type ReviewFact,
   type StepErrors,
 } from "./new-campaign-d4-steps";
@@ -240,7 +241,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
     p.onCreate();
   }
 
-  const tplLabel = p.selectedTemplate ? `${p.selectedTemplate.name} (${p.templateLanguage.trim() || "sem idioma"})` : p.templateName;
+  const tplLabel = p.selectedTemplate ? `${p.selectedTemplate.name} · ${languageLabel(p.templateLanguage) || "sem idioma"}` : p.templateName;
   const segName = p.segments.items.find((s) => s.id === p.segmentId)?.name ?? "";
   const channelName = p.useLastConversationChannel
     ? "Último canal conversado"

@@ -136,7 +136,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     expect(stepTitle().textContent).toBe("Quando enviar");
     next();
@@ -242,7 +242,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     next();
     create();
@@ -259,7 +259,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     next();
     create();
@@ -274,7 +274,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     next();
     h.pending = true;
@@ -283,12 +283,26 @@ describe("Nova campanha D4 · navegação e erros", () => {
     expect(h.createMutate).not.toHaveBeenCalled();
   });
 
+  it("etapa Mensagem fala português simples; o campo Idioma mostra o nome e, ao digitar, o código", () => {
+    mount();
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    expect(document.body.textContent).not.toMatch(/pt_BR|en_US|\bAPI\b|Cloud|Baileys|janela 24h/);
+    const lang = screen.getByLabelText("Idioma") as HTMLInputElement;
+    expect(lang.value).toBe("Português (Brasil)");
+    fireEvent.focus(lang);
+    expect(lang.value).toBe("pt_BR");
+    fireEvent.blur(lang);
+    expect(lang.value).toBe("Português (Brasil)");
+  });
+
   it("idioma: a revisão mostra o mesmo idioma que vai no POST", () => {
     mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     const lang = screen.getByLabelText("Idioma");
 
     fireEvent.change(lang, { target: { value: " " } });
@@ -297,16 +311,16 @@ describe("Nova campanha D4 · navegação e erros", () => {
     expect(stepTitle().textContent).toBe("O que será enviado");
 
     fireEvent.change(lang, { target: { value: "es" } });
-    expect(screen.getByText(/Não há versão aprovada de “boas_vindas” em es/)).toBeTruthy();
+    expect(screen.getByText(/Não há versão aprovada de “boas_vindas” em Espanhol/)).toBeTruthy();
     // há versão nesse idioma: ela passa a ser a escolhida
     fireEvent.change(lang, { target: { value: "en_US" } });
-    expect((radio(/boas_vindas.*en_US/) as HTMLInputElement).checked).toBe(true);
+    expect((radio(/boas_vindas.*Inglês/) as HTMLInputElement).checked).toBe(true);
     expect(screen.queryByText(/Não há versão aprovada/)).toBeNull();
 
     next();
     next();
-    expect(screen.getAllByText("Template boas_vindas (en_US)").length).toBe(2);
-    expect(screen.queryByText(/boas_vindas \(pt_BR\)/)).toBeNull();
+    expect(screen.getAllByText("Template boas_vindas · Inglês (Estados Unidos)").length).toBe(2);
+    expect(screen.queryByText(/boas_vindas · Português/)).toBeNull();
     create();
     expect(h.createMutate.mock.calls[0][0]).toMatchObject({ templateName: "boas_vindas", templateLanguage: "en_US" });
   });
@@ -318,7 +332,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
     fireEvent.click(radio(/Texto livre/));
     fireEvent.click(radio(/Template Meta/));
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     next();
     expect(screen.getByText("80 msgs/s")).toBeTruthy();
@@ -389,13 +403,13 @@ describe("Nova campanha D4 · navegação e erros", () => {
     expect(document.activeElement).toBe(radio(/Último canal conversado/));
 
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*en_US/));
-    expect((radio(/boas_vindas.*en_US/) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(radio(/boas_vindas.*Inglês/));
+    expect((radio(/boas_vindas.*Inglês/) as HTMLInputElement).checked).toBe(true);
     // mesmo nome, outro idioma: a escolha é por nome + idioma
-    expect((radio(/boas_vindas.*pt_BR/) as HTMLInputElement).checked).toBe(false);
+    expect((radio(/boas_vindas.*Português/) as HTMLInputElement).checked).toBe(false);
 
     fireEvent.click(radio(/WhatsApp Oficial/));
-    expect((radio(/boas_vindas.*en_US/) as HTMLInputElement).checked).toBe(false);
+    expect((radio(/boas_vindas.*Inglês/) as HTMLInputElement).checked).toBe(false);
     next();
     expect(screen.getByText("Escolha um template aprovado.")).toBeTruthy();
     expect(stepTitle().textContent).toBe("O que será enviado");
@@ -406,12 +420,12 @@ describe("Nova campanha D4 · navegação e erros", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     fireEvent.click(radio(/Template Meta/));
-    expect((radio(/boas_vindas.*pt_BR/) as HTMLInputElement).checked).toBe(true);
+    expect((radio(/boas_vindas.*Português/) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(radio(/Automação/));
     fireEvent.click(radio(/Template Meta/));
-    expect((radio(/boas_vindas.*pt_BR/) as HTMLInputElement).checked).toBe(false);
+    expect((radio(/boas_vindas.*Português/) as HTMLInputElement).checked).toBe(false);
   });
 
   it("agendar sem data bloqueia; voltar para 'Ao lançar' libera e limpa a data", () => {
@@ -419,7 +433,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     fireEvent.click(radio(/Agendar/));
     next();
@@ -438,7 +452,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     fireEvent.click(radio(/Agendar/));
     fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2020-01-01T10:00" } });
@@ -465,7 +479,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
-    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     next();
     create();
