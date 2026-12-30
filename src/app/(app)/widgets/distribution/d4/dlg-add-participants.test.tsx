@@ -46,7 +46,7 @@ describe("AddParticipantsDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("o que não dá para escolher ao adicionar fica à vista, desligado e com o selo", () => {
+  it("o que não dá para escolher ao adicionar fica à vista, somente leitura, com a frase e sem selo", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <AddParticipantsDialog open onClose={() => {}} options={[resp("u1", "Ana")]} departments={[{ id: "d1", name: "Comercial" }]} />
@@ -58,6 +58,7 @@ describe("AddParticipantsDialog", () => {
     expect(el("radio", /^Ativo/).checked).toBe(true);
     expect(el("combobox", /Peso no rodízio/).disabled).toBe(true);
     expect(el("combobox", /Cotas por leads/).textContent).toContain("1 de 5");
-    expect(screen.getAllByText("Dado pendente")).toHaveLength(4);
+    expect(screen.queryByText("Dado pendente")).toBeNull();
+    expect(screen.getAllByText("Definido depois, em Equipe")).toHaveLength(4);
   });
 });

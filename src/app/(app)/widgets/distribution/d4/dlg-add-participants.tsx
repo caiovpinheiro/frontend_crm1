@@ -4,14 +4,13 @@
  * Adicionar consultores ao rodízio (Por Leads): escolhe quem ainda não está e
  * adiciona todos ativos com peso 1 — a mesma chamada e os mesmos avisos da clássica.
  * Desenho do protótipo (d4-dist.js `bulkDlg`): departamentos, situação, peso e cotas
- * ficam à vista e desligados, porque hoje não dá para escolhê-los ao adicionar.
+ * ficam à vista, somente leitura: cada um muda depois, por pessoa, na aba Equipe.
  */
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Field, D4Select } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import {
   FormDialog,
   formDialogCancelClass,
@@ -21,6 +20,7 @@ import { useBulkAddLeadsParticipants } from "@/features/distribution/leads-hooks
 import type { DistributionResponsibleDto } from "@/features/distribution/types";
 
 const noop = () => undefined;
+const LATER = "Definido depois, em Equipe";
 
 export function AddParticipantsDialog({
   open,
@@ -96,9 +96,7 @@ export function AddParticipantsDialog({
           </fieldset>
           {departments.length > 0 ? (
             <fieldset className="d4-dist-fs">
-              <legend>
-                Departamentos <D4PendingBadge title="Ainda não dá para escolher o departamento ao adicionar. Cada pessoa mantém os que já tem." />
-              </legend>
+              <legend>Departamentos</legend>
               <div className="d4-dist-chks">
                 {departments.map((d) => (
                   <label key={d.id} className="d4-dist-chk" data-off="">
@@ -107,12 +105,11 @@ export function AddParticipantsDialog({
                   </label>
                 ))}
               </div>
+              <p className="d4-meta">{LATER}</p>
             </fieldset>
           ) : null}
           <fieldset className="d4-dist-fs">
-            <legend>
-              Situação <D4PendingBadge title="Ainda não dá para escolher a situação ao adicionar: todos entram ativos. Depois, mude na lista de consultores." />
-            </legend>
+            <legend>Situação</legend>
             <div className="d4-dist-chks">
               <label className="d4-dist-chk" data-off="">
                 <input type="radio" name="d4-dist-add-status" className="d4-dist-radio" checked disabled readOnly />
@@ -123,20 +120,13 @@ export function AddParticipantsDialog({
                 <span>Inativo: entra fora da distribuição</span>
               </label>
             </div>
+            <p className="d4-meta">{LATER}</p>
           </fieldset>
           <div className="d4-dist-fg">
-            <D4Field
-              label="Peso no rodízio"
-              badge={<D4PendingBadge title="O modo Por Leads não usa este peso. Ele vale no modo Inteligente, em Editar, na aba Equipe." />}
-              disabled
-            >
+            <D4Field label="Peso no rodízio" hint={LATER} disabled>
               <D4Select value="" disabled onValueChange={noop} options={[{ value: "", label: "—" }]} />
             </D4Field>
-            <D4Field
-              label="Cotas por leads"
-              badge={<D4PendingBadge title="Ainda não dá para escolher as cotas ao adicionar: todos entram com 1 de 5. Depois, mude na lista de consultores." />}
-              disabled
-            >
+            <D4Field label="Cotas por leads" hint={LATER} disabled>
               <D4Select value="1" disabled onValueChange={noop} options={[{ value: "1", label: "1 de 5" }]} />
             </D4Field>
           </div>
