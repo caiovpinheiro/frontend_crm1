@@ -124,7 +124,7 @@
   .ui-d4 .d4-kp-tools .d4-kp-search:focus-within { flex: 1 1 100%; width: auto; padding: 0 16px; }
   .ui-d4 .d4-kp-search:focus-within > input { width: 100%; opacity: 1; }
   .ui-d4 .d4-kp-tools:has(.d4-kp-search:focus-within) .d4-kp-chips { display: none; }
-  .ui-d4 .d4-kp-chips { flex: 1; flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding: 0 16px 0 0; scrollbar-width: none; }
+  .ui-d4 .d4-kp-chips { flex: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-kp-chip { height: 44px; }
   .ui-d4 .d4-kp-pin { width: 44px; height: 44px; margin: -10px -10px 0 0; }
   .ui-d4 .d4-kp-acts .d4-kp-act { width: 44px; height: 44px; }
