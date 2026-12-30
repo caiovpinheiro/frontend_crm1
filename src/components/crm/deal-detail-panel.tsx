@@ -1789,7 +1789,25 @@ export function DealDetailPanel({
                       organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
                     />
                   ) : null}
-                  {organizingD4 ? <D4OrganizeBanner onDone={() => setOrganizeD4(false)} /> : null}
+                  {organizingD4 ? (
+                    <D4OrganizeBanner
+                      onDone={() => setOrganizeD4(false)}
+                      onConfigure={
+                        !sectionHiddenMap["contato"] && resolvedContactConfig
+                          ? () => {
+                              setOrganizeD4(false)
+                              setContactSectionOpen(true)
+                              setContactConfigOpen(true)
+                            }
+                          : showDealFieldsD4 && resolvedDealConfig
+                            ? () => {
+                                setOrganizeD4(false)
+                                setDealConfigOpen(true)
+                              }
+                            : undefined
+                      }
+                    />
+                  ) : null}
                   <DragDropContext onDragEnd={handleSidebarDragEnd}>
                     <Droppable droppableId="sidebar-sections">
                       {(droppableProvided) => (

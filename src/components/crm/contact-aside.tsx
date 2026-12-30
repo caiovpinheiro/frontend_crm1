@@ -84,6 +84,7 @@ import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { TrackedInfoSection } from "@/components/crm/tracked-info-section"
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
+import { D4SeeInNav } from "@/components/crm/d4/d4-see-in"
 import { D4OrganizeBanner, D4OrganizeBar } from "@/components/crm/d4-organize-sections"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import { formatPhoneDisplay } from "@/lib/phone"
@@ -302,8 +303,8 @@ const D4_TAB_ITEMS = [
 // ─────────────────────────────────────────────────────────────────
 
 const PLACEHOLDER = "—"
-/** D4: "Criar negócio" do protótipo na conversa sem negócio; a Inbox ainda não cria. */
-const NEW_DEAL_WHY = "Ainda não é possível criar um negócio a partir da conversa."
+/** D4: "Criar negócio" do protótipo na conversa sem negócio; a Inbox não cria, Contatos cria. */
+const NEW_DEAL_WHERE = "Em Contatos, “Abrir lead” cria o negócio de quem ainda não tem um."
 const isFilled = (v: string | undefined | null): v is string => !!v && v !== PLACEHOLDER
 const formatCurrency = (v: number) =>
   v ? `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : PLACEHOLDER
@@ -1516,11 +1517,11 @@ export function ContactAside({
         {showDealFields && dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
         <p className="d4-ficha-none">Nenhum negócio vinculado a esta conversa.</p>
         <div className="d4-ficha-newdeal">
-          <button type="button" className="d4-btn" disabled title={NEW_DEAL_WHY}>
+          <button type="button" className="d4-btn" disabled title={NEW_DEAL_WHERE}>
             <IconPlus aria-hidden />
             <span>Criar negócio</span>
           </button>
-          <D4PendingBadge title={NEW_DEAL_WHY} />
+          <D4SeeInNav to="contacts" title={NEW_DEAL_WHERE} />
         </div>
       </D4FichaBlock>
     )
@@ -1650,7 +1651,25 @@ export function ContactAside({
                 organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
               />
             ) : null}
-            {organizingD4 ? <D4OrganizeBanner onDone={() => setOrganizeD4(false)} /> : null}
+            {organizingD4 ? (
+              <D4OrganizeBanner
+                onDone={() => setOrganizeD4(false)}
+                onConfigure={
+                  showContactExtras && resolvedContactConfig
+                    ? () => {
+                        setOrganizeD4(false)
+                        setContactFieldsOpen(true)
+                        setContactConfigOpen(true)
+                      }
+                    : showDealFields && resolvedDealConfig
+                      ? () => {
+                          setOrganizeD4(false)
+                          setDealConfigOpen(true)
+                        }
+                      : undefined
+                }
+              />
+            ) : null}
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="aside-sections">
                 {(droppableProvided) => (
