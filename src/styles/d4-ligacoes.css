@@ -176,8 +176,12 @@
   .ui-d4 .d4-btn.d4-cl-dockbtn { width: 44px; height: 44px; }
   .ui-d4 .d4-cl-grip { width: 44px; height: 44px; }
 }
-/* celular: o selo do Discar desce para baixo dos botões e devolve a largura ao título; o grupo fica da largura do selo */
+/* celular: ⋮ e Discar na mesma linha; o selo do Discar desce para baixo deles e devolve a largura ao título */
 @media (max-width: 479px) {
-  .ui-d4 .d4-cl-page .d4-ph-do { flex-wrap: wrap; justify-content: flex-end; width: min-content; }
-  .ui-d4 .d4-cl-page .d4-ph-do > .d4-badge { order: 1; }
+  .ui-d4 .d4-cl-page .d4-ph-do { display: grid; grid-template-columns: auto auto; justify-items: end; }
+  .ui-d4 .d4-cl-page .d4-ph-do > .d4-badge { order: 1; grid-column: 1 / -1; }
+}
+/* o nome do indicador quebra ao lado do ícone, não embaixo dele */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cl-kpis .d4-kpi-label { flex-wrap: nowrap; }
 }
