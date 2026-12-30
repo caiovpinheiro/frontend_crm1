@@ -370,6 +370,8 @@ export function BulkActionsBar({
                     disabled: mutation.isPending,
                     panel: (close: () => void) => (
                       <MoveToStageMenu
+                        variant="d4"
+                        className="d4-selbar-mv"
                         stages={stages}
                         currentStageId={null}
                         currentPipelineId={pipelineId}
