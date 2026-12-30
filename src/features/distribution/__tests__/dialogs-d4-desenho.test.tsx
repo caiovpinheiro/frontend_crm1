@@ -244,7 +244,7 @@ describe("Editar pessoa: dias e lista de cobertura", () => {
 
   it("sem o atalho, a linha do fim de semana é só texto", () => {
     open();
-    expect(screen.getByText(/^Fim de semana: altere em/).textContent).toBe("Fim de semana: altere em Cobertura › Editar expediente");
+    expect(screen.getByText(/^Sábado: use a opção abaixo/).textContent).toBe("Sábado: use a opção abaixo. Domingo: altere em Cobertura › Editar expediente");
     expect(screen.queryByRole("button", { name: /Cobertura/ })).toBeNull();
   });
 });

@@ -225,7 +225,7 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
           <p className="d4-meta">Deixe pelo menos um dia marcado.</p>
         ) : null}
         <p className="d4-meta">
-          Fim de semana: altere em{" "}
+          Sábado: use a opção abaixo. Domingo: altere em{" "}
           {onGo ? (
             <button type="button" className="d4-link" onClick={() => onGo("cobertura")}>
               Cobertura › Editar expediente
