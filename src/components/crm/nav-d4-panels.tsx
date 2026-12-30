@@ -207,7 +207,7 @@ export function NavNotificationsHead({
       </div>
       <button type="button" className="d4-nt-all" disabled={state.unread === 0} onClick={state.markAll}>
         <IconChecks aria-hidden />
-        {/* celular: rótulo curto na linha do título (protótipo); o nome acessível é o mesmo */}
+        {/* abaixo de 400px o rótulo inteiro não cabe na linha do título; o nome acessível é o mesmo */}
         <span className="d4-nt-all-long">Marcar todas como lidas</span>
         <span className="d4-nt-all-short" aria-hidden="true">
           Marcar todas
