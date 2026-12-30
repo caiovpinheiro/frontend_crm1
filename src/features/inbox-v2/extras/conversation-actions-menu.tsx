@@ -129,7 +129,7 @@ export function AssumeConversationButtonD4({
       type="button"
       className="d4-btn d4-btn-primary d4-ix-take"
       aria-label="Assumir atendimento"
-      title="A Bwipo IA está atendendo"
+      title="Assumir atendimento (a Bwipo IA está atendendo)"
       aria-busy={assign.isPending || undefined}
       disabled={assign.isPending || !currentUserId || (!!departmentId && departments.isLoading)}
       onClick={() => assume(keepDealOwner)}
