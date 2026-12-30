@@ -56,7 +56,7 @@
 .ui-d4 .d4-cn-pops { display: flex; flex-wrap: wrap; gap: 8px; }
 .ui-d4 .d4-cn-pops .d4-cn-pop { height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); box-shadow: none; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-cn-pops .d4-cn-pop:hover { background: var(--d-field-hover); }
-.ui-d4 .d4-cn-seg { justify-self: start; max-width: 100%; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-cn-seg { justify-self: stretch; background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-cn-seg .d4-seg-item > span { position: static; width: auto; height: auto; clip-path: none; overflow: visible; }
 .ui-d4 .d4-cn-check { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 16px; border-radius: 16px; background: var(--d-field); cursor: pointer; font: var(--d-type-body); }
 .ui-d4 .d4-cn-check > .d4-check { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
