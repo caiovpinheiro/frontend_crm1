@@ -470,9 +470,10 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
                     {crm.length ? <p className="d4-meta d4-j2-tplcrm">{crm.join(" · ")}</p> : null}
                     <div className="d4-j2-tplact">
                       {st.key === "Reprovado" ? (
-                        <button type="button" className="d4-btn d4-btn-primary" aria-disabled="true" title={FIX_PENDING} onClick={(e) => e.preventDefault()}>
+                        <button type="button" className="d4-btn d4-btn-primary" aria-disabled="true" aria-label={`Corrigir e reenviar ${r.name} (indisponível)`} title={FIX_PENDING} onClick={(e) => e.preventDefault()}>
                           <IconPencil aria-hidden />
-                          Corrigir e reenviar<span className="d4-sr"> {r.name} (indisponível)</span>
+                          {/* Sem <span>: no celular a regra geral encolheria o botão. */}
+                          Corrigir e reenviar
                         </button>
                       ) : (
                         <button type="button" className="d4-btn" onClick={() => p.onOpen(r)}>
