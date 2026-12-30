@@ -57,7 +57,6 @@
 /* ── Controle "Dado pendente" (decisão 1): visível no lugar do protótipo, desligado ── */
 .ui-d4 .d4-btn[data-d4-pending] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-btn[data-d4-pending]:hover { filter: none; }
-/* Linha de referência dentro do texto de uma confirmação ("Nome · prefixo..."). */
 /* Texto do cartão "Dado pendente" (D4PendingCard). */
 .ui-d4 .d4-cj-pending { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-body); }
 
