@@ -45,8 +45,6 @@ type ConfirmOptions = {
   model2?: boolean;
   /** Só D4: X "Fechar" na janela com ícone. */
   closeButton?: boolean;
-  /** Só D4: ícone ao lado do título e sem ícone no botão vermelho. */
-  iconBeside?: boolean;
   /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
   typeToConfirm?: string;
 };
@@ -105,7 +103,6 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           icon={opts.icon}
           model2={opts.model2}
           closeButton={opts.closeButton}
-          iconBeside={opts.iconBeside}
           typeToConfirm={opts.typeToConfirm}
           onCancel={() => handleResult(false)}
           onConfirm={() => handleResult(true)}

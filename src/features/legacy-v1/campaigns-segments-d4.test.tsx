@@ -116,9 +116,8 @@ describe("SegmentsD4", () => {
     expect(dlg.textContent).toContain("Confira antes se alguma campanha em rascunho ou agendada usa este segmento.");
     // Como no protótipo: X "Fechar" no canto e foco inicial em Cancelar.
     expect(dlg.querySelector('[aria-label="Fechar"]')).not.toBeNull();
-    // O X não muda o desenho: ícone em cima do título e repetido no botão.
-    expect(dlg.querySelector('[data-d4-part="confirm-stack"]')?.hasAttribute("data-d4-row")).toBe(false);
-    expect(dlg.querySelector('[data-d4-part="confirm-go-ic"]')).not.toBeNull();
+    // Ícone à esquerda do título.
+    expect(dlg.querySelector('[data-d4-part="confirm-stack"]')?.firstElementChild?.getAttribute("data-d4-part")).toBe("confirm-ic");
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/Cancelar/));
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click([...dlg.querySelectorAll("button")].find((b) => /Excluir segmento/.test(b.textContent ?? ""))!);

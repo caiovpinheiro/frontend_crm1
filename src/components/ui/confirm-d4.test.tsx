@@ -59,12 +59,12 @@ describe("useConfirm (D4)", () => {
     expect(dlg()).toBeNull();
   });
 
-  it("modelo 1 destrutivo (sem lista): sem ícone, com X que fecha como Cancelar, botão vermelho, fora não fecha", async () => {
+  it("modelo 1 destrutivo (sem lista): ícone à esquerda, com X que fecha como Cancelar, botão vermelho, fora não fecha", async () => {
     const { settled } = await ask({ title: "Excluir agente?", description: "Não dá para desfazer.", destructive: true, confirmLabel: "Excluir" });
     const d = dlg()!;
     expect(d.getAttribute("role")).toBe("alertdialog");
     expect(d.dataset.d4Confirm).toBe("simple");
-    expect(d.querySelector('[data-d4-part="confirm-ic"]')).toBeNull();
+    expect(d.querySelector('[data-d4-part="confirm-ic"] .tabler-icon-trash')).not.toBeNull();
     expect(d.querySelector('[data-d4-part="confirm-list"]')).toBeNull();
     expect(d.querySelector(".tabler-icon-alert-triangle")).toBeNull();
     expect(btn("Cancelar").hasAttribute("data-autofocus")).toBe(true);

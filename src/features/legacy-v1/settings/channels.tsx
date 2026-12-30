@@ -454,7 +454,6 @@ export default function SettingsChannelsPage({
             description: disconnectEffectD4(ch.type),
             model2: true,
             closeButton: true,
-            iconBeside: true,
             icon: <IconPlug size={24} stroke={2} />,
             extra: <D4CfgAffected items={[{ icon: <IconHistory aria-hidden />, text: "O histórico das conversas continua salvo" }]} />,
           }

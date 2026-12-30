@@ -119,7 +119,7 @@ describe("Bwipo Chat D4 — prazo, responsável e ações do cartão", () => {
     expect(onChange).toHaveBeenCalledWith({ id: null, name: null });
   });
 
-  it("ações: ⋯ com Editar e Excluir; excluir confirma sem ícone, com X, e chama a mesma API", async () => {
+  it("ações: ⋯ com Editar e Excluir; excluir confirma com ícone e X, e chama a mesma API", async () => {
     deleteTeamChatWorkItem.mockResolvedValue(undefined);
     const onDeleted = vi.fn();
     render(<WorkItemManageButtons variant="d4" item={item} onDeleted={onDeleted} />);
@@ -130,7 +130,7 @@ describe("Bwipo Chat D4 — prazo, responsável e ações do cartão", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Excluir checklist" }));
     await wait();
     const dlg = screen.getByRole("alertdialog", { name: "Excluir checklist?" });
-    expect(dlg.querySelector('[data-d4-part="confirm-ic"]')).toBeNull();
+    expect(dlg.querySelector('[data-d4-part="confirm-ic"]')).not.toBeNull();
     expect(within(dlg).getByRole("button", { name: "Fechar" })).toBeTruthy();
     await act(async () => {
       fireEvent.click(within(dlg).getByRole("button", { name: "Excluir" }));

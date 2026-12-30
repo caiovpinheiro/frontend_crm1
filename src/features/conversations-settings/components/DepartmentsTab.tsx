@@ -1332,9 +1332,6 @@ function DeleteBlockedD4(p: {
           <D4Tip label={`${p.calloutTitle}. ${p.reason}`}>
             {/* `aria-disabled` (e não `disabled`): recebe foco e mostra a dica; sem `onClick`, não faz nada. */}
             <ButtonGlass type="button" variant="danger" className="d4-btn-p" style={{ translate: "none" }} aria-disabled aria-describedby={reasonId}>
-              <span data-d4-part="confirm-go-ic" aria-hidden="true">
-                <IconTrash size={24} stroke={2} />
-              </span>
               {p.confirmLabel}
             </ButtonGlass>
           </D4Tip>
