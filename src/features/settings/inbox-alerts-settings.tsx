@@ -41,6 +41,7 @@ import {
 } from "@/features/inbox-v2/inbox-alert-audience";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
+import { d4Scale } from "@/lib/ui-variant";
 import { cn } from "@/lib/utils";
 
 type Row = { id: string; name: string; config: InboxAlertConfig | null };
@@ -221,6 +222,7 @@ function summary(config: InboxAlertConfig): string {
 }
 
 const ANCHOR = "alertas-do-inbox";
+const ANCHOR_GAP = 16;
 
 /**
  * Nova interface: quem chega pelo item "Alertas do inbox" do menu (`#alertas-do-inbox`)
@@ -243,7 +245,13 @@ function useScrollToAnchorD4(enabled: boolean, loading: boolean) {
   }, [enabled, moved]);
   useEffect(() => {
     if (!enabled || moved.current || window.location.hash !== `#${ANCHOR}`) return;
-    document.getElementById(ANCHOR)?.scrollIntoView({ block: "start" });
+    // Rola só a área da página: `scrollIntoView` também empurraria o documento, e no
+    // celular o título do cartão sumia debaixo da barra do topo.
+    const card = document.getElementById(ANCHOR);
+    let area = card?.parentElement ?? null;
+    while (area && !/auto|scroll/.test(getComputedStyle(area).overflowY)) area = area.parentElement;
+    if (!card || !area) return;
+    area.scrollTop += (card.getBoundingClientRect().top - area.getBoundingClientRect().top) / d4Scale() - ANCHOR_GAP;
   }, [enabled, loading, moved]);
 }
 

@@ -6,12 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { InboxAlertsSettings } from "../inbox-alerts-settings";
 
 const fetchMock = vi.fn();
-const scrollIntoView = vi.fn();
+const scrolled = vi.fn();
 const ok = { ok: true, json: async () => ({ defaults: {}, tabAudience: null, departments: [], users: [] }) };
 
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
-  Element.prototype.scrollIntoView = scrollIntoView;
   fetchMock.mockResolvedValue(ok);
 });
 afterEach(() => {
@@ -27,7 +26,14 @@ function open(d4: boolean, hash = "") {
   window.location.hash = hash;
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <InboxAlertsSettings />
+      <div
+        style={{ overflowY: "auto" }}
+        ref={(el) => {
+          if (el) Object.defineProperty(el, "scrollTop", { configurable: true, get: () => 0, set: scrolled });
+        }}
+      >
+        <InboxAlertsSettings />
+      </div>
     </QueryClientProvider>,
   );
 }
@@ -35,17 +41,16 @@ function open(d4: boolean, hash = "") {
 describe("Alertas do inbox: chegar pelo menu", () => {
   it("nova interface com #alertas-do-inbox: rola ao cartão ao abrir e quando os dados chegam", async () => {
     open(true, "#alertas-do-inbox");
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect((scrollIntoView.mock.contexts[0] as Element).id).toBe("alertas-do-inbox");
+    expect(scrolled).toHaveBeenCalledTimes(1);
     await screen.findByText("Nenhum departamento.");
-    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+    expect(scrolled).toHaveBeenCalledTimes(2);
   });
 
   it("se a pessoa rolar antes, a página não volta sozinha", async () => {
     open(true, "#alertas-do-inbox");
     fireEvent.wheel(window);
     await screen.findByText("Nenhum departamento.");
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrolled).toHaveBeenCalledTimes(1);
   });
 
   it("sem a âncora, ou na clássica, não rola", async () => {
@@ -54,7 +59,7 @@ describe("Alertas do inbox: chegar pelo menu", () => {
     cleanup();
     open(false, "#alertas-do-inbox");
     await screen.findByText("Nenhum departamento.");
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrolled).not.toHaveBeenCalled();
   });
 });
 
