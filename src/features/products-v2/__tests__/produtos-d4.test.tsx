@@ -110,6 +110,32 @@ describe("arquivar produto (D4)", () => {
     await waitFor(() => expect(calls("DELETE")).toEqual([{ url: expect.stringMatching(/\/api\/products\/p2$/), body: null }]));
   });
 
+  const find = (v: string) => fireEvent.change(screen.getByPlaceholderText("Buscar produto"), { target: { value: v } });
+  const count = () => within(screen.getByRole("group", { name: "Filtrar por cobrança" })).getByRole("button", { name: /^Todos/ }).textContent;
+  const bySearch = async (input: RequestInfo | URL) => json(String(input).includes("search=") ? { products: [], total: 0 } : { products: [row], total: 1 });
+
+  it("busca sem resultado não diz que o catálogo está vazio, e Limpar busca traz a lista de volta", async () => {
+    h.fetch.mockImplementation(bySearch);
+    wrap(<ProductsV2Page />);
+    await screen.findByText("Plano Pro", { selector: ".d4-scell-name" });
+    find("zzzz");
+    expect(await screen.findByText("Nenhum produto encontrado")).toBeTruthy();
+    expect(screen.queryByText("Nenhum produto ainda")).toBeNull();
+    expect(count()).toBe("Todos1");
+    // Uma lista ao abrir e uma da busca: o total do catálogo não custa outra chamada.
+    expect(h.fetch.mock.calls.filter(([u]) => /\/api\/products\?/.test(String(u))).map(([u]) => /search=/.test(String(u)))).toEqual([false, true]);
+    fireEvent.click(screen.getByText("Limpar busca", { selector: ".d4-btn" }));
+    expect(await screen.findByText("Plano Pro", { selector: ".d4-scell-name" })).toBeTruthy();
+    expect(screen.getByText("1 produto")).toBeTruthy();
+  });
+
+  it("catálogo vazio de verdade diz 'Nenhum produto ainda'", async () => {
+    h.fetch.mockImplementation(async () => json({ products: [], total: 0 }));
+    wrap(<ProductsV2Page />);
+    expect(screen.queryByText("Nenhum produto ainda")).toBeNull();
+    expect(await screen.findByText("Nenhum produto ainda")).toBeTruthy();
+  });
+
   // Produção (products-list-d4.tsx:228): coluna Tipo, que ordena a lista.
   it("coluna Tipo aparece e ordena", async () => {
     h.fetch.mockImplementation(async () =>
