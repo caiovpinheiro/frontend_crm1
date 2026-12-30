@@ -14,6 +14,7 @@ import { D4Badge, type D4Tone } from "@/components/crm/d4";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
+import { d4Scale } from "@/lib/ui-variant";
 
 export type DevHttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 export type DevParam = { name: string; type: string; required?: boolean; description: string };
@@ -68,7 +69,10 @@ export function DevelopersD4({ sections: source, ContentBlock, CodeBlock }: Deve
     setActive(id);
     const el = document.getElementById(`d4-k1-dv-${id}`);
     const box = contentRef.current;
-    if (el && box) box.scrollTo({ top: el.offsetTop - box.offsetTop - 16, behavior: "smooth" });
+    if (!el || !box) return;
+    // Distância na tela até a área que rola: não depende de quem é a referência de posição (`offsetTop` dependia).
+    const gap = (el.getBoundingClientRect().top - box.getBoundingClientRect().top) / d4Scale();
+    box.scrollTo({ top: box.scrollTop + gap - 16, behavior: "smooth" });
   };
 
   React.useEffect(() => {

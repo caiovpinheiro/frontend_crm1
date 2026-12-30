@@ -11,6 +11,11 @@
 .ui-d4 .d4-cj-tk .d4-num { white-space: nowrap; }
 .ui-d4 .d4-cj-copy { display: flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-cj-copy > input { flex: 1; min-width: 0; }
+.ui-d4 .d4-cj-copy > .d4-fld-ctl[readonly] { background: var(--d-field); box-shadow: none; } /* cinza, como o campo do protótipo */
+.ui-d4 .d4-cj-copy > .d4-btn { width: 40px; height: 40px; flex: none; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-copy > .d4-btn { width: 44px; height: 44px; }
+}
 .ui-d4 .d4-cj-form { display: grid; gap: 16px; }
 .ui-d4 .d4-cj-form > .d4-meta:empty { display: none; }
 
@@ -353,7 +358,7 @@
 .ui-d4 .d4-cj-nx-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-d4 .d4-cj-flabel { color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-cj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.ui-d4 .d4-cj-chips > .d4-chip:disabled { color: var(--muted-foreground); cursor: help; }
+.ui-d4 .d4-cj-chips > .d4-chip { background: var(--d-field); box-shadow: none; } /* dias do horário silencioso: cinza dentro do cartão, como no protótipo */
 @media (max-width: 760px) {
   .ui-d4 .d4-cj-mx { display: block; }
   .ui-d4 .d4-cj-mx thead { display: block; }

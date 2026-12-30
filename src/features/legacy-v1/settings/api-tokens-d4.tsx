@@ -197,6 +197,16 @@ export function ApiTokensListD4({
   );
 }
 
+/** A chave recém-criada: só leitura e já selecionada, pronta para copiar (protótipo `tokCreated`). */
+function CreatedKeyInput({ value }: { value: string }) {
+  const ref = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    ref.current?.focus();
+    ref.current?.select();
+  }, [value]);
+  return <D4Input ref={ref} readOnly value={value} className="d4-cj-mono" />;
+}
+
 /**
  * "Criar nova chave de API" (protótipo `dlg-s2-token`, janela "sm"): Nome e
  * Expira em; depois de criar, a chave com Copiar e o aviso de guardar.
@@ -276,7 +286,7 @@ export function ApiTokenCreateDialogD4({
         <div className="d4-cj-form">
           <D4Field label="Chave de API">
             <div className="d4-cj-copy">
-              <D4Input readOnly value={createdToken} className="d4-cj-mono" />
+              <CreatedKeyInput value={createdToken} />
               <button
                 type="button"
                 className="d4-btn"

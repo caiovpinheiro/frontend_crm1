@@ -1757,8 +1757,8 @@
    opção da aba e itens por departamento/usuário nas linhas de opção, abas em
    pílula, tabela de canais com a chave da D4. */
 .ui-d4 [data-d4-part="ia"] > * { padding: 20px; border: 0; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.ui-d4 [data-d4-part="ia-title"] { color: var(--foreground); font: var(--d-type-section); letter-spacing: normal; }
-.ui-d4 [data-d4-part="ia-desc"] { margin-top: 4px; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 [data-d4-part="ia"] > .d4-scard > :not(.d4-scard-head) { margin-top: 0; } /* o vão entre as partes é o do cartão */
+.ui-d4 [data-d4-part="ia"] > .d4-scard > .d4-scard-head { align-items: flex-start; } /* texto longo: o ícone fica na linha do título */
 .ui-d4 [data-d4-part="ia-meta"] { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 [data-d4-part="ia-opt"] { border: 0; border-radius: 16px; background: var(--d-work); }
 .ui-d4 [data-d4-part="ia-opt-t"] { color: var(--foreground); font: var(--d-type-label); }
@@ -2426,10 +2426,13 @@
 /* Chips de tipo (protótipo .chip com aria-pressed; ícone na cor do tipo no calendário) */
 .ui-d4 .d4-tk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-tchip { display: inline-flex; flex: none; align-items: center; gap: 6px; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
-.ui-d4 .d4-tchip:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-tchip:where(:not(:disabled):not([aria-disabled="true"])):hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-tchip > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-tchip[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-tchip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+/* desligada: esmaecida, sem a sombra de botão e sem reagir ao mouse; 0,65 mantém o texto acima de 4,5:1 (a contagem fica na cor do texto) */
+.ui-d4 .d4-tchip:disabled, .ui-d4 .d4-tchip[aria-disabled="true"] { box-shadow: none; opacity: 0.65; cursor: not-allowed; }
+.ui-d4 .d4-tchip:disabled > .d4-ag-n, .ui-d4 .d4-tchip[aria-disabled="true"] > .d4-ag-n { color: inherit; }
 .ui-d4 .d4-tchip[data-tc="ligacao"] > svg { color: var(--tag-azul); }
 .ui-d4 .d4-tchip[data-tc="reuniao"] > svg { color: var(--tag-magenta); }
 .ui-d4 .d4-tchip[data-tc="email"] > svg { color: var(--tag-ceu); }
@@ -2840,7 +2843,7 @@
 /* link de texto (protótipo btn-link): sem pílula nem borda */
 .ui-d4 .d4-nt-all { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; margin-top: 4px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
 .ui-d4 .d4-nt-all:hover:not(:disabled) { text-decoration: underline; }
-.ui-d4 .d4-nt-all:disabled { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-nt-all:disabled { opacity: 0.65; cursor: not-allowed; } /* a mesma medida da pílula desligada */
 .ui-d4 .d4-nt-all:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-nt-all-short { display: none; }
 @media (max-width: 399px) {
@@ -3140,7 +3143,7 @@
 .ui-d4 .d4-ag-qr > .d4-tchip:enabled:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-ag-c > .d4-ag-row > .d4-btn { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-ag-c > .d4-ag-row > .d4-btn:hover { background: var(--d-field-hover); }
-.ui-d4 .d4-ag-qr > .d4-tchip:disabled { cursor: default; }
+.ui-d4 .d4-ag-qr > .d4-tchip:disabled { opacity: 1; cursor: default; }
 .ui-d4 .d4-ag-whyb { padding-inline: 8px; }
 .ui-d4 .d4-ag-whyp { display: grid; gap: 6px; width: 100%; max-width: 520px; }
 .ui-d4 .d4-ag-why { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--d-field); font: var(--d-type-meta); }

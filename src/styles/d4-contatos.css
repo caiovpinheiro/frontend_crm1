@@ -3,9 +3,10 @@
 .ui-d4 .d4-chips::-webkit-scrollbar { display: none; }
 .ui-d4 .d4-chips > * { flex: none; }
 .ui-d4 .d4-chip { display: inline-flex; align-items: center; gap: 6px; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
-.ui-d4 .d4-chip:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-chip:where(:not(:disabled):not([aria-disabled="true"])):hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-chip[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
-.ui-d4 .d4-chip[aria-disabled="true"] { cursor: help; }
+/* desligada: a mesma regra da `.d4-tchip` (d4-pieces.css) */
+.ui-d4 .d4-chip:disabled, .ui-d4 .d4-chip[aria-disabled="true"] { box-shadow: none; opacity: 0.65; cursor: not-allowed; }
 .ui-d4 .d4-chip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-chip .d4-count { min-width: 20px; height: 20px; }
 .ui-d4 .d4-chip:not([aria-pressed="true"]) .d4-count { background: var(--d-tile); color: var(--d-tile-fg); }
