@@ -45,3 +45,15 @@ it("consequenceIcons: quadro cinza com o ícone de cada item, sem triângulo", a
   expect(list.querySelector('[data-testid="ic"]')).not.toBeNull();
   expect(list.querySelector(".tabler-icon-alert-triangle")).toBeNull();
 });
+
+it("softCancel: Cancelar cinza só na janela não destrutiva; sem a opção segue sem fundo", async () => {
+  const props = { open: true, title: "Desligar?", confirmLabel: "Desligar", onCancel: vi.fn(), onConfirm: vi.fn() };
+  const { rerender } = render(<ConfirmDialogD4 {...props} />);
+  const role = () => screen.getByRole("button", { name: "Cancelar" }).getAttribute("data-d4-role");
+  await screen.findByRole("dialog");
+  expect(role()).toBe("cancel");
+  rerender(<ConfirmDialogD4 {...props} softCancel />);
+  expect(role()).toBe("cancel-soft");
+  rerender(<ConfirmDialogD4 {...props} destructive softCancel />);
+  expect(role()).toBeNull();
+});

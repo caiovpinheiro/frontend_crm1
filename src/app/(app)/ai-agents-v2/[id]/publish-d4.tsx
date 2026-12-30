@@ -371,7 +371,7 @@ export function PublishDialogD4({
       }
       footer={
         <>
-          <ButtonGlass type="button" variant="glass" className={formDialogCancelClass} onClick={onCancel} disabled={publishing}>
+          <ButtonGlass type="button" variant="glass" data-d4-role="cancel-soft" className={formDialogCancelClass} onClick={onCancel} disabled={publishing}>
             Cancelar
           </ButtonGlass>
           <ButtonGlass type="button" variant="primary" className={formDialogPrimaryClass} onClick={() => onConfirm(comment.trim())} disabled={publishing}>

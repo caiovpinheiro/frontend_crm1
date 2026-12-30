@@ -1381,6 +1381,7 @@ export default function AIAgentV2EditPage() {
         description: "As conversas dos números dele passam para a distribuição normal até você ligar de novo.",
         confirmLabel: "Desligar",
         cancelLabel: "Cancelar",
+        softCancel: true,
       });
       if (!ok) return;
     }
@@ -2434,6 +2435,7 @@ function VersionHistory({
       title: `Trazer a versão ${n} para o rascunho?`,
       description: "O que está no rascunho agora é substituído pela versão escolhida. O WhatsApp só muda quando você publicar de novo.",
       confirmLabel: "Trazer para o rascunho",
+      softCancel: true,
     });
     if (ok) restoreMutation.mutate(n);
   };

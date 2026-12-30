@@ -1095,7 +1095,7 @@ function TeamContent() {
         }
         footer={
           <>
-            <ButtonGlass type="button" variant="glass" onClick={() => setInviteOpen(false)}>Cancelar</ButtonGlass>
+            <ButtonGlass type="button" variant="glass" data-d4-role={d4 ? "cancel-soft" : undefined} onClick={() => setInviteOpen(false)}>Cancelar</ButtonGlass>
             <ButtonGlass
               type="button"
               variant="primary"
