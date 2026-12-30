@@ -541,7 +541,7 @@ function RunCard({
               className="d4-cau-btn" data-size="sm"
               data-variant="ghost"
               aria-disabled="true"
-              title={SOON}
+              title="Para reexecutar, use o Histórico, abaixo."
               onClick={(e) => e.preventDefault()}
             >
               <IconRefresh aria-hidden />
