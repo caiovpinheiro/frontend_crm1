@@ -31,6 +31,17 @@ import {
 } from "@/features/pipeline-v2/hooks";
 import type { DealStatus, StatusFilter } from "@/features/pipeline-v2/api";
 
+/** Exclusão de um negócio na nova interface: o que o servidor apaga e o que continua. */
+const DELETE_DEAL_COPY = {
+  title: "Excluir negócio?",
+  confirm: "Excluir negócio",
+  consequences: [
+    "O histórico do negócio é apagado.",
+    "Os produtos, as cotas, as tags e os campos preenchidos do negócio também são apagados.",
+  ],
+  kept: "O contato e as conversas continuam. As notas e as tarefas também, mas sem negócio.",
+};
+
 interface DealActionsMenuProps {
   dealId: string | null;
   currentStatus: DealStatus | string;
@@ -140,10 +151,18 @@ export function DealActionsMenu({
 
   function askDelete() {
     if (!dealId) return;
+    // O menu fecha antes da janela (protótipo); cancelar devolve o foco ao ⋯.
+    setOpen(false);
+    triggerRef.current?.focus();
+    const name = lossSummary?.title?.trim();
     void confirm({
-      title: "Excluir negócio?",
-      description: "Esta ação não pode ser desfeita.",
-      confirmLabel: "Excluir",
+      title: DELETE_DEAL_COPY.title,
+      description: name
+        ? `Você está prestes a excluir ${name}. Não dá para desfazer.`
+        : "Você está prestes a excluir este negócio. Não dá para desfazer.",
+      consequences: DELETE_DEAL_COPY.consequences,
+      extra: <p className="d4-meta">{DELETE_DEAL_COPY.kept}</p>,
+      confirmLabel: DELETE_DEAL_COPY.confirm,
       destructive: true,
     }).then((ok) => {
       if (!ok) return;
