@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { IconChevronRight, type Icon as TablerIcon } from "@tabler/icons-react";
 
 /**
@@ -14,6 +15,8 @@ export type D4TimelineEntry = {
   tone?: "note" | "success";
   text: string;
   by?: string | null;
+  /** De onde veio a ação automática (automação e card), abaixo do autor. */
+  origin?: ReactNode;
 };
 
 function dayLabel(d: Date, now: Date): string {
@@ -56,6 +59,7 @@ function TimelineItem({ e }: { e: D4TimelineEntry }) {
       <div className="d4-tl-body">
         {e.text}
         {e.by ? <span className="d4-tl-by">{e.by}</span> : null}
+        {e.origin ? <span className="d4-tl-by">{e.origin}</span> : null}
       </div>
       <time className="d4-tl-time" dateTime={e.at.toISOString()}>
         {hhmm(e.at)}

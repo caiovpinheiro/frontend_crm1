@@ -35,6 +35,9 @@ import {
   eventDescription,
   type FeedEvent,
 } from "@/components/crm/feed/event-config";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { DealTimelineD4 } from "./deal-timeline-d4";
 
 interface DealTimelineTabProps {
   dealId: string;
@@ -123,6 +126,9 @@ function prettifyType(type: string): string {
 
 export function DealTimelineTab({ dealId }: DealTimelineTabProps) {
   const { data: events = [], isLoading, isError } = useDealTimeline(dealId);
+  const d4 = useUiD4Active();
+
+  if (d4) return <DealTimelineD4 events={events} isLoading={isLoading} isError={isError} />;
 
   if (isLoading) {
     return (

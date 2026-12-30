@@ -2325,6 +2325,9 @@
 .ui-d4 .d4-tl-body { min-width: 0; padding-top: 2px; font: 400 0.875rem/1.25rem var(--font-sans); color: var(--foreground); overflow-wrap: anywhere; }
 .ui-d4 .d4-tl-item[data-mile] .d4-tl-body { font-weight: 500; }
 .ui-d4 .d4-tl-by { display: block; margin-top: 2px; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-tl-by > a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ui-d4 .d4-tl-by > a:hover { color: var(--foreground); }
+.ui-d4 .d4-tl-by > a:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 4px; }
 .ui-d4 .d4-tl-time { padding-top: 4px; font: var(--d-type-meta); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-tl-more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h-sm); padding: 0 12px 0 8px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-label); cursor: pointer; list-style: none; }
 .ui-d4 .d4-tl-more > summary::-webkit-details-marker { display: none; }
