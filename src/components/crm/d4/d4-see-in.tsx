@@ -46,11 +46,11 @@ export function D4SeeIn(props: SeeInBase & { screen: ReactNode; href?: string; o
   return <SeeIn {...props} />;
 }
 
-const NAV_SCREENS = ["automations", "distribution", "contacts"] as const;
+type NavScreen = "automations" | "distribution" | "contacts";
 const TEMPLATES = { screen: "Templates do WhatsApp", href: "/settings/whatsapp-templates", allowedRoles: [UserRole.ADMIN, UserRole.MANAGER] };
 
 /** O mesmo, para telas do menu: o atalho só aparece para quem vê a tela no menu (mesmo filtro dele). */
-export function D4SeeInNav({ to, ...rest }: SeeInBase & { to: (typeof NAV_SCREENS)[number] | "whatsapp-templates" }) {
+export function D4SeeInNav({ to, ...rest }: SeeInBase & { to: NavScreen | "whatsapp-templates" }) {
   const { role, isSuperAdmin } = useUserRole();
   const { data } = useMyPermissions();
   if (to === "whatsapp-templates") {
