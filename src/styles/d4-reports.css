@@ -281,8 +281,12 @@
   .ui-d4 .d4-rp-mbars { height: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .ui-d4 .d4-rp-mbars > li { flex-direction: row; justify-content: flex-start; }
   .ui-d4 .d4-rp-mbar-col { width: calc(var(--v) * 0.6); height: 20px; max-width: none; }
-  .ui-d4 .d4-rp-rank > li { grid-template-columns: 28px 44px minmax(0, 1fr); }
-  .ui-d4 .d4-rp-rank > li > strong:last-child { grid-column: 3; }
+  .ui-d4 .d4-rp-rank.d4-k1-an-rank > li { grid-template-columns: 28px 44px minmax(0, 1fr); }
+  .ui-d4 .d4-rp-rank.d4-k1-an-rank > li > strong:last-child { grid-column: 3; }
+  /* protótipo: sem foto no celular, para o valor caber à direita da barra */
+  .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li > .d4-avatar { display: none; }
+  .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li > strong:last-child { white-space: nowrap; }
   .ui-d4 .d4-rp-scope { width: auto; flex: 1 1 100%; }
   /* protótipo: "Este mês" e "Toda a organização" escritos, lado a lado, à esquerda */
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-tk-spacer { display: none; }
