@@ -28,7 +28,6 @@ import {
   IconPhoneIncoming,
   IconPhoneOff,
   IconPhoneOutgoing,
-  IconPhoneX,
   IconPlayerPause,
   IconPlayerPlay,
   IconSearch,
@@ -105,7 +104,7 @@ export function CallsToolbarD4({
     { id: "all", label: "Todas" },
     { id: "in", label: "Entrada", icon: <IconPhoneIncoming aria-hidden /> },
     { id: "out", label: "Saída", icon: <IconPhoneOutgoing aria-hidden /> },
-    { id: "missed", label: "Perdidas", icon: <IconPhoneX aria-hidden /> },
+    { id: "missed", label: "Perdidas", icon: <IconPhoneOff aria-hidden /> },
   ];
   return (
     <div className="d4-cl-tools">
@@ -248,8 +247,8 @@ export function CallsListD4(p: CallsListD4Props) {
     <>
       <div className="d4-cl-kpis" aria-label="Indicadores de ligações" role="group">
         <D4Kpi icon={<IconPhone />} label="Ligações no período" value={dash ? "—" : p.total.toLocaleString("pt-BR")} hint="Entrada e saída" />
-        <D4Kpi icon={<IconCheck />} tone="success" label="Atendidas" value={dash ? "—" : p.stats.answered} hint={dash ? undefined : `${p.stats.rate}% do total`} />
-        <D4Kpi icon={<IconPhoneX />} tone="danger" label="Perdidas" value={dash ? "—" : p.stats.missed} hint={!dash && p.stats.missed > 0 ? "Retorne ainda hoje" : undefined} />
+        <D4Kpi icon={<IconPhoneCall />} tone="success" label="Atendidas" value={dash ? "—" : p.stats.answered} hint={dash ? undefined : `${p.stats.rate}% do total`} />
+        <D4Kpi icon={<IconPhoneOff />} tone="danger" label="Perdidas" value={dash ? "—" : p.stats.missed} hint={!dash && p.stats.missed > 0 ? "Retorne ainda hoje" : undefined} />
         <D4Kpi icon={<IconClock />} tone="info" label="Duração média" value={dash ? "—" : callDuration(p.stats.avg)} />
       </div>
       <p className="d4-cl-scope">
@@ -285,7 +284,7 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
   const missed = isMissed(call.status);
   const inbound = call.direction === "INBOUND";
   const dir = missed
-    ? { label: "Perdida", tone: "danger" as const, Icon: IconPhoneX }
+    ? { label: "Perdida", tone: "danger" as const, Icon: IconPhoneOff }
     : inbound
       ? { label: "Entrada", tone: "info" as const, Icon: IconPhoneIncoming }
       : { label: "Saída", tone: "neutral" as const, Icon: IconPhoneOutgoing };

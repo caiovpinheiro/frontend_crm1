@@ -63,6 +63,14 @@ describe("CallsListD4", () => {
     expect(screen.getByText("Completada").closest(".d4-badge")?.querySelector("svg")).toBeTruthy();
   });
 
+  it("ícones do protótipo: telefone em Atendidas e telefone cortado em Perdidas", () => {
+    render(<CallsListD4 {...props()} />);
+    const icon = (label: string) => screen.getByText(label).closest(".d4-kpi")?.querySelector("svg")?.getAttribute("class");
+    expect(icon("Atendidas")).toContain("phone-call");
+    expect(icon("Perdidas")).toContain("phone-off");
+    expect(document.querySelector('.d4-cl-dir[data-d4-tone="danger"] svg')?.getAttribute("class")).toContain("phone-off");
+  });
+
   it("Retornar liga pelo softphone e Detalhes abre o aviso de perdida", () => {
     render(<CallsListD4 {...props()} />);
     fireEvent.click(screen.getByRole("button", { name: /Retornar/ }));
