@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 
 import { DataView, DataRow } from "@/components/automations/data-view";
@@ -164,6 +164,22 @@ function formatLastInteraction(iso: string | null | undefined): string {
 const D4_HIDE_LG = ["lastInteractionAt"] as const;
 const D4_HIDE_MD = ["contactName", "ownerName", "createdAt"] as const;
 
+/**
+ * D4: a coluna de tags (não é escolhida em "Colunas") e o piso de cada coluna
+ * com ela na grade: menor que o da atual, para a tabela caber sem rolar de lado.
+ */
+const D4_TAGS_TRACK = "minmax(120px, 160fr)";
+const D4_MIN_PX: Record<DealListColumnKey, number> = {
+  dealTitle: 156,
+  contactName: 136,
+  value: 96,
+  stageName: 168,
+  ownerName: 120,
+  lastInteractionAt: 120,
+  createdAt: 72,
+  status: 96,
+};
+
 const statusToTab: Record<DealListStatus, Exclude<DealListTab, "todos">> = {
   OPEN: "abertos",
   WON: "ganhos",
@@ -231,6 +247,8 @@ export function DealListTable({
     const all = resolveColumns(visibleColumns);
     return d4 && statusTab === "abertos" ? all.filter((c) => c.key !== "status") : all;
   }, [visibleColumns, d4, statusTab]);
+  // D4: tags em coluna própria, na mesma faixa da linha (junto do "Negócio").
+  const tagsColumn = d4 && (Boolean(d4Actions?.tags) || deals.some((d) => d.tags?.length));
   // D4 (protótipo `.b-tbl-deals`): a tabela ocupa a largura da página —
   // cada coluna parte do mínimo e reparte o resto na proporção da largura
   // salva (arrastar o divisor continua mudando a proporção).
@@ -239,7 +257,10 @@ export function DealListTable({
       "52px",
       ...columns
         .filter((c) => !hide.includes(c.key))
-        .map((c) => `minmax(${c.minPx}px, ${getWidth(c.key, c.minPx)}fr)`),
+        .flatMap((c) => [
+          `minmax(${D4_MIN_PX[c.key]}px, ${getWidth(c.key, c.minPx)}fr)`,
+          ...(tagsColumn && c.key === "dealTitle" ? [D4_TAGS_TRACK] : []),
+        ]),
       ...(d4Actions ? ["64px"] : []),
     ].join(" ");
   const gridTemplate = d4
@@ -480,7 +501,7 @@ export function DealListTable({
       </span>
       {columns.map((col) => {
         const w = getWidth(col.key, col.minPx);
-        return (
+        const head = (
           <div
             key={col.key}
             className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1"
@@ -499,6 +520,16 @@ export function DealListTable({
             />
           </div>
         );
+        return tagsColumn && col.key === "dealTitle" ? (
+          <Fragment key={col.key}>
+            {head}
+            <div className="min-w-0" data-d4-col="tags">
+              Tags
+            </div>
+          </Fragment>
+        ) : (
+          head
+        );
       })}
       {d4 && d4Actions ? (
         <div data-d4-col="actions">
@@ -508,10 +539,14 @@ export function DealListTable({
     </>
   );
 
+  // D4 é sempre a mesma linha (tabela por CSS no computador, cartão no celular):
+  // a escolha Cards/Tabela guardada, comum a outras listas, não vale aqui.
+  const shownView: CardsTableView = d4 ? "cards" : view;
+
   return (
     <ListHScroll className={className} scrollerClassName="pb-1">
       <DataView
-        view={view}
+        view={shownView}
         columnClass="grid items-center gap-3"
         header={header}
         className={d4 ? "d4-dl" : cn("w-max min-w-full", LIST_PAGE_STACK_CLASS)}
@@ -526,7 +561,7 @@ export function DealListTable({
         ) : (
           filtered.map((d) => {
             const isChecked = selected.has(d.id);
-            if (d4 && view === "cards") {
+            if (d4) {
               return (
                 <DealListRowD4
                   key={d.id}
@@ -536,6 +571,7 @@ export function DealListTable({
                   columns={columns}
                   renderCell={renderCellD4}
                   actions={d4Actions}
+                  tagsColumn={tagsColumn}
                 />
               );
             }
@@ -605,6 +641,7 @@ function DealListRowD4({
   columns,
   renderCell,
   actions,
+  tagsColumn,
 }: {
   deal: DealListRow;
   checked: boolean;
@@ -612,6 +649,7 @@ function DealListRowD4({
   columns: { key: DealListColumnKey }[];
   renderCell: (d: DealListRow, key: DealListColumnKey) => ReactNode;
   actions?: DealListRowActionsD4;
+  tagsColumn: boolean;
 }) {
   // Pedidos do "⋯": cada incremento abre o menu da etapa / do responsável.
   const [moveRequest, setMoveRequest] = useState(0);
@@ -619,32 +657,39 @@ function DealListRowD4({
   const cell = (key: DealListColumnKey) => {
     if (actions && key === "stageName") return actions.stage(deal, { openRequest: moveRequest });
     if (actions && key === "ownerName") return actions.owner(deal, { openRequest: ownerRequest });
-    if (key === "dealTitle") {
-      // Linha-cartão (protótipo `.b-deal-tags`): até 2 tags, "+N" e o "+" que abre as tags do negócio.
-      // A prévia da última mensagem do protótipo fica de fora: a lista da API não manda a mensagem.
-      const { visible, hidden } = splitTagsD4(deal.tags ?? []);
-      const add = actions?.tags?.(deal);
-      return (
-        <>
-          {renderCell(deal, key)}
-          {visible.length > 0 || add ? (
-            <div className="d4-tags d4-dl-tags">
-              {visible.map((t) => (
-                <D4Tag key={t.id} tag={t} />
-              ))}
-              {hidden ? (
-                <span className="d4-meta">
-                  +{hidden}
-                  <span className="d4-sr"> tags</span>
-                </span>
-              ) : null}
-              {add}
-            </div>
-          ) : null}
-        </>
-      );
-    }
     return renderCell(deal, key);
+  };
+  // Até 2 tags, "+N" e o "+" que abre as tags do negócio. Na tabela, coluna estreita
+  // mostra 1 (o CSS troca o "+N"). A prévia da última mensagem do protótipo fica de
+  // fora: a lista da API não manda a mensagem.
+  const tagsCell = () => {
+    const tags = deal.tags ?? [];
+    const { visible, hidden } = splitTagsD4(tags);
+    const add = actions?.tags?.(deal);
+    return (
+      <div className="min-w-0" data-d4-col="tags">
+        {visible.length > 0 || add ? (
+          <div className="d4-tags d4-dl-tags">
+            {visible.map((t) => (
+              <D4Tag key={t.id} tag={t} />
+            ))}
+            {hidden ? (
+              <span className="d4-meta d4-dl-more">
+                +{hidden}
+                <span className="d4-sr"> tags</span>
+              </span>
+            ) : null}
+            {tags.length > 1 ? (
+              <span className="d4-meta d4-dl-more-one">
+                +{tags.length - 1}
+                <span className="d4-sr"> tags</span>
+              </span>
+            ) : null}
+            {add}
+          </div>
+        ) : null}
+      </div>
+    );
   };
   return (
     <DataRow
@@ -667,9 +712,12 @@ function DealListRowD4({
         />
       </span>
       {columns.map((col) => (
-        <div key={col.key} className="min-w-0" data-d4-col={col.key}>
-          {cell(col.key)}
-        </div>
+        <Fragment key={col.key}>
+          <div className="min-w-0" data-d4-col={col.key}>
+            {cell(col.key)}
+          </div>
+          {tagsColumn && col.key === "dealTitle" ? tagsCell() : null}
+        </Fragment>
       ))}
       {actions ? (
         <div data-d4-col="actions">

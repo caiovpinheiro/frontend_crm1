@@ -6,7 +6,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ListStatusTabsD4 } from "../list-status-tabs-d4";
+import { ListStatusTabsD4, listTabCounts } from "../list-status-tabs-d4";
 
 const counts = { abertos: 6, ganhos: 2, perdidos: 1, todos: 9 };
 
@@ -23,6 +23,20 @@ describe("ListStatusTabsD4", () => {
     expect(on.hasAttribute("data-d4-active")).toBe(true);
     expect(on.tabIndex).toBe(0);
     expect(tabs.filter((t) => t.tabIndex === -1)).toHaveLength(3);
+  });
+
+  it("só mostra o número que recebe, com ponto de milhar", () => {
+    render(<ListStatusTabsD4 value="abertos" counts={{ abertos: 9043 }} onChange={() => {}} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Abertos9.043", "Ganhos", "Perdidos", "Todos"]);
+  });
+
+  it("número só na aba ativa, e só quando é o total dela", () => {
+    const ok = { totalKnown: true, isPlaceholderData: false };
+    expect(listTabCounts("ganhos", 9043, ok)).toEqual({ ganhos: 9043 });
+    expect(listTabCounts("ganhos", 0, ok)).toEqual({ ganhos: 0 });
+    // sem contagem do servidor, ou total ainda da aba anterior
+    expect(listTabCounts("ganhos", 25, { ...ok, totalKnown: false })).toEqual({});
+    expect(listTabCounts("ganhos", 25, { ...ok, isPlaceholderData: true })).toEqual({});
   });
 
   it("clique troca de aba", () => {

@@ -199,8 +199,9 @@
   .ui-d4 .d4-pipe-head.d4-pipe-list .d4-lst-sv .d4-pipe-tool { width: 44px; height: 44px; }
 }
 
-/* Linha-cartão da Lista: tags embaixo do título (protótipo `.b-deal-tags`, 28 px com o "+" de 28). */
-.ui-d4 .d4-dl .d4-dl-tags { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; height: 28px; margin-top: 6px; }
+/* Linha da Lista: tags com o "+" de 28 (protótipo `.b-deal-tags`); no celular ficam embaixo do título. */
+.ui-d4 .d4-dl .d4-dl-tags { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; height: 28px; }
+.ui-d4 .d4-dl .d4-dl-tags > .d4-dl-more-one { display: none; }
 .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
 /* "⋯" da linha só no hover, no foco ou com o menu aberto (protótipo `.b-rowact`, só com mouse). */
 @media (hover: hover) and (pointer: fine) {
@@ -223,8 +224,38 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-lst-tabs { margin-top: 12px; }
   .ui-d4 .d4-dl > [data-d4-part="list-row"]:not(:has(> [data-d4-col="status"])) > [data-d4-col="actions"] { grid-row: 2; }
+  /* tags numa faixa própria sob o título, a 6 px dele; etapa e valor descem uma */
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > [data-d4-col="tags"]:has(> .d4-dl-tags) { display: block; grid-row: 2; grid-column: 2 / -1; margin-top: -4px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > .d4-dl-check { grid-row: 1 / span 2; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > [data-d4-col="stageName"],
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > [data-d4-col="status"],
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags):not(:has(> [data-d4-col="status"])) > [data-d4-col="actions"] { grid-row: 3; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > [data-d4-col="value"],
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags):has(> [data-d4-col="status"]) > [data-d4-col="actions"] { grid-row: 4; }
   .ui-d4 .d4-dl .d4-dl-tags { height: 36px; }
   .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
+}
+
+/* Lista no computador: tabela (protótipo `.b-tbl-deals[data-view="table"]`), sem vão, raio nem sombra,
+   só a divisória entre as linhas. No celular seguem os cartões. */
+@media (min-width: 768px) {
+  .ui-d4 .d4-dl { gap: 0; }
+  .ui-d4 .d4-dl > :first-child > [data-d4-col] { padding: 0 12px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > [data-d4-col] { padding: 0 12px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"],
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:hover { border-radius: 0; box-shadow: none; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] + [data-d4-part="list-row"] { border-top: 1px solid var(--d-divider); }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:hover { background: color-mix(in oklab, var(--foreground) 4%, var(--d-card-bg)); }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"][data-selected] { background: var(--d-selected); box-shadow: inset 3px 0 0 var(--d-selected-rule); }
+  /* Tags na própria linha: encolhem com reticências e o "+" nunca sai da coluna. */
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > [data-d4-col="tags"] { container-type: inline-size; padding: 0 8px; }
+  .ui-d4 .d4-dl > :first-child > [data-d4-col="tags"] { padding: 0 8px; }
+  .ui-d4 .d4-dl .d4-dl-tags > .d4-tag { display: block; flex: 0 1 auto; min-width: 0; line-height: 24px; }
+  @container (max-width: 209px) {
+    .ui-d4 .d4-dl .d4-dl-tags > .d4-tag + .d4-tag,
+    .ui-d4 .d4-dl .d4-dl-tags > .d4-dl-more { display: none; }
+    .ui-d4 .d4-dl .d4-dl-tags > .d4-dl-more-one { display: inline; }
+  }
 }
 
 /* Inbox no celular: folha do negócio sobre a conversa (protótipo `aside.b-ix-aside` a 412: fixa em x 100, 12 px
