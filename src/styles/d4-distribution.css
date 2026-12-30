@@ -205,6 +205,7 @@
 .ui-d4 .d4-dist-log { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-dist-lg { border-top: 1px solid var(--d-divider); }
 .ui-d4 .d4-dist-lg:first-child { border-top: 0; }
+.ui-d4 .d4-dist-pend { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; }
 /* Histórico: lista solta na página, sem cartão em volta (protótipo). */
 .ui-d4 .d4-dist-loose { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .ui-d4 .d4-dist-lgb { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 4px 12px; width: 100%; padding: 12px 0; }
