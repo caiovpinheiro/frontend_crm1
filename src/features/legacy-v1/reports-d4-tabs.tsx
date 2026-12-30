@@ -176,11 +176,13 @@ export function SalesKpis({ compare }: { compare: ReportQuery<SalesCompare> }) {
   const prev = compare.data?.previous;
   const v = (f: (m: NonNullable<typeof cur>) => number, fmt: (n: number) => string) => (cur ? fmt(f(cur)) : "—");
   const d = (f: (m: NonNullable<typeof cur>) => number) => (cur && prev ? delta(f(cur), f(prev)) : undefined);
+  // Taxa contra taxa: a diferença é em pontos. Sem negócio decidido no período anterior não há taxa para comparar.
+  const points = cur && prev && prev.wonDeals + prev.lostDeals > 0 ? cur.conversionRate - prev.conversionRate : undefined;
   return (
     <section className="d4-ag-kpis d4-rp-kpis" aria-label="Indicadores de vendas">
       <D4Kpi icon={<IconCash aria-hidden />} label="Receita ganha" value={v((m) => m.totalRevenue, brl0)} delta={d((m) => m.totalRevenue)} vs={VS} />
       <D4Kpi icon={<IconTrophy aria-hidden />} label="Negócios ganhos" value={v((m) => m.wonDeals, num)} delta={d((m) => m.wonDeals)} vs={VS} />
-      <D4Kpi icon={<IconPercentage aria-hidden />} label="Taxa de conversão" value={v((m) => m.conversionRate, pct1)} delta={d((m) => m.conversionRate)} vs={VS} />
+      <D4Kpi icon={<IconPercentage aria-hidden />} label="Taxa de conversão" value={v((m) => m.conversionRate, pct1)} delta={points} deltaUnit="" vs={`pontos ${VS}`} />
       <D4Kpi icon={<IconReceipt aria-hidden />} label="Ticket médio" value={v((m) => m.avgDealSize, brl0)} delta={d((m) => m.avgDealSize)} vs={VS} />
     </section>
   );
