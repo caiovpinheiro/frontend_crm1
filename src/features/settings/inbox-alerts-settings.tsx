@@ -12,12 +12,13 @@
  * dele; senão o padrão.
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IconChevronDown as ChevronDown, IconLoader2 as Loader2 } from "@tabler/icons-react";
+import { IconBell, IconChevronDown as ChevronDown, IconLoader2 as Loader2 } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4SettingsCard, D4State } from "@/components/crm/d4";
 import { GlassCard } from "@/components/crm/glass-card";
 import {
   Select,
@@ -219,68 +220,96 @@ function summary(config: InboxAlertConfig): string {
   return parts.length ? parts.join(" · ") : "Nenhum alerta";
 }
 
+const ANCHOR = "alertas-do-inbox";
+
 export function InboxAlertsSettings() {
-  const { data, isLoading, error } = useQuery({
+  const d4 = useUiD4Active();
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: fetchSettings,
     staleTime: 30_000,
   });
 
+
+  const description = (
+    <>
+      Como cada pessoa é avisada de mensagem recebida. A configuração do usuário vale
+      inteira; sem ela, vale a soma dos departamentos configurados dele; sem nenhuma,
+      o padrão. &quot;Windows&quot; inclui o push com o navegador fechado. &quot;Aba&quot; é o
+      ícone da aba do CRM, que vira um balão com &quot;(1)&quot; no título enquanto a pessoa está em outra aba ou janela. O agente
+      ainda pode silenciar o som no próprio computador.
+    </>
+  );
+
+  const body: ReactNode = isLoading ? (
+    <div className="mt-5 flex items-center gap-2 text-sm text-[var(--text-muted)]">
+      <Loader2 className="size-4 animate-spin" /> Carregando…
+    </div>
+  ) : error || !data ? (
+    d4 ? (
+      <D4State
+        kind="error"
+        title="Não foi possível carregar as configurações"
+        headingLevel={3}
+        actions={
+          <button type="button" className="d4-btn" onClick={() => void refetch()}>
+            Tentar de novo
+          </button>
+        }
+      />
+    ) : (
+      <p className="mt-5 text-sm text-[var(--color-destructive)]">
+        Não foi possível carregar as configurações.
+      </p>
+    )
+  ) : (
+    <>
+      <TabAudienceSetting value={data.tabAudience} />
+      <Tabs defaultValue="departments" className="mt-5">
+        <TabsList data-d4-part="ia-tabs">
+          <TabsTrigger value="departments" data-d4-part="ia-tab">Departamentos</TabsTrigger>
+          <TabsTrigger value="users" data-d4-part="ia-tab">Usuários</TabsTrigger>
+        </TabsList>
+        <TabsContent value="departments" className="mt-3 flex flex-col gap-2">
+          {data.departments.length === 0 ? (
+            <p className="text-sm text-[var(--text-muted)]">Nenhum departamento.</p>
+          ) : (
+            data.departments.map((d) => (
+              <ConfigRow
+                key={d.id}
+                scope="department"
+                id={d.id}
+                name={d.name}
+                config={d.config}
+                inherited={{ config: data.defaults, source: "Padrão" }}
+                tabLocked={data.tabAudience !== null}
+              />
+            ))
+          )}
+        </TabsContent>
+        <TabsContent value="users" className="mt-3">
+          <UsersList data={data} />
+        </TabsContent>
+      </Tabs>
+    </>
+  );
+
   return (
     // Âncora do atalho "Alertas do inbox" em Configurações > Comunicação.
-    <div id="alertas-do-inbox" data-d4-part="ia" className="min-w-0 scroll-mt-4">
-      <GlassCard variant="overlay" className="min-w-0 overflow-hidden p-3.5 sm:p-6">
-        <h2 data-d4-part="ia-title" className="text-pretty font-display text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
-          Alertas do inbox
-        </h2>
-        <p data-d4-part="ia-desc" className="mt-1 text-pretty break-words text-sm text-[var(--text-muted)]">
-          Como cada pessoa é avisada de mensagem recebida. A configuração do usuário vale
-          inteira; sem ela, vale a soma dos departamentos configurados dele; sem nenhuma,
-          o padrão. &quot;Windows&quot; inclui o push com o navegador fechado. &quot;Aba&quot; é o
-          ícone da aba do CRM, que vira um balão com &quot;(1)&quot; no título enquanto a pessoa está em outra aba ou janela. O agente
-          ainda pode silenciar o som no próprio computador.
-        </p>
-
-        {isLoading ? (
-          <div className="mt-5 flex items-center gap-2 text-sm text-[var(--text-muted)]">
-            <Loader2 className="size-4 animate-spin" /> Carregando…
-          </div>
-        ) : error || !data ? (
-          <p className="mt-5 text-sm text-[var(--color-destructive)]">
-            Não foi possível carregar as configurações.
-          </p>
-        ) : (
-          <>
-            <TabAudienceSetting value={data.tabAudience} />
-            <Tabs defaultValue="departments" className="mt-5">
-              <TabsList data-d4-part="ia-tabs">
-                <TabsTrigger value="departments" data-d4-part="ia-tab">Departamentos</TabsTrigger>
-                <TabsTrigger value="users" data-d4-part="ia-tab">Usuários</TabsTrigger>
-              </TabsList>
-              <TabsContent value="departments" className="mt-3 flex flex-col gap-2">
-                {data.departments.length === 0 ? (
-                  <p className="text-sm text-[var(--text-muted)]">Nenhum departamento.</p>
-                ) : (
-                  data.departments.map((d) => (
-                    <ConfigRow
-                      key={d.id}
-                      scope="department"
-                      id={d.id}
-                      name={d.name}
-                      config={d.config}
-                      inherited={{ config: data.defaults, source: "Padrão" }}
-                      tabLocked={data.tabAudience !== null}
-                    />
-                  ))
-                )}
-              </TabsContent>
-              <TabsContent value="users" className="mt-3">
-                <UsersList data={data} />
-              </TabsContent>
-            </Tabs>
-          </>
-        )}
-      </GlassCard>
+    <div id={ANCHOR} data-d4-part="ia" className="min-w-0 scroll-mt-4">
+      {d4 ? (
+        <D4SettingsCard icon={IconBell} title="Alertas do inbox" meta={description}>
+          {body}
+        </D4SettingsCard>
+      ) : (
+        <GlassCard variant="overlay" className="min-w-0 overflow-hidden p-3.5 sm:p-6">
+          <h2 data-d4-part="ia-title" className="text-pretty font-display text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
+            Alertas do inbox
+          </h2>
+          <p data-d4-part="ia-desc" className="mt-1 text-pretty break-words text-sm text-[var(--text-muted)]">{description}</p>
+          {body}
+        </GlassCard>
+      )}
     </div>
   );
 }
