@@ -21,6 +21,7 @@ import { D4Badge, D4Callout, D4Menu, D4SettingsCard, D4State, type D4MenuItem } 
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
+import { copySharedPhone } from "@/components/crm/message-bubble/shared-contact-card";
 import type { ApiChannel } from "@/components/channels/types";
 
 const GREETING = "Saudação automática";
@@ -40,6 +41,9 @@ const CHANNEL_KEY: Record<string, string> = {
   EMAIL: "email",
   WEBCHAT: "webchat",
 };
+
+/** Identificador escrito no cartão (só o telefone). É o único valor que "Copiar identificador" copia. */
+const shownId = (c: ApiChannel) => (c.phoneNumber ? (formatPhoneText(c.phoneNumber) ?? c.phoneNumber) : null);
 
 const isDown = (c: ApiChannel) => c.status === "DISCONNECTED" || c.status === "FAILED";
 /** Só o WhatsApp por QR Code conecta lendo o código. */
@@ -188,9 +192,18 @@ export function ChannelsCardsD4({
             const off = isDown(ch);
             const qr = ch.status === "QR_READY" || ch.status === "CONNECTING";
             const busy = pendingId === ch.id;
+            const id = shownId(ch);
             const items: D4MenuItem[] = [
               { label: "Enviar mensagem de teste", icon: IconSend, disabled: true, pending: "o envio de uma mensagem de teste por aqui ainda não existe." },
-              { label: "Copiar identificador", icon: IconCopy, disabled: true, pending: "ainda não dá para copiar o identificador do canal por aqui." },
+              {
+                label: "Copiar identificador",
+                icon: IconCopy,
+                disabled: !id,
+                description: id ? undefined : "Este canal não mostra um identificador",
+                onSelect: () => {
+                  if (id) copySharedPhone(id);
+                },
+              },
               ...(connected
                 ? [
                     {
@@ -215,7 +228,7 @@ export function ChannelsCardsD4({
                     <h3 className="d4-cj-ch-name">{ch.name}</h3>
                     <p className="d4-meta">
                       {type}
-                      {ch.phoneNumber ? ` · ${formatPhoneText(ch.phoneNumber) ?? ch.phoneNumber}` : ""}
+                      {id ? ` · ${id}` : ""}
                     </p>
                   </div>
                   <D4Badge
