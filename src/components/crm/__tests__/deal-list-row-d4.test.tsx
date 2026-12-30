@@ -90,6 +90,32 @@ describe("DealListTable D4 — ações na linha", () => {
     expect(onSelectionChange).toHaveBeenCalledWith(new Set(["d1"]));
   });
 
+  it("é sempre a mesma linha, mesmo com \"Tabela\" guardada em outra lista", () => {
+    const { container } = render(<DealListTable deals={[deal]} d4Actions={actions} view="tabela" />);
+    const row = container.querySelector('[data-d4-part="list-row"]')!;
+    expect(row.querySelector("a.d4-dl-hit")).not.toBeNull();
+    expect(container.querySelector(".d4-dl > :first-child")?.getAttribute("style")).toContain("--d4-dl-cols:");
+  });
+
+  it("tags em célula própria da linha, com \"+N\" e o botão das tags", () => {
+    const tags = ["a", "b", "c"].map((id) => ({ id, name: `Tag ${id}`, color: "azul" }));
+    const { container } = render(
+      <DealListTable
+        deals={[{ ...deal, tags }]}
+        d4Actions={{ ...actions, tags: () => <button type="button">editar tags</button> }}
+      />,
+    );
+    const row = container.querySelector('[data-d4-part="list-row"]')!;
+    expect(row.querySelector('[data-d4-col="dealTitle"] .d4-dl-tags')).toBeNull();
+    const cell = row.querySelector('[data-d4-col="dealTitle"] + [data-d4-col="tags"]')!;
+    expect(cell.querySelectorAll(".d4-tag")).toHaveLength(2);
+    expect(cell.querySelector(".d4-dl-more")?.textContent).toBe("+1 tags");
+    expect(cell.querySelector(".d4-dl-more-one")?.textContent).toBe("+2 tags");
+    expect(cell.querySelector("button")?.textContent).toBe("editar tags");
+    // cabeçalho com a mesma ordem de colunas da linha
+    expect(container.querySelector('.d4-dl > :first-child > [data-d4-col="tags"]')?.textContent).toBe("Tags");
+  });
+
   it("sem ações: sem coluna Ações e etapa só de leitura", () => {
     const { container } = render(<DealListTable deals={[deal]} />);
     expect(container.querySelector('[data-d4-col="actions"]')).toBeNull();

@@ -142,10 +142,31 @@ export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChan
           </span>
         ) : null}
       </button>
+      <CardFieldsPopoverD4 open={open} onClose={() => setOpen(false)} anchor={btnRef} off={off} onChange={onChange} />
+    </>
+  );
+}
+
+/** A janela de Campos do card, sem botão próprio: no computador quem abre é o ⋯ do cabeçalho. */
+export function CardFieldsPopoverD4({
+  open,
+  onClose,
+  anchor,
+  off,
+  onChange,
+}: {
+  open: boolean;
+  onClose: () => void;
+  anchor: React.RefObject<HTMLElement | null>;
+  off: D4CardRow[];
+  onChange: (off: D4CardRow[]) => void;
+}) {
+  const hidden = off.length;
+  return (
       <D4Layer
         open={open}
-        onClose={() => setOpen(false)}
-        anchor={btnRef}
+        onClose={onClose}
+        anchor={anchor}
         align="end"
         role="dialog"
         aria-label="Campos do card"
@@ -183,7 +204,6 @@ export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChan
                 <span>Restaurar padrão</span>
               </button>
       </D4Layer>
-    </>
   );
 }
 

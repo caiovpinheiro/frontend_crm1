@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, type RefObject } from "react"
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 
-import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
+import { D4PageHeader, type D4HeaderStandard } from "@/components/crm/d4/d4-page-header"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
@@ -131,6 +131,8 @@ export const PAGE_HEADER_SEARCH_SLOT_CLASS =
  * Quando vem, substitui `actions` na D4 (cada controle no seu lugar, para a linha única).
  */
 export interface D4HeaderSlots {
+  /** Cabeçalho padrão (posições fixas). Presente, os outros lugares não valem. */
+  standard?: D4HeaderStandard
   /** Presente (mesmo `null`) = substitui `titleAccessory` na D4. */
   accessory?: React.ReactNode
   /** Só D4: classe extra do cabeçalho (ex.: `d4-ph-tight` quando o pai já dá o vão). */
@@ -262,6 +264,7 @@ export function PageHeader(props: PageHeaderProps) {
   if (!d4) return <PageHeaderClassic {...props} />
   return (
     <D4PageHeader
+      standard={props.d4Slots?.standard}
       title={props.title}
       back={props.back}
       accessory={props.d4Slots && "accessory" in props.d4Slots ? props.d4Slots.accessory : props.titleAccessory}

@@ -1,7 +1,8 @@
 /** @vitest-environment jsdom */
 /**
- * Menu ⋯ da lista da Inbox na nova interface (decisão do dono: Atualizar fila,
- * Período, Notificações, Seleção de múltiplas e Ocultar cabeçalho no ⋯).
+ * Menu ⋯ da lista da Inbox na nova interface (decisão do dono: Período,
+ * Notificações, Seleção de múltiplas e Ocultar cabeçalho no ⋯; "Atualizar fila"
+ * fica à vista no cabeçalho da página).
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +22,6 @@ function setup(over: Partial<React.ComponentProps<typeof InboxListMenuD4>> = {})
     selectionMode: false,
     onEnterSelectionMode: vi.fn(),
     onExitSelectionMode: vi.fn(),
-    onRefresh: vi.fn(),
     onOpenPeriod: vi.fn(),
     onHideHeader: vi.fn(),
     ...over,
@@ -40,13 +40,13 @@ describe("InboxListMenuD4", () => {
     const menu = screen.getByRole("menu", { name: "Mais ações da lista" });
     const items = [...menu.querySelectorAll("[role^='menuitem']")].map((el) => el.textContent?.trim());
     expect(items).toEqual([
-      "Atualizar fila",
       "PeríodoÚltima mensagem ou criação",
       "Notificações",
       "Seleção de múltiplas",
       "Ocultar cabeçalho",
     ]);
-    expect(document.activeElement?.textContent).toBe("Atualizar fila");
+    expect(document.activeElement?.textContent).toContain("Período");
+    expect(screen.queryByRole("menuitem", { name: /Atualizar|Sincronizando/ })).toBeNull();
   });
 
   it("cada item roda a ação e fecha o menu", () => {
@@ -78,21 +78,13 @@ describe("InboxListMenuD4", () => {
     fireEvent.click(trigger);
     const menu = screen.getByRole("menu");
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    expect(document.activeElement?.textContent).toContain("Período");
+    expect(document.activeElement?.textContent).toBe("Notificações");
     fireEvent.keyDown(menu, { key: "End" });
     expect(document.activeElement?.textContent).toBe("Ocultar cabeçalho");
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    expect(document.activeElement?.textContent).toBe("Atualizar fila");
+    expect(document.activeElement?.textContent).toContain("Período");
     fireEvent.keyDown(menu, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(trigger);
-  });
-
-  it("sincronizando: item desabilitado e aviso para leitor de tela", () => {
-    const { trigger } = setup({ isRefreshing: true });
-    expect(screen.getByRole("status").textContent).toBe("Sincronizando conversas");
-    fireEvent.click(trigger);
-    const item = screen.getByRole("menuitem", { name: "Sincronizando…" }) as HTMLButtonElement;
-    expect(item.disabled).toBe(true);
   });
 });

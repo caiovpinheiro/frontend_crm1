@@ -9,9 +9,9 @@
  * ações de escrita somem sem a permissão que o servidor confere em cada rota.
  */
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,9 +19,8 @@ import {
   IconAlertTriangle,
   IconBolt,
   IconChevronRight,
+  IconDots,
   IconHistory,
-  IconLayoutGrid,
-  IconLayoutList,
   IconPencil,
   IconPlayerPause,
   IconPlayerPlay,
@@ -57,6 +56,8 @@ export type AutomationRowD4 = Omit<Automation, "trigger"> & { trigger: string };
 
 type AuditState = { data?: AutomationsAudit; failed: boolean };
 type BrokenAutomation = { id: string; name: string; message: string };
+
+const PENDING_FILTER = "Dado pendente: ainda não dá para filtrar a lista por este estado.";
 
 const num = (n: number) => n.toLocaleString("pt-BR");
 const plural = (n: number, one: string, many: string) =>
@@ -155,22 +156,14 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
     </Link>
   ) : null;
 
+  const errorCount = audit.data ? num(broken.length) : "—";
   const moreMenu = (
   <D4Menu
     align="end"
+    icon={phone ? undefined : IconDots}
     label="Mais ações de automações"
     menuLabel="Ações de automações"
     items={[
-      ...(phone
-        ? []
-        : [
-            {
-              label: view === "cards" ? "Ver em lista" : "Ver em cartões",
-              icon: view === "cards" ? IconLayoutList : IconLayoutGrid,
-              onSelect: () =>
-                props.onViewChange(view === "cards" ? "tabela" : "cards"),
-            },
-          ]),
       {
         label: "Ir para Campanhas",
         icon: IconSpeakerphone,
@@ -186,44 +179,57 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             },
           ]
         : []),
+      // No celular estes dois ficam na linha dos atalhos; aqui, no computador.
+      ...(phone
+        ? []
+        : [
+            { label: `Só com erro (${errorCount})`, icon: IconAlertTriangle, disabled: true, separated: true, pending: PENDING_FILTER },
+            { label: "Só rascunhos", icon: IconPencil, disabled: true, pending: PENDING_FILTER },
+          ]),
     ]}
   />
   );
 
+  const searchField = (
+    <label className="d4-search d4-ag-search d4-au-search">
+      <IconSearch aria-hidden />
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => props.onQueryChange(e.target.value)}
+        placeholder={phone ? "Buscar automação ou gatilho" : "Buscar automação…"}
+        aria-label="Buscar automação por nome ou descrição"
+        autoComplete="off"
+      />
+    </label>
+  );
+  const filterChips = filters.map((f) => (
+    <button
+      key={f.id}
+      type="button"
+      className="d4-tchip"
+      aria-pressed={filter === f.id}
+      onClick={() => props.onFilterChange(f.id)}
+    >
+      {f.label}{" "}
+      {f.count === undefined ? null : (
+        <span className="d4-ag-n">{num(f.count)}</span>
+      )}
+    </button>
+  ));
+
+  // Celular: busca e atalhos seguem abaixo dos indicadores.
   const toolbar = (
     <div className="d4-ag-tools d4-au-bar">
-      <label className="d4-search d4-ag-search d4-au-search">
-        <IconSearch aria-hidden />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => props.onQueryChange(e.target.value)}
-          placeholder="Buscar automação ou gatilho"
-          aria-label="Buscar automação por nome ou descrição"
-          autoComplete="off"
-        />
-      </label>
+      {searchField}
       <div
         className="d4-ag-filters"
         role="group"
         aria-label="Filtrar automações"
       >
-        {filters.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className="d4-tchip"
-            aria-pressed={filter === f.id}
-            onClick={() => props.onFilterChange(f.id)}
-          >
-            {f.label}{" "}
-            {f.count === undefined ? null : (
-              <span className="d4-ag-n">{num(f.count)}</span>
-            )}
-          </button>
-        ))}
+        {filterChips}
         {[
-          { label: "Com erro", count: audit.data ? num(broken.length) : "—" },
+          { label: "Com erro", count: errorCount },
           { label: "Rascunhos", count: "—" },
         ].map((c) => (
           <button
@@ -232,7 +238,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             className="d4-tchip"
             aria-pressed={false}
             disabled
-            title="Dado pendente: ainda não dá para filtrar a lista por este estado."
+            title={PENDING_FILTER}
           >
             {c.label} <span className="d4-ag-n">{c.count}</span>
           </button>
@@ -305,10 +311,30 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
         <D4PageHeader
           as="header"
           title="Automações"
-          subtitle="Fluxos automáticos e gatilhos"
-          globalSearch={<D4Cmdk />}
-          menu={moreMenu}
-          primary={newButton}
+          standard={{
+            phoneSubtitle: "Fluxos automáticos e gatilhos",
+            summary: summary && !props.denied && !error
+              ? {
+                  items: [
+                    <React.Fragment key="total"><strong>{num(summary.total)}</strong> {summary.total === 1 ? "automação" : "automações"}</React.Fragment>,
+                    <React.Fragment key="ativas"><strong>{num(summary.active)}</strong> {summary.active === 1 ? "ativa" : "ativas"}</React.Fragment>,
+                  ],
+                }
+              : undefined,
+            ...(phone || props.denied
+              ? null
+              : {
+                  search: searchField,
+                  shortcuts: (
+                    <div className="d4-ph-group" role="group" aria-label="Filtrar automações">
+                      {filterChips}
+                    </div>
+                  ),
+                  views: <D4ViewSeg value={view} onChange={props.onViewChange} />,
+                }),
+            primary: newButton,
+            menu: moreMenu,
+          }}
         />
 
         {loading ? (
@@ -354,7 +380,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
                 />
               ) : null}
 
-              {toolbar}
+              {phone ? toolbar : null}
               {body}
             </div>
             <PaginationGlass

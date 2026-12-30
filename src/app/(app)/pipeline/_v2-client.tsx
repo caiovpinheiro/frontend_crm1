@@ -30,6 +30,7 @@ import {
   IconTrophy,
   IconUpload,
   IconDots,
+  IconEye,
   IconHelpCircle,
 } from "@tabler/icons-react";
 import { cn, ownerLabel } from "@/lib/utils";
@@ -50,7 +51,6 @@ import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import { D4MenuPopup, D4OwnerEmptyPill, D4OwnerPill, D4State, type D4MenuItem, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { d4DragStyle } from "@/lib/d4-drag-style";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
@@ -63,6 +63,7 @@ import { useCreateIntent } from "@/hooks/use-create-intent";
 import { ScrollMap } from "@/components/crm/scroll-map";
 import {
   CardFieldsButtonD4,
+  CardFieldsPopoverD4,
   SavedFiltersButtonD4,
   useD4CardFields,
 } from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
@@ -125,6 +126,7 @@ import { createContact } from "@/features/directory-v2/api";
 import { personNameFromDealTitle, sanitizeContactName } from "@/lib/display-name";
 import { useCan, useMyPermissions } from "@/hooks/use-my-permissions";
 import { useViewerScopeSync } from "@/hooks/use-viewer-scope-sync";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useStuckTimeout } from "@/hooks/use-stuck-timeout";
 import { RequirePermission } from "@/components/auth/require-permission";
 import { BulkActionsBar } from "@/components/pipeline/bulk-actions-bar";
@@ -289,6 +291,9 @@ export default function KanbanV2ClientPage({
 
   // Kebab menu e modal de import/export
   const [kebabOpen, setKebabOpen] = useState(false);
+  const [cardFieldsOpen, setCardFieldsOpen] = useState(false);
+  // Celular: a barra do Pipeline mantém o botão "Campos do card".
+  const phoneBar = useMediaQuery("(max-width: 760px)");
   const [importExportOpen, setImportExportOpen] = useState<"import" | "export" | null>(null);
   const [channelsModalOpen, setChannelsModalOpen] = useState(false);
   const bump = useImportExportBump();
@@ -1164,6 +1169,28 @@ export default function KanbanV2ClientPage({
     Boolean(firstColumn),
   );
 
+  // D4: resumo do funil em pílula (protótipo, pipeSub); com filtro, tingida e "N de M negócios".
+  const summaryItems: React.ReactNode[] = [];
+  if (d4Ui) {
+    if (totalChip.counting) summaryItems.push("Contando…");
+    else if (isFiltering && !totalsPending && pipelineTotalUnfiltered != null && pipelineTotalUnfiltered !== filteredTotal) {
+      summaryItems.push(
+        <>
+          <strong>{filteredTotal.toLocaleString("pt-BR")}</strong> de {pipelineTotalUnfiltered.toLocaleString("pt-BR")}{" "}
+          {pipelineTotalUnfiltered === 1 ? "negócio" : "negócios"}
+        </>,
+      );
+      if (d4OpenSummary.value != null) summaryItems.push(<><strong>{formatBrlD4(d4OpenSummary.value)}</strong> no filtro</>);
+    } else {
+      const n = totalsPending && totalChip.value != null ? totalChip.value : filteredTotal;
+      const { count: open, value } = d4OpenSummary;
+      summaryItems.push(<><strong>{n.toLocaleString("pt-BR")}</strong> {n === 1 ? "negócio" : "negócios"}</>);
+      if (!totalsPending) summaryItems.push(<><strong>{open.toLocaleString("pt-BR")}</strong> {open === 1 ? "aberto" : "abertos"}</>);
+      if (!totalsPending && open > 0 && value != null) summaryItems.push(<><strong>{formatBrlD4(value)}</strong> em aberto</>);
+    }
+  }
+  const summaryD4 = d4Ui ? { items: summaryItems, filtered: isFiltering } : undefined;
+
   // D4: a tela é o único <main> — o quadro e a página do negócio (que abre
   // por cima) ficam dentro dele. A interface atual segue com <div>.
   const KanbanRoot = d4Ui ? "main" : "div";
@@ -1177,7 +1204,7 @@ export default function KanbanV2ClientPage({
         <PipelineHeader
           tabsOverride={<></>}
           activeView="kanban"
-          globalSearch={d4Ui ? <D4Cmdk variant="icon" /> : undefined}
+          summary={summaryD4}
           // Só a nova interface mostra o botão; na atual, "Novo" segue no menu.
           onNewDeal={newDealStage ? () => setAddStage(newDealStage) : undefined}
           onViewChange={(view) => {
@@ -1191,62 +1218,11 @@ export default function KanbanV2ClientPage({
           }}
           titleAccessory={
             d4Ui ? (
-              <>
-                <PipelineSwitcher
-                  variant="d4"
-                  selectedId={pipelineId}
-                  onChange={(id) => setPipelineId(id)}
-                />
-                {/* Resumo do funil em pílula (protótipo, pipeSub): número em
-                    destaque; com filtro, tingida e "N de M negócios". */}
-                <p className="d4-psum" data-f={isFiltering ? "" : undefined} aria-live="polite">
-                  {totalChip.counting ? (
-                    <span className="d4-psum-i">Contando…</span>
-                  ) : isFiltering &&
-                    !totalsPending &&
-                    pipelineTotalUnfiltered != null &&
-                    pipelineTotalUnfiltered !== filteredTotal ? (
-                    <>
-                      <span className="d4-psum-i">
-                        <strong>{filteredTotal.toLocaleString("pt-BR")}</strong> de{" "}
-                        {pipelineTotalUnfiltered.toLocaleString("pt-BR")}{" "}
-                        {pipelineTotalUnfiltered === 1 ? "negócio" : "negócios"}
-                      </span>
-                      {d4OpenSummary.value != null ? (
-                        <span className="d4-psum-i d4-psum-x">
-<span className="d4-sr">, </span>
-                          <strong>{formatBrlD4(d4OpenSummary.value)}</strong> no filtro
-                        </span>
-                      ) : null}
-                    </>
-                  ) : (
-                    (() => {
-                      const n =
-                        totalsPending && totalChip.value != null ? totalChip.value : filteredTotal;
-                      const { count: open, value } = d4OpenSummary;
-                      return (
-                        <>
-                          <span className="d4-psum-i">
-                            <strong>{n.toLocaleString("pt-BR")}</strong> {n === 1 ? "negócio" : "negócios"}
-                          </span>
-                          {!totalsPending ? (
-                            <span className="d4-psum-i d4-psum-x">
-<span className="d4-sr">, </span>
-                              <strong>{open.toLocaleString("pt-BR")}</strong> {open === 1 ? "aberto" : "abertos"}
-                            </span>
-                          ) : null}
-                          {!totalsPending && open > 0 && value != null ? (
-                            <span className="d4-psum-i d4-psum-x">
-<span className="d4-sr">, </span>
-                              <strong>{formatBrlD4(value)}</strong> em aberto
-                            </span>
-                          ) : null}
-                        </>
-                      );
-                    })()
-                  )}
-                </p>
-              </>
+              <PipelineSwitcher
+                variant="d4"
+                selectedId={pipelineId}
+                onChange={(id) => setPipelineId(id)}
+              />
             ) : (
             <div className="flex items-center gap-2">
               <PipelineSwitcher
@@ -1321,7 +1297,8 @@ export default function KanbanV2ClientPage({
                   onApply={setFilters}
                   currentUserId={(session?.user as { id?: string } | undefined)?.id}
                 />
-                <CardFieldsButtonD4 off={cardFields.off} onChange={cardFields.setOff} />
+                {/* no computador fica no ⋯: só o Kanban tem, e as três visões têm o mesmo cabeçalho */}
+                {phoneBar ? <CardFieldsButtonD4 off={cardFields.off} onChange={cardFields.setOff} /> : null}
               </>
             ) : undefined
           }
@@ -1395,6 +1372,8 @@ export default function KanbanV2ClientPage({
             setKebabOpen(false);
           }}
           onClose={() => setKebabOpen(false)}
+          cardFieldsOff={cardFields.off.length}
+          onCardFields={d4Ui && !phoneBar ? () => { setKebabOpen(false); setCardFieldsOpen(true); } : undefined}
           onTour={
             d4Ui
               ? () => {
@@ -1404,6 +1383,16 @@ export default function KanbanV2ClientPage({
               : undefined
           }
         />
+
+        {d4Ui && !phoneBar ? (
+          <CardFieldsPopoverD4
+            open={cardFieldsOpen}
+            onClose={() => setCardFieldsOpen(false)}
+            anchor={kebabBtnRef}
+            off={cardFields.off}
+            onChange={cardFields.setOff}
+          />
+        ) : null}
 
         {!activeDealId && (waitingForPipeline || waitingForBoard) ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
@@ -3136,6 +3125,10 @@ interface PipelineKebabMenuProps {
   onClose: () => void;
   /** Nova interface (D4): o tour sai do "?" do cabeçalho e entra aqui. */
   onTour?: () => void;
+  /** Nova interface (D4), no computador: abre a janela "Campos do card". */
+  onCardFields?: () => void;
+  /** Quantas linhas do card estão escondidas (a janela mostra quais). */
+  cardFieldsOff?: number;
 }
 
 function PipelineKebabMenu(props: PipelineKebabMenuProps) {
@@ -3169,6 +3162,8 @@ function PipelineKebabMenuD4({
   onToggleSelectionMode,
   onClose,
   onTour,
+  onCardFields,
+  cardFieldsOff = 0,
 }: PipelineKebabMenuProps) {
   const canImport = useCan("deal:import");
   const canExport = useCan("deal:export");
@@ -3184,6 +3179,14 @@ function PipelineKebabMenuD4({
   const items: D4MenuItem[] = [
     ...(onNewDeal ? [{ label: "Adicionar negócio", icon: IconPlus, onSelect: onNewDeal }] : []),
     { label: selectionMode ? "Sair da seleção" : "Selecionar…", icon: IconCheckbox, onSelect: onToggleSelectionMode },
+    ...(onCardFields
+      ? [{
+          label: "Campos do card",
+          icon: IconEye,
+          onSelect: onCardFields,
+          description: cardFieldsOff ? `${cardFieldsOff} ${cardFieldsOff === 1 ? "oculto" : "ocultos"}` : undefined,
+        }]
+      : []),
     ...(canImport ? [{ label: "Importar planilha", icon: IconUpload, onSelect: onImport, group: "Dados" }] : []),
     ...(canExport ? [{ label: "Exportar CSV", icon: IconDownload, onSelect: onExport, group: "Dados" }] : []),
     { label: "Canais do funil", icon: IconAntenna, onSelect: onChannels, separated: true },

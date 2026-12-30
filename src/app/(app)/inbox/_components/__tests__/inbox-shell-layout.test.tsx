@@ -60,7 +60,7 @@ function renderShell(
       mobileCallButton={null}
       templateModal={null}
       extraDialogs={null}
-      d4Header={over.d4 ? { title: "Inbox", subtitle: "6 na Entrada · 7 aguardando resposta · 1 com erro" } : undefined}
+      d4Header={over.d4 ? { title: "Inbox", summary: { entrada: 6, esperando: 7, erro: 1 }, onRefresh: () => {}, refreshing: false } : undefined}
     />,
   );
 }

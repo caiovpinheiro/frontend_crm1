@@ -770,15 +770,21 @@ export default function InboxV2ClientPage({
     [d4Ui],
   );
 
-  // D4: faixa de título da página, com o resumo (contagens que a API manda por fila).
-  const d4Header = useMemo(() => {
-    if (!d4Ui || !pageHeader) return undefined;
-    const n = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
-    const subtitle = tabCounts
-      ? `${n("entrada")} na Entrada · ${n("esperando")} aguardando resposta · ${n("erro")} com erro`
+  // D4: faixa de título da página, com o resumo (contagens que a API manda por fila) e o Atualizar.
+  const d4Count = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
+  const d4Header =
+    d4Ui && pageHeader
+      ? {
+          title: "Inbox",
+          summary: tabCounts
+            ? { entrada: d4Count("entrada"), esperando: d4Count("esperando"), erro: d4Count("erro") }
+            : undefined,
+          onRefresh: () => {
+            void refreshInboxQueue();
+          },
+          refreshing: inboxRefreshing,
+        }
       : undefined;
-    return { title: "Inbox", subtitle };
-  }, [d4Ui, pageHeader, tabCounts]);
 
   const conversationColumnNode = (
     <ConversationColumn
@@ -831,10 +837,6 @@ export default function InboxV2ClientPage({
                   selectionMode={selectionMode}
                   onEnterSelectionMode={() => setSelectionMode(true)}
                   onExitSelectionMode={exitSelectionMode}
-                  onRefresh={() => {
-                    void refreshInboxQueue();
-                  }}
-                  isRefreshing={inboxRefreshing}
                   onOpenPeriod={() => setD4PeriodRequest((n) => n + 1)}
                   periodActive={isInboxPeriodActive(filters)}
                 />

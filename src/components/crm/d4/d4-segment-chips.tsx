@@ -64,7 +64,7 @@ export function D4ViewSeg({ value, onChange }: { value: "cards" | "tabela"; onCh
       {items.map(({ v, label, Icon }) => (
         <button key={v} type="button" className="d4-seg-item" aria-pressed={value === v} onClick={() => onChange(v)}>
           <Icon aria-hidden />
-          <span>{label}</span>
+          <span data-l={label}>{label}</span>
         </button>
       ))}
     </div>

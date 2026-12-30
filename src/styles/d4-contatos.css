@@ -127,7 +127,8 @@
 .ui-d4 .d4-ct-list > :first-child { position: relative; gap: 0; padding: 0; min-height: 42px; border: 0; background: transparent; box-shadow: none; }
 .ui-d4 .d4-ct-list > :first-child > :not(.d4-ct-hmenu):not(.d4-ct-check) { display: grid; align-content: center; padding: 0 var(--d4-ct-pad); }
 .ui-d4 .d4-ct-list > :first-child > .d4-ct-hmenu { padding: 0 var(--d4-ct-pad); }
-.ui-d4 .d4-ct-list > :first-child * { font: 500 0.8125rem/1.125rem var(--font-sans); letter-spacing: normal; text-transform: none; color: var(--muted-foreground); }
+/* menos o que está dentro da caixa "Selecionar todos": vazia, o "certo" dela é transparente */
+.ui-d4 .d4-ct-list > :first-child :not(:where(.d4-ct-check *)) { font: 500 0.8125rem/1.125rem var(--font-sans); letter-spacing: normal; text-transform: none; color: var(--muted-foreground); }
 .ui-d4 .d4-ct-list > :first-child > .d4-ct-check { padding: 0; }
 .ui-d4 .d4-ct-list > :first-child button[data-sort] { padding-left: 0; }
 /* o título da 1ª coluna alinha com a foto; só abre espaço quando a caixa "Selecionar todas" aparece no lugar da foto */
@@ -176,21 +177,8 @@
   .ui-d4 .d4-ct-list [data-d4-part="list-row"] .d4-list-contact > :first-child { opacity: 1 !important; }
 }
 
-/* ═══ Chips na linha do cabeçalho: no celular e no tablet, linha própria. A partir de 1280px, pela largura que
-   sobra ao lado do título (muda com a barra lateral): a busca encolhe até 200px e, se ainda faltar, os chips
-   saem (Lead e Cliente seguem no painel Filtros, que conta o ativo). O título nunca corta. ═══ */
-.ui-d4 .d4-seg-in { display: none; }
-@media (min-width: 1280px) {
-  .ui-d4 .d4-seg-in { display: flex; flex: none; min-width: 0; }
-  .ui-d4 .d4-segbar { display: none; }
-  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-id { flex: none; }
-  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-bar { container: d4-ct-bar / inline-size; position: relative; z-index: 30; flex: 1 1 0; }
-  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-find { flex: 1 1 0; }
-  .ui-d4 .d4-ph .d4-sfb:has(.d4-seg-in) > .d4-search { flex: 0 1 299px; min-width: 200px; }
-}
-@container d4-ct-bar (max-width: 1160px) {
-  .ui-d4 .d4-seg-in { display: none; }
-}
+/* ═══ Atalhos: no computador, no cabeçalho (.d4-ph-chips, d4-page.css); no celular, linha própria ═══ */
+@media (min-width: 761px) { .ui-d4 .d4-segbar { display: none; } }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-list-deal { flex: 1 1 0; min-width: 0; }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-avatar { flex: none; }
 /* Empresas: quadrado de 40 px na lista (protótipo), também no celular. */
@@ -216,14 +204,11 @@
 @media (max-width: 380px) { .ui-d4 .d4-mct-co .d4-avatar { display: none; } }
 
 /* ═══ Cabeçalho no celular (protótipo): título + resumo, Importar/Novo contato lado a lado (48px), busca ═══ */
-@media (min-width: 761px) { .ui-d4 .d4-ph-sub:has(.d4-ct-sub) { display: none; } }
 @media (min-width: 761px) { .ui-d4 .d4-ph-sub > .d4-co-sub { margin: 4px 0 0; } }
 @media (max-width: 760px) {
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-id { flex: 1 1 100%; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-sub { display: block; margin: 2px 0 0; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do { flex: 1 1 100%; margin-left: 0; align-self: stretch; display: flex; gap: 8px; }
-  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > [aria-label="Buscar ou ir para"] { display: none; }
-  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > .d4-tip-hold:has(> [aria-label="Buscar ou ir para"]) { display: none; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > .d4-btn:has(> svg):has(> span) { flex: 1 1 0; width: auto; height: 48px; padding: 0 16px; position: static; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > .d4-btn:has(> svg):has(> span) > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do .d4-btn[data-variant="icon"] { flex: none; order: 4; width: 48px; height: 48px; }

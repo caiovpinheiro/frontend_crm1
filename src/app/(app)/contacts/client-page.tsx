@@ -144,11 +144,10 @@ import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
@@ -527,6 +526,7 @@ export default function V2ContactsClientPage() {
   const unassignedFilter = segment === "sem-resp";
 
   const statsQuery = useContactStats(canFetch);
+  const phone = useIsMobile();
   const actionsMenu = (
             <ActionsMenu
               view={view}
@@ -580,18 +580,19 @@ export default function V2ContactsClientPage() {
       }}
     />
   ) : null;
-  const segChips = d4 ? (
+  // No cabeçalho do computador o total está na pílula: "Todos" vai sem número e "Meus contatos" encurta.
+  const segChips = (head: boolean) => (
     <D4SegmentChips
               label="Segmentos"
               chips={[
-                { id: "todos", label: "Todos", count: statsQuery.data?.total, active: segment == null || segment === "todos", onSelect: () => setSegment(null) },
-                { id: "meus", label: "Meus contatos", active: false, pending: true, onSelect: () => undefined },
+                { id: "todos", label: "Todos", count: head ? undefined : statsQuery.data?.total, active: segment == null || segment === "todos", onSelect: () => setSegment(null) },
+                { id: "meus", label: head ? "Meus" : "Meus contatos", active: false, pending: true, onSelect: () => undefined },
                 { id: "leads", label: "Leads", active: segment === "leads", onSelect: () => setSegment("leads") },
                 { id: "clientes", label: "Clientes", active: segment === "clientes", onSelect: () => setSegment("clientes") },
                 { id: "vip", label: "VIP", active: false, pending: true, onSelect: () => undefined },
               ]}
             />
-  ) : null;
+  );
   const tagsQuery = useContactTags(canFetch);
   const fieldDefsQuery = useContactFieldDefs(canFetch);
 
@@ -727,6 +728,30 @@ export default function V2ContactsClientPage() {
   const isLoading = query.isLoading && items.length === 0;
   const hasError = !!query.error;
 
+  const contactsTotal = statsQuery.data?.total;
+  const searchBar = (
+            <ContactsSearchFilterBar
+              search={search}
+              onSearch={setSearch}
+              tags={tagsQuery.data ?? []}
+              tagIds={tagIds}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              activeCount={filtrosCount}
+              onClear={clearPanelFilters}
+              onPick={handlePickSearchContact}
+              segment={segment}
+              onSegment={setSegment}
+              periodNode={periodNode}
+              periodActive={periodActive}
+              onApply={(next) => {
+                setSortBy(next.sortBy);
+                setSortOrder(next.sortOrder);
+                setTagIds(next.tagIds);
+              }}
+            />
+  );
+
   return (
     <div
       role={d4 ? "main" : undefined}
@@ -743,29 +768,7 @@ export default function V2ContactsClientPage() {
           icon={Users}
           title="Contatos"
           stackSearchOnMobile
-          searchSlot={
-            <ContactsSearchFilterBar
-              search={search}
-              onSearch={setSearch}
-              tags={tagsQuery.data ?? []}
-              tagIds={tagIds}
-              sortBy={sortBy}
-              sortOrder={sortOrder}
-              activeCount={filtrosCount}
-              onClear={clearPanelFilters}
-              onPick={handlePickSearchContact}
-              segment={segment}
-              onSegment={setSegment}
-              segmentChips={segChips}
-              periodNode={periodNode}
-              periodActive={periodActive}
-              onApply={(next) => {
-                setSortBy(next.sortBy);
-                setSortOrder(next.sortOrder);
-                setTagIds(next.tagIds);
-              }}
-            />
-          }
+          searchSlot={searchBar}
           period={
             <PeriodCalendarButton active={periodActive}>
               <PeriodIsoRangePanel
@@ -797,26 +800,27 @@ export default function V2ContactsClientPage() {
           }
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
-            // O período mora no painel Filtros; "" evita o gatilho clássico no cabeçalho.
-            period: "",
-            subtitle: statsQuery.data?.total != null ? <span className="d4-ct-sub">{statsQuery.data.total.toLocaleString("pt-BR")} contatos na base</span> : undefined,
-            tools: (
-              <>
-                <D4Cmdk variant="icon" />
-                {canImportContact ? (
-                  <button type="button" className="d4-btn" data-d4-import onClick={() => setImportOpen(true)}>
-                    <IconUpload aria-hidden />
-                    <span>Importar</span>
-                  </button>
-                ) : null}
-              </>
-            ),
-            primary: canCreateContact ? (
-              <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
-                <IconUserPlus aria-hidden />
-                <span>Novo contato</span>
-              </button>
-            ) : undefined,
+            // O período mora no painel Filtros.
+            standard: {
+              summary: contactsTotal != null ? { items: [<><strong>{contactsTotal.toLocaleString("pt-BR")}</strong> {contactsTotal === 1 ? "contato" : "contatos"}</>] } : undefined,
+              phoneSubtitle: contactsTotal != null ? `${contactsTotal.toLocaleString("pt-BR")} contatos na base` : undefined,
+              search: searchBar,
+              shortcuts: <div className="d4-seg-in">{segChips(true)}</div>,
+              secondary: canImportContact ? (
+                <button type="button" className="d4-btn" data-d4-import data-d4-sec onClick={() => setImportOpen(true)}>
+                  <IconUpload aria-hidden />
+                  <span>Importar</span>
+                </button>
+              ) : undefined,
+              primary: canCreateContact ? (
+                <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
+                  <IconUserPlus aria-hidden />
+                  <span>Novo contato</span>
+                </button>
+              ) : undefined,
+              // no celular o ⋯ continua junto da lista
+              menu: phone ? undefined : actionsMenu,
+            },
           }}
           menu={!d4}
           menuSlot={actionsMenu}
@@ -832,7 +836,7 @@ export default function V2ContactsClientPage() {
         {/* KPI cards — celular: grade 2×2; tablet: 4 quadrados em h-scroll; desktop: grid */}
         {d4 ? (
           <div className="d4-segbar" data-testid="contacts-segment-chips">
-            {segChips}
+            {segChips(false)}
           </div>
         ) : null}
         <section data-tour="contacts-kpis" className={cn("w-full min-w-0 shrink-0", d4 && "hidden")} aria-label="Indicadores de contatos">
@@ -977,7 +981,7 @@ export default function V2ContactsClientPage() {
 
         {/* Estados: erro / vazio / lista */}
         <div className={LIST_PAGE_PANE_CLASS}>
-        {d4 && (hasError || displayItems.length === 0) ? <div className="d4-ct-menurow">{actionsMenu}</div> : null}
+        {d4 && phone && (hasError || displayItems.length === 0) ? <div className="d4-ct-menurow">{actionsMenu}</div> : null}
         {d4 && query.isLoadingError && isDeniedError(query.error) ? (
           <D4DeniedState to="a Contatos" />
         ) : hasError && d4 ? (
@@ -1040,7 +1044,7 @@ export default function V2ContactsClientPage() {
             onOpenLead={openLead}
             openingLeadId={openingLeadId}
             jobTitleFieldId={jobTitleFieldId}
-            headerMenu={d4 ? actionsMenu : undefined}
+            headerMenu={d4 && phone ? actionsMenu : undefined}
           />
         )}
 
@@ -1130,7 +1134,7 @@ export default function V2ContactsClientPage() {
 /** Exportada só para o teste do filtro. */
 export function ContactsSearchFilterBar({
   search, onSearch, tags, tagIds,
-  sortBy, sortOrder, activeCount, onClear, onApply, onPick, segment, onSegment, segmentChips, periodNode, periodActive,
+  sortBy, sortOrder, activeCount, onClear, onApply, onPick, segment, onSegment, periodNode, periodActive,
 }: {
   search: string;
   onSearch: (v: string) => void;
@@ -1145,13 +1149,12 @@ export function ContactsSearchFilterBar({
   /** Só D4: etapa (Lead/Cliente) do painel, a mesma dos chips da lista. */
   segment?: Segment | null;
   onSegment?: (s: Segment | null) => void;
-  /** Só D4: chips de segmento na mesma linha da busca (telas largas). */
-  segmentChips?: React.ReactNode;
   /** Só D4: seletor de período (Criação/Modificação), que saiu da linha do cabeçalho. */
   periodNode?: React.ReactNode;
   periodActive?: boolean;
 }) {
   const d4 = useUiD4Active();
+  const phone = useIsMobile();
   const [open, setOpen] = useState(false);
   const [tagQuery, setTagQuery] = useState("");
   const [draft, setDraft] = useState<ContactFilterDraft>({
@@ -1216,8 +1219,7 @@ export function ContactsSearchFilterBar({
       <SearchFilterBar
         value={search}
         onChange={onSearch}
-        afterSearch={d4 && segmentChips ? <div className="d4-seg-in">{segmentChips}</div> : undefined}
-        placeholder={d4 ? "Buscar por nome, empresa, e-mail ou tag" : "Pesquisar e filtrar..."}
+        placeholder={d4 ? (phone ? "Buscar por nome, empresa, e-mail ou tag" : "Buscar contato…") : "Pesquisar e filtrar..."}
         filterLabel={d4 ? "Filtros" : undefined}
         ariaLabel="Buscar e filtrar contatos"
         filterOpen={open}

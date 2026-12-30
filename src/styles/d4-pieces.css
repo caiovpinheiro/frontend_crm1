@@ -543,43 +543,14 @@
 .ui-d4 .d4-pipe-more > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-pipe-more[aria-expanded="true"] { background: var(--d-selected); color: var(--primary-text); }
 
-/* Cabeçalho na peça D4PageHeader (d4-page.css); aqui só o que é do Pipeline: o funil cede antes da busca,
-   o título não; as visões ficam só com ícone (nome na dica e no leitor de tela) até 1440 px. */
-.ui-d4 .d4-pipe-head .d4-ph-title { flex: none; min-width: 0; }
-.ui-d4 .d4-pipe-head .d4-ph-acc { flex: 0 1 auto; gap: 12px; }
-.ui-d4 .d4-pipe-head .d4-pill { max-width: 240px; min-height: var(--control-h-md); }
-.ui-d4 .d4-pipe-head .d4-psum { flex: none; }
-.ui-d4 .d4-pipe-head .d4-ph-do > .d4-btn-primary { height: 40px; padding: 0 16px; font: 600 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-pipe-head .d4-lst-sv { display: inline-flex; flex: none; }
-.ui-d4 .d4-pipe-head .d4-ph-do .d4-btn[data-variant="icon"] { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); }
-.ui-d4 .d4-pipe-head .d4-ph-do .d4-btn[data-variant="icon"]:hover { background: var(--ctl-bg-hover); }
-.ui-d4 .d4-pipe-head .d4-ph-do .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
-@media (min-width: 1280px) {
-  .ui-d4 .d4-pipe-head .d4-ph-search { min-width: 220px; }
-  /* Período só com o ícone (protótipo .b-f2-tb no cabeçalho de uma linha); com período ativo, o intervalo volta por extenso */
-  .ui-d4 .d4-pipe-head .d4-ph-find .d4-per-trigger:not([data-on="true"]) { position: relative; width: 40px; padding: 0; }
-  .ui-d4 .d4-pipe-head .d4-ph-find .d4-per-trigger:not([data-on="true"]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (min-width: 761px) and (max-width: 1279px) {
-  .ui-d4 .d4-pipe-head .d4-ph-id { flex: 0 1 auto; flex-wrap: nowrap; }
-  .ui-d4 .d4-pipe-head .d4-ph-bar { flex: 1 1 auto; }
-  .ui-d4 .d4-pipe-head .d4-ph-search { max-width: none; }
-}
-/* tablet deitado: "Novo negócio" em ícone para caber tudo numa linha */
-@media (min-width: 900px) and (max-width: 1139px) {
-  .ui-d4 .d4-pipe-head .d4-ph-do > .d4-pipe-new { position: relative; width: 40px; padding: 0; }
-  .ui-d4 .d4-pipe-head .d4-ph-do > .d4-pipe-new > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (max-width: 1439px) {
-  .ui-d4 .d4-pipe-views > .d4-seg-item { width: 40px; padding: 0; justify-content: center; }
+/* Cabeçalho: peça D4PageHeader, padrão .d4-std (d4-page.css). Aqui só o celular do Pipeline. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-pipe-head .d4-ph-title { flex: none; min-width: 0; }
+  .ui-d4 .d4-pipe-head .d4-ph-acc { flex: 0 1 auto; gap: 12px; }
+  .ui-d4 .d4-pipe-head .d4-pill { max-width: 240px; }
+  .ui-d4 .d4-pipe-head .d4-ph-do .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
   .ui-d4 .d4-pipe-views > .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (max-width: 899px) { .ui-d4 .d4-pipe-head .d4-lst-sv { display: none; } }
-/* celular: a busca global fica na barra de cima, sem uma segunda lupa no cabeçalho do funil; no tablet em pé a lupa
-   zerava o campo de busca, e fica de fora */
-@media (max-width: 899px) { .ui-d4 .d4-pipe-head .d4-ph-do > .d4-btn[aria-keyshortcuts] { display: none; } }
-@media (max-width: 1359px) {
-  .ui-d4 .d4-pipe-head .d4-psum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-pipe-views > .d4-seg-item { justify-content: center; }
 }
 
 /* ═══ Pipeline no celular (protótipo d4-b.css "cabeçalho do Pipeline no celular") ═══
@@ -715,22 +686,15 @@
 .ui-d4 [data-d4-kc-off~="tags"] .d4-tags,
 .ui-d4 [data-d4-kc-off~="owner"] .d4-deal-foot { display: none; }
 
-/* Resumo do funil (protótipo b-psum-x): no cabeçalho de uma linha, abertos e valor só com folga (≥1700px) */
-@media (min-width: 1360px) and (max-width: 1699px) {
-  .ui-d4 .d4-psum-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-
 /* Kanban denso: entrelinha do protótipo (20, a do corpo de texto); o card fica com 13px (d4-b.css) */
 @media (min-width: 761px) and (pointer: fine) {
   .ui-d4 .d4-col, .ui-d4 .d4-deal { font-size: var(--text-body); line-height: var(--text-body-lh); }
   .ui-d4 .d4-board .d4-deal { font-size: 0.8125rem; }
 }
 
-/* Detalhes do protótipo no computador: respiro do quadro (6px em cima, 4px embaixo) e "Novo negócio" com ícone 20px */
+/* Detalhes do protótipo no computador: respiro do quadro (6px em cima, 4px embaixo) */
 @media (min-width: 761px) {
   .ui-d4 .d4-board { padding-top: 6px; padding-bottom: 4px; }
-  .ui-d4 .d4-pipe-new { gap: 8px; }
-  .ui-d4 .d4-pipe-new > svg { width: 20px; height: 20px; }
 }
 /* ícones de 20px na barra (protótipo: lupa da busca e Filtrar) */
 .ui-d4 .d4-search > svg, .ui-d4 .d4-fbtn > svg { width: 20px; height: 20px; }
@@ -2998,6 +2962,8 @@
 /* ═══ Automações — lista (protótipo d4-b.js automationsPage/autosBody; cartões iguais aos de Agentes) ═══ */
 .ui-d4 .d4-au-page .d4-tk-new[data-d4-cta] { padding: 0 16px; font-weight: 600; text-decoration: none; }
 .ui-d4 .d4-au-page .d4-ag-body { gap: 12px; }
+/* celular: a mesma distância do título aos indicadores de sempre */
+@media (max-width: 760px) { .ui-d4 .d4-au-page > .d4-ph.d4-std { padding-bottom: 18px; } }
 .ui-d4 .d4-au-page .d4-ag-cards { gap: 20px; }
 .ui-d4 .d4-au-sec > .d4-seg-item { width: auto; padding: 0 14px; text-decoration: none; }
 .ui-d4 .d4-au-sec > .d4-seg-item[aria-current="page"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }

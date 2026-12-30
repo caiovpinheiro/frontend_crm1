@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Kanban, List, MessagesSquare } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
-import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
+import { D4PageHeader, type D4HeaderStandard } from "@/components/crm/d4/d4-page-header"
 import { HeaderPillToggle, SectionHeader } from "@/components/crm/section-header"
 import { SearchInput } from "@/components/crm/search-input"
 import type { PageHeaderBack } from "@/components/crm/page-header"
@@ -65,18 +65,14 @@ interface PipelineHeaderProps {
    * para plugar a `PipelineSearchFilterBar` (busca + filtros segmentados).
    */
   searchSlot?: React.ReactNode
-  /**
-   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4Cmdk />`) junto dos botões, antes de
-   * "Novo negócio" (protótipo, pipeHead): a caixa na Lista, a lupa no Kanban e no Flow
-   * (cabeçalho de uma linha; no celular some, a busca global fica na barra de cima).
-   */
-  globalSearch?: React.ReactNode
+  /** Só D4: resumo do funil em pílula, ao lado do seletor. */
+  summary?: D4HeaderStandard["summary"]
   /**
    * Calendário de período — depois da busca+Filtrar, antes de Kanban/Flow/Lista.
    * Criação e fechamento vivem aqui, não no modal Filtros do funil.
    */
   period?: React.ReactNode
-  /** Nova interface (D4): botões da barra depois do período (Filtros salvos, Campos do card). */
+  /** Nova interface (D4): filtros da barra depois do período (Filtros salvos). */
   tools?: React.ReactNode
   /**
    * Slot livre à direita das ações, exibido após o toggle Kanban/Lista e
@@ -120,7 +116,7 @@ export function PipelineHeader({
   onSearchChange,
   searchPlaceholder = "Buscar por título, contato, CPF, RGM…",
   searchSlot,
-  globalSearch,
+  summary,
   period,
   tools,
   menuSlot,
@@ -224,68 +220,60 @@ export function PipelineHeader({
     ) : undefined)
 
   if (d4) {
-    // Uma linha no computador: título, funil e resumo | busca, Filtrar, Período, botões |
-    // Kanban · Flow · Lista | "Novo negócio" e ⋯. No celular (CSS `.d4-pipe-head`): funil,
-    // visão em ícones e ⋯ na primeira linha; busca e botões na segunda.
+    // Kanban, Flow e Lista: o mesmo cabeçalho padrão, com os mesmos elementos no mesmo lugar.
     return (
       <D4PageHeader
         as="header"
-        // Lista (protótipo): sempre em 2 linhas — título, funil, resumo, Novo e ⋯; embaixo busca, filtros e visões.
-        className={cn("d4-pipe-head", activeView === "list" && "d4-pipe-list")}
+        className="d4-pipe-head"
         title="Pipeline"
-        accessory={titleAccessory}
-        center={center}
-        period={
-          <>
-            {period}
-            {tools}
-          </>
-        }
-        modes={
-          <div className="d4-seg d4-pipe-views" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
-            {VIEW_OPTIONS.map(({ key, label }) => {
-              const Icon = VIEW_ICONS_D4[key]
-              return (
-              <D4Tip key={key} label={label}>
-                <button
-                  type="button"
-                  className="d4-seg-item"
-                  aria-pressed={view === key}
-                  onClick={() => handleViewChange(key)}
-                >
-                  <Icon aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              </D4Tip>
-              )
-            })}
-          </div>
-        }
-        // Protótipo (pipeHead): busca global, "Novo negócio" e, por último, o ⋯.
-        primary={
-          onNewDeal || menuSlot || globalSearch ? (
+        standard={{
+          selector:
+            titleAccessory || pipelineNameSlot || settingsSlot ? (
+              <>
+                {titleAccessory}
+                {pipelineNameSlot}
+                {settingsSlot}
+              </>
+            ) : null,
+          // numa linha só o primeiro número: as visões sabem coisas diferentes e a busca não pode andar entre elas
+          summary: summary ? { ...summary, leadOnly: true } : undefined,
+          search: center,
+          filters: (
             <>
-              {globalSearch}
-              {onNewDeal ? (
-                <D4Tip label="Novo negócio">
-                  <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" onClick={onNewDeal}>
-                    <IconPlus aria-hidden />
-                    <span>Novo negócio</span>
+              {period}
+              {tools}
+            </>
+          ),
+          views: (
+            <div className="d4-seg d4-pipe-views" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
+              {VIEW_OPTIONS.map(({ key, label }) => {
+                const Icon = VIEW_ICONS_D4[key]
+                return (
+                <D4Tip key={key} label={label}>
+                  <button
+                    type="button"
+                    className="d4-seg-item"
+                    aria-pressed={view === key}
+                    onClick={() => handleViewChange(key)}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span data-l={label}>{label}</span>
                   </button>
                 </D4Tip>
-              ) : null}
-              {menuSlot}
-            </>
-          ) : null
-        }
-        tabs={
-          pipelineNameSlot || settingsSlot ? (
-            <div className="flex shrink-0 items-center gap-1.5">
-              {pipelineNameSlot}
-              {settingsSlot}
+                )
+              })}
             </div>
-          ) : null
-        }
+          ),
+          primary: onNewDeal ? (
+            <D4Tip label="Novo negócio">
+              <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" onClick={onNewDeal}>
+                <IconPlus aria-hidden />
+                <span>Novo negócio</span>
+              </button>
+            </D4Tip>
+          ) : null,
+          menu: menuSlot,
+        }}
       />
     )
   }
