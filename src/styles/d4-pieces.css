@@ -2651,6 +2651,7 @@
   .ui-d4 .d4-tk-views { flex: 1 1 100%; height: 44px; }
   .ui-d4 .d4-tk-views > .d4-seg-item { position: relative; flex: 1 1 0; justify-content: center; padding: 0 8px; }
   .ui-d4 .d4-tk-views > .d4-seg-item { height: 36px; }
+  .ui-d4 .d4-tk-views > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-tk-views > .d4-seg-item::after { content: ""; position: absolute; inset: -4px 0; }
   .ui-d4 .d4-tk-filters { height: 44px; }
   .ui-d4 .d4-tk-step > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }

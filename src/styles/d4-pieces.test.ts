@@ -123,6 +123,7 @@ describe("d4-pieces.css", () => {
   it("celular: a regra que esconde o nome do segmento não pesa mais que a das telas que o mostram (Tarefas, Dashboard, Empresas)", () => {
     expect(css).toMatch(/\.ui-d4 \.d4-seg-item:where\(:has\(> svg\)\) > span \{ position: absolute;/);
     expect(css).not.toMatch(/\.ui-d4 \.d4-seg-item:has\(> svg\) > span/);
+    expect(css).toMatch(/\.ui-d4 \.d4-tk-views > \.d4-seg-item > span \{ position: static;/);
   });
 
   it("cabeçalho padrão: nenhuma tela arruma o computador por conta própria", () => {

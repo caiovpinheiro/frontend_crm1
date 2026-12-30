@@ -212,6 +212,7 @@
 /* ───────── Celular: abas, período e escopo numa barra embaixo do cabeçalho ───────── */
 .ui-d4 .d4-rp-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .ui-d4 .d4-rp-bar > .d4-rp-tabs { flex: 1 1 100%; gap: 0; border-bottom: 0; }
+.ui-d4 .d4-rp-tabs > .d4-stab[aria-selected="true"]::after { bottom: 0; }
 .ui-d4 .d4-rp-ask { height: 40px; padding: 0 20px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-rp-ask:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-rp-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--d-gap); }
