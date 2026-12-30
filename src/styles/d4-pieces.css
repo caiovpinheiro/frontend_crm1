@@ -3949,6 +3949,13 @@
 .ui-d4 .d4-cpn-page .d4-tk-new[data-d4-cta] { padding: 0 16px; font-weight: 600; text-decoration: none; }
 @media (max-width: 760px) {
   .ui-d4 .d4-cpn-page .d4-tk-new[data-d4-cta] { padding: 0 14px; }
+  /* Topo da lista (protótipo): "Segmentos" e "Nova campanha" largos, na linha de baixo; o ⋯, só do CRM, por último. */
+  .ui-d4 .d4-cpn-page .d4-ph-main:has(.d4-cpn-seg) > .d4-ph-id:not([data-fills]) { flex: 1 1 100%; }
+  .ui-d4 .d4-cpn-page .d4-ph-do:has(> .d4-cpn-seg) { order: 3; flex: 1 1 100%; margin-left: 0; }
+  .ui-d4 .d4-cpn-page .d4-ph-do > .d4-btn.d4-cpn-seg:has(> svg):has(> span) { order: 1; flex: 1 1 0; width: auto; height: 48px; padding: 0 14px; font: 600 0.9375rem/1.25rem var(--font-sans); }
+  .ui-d4 .d4-cpn-page .d4-ph-do > .d4-btn.d4-cpn-seg:has(> svg):has(> span) > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-cpn-page .d4-ph-do:has(> .d4-cpn-seg) > .d4-tk-new[data-d4-cta] { order: 2; flex: 1 1 0; height: 48px; }
+  .ui-d4 .d4-cpn-page .d4-ph-do:has(> .d4-cpn-seg) > :not(.d4-cpn-seg):not(.d4-tk-new) { order: 3; }
   .ui-d4 .d4-cpn-sort { flex: 1 1 100%; }
   .ui-d4 .d4-cpn-tools > .d4-ag-search { flex: 1 1 100%; max-width: none; }
   .ui-d4 .d4-cpn-sort > select { flex: 1; min-width: 0; }
