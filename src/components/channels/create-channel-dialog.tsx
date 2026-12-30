@@ -4,7 +4,7 @@ import { apiUrl, getApiBaseUrl, parseApiResponse } from "@/lib/api";
 import { redirectToMetaConnect } from "@/lib/meta-connect-start";
 import { isAllowedOAuthPopupOrigin } from "@/lib/oauth-message-origin";
 import type { ChannelProvider, ChannelType } from "@/lib/prisma-enum-types";
-import { IconAlertCircle, IconAt as AtSign, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
+import { IconAlertCircle, IconAt as AtSign, IconBrandFacebook, IconBrandInstagram, IconBrandWhatsapp, IconWorld, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 import type { ApiChannel } from "./types";
@@ -29,13 +29,13 @@ import { D4Field, D4Input } from "@/components/crm/d4";
 import { ChannelChoiceListD4 } from "./channel-choice-d4";
 import { ChannelAccountD4, ChannelTeamPendingD4 } from "./channel-pending-d4";
 
-/** Cor do ícone na lista da nova interface (`.d4-cj-ch-ic[data-d4-channel]`). */
-const D4_CHANNEL: Record<string, string> = {
-  WHATSAPP: "whatsapp",
-  INSTAGRAM: "instagram",
-  FACEBOOK: "instagram",
-  EMAIL: "email",
-  WEBCHAT: "webchat",
+/** Nova interface: cor (`.d4-cj-ch-ic[data-d4-channel]`), logo e frase de cada tipo (protótipo d4-s2.js `CH_TYPES`). */
+const TYPE_D4: Record<ChannelType, { channel: string; icon: typeof IconWorld; description: string }> = {
+  WHATSAPP: { channel: "whatsapp", icon: IconBrandWhatsapp, description: "Por QR Code ou pela API oficial da Meta" },
+  INSTAGRAM: { channel: "instagram", icon: IconBrandInstagram, description: "Directs e respostas a stories" },
+  FACEBOOK: { channel: "instagram", icon: IconBrandFacebook, description: "Mensagens da página no Messenger" },
+  EMAIL: { channel: "email", icon: Mail, description: "Uma caixa compartilhada da equipe" },
+  WEBCHAT: { channel: "webchat", icon: IconWorld, description: "Janela de conversa no seu site" },
 };
 
 type Step = 1 | 2 | 3;
@@ -104,11 +104,11 @@ const TYPES: {
 
 /** Nova interface: exemplo de nome conforme o tipo de canal escolhido. */
 const CHANNEL_NAME_PLACEHOLDER_D4: Record<ChannelType, string> = {
-  WHATSAPP: "Ex.: WhatsApp Vendas",
+  WHATSAPP: "Ex.: WhatsApp do suporte",
   INSTAGRAM: "Ex.: Instagram da loja",
   FACEBOOK: "Ex.: Página da empresa",
-  EMAIL: "Ex.: E-mail de atendimento",
-  WEBCHAT: "Ex.: Chat do site",
+  EMAIL: "Ex.: E-mail do suporte",
+  WEBCHAT: "Ex.: Webchat da página de preços",
 };
 
 function providerForType(
@@ -717,13 +717,10 @@ export function CreateChannelDialog({
                 legend="Tipo de canal"
                 name="d4-channel-type"
                 value={channelType}
-                options={TYPES.map(({ type, label, description, icon: Icon }) => ({
-                  value: type,
-                  label,
-                  description,
-                  icon: <Icon />,
-                  channel: D4_CHANNEL[type],
-                }))}
+                options={TYPES.map(({ type, label }) => {
+                  const { channel, icon: Icon, description } = TYPE_D4[type];
+                  return { value: type, label, description, icon: <Icon />, channel };
+                })}
                 onChange={(next) => {
                   const type = next as ChannelType;
                   setChannelType(type);
@@ -780,15 +777,15 @@ export function CreateChannelDialog({
                   {
                     value: "BAILEYS_MD",
                     label: "WhatsApp por QR Code",
-                    description: "Qualquer número, lendo o código no celular. Sem templates nem verificação da Meta.",
-                    icon: <QrCode />,
+                    description: "Conecta um número lendo o código no celular",
+                    icon: <IconBrandWhatsapp />,
                     channel: "whatsapp",
                   },
                   {
                     value: "META_CLOUD_API",
                     label: "WhatsApp API oficial (Meta)",
-                    description: "Templates, selo de verificado e cobrança por conversa. Pede token e IDs do Meta Business.",
-                    icon: <MessageCircle />,
+                    description: "Para templates e envios em volume",
+                    icon: <IconBrandWhatsapp />,
                     channel: "whatsapp",
                   },
                 ]}

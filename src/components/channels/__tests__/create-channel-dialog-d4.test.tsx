@@ -107,3 +107,18 @@ it("sem nome: o aviso de sempre, na parte fixa da janela, e nada é chamado", ()
   expect(screen.getByRole("alert", opts).textContent).toBe("Preencha o nome do canal.");
   expect(posts).toEqual([]);
 });
+
+it("logos e frases da nova interface; exemplo de nome conforme o tipo; a clássica não muda", () => {
+  setup();
+  const zap = screen.getByRole("radio", { name: /^WhatsApp/, ...opts }).closest("label")!;
+  expect(zap.querySelector(".tabler-icon-brand-whatsapp")).not.toBeNull();
+  expect(screen.getByRole("radio", { name: /^Instagram/, ...opts }).closest("label")!.querySelector(".tabler-icon-brand-instagram")).not.toBeNull();
+  expect(screen.getByText("Directs e respostas a stories")).toBeTruthy();
+  pick(/^Webchat/);
+  expect((screen.getByLabelText("Nome do canal") as HTMLInputElement).placeholder).toBe("Ex.: Webchat da página de preços");
+  cleanup();
+  h.d4 = false;
+  setup();
+  expect(screen.getByText("Direct e comentários")).toBeTruthy();
+  expect(screen.queryByText("Directs e respostas a stories")).toBeNull();
+});
