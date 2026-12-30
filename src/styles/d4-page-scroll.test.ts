@@ -11,7 +11,8 @@ describe("área que rola a página (D4)", () => {
     expect(m?.[1]).not.toMatch(/z-index/);
   });
 
-  it("a moldura em volta não corta o contorno de foco do cabeçalho", () => {
-    expect(css).toMatch(/\.ui-d4 div:has\(> \[data-page-scroll\]\) \{ overflow: visible; \}/);
+  it("só a moldura de página com campo de busca no cabeçalho deixa de recortar (contorno de foco)", () => {
+    expect(css).toContain(".ui-d4 div:has(> [data-page-scroll]):has(> :not([data-page-scroll]) .d4-sfb) { overflow: visible; }");
+    expect(css).not.toContain(".ui-d4 div:has(> [data-page-scroll]) { overflow"); 
   });
 });

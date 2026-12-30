@@ -99,9 +99,17 @@ describe("Aceitar convite: nova interface × clássica", () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     submit();
     expect((await screen.findByRole("alert")).textContent).toBe("Não foi possível conectar. Tente de novo.");
-    fetchMock.mockResolvedValueOnce({ ok: false, json: async () => ({ message: "Este convite já venceu." }) });
+    fetchMock.mockResolvedValueOnce({ ok: false, json: async () => ({ message: "Este convite já venceu." }), status: 410 });
     submit();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Este convite já venceu."));
+    const generic = "Não foi possível aceitar o convite. Tente de novo.";
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 502, json: async () => JSON.parse("<html>") });
+    submit();
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(generic));
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ message: "Invalid prisma call" }) });
+    submit();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(generic));
   });
 });
 
@@ -119,6 +127,23 @@ describe("Aceitar convite: página que não abre", () => {
     await openPage();
     expect(screen.getByRole("heading", { name: "Convite inválido" })).toBeTruthy();
     expect(screen.getByText("fetch failed")).toBeTruthy();
+  });
+
+  it.each([
+    ["resposta que não é JSON", { ok: true, status: 200, json: async () => JSON.parse("<html>") }],
+    ["falha do servidor", { ok: false, status: 500, json: async () => ({ message: "Invalid prisma call" }) }],
+  ])("%s: nova interface com frase comum, clássica como sempre", async (_caso, res) => {
+    apiServerFetch.mockResolvedValue(res);
+    useInterface(true);
+    await openPage();
+    expect(screen.getByRole("heading", { name: "Não foi possível abrir o convite" })).toBeTruthy();
+    expect(screen.getByText("Tente de novo.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/prisma|JSON|token|expirou/i);
+    cleanup();
+    useInterface(false);
+    await openPage();
+    expect(screen.getByRole("heading", { name: "Convite inválido" })).toBeTruthy();
+    expect(document.body.textContent).toMatch(/prisma|JSON/i);
   });
 
   it.each([true, false])("convite recusado: a mensagem do servidor aparece como veio (nova interface: %s)", async (d4) => {

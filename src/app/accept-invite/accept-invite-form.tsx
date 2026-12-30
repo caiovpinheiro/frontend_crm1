@@ -65,6 +65,8 @@ export default function AcceptInviteForm({
       return;
     }
     setSubmitting(true);
+    /** Frase que o servidor mandou para a pessoa (convite vencido etc.); o resto é texto técnico. */
+    let serverText: string | null = null;
     try {
       const res = await fetch(apiUrl("/api/invites/accept"), {
         method: "POST",
@@ -72,7 +74,10 @@ export default function AcceptInviteForm({
         body: JSON.stringify({ token, name, password }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.message ?? "Erro ao aceitar convite.");
+      if (!res.ok) {
+        if (res.status < 500 && typeof data?.message === "string") serverText = data.message.trim() || null;
+        throw new Error(data?.message ?? "Erro ao aceitar convite.");
+      }
 
       const signInRes = await signIn("credentials", {
         email: invite.email,
@@ -87,7 +92,7 @@ export default function AcceptInviteForm({
       router.push("/");
       router.refresh();
     } catch (err) {
-      if (d4 && isNetworkFailure(err)) setError(NETWORK_FAILURE_TEXT);
+      if (d4) setError(serverText ?? (isNetworkFailure(err) ? NETWORK_FAILURE_TEXT : "Não foi possível aceitar o convite. Tente de novo."));
       else setError(err instanceof Error ? err.message : "Erro inesperado.");
       setSubmitting(false);
     }
