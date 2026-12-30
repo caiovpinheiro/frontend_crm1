@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   IconArrowsShuffle,
   IconBolt,
@@ -167,7 +167,7 @@ const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
       "proactive-sends",
     ],
   },
-  { id: "vendas", label: "Vendas", ids: ["pipeline", "loss-reasons", "custom-fields", "tags", "products"] },
+  { id: "vendas", label: "Vendas", ids: ["pipeline", "custom-fields", "tags", "products", "loss-reasons"] },
   { id: "plataforma", label: "Plataforma", ids: ["mcp", "integrations", "api", "logs"] },
 ];
 
@@ -227,6 +227,33 @@ export function isSettingsRouteActive(pathname: string, href: string | null): bo
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
+/**
+ * Item aceso no menu. Item com âncora (ex.: "Alertas do inbox", um cartão de Notificações)
+ * acende quando caminho e âncora batem, e aí a tela que o contém não acende junto.
+ */
+export function activeSettingsItemId(groups: SettingsNavGroupD4[], pathname: string, hash: string): string | null {
+  const items = groups.flatMap((g) => g.items);
+  const byHash = hash.length > 1 ? items.find((it) => it.href === `${pathname}${hash}`) : undefined;
+  return (byHash ?? items.find((it) => isSettingsRouteActive(pathname, it.href)))?.id ?? null;
+}
+
+/** Âncora do endereço. O Next troca a âncora sem avisar (`hashchange` só vem do navegador), então o clique no menu também conta. */
+function useLocationHash(pathname: string): [string, (href: string) => void] {
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const read = () => setHash(window.location.hash);
+    read();
+    window.addEventListener("hashchange", read);
+    window.addEventListener("popstate", read);
+    return () => {
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener("popstate", read);
+    };
+  }, [pathname]);
+  const follow = useCallback((href: string) => setHash(href.includes("#") ? href.slice(href.indexOf("#")) : ""), []);
+  return [hash, follow];
+}
+
 /** Grupo e nome da seção aberta (linha "Org · Grupo › Seção" do cabeçalho). */
 export function settingsSectionFor(pathname: string): { group: string; label: string } | null {
   for (const g of d4Groups()) {
@@ -262,6 +289,8 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
     [role, isSuperAdmin, myPerms?.permissions],
   );
   const groups = useMemo(() => buildSettingsNavD4(viewer), [viewer]);
+  const [hash, followHash] = useLocationHash(pathname);
+  const activeId = activeSettingsItemId(groups, pathname, hash);
 
   const [search, setSearch] = useState("");
   const q = normalize(search.trim());
@@ -292,7 +321,7 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
     } else if (b.top < a.top || b.bottom > a.bottom) {
       nav.scrollTop += b.top - a.top - (a.height - b.height) / 2;
     }
-  }, [pathname, groups]);
+  }, [pathname, groups, activeId]);
 
   return (
     <nav
@@ -335,7 +364,7 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
               {g.label}
             </h2>
             {g.items.map((it) => (
-              <SettingsNavItemD4 key={it.id} item={it} active={isSettingsRouteActive(pathname, it.href)} />
+              <SettingsNavItemD4 key={it.id} item={it} active={it.id === activeId} onFollow={followHash} />
             ))}
           </div>
         ))
@@ -344,7 +373,15 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
   );
 }
 
-function SettingsNavItemD4({ item, active }: { item: SettingsNavItemD4Data; active: boolean }) {
+function SettingsNavItemD4({
+  item,
+  active,
+  onFollow,
+}: {
+  item: SettingsNavItemD4Data;
+  active: boolean;
+  onFollow: (href: string) => void;
+}) {
   const Icon = item.icon;
   const body = (
     <>
@@ -384,8 +421,17 @@ function SettingsNavItemD4({ item, active }: { item: SettingsNavItemD4Data; acti
       </a>
     );
   }
+  const href = item.href;
   return (
-    <Link className="d4-setnav-a" href={item.href} aria-current={active ? "page" : undefined}>
+    <Link
+      className="d4-setnav-a"
+      href={href}
+      aria-current={active ? "page" : undefined}
+      onClick={(e) => {
+        // Abrir em outra aba não muda esta página.
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey) onFollow(href);
+      }}
+    >
       {body}
     </Link>
   );

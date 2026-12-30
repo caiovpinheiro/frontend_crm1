@@ -120,7 +120,7 @@
 .ui-d4 .d4-cj-ch-name { margin: 0; color: var(--foreground); font: var(--d-type-section); overflow-wrap: anywhere; }
 .ui-d4 .d4-cj-ch-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--card); }
 .ui-d4 .d4-cj-ch-facts > div { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-cj-ch-facts dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cj-ch-facts dt { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 4px 6px; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cj-ch-facts dd { margin: 0; color: var(--foreground); font: var(--d-type-label); overflow-wrap: anywhere; }
 .ui-d4 .d4-cj-ch-warn { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--status-danger-soft); color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cj-ch-warn > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--status-danger-fg); }
@@ -446,6 +446,9 @@
 .ui-d4 .d4-cj-navpend-s { display: none; }
 /* Na coluna de 264px o selo inteiro não cabe ao lado do nome: vira "Pendente", na mesma linha. A dica diz tudo. */
 @media (min-width: 1024px) {
+  /* Nome comprido ao lado do selo "Novo": quebra a linha em vez de cortar. */
+  .ui-d4 .d4-setnav:not([data-d4-variant]) .d4-setnav-t { overflow: visible; white-space: normal; }
+  .ui-d4 .d4-setnav:not([data-d4-variant]) .d4-setnav-a > .d4-badge { flex: none; }
   .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { gap: 12px 6px; padding-right: 6px; }
   .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) > .d4-setnav-ic { margin-right: 6px; }
   .ui-d4 .d4-setnav-a > .d4-badge.d4-cj-navpend { gap: 4px; padding: 0 7px; font-size: 0.6875rem; }
