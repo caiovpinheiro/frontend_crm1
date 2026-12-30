@@ -53,7 +53,7 @@ import {
   D4TableToggle,
   useD4TableView,
 } from "@/components/crm/dashboard/d4-dash-pieces";
-import { D4ChartTooltip } from "@/components/crm/dashboard/d4-chart-parts";
+import { D4ChartTooltip, D4_LINE_MARGIN, d4EndDot } from "@/components/crm/dashboard/d4-chart-parts";
 import { dayLabelBR } from "@/features/dashboard-v2/outlier-axis";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PipelineProgress } from "@/components/pipeline-progress";
@@ -569,7 +569,7 @@ function DealEvolution({
             barCategoryGap="30%"
             maxBarSize={EVOLUTION_MAX_BAR_SIZE}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <CartesianGrid strokeDasharray={d4 ? undefined : "3 3"} stroke="var(--border)" vertical={false} />
             <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
             {d4 ? <D4ChartTooltip bars total /> : <Tooltip />}
@@ -593,21 +593,23 @@ function DealEvolution({
             ))}
           </BarChart>
         ) : (
-          <AreaChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+          <AreaChart data={chartData} margin={d4 ? D4_LINE_MARGIN : undefined}>
+            <CartesianGrid strokeDasharray={d4 ? undefined : "3 3"} stroke="var(--border)" vertical={false} />
             <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
             {d4 ? <D4ChartTooltip total /> : <Tooltip />}
             {evo.stages.map((s) => (
               <Area
                 key={s.id}
-                type="monotone"
+                type={d4 ? "linear" : "monotone"}
                 dataKey={s.id}
                 name={s.name}
                 stackId="a"
                 stroke={s.color}
                 fill={s.color}
-                fillOpacity={0.55}
+                fillOpacity={d4 ? 0.22 : 0.55}
+                strokeWidth={d4 ? 2 : undefined}
+                dot={d4 ? d4EndDot(evo.points.map((p) => p.byStage[s.id] ?? 0), s.color) : false}
                 strokeDasharray={undefined}
               />
             ))}

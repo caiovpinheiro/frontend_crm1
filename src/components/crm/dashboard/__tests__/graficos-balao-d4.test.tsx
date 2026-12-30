@@ -1,10 +1,10 @@
 /** @vitest-environment jsdom */
 /** Balão dos gráficos do Dashboard na D4: desenho do protótipo, sem a caixa padrão da biblioteca. */
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { Bar, BarChart, XAxis } from "recharts";
+import { Bar, BarChart, Line, LineChart, XAxis } from "recharts";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { D4ChartTip, D4ChartTooltip } from "../d4-chart-parts";
+import { D4ChartTip, D4ChartTooltip, d4EndDot, d4EndLabelsFit } from "../d4-chart-parts";
 
 afterEach(() => cleanup());
 
@@ -45,5 +45,31 @@ describe("balão", () => {
     await waitFor(() => expect(lines(container)).toEqual(["|3|Zeta", "|4|Alfa", "|7|Total"]));
     expect(container.querySelector(".recharts-tooltip-cursor")?.getAttribute("fill-opacity")).toBe("0.08");
     expect(container.querySelector(".recharts-default-tooltip")).toBeNull();
+  });
+});
+
+describe("ponta das linhas", () => {
+  const chart = (name?: string) =>
+    render(
+      <LineChart width={400} height={200} data={[{ v: 1 }, { v: 4 }, { v: null }]}>
+        <Line dataKey="v" dot={d4EndDot([1, 4, null], "red", name)} isAnimationActive={false} />
+      </LineChart>,
+    ).container;
+
+  it("um ponto só, no último dia com valor, e o nome cortado leva o nome inteiro no título", () => {
+    const el = chart("WhatsApp Vendas · 11 99999-0036");
+    expect(el.querySelectorAll("[data-d4-end] circle")).toHaveLength(1);
+    expect(el.querySelector("[data-d4-end] title")?.textContent).toBe("WhatsApp Vendas · 11 99999-0036");
+    expect(el.querySelector("[data-d4-end] text")?.lastChild?.textContent).toMatch(/…$/);
+    cleanup();
+    expect(chart().querySelector("[data-d4-end] text")).toBeNull();
+  });
+
+  it("nomes só aparecem com 2 a 4 linhas e sem um cobrir o outro", () => {
+    expect(d4EndLabelsFit([[1, 8], [1, 4]], 125)).toBe(true);
+    expect(d4EndLabelsFit([[1, 8], [1, 8]], 125)).toBe(false);
+    expect(d4EndLabelsFit([[1, 8]], 125)).toBe(false);
+    expect(d4EndLabelsFit([[0], [0]], 125)).toBe(false);
+    expect(d4EndLabelsFit([[8], [6], [4], [2], [0]], 125)).toBe(false);
   });
 });

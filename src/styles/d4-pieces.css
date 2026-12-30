@@ -1965,6 +1965,7 @@
 .ui-d4 .d4-dz-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font: 400 0.75rem/1rem var(--font-sans); color: var(--muted-foreground); }
 .ui-d4 .d4-dz-legend > li { display: flex; align-items: center; gap: 6px; }
 .ui-d4 .d4-dz-legend-sw { width: 10px; height: 10px; border-radius: 3px; background: var(--primary); }
+.ui-d4 .d4-dz-legend-sw[data-line] { width: 16px; height: 3px; border-radius: 2px; }
 .ui-d4 .d4-dz-legend-sw[data-soft] { background: color-mix(in oklab, var(--primary) 42%, var(--d-card-bg)); }
 /* Balão dos gráficos (protótipo .dz-tip) */
 .ui-d4 .d4-dz-tip { display: grid; gap: 4px; min-width: 140px; max-width: 280px; padding: 10px 12px; border-radius: 12px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: var(--d-type-label); }
