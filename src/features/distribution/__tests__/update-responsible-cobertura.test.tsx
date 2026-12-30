@@ -25,7 +25,14 @@ const run = async (input: Record<string, unknown>) => {
   return qc.getQueryState(["agents-coverage"])!.isInvalidated;
 };
 
+it("na clássica, salvar a pessoa nunca refaz a consulta da Cobertura", async () => {
+  document.documentElement.classList.remove("ui-d4");
+  expect(await run({ schedule: { weekdays: [1, 2, 3] } })).toBe(false);
+  expect(await run({ visibleInCoverage: false })).toBe(false);
+});
+
 it("corpo de sempre não mexe na Cobertura; dia ou chave mudados, sim", async () => {
+  document.documentElement.classList.add("ui-d4");
   expect(await run({ paused: true, schedule: { weekdays: [1, 2] } })).toBe(false);
   expect(await run({ schedule: { weekdays: [1, 2, 3] } })).toBe(true);
   expect(await run({ visibleInCoverage: false })).toBe(true);

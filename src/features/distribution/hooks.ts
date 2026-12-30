@@ -337,6 +337,8 @@ export function useUpdateResponsible() {
     },
     onSuccess: (_d, { userId, input }, ctx) => {
       // A aba Cobertura lê outra consulta: só fica velha se mudou o que ela mostra e só a janela nova muda.
+      // Só na nova interface: a clássica não refaz consulta nenhuma ao salvar a pessoa.
+      if (typeof document === "undefined" || !document.documentElement.classList.contains("ui-d4")) return;
       const before = ctx?.prev?.responsibles?.find((r) => r.userId === userId)?.schedule?.weekdays;
       const days = input.schedule?.weekdays;
       if (input.visibleInCoverage !== undefined || (before && days && before.join() !== days.join()))
