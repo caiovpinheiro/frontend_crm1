@@ -51,7 +51,7 @@ const SO_ADMIN: UserRole[] = [UserRole.ADMIN];
  * acesso da tela de onde vinham. A clássica não muda.
  */
 const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
-  appearance: { id: "appearance", label: "Aparência", icon: IconPalette, href: "/settings/profile#aparencia" },
+  appearance: { id: "appearance", label: "Aparência", icon: IconPalette, href: "/settings/appearance" },
   permissions: {
     id: "permissions",
     label: "Permissões",

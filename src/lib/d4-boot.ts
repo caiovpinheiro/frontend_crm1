@@ -59,6 +59,7 @@ export const D4_BOOT_PAGES = [
   "/reports",
   "/saleshub",
   "/settings/api-tokens",
+  "/settings/appearance",
   "/settings/custom-fields",
   "/settings/loss-reasons",
   "/settings/mcp",
