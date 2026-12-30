@@ -64,6 +64,8 @@ function mount(Tela: ComponentType, path: RegExp, main: number, others = 200) {
     const status = hit ? main : others;
     if (url.includes("effective-permissions"))
       return new Response(JSON.stringify({ permissions: ["*"], channelGrants: [], stageGrants: [], roles: [], groups: [] }), { status: 200 });
+    if (status === 200 && url.includes("/companies/facets"))
+      return new Response(JSON.stringify({ states: ["SP"], cities: ["Santos"], industries: ["Software"] }), { status: 200 });
     if (status === 200 && url.includes("/catalog")) return new Response(JSON.stringify({ resources: [], presets: [] }), { status: 200 });
     return new Response(JSON.stringify(status === 200 ? [] : { message: "P2024 crua" }), { status });
   });
@@ -199,4 +201,50 @@ it("Contatos: segmento sem ninguém, sem texto na busca, também mostra a lupa",
   const e = (await screen.findByRole("heading", { name: "Nenhum contato neste segmento" })).closest(".d4-state")!;
   expect(e.querySelector(".tabler-icon-search")).not.toBeNull();
   expect(e.querySelector(".tabler-icon-users")).toBeNull();
+});
+
+describe("Empresas: vazio com segmento, filtro do painel ou período", () => {
+  const abre = async () => {
+    mount(CompaniesPage, /\/api\/companies\?/, 200);
+    await screen.findByRole("heading", { name: "Nenhuma empresa ainda" });
+  };
+  const vazio = async () => (await screen.findByRole("heading", { name: "Nenhuma empresa neste segmento" })).closest(".d4-state")!;
+
+  it("segmento: lupa, com o mesmo texto e botão de antes", async () => {
+    await abre();
+    fireEvent.click(screen.getAllByRole("button", { name: /^Sem e-mail/ })[0]);
+    const e = await vazio();
+    expect(e.querySelector(".tabler-icon-search")).not.toBeNull();
+    expect(e.textContent).toContain("Confira a grafia ou limpe a busca.");
+    expect(e.querySelector("button")!.textContent).toBe("Limpar busca");
+  });
+
+  it.each(["SP", "Santos", "Software", "Hoje"])("%s: frase de Contatos, e Limpar filtros volta ao vazio sem filtro", async (opcao) => {
+    await abre();
+    fireEvent.click(screen.getAllByRole("button", { name: /^Filtros/ })[0]);
+    if (opcao === "Hoje") fireEvent.click((await screen.findAllByRole("button", { name: /Criação/, hidden: true }))[0]);
+    fireEvent.click(await screen.findByText(opcao));
+    const e = await vazio();
+    expect(e.querySelector(".tabler-icon-search")).not.toBeNull();
+    expect(e.textContent).toContain("Confira a grafia ou limpe os filtros para ver todas as empresas.");
+    expect(screen.queryByText(/cadastrar a primeira/)).toBeNull();
+    const limpar = e.querySelector("button")!;
+    expect(limpar.textContent).toBe("Limpar filtros");
+    fireEvent.click(limpar);
+    expect(await screen.findByRole("heading", { name: "Nenhuma empresa ainda" })).toBeTruthy();
+  });
+
+  it("clássica: com filtro, o vazio de antes", async () => {
+    document.documentElement.classList.remove("ui-d4");
+    mount(CompaniesPage, /\/api\/companies\?/, 200);
+    const antes = (await screen.findByText("Nenhuma empresa encontrada")).parentElement!.innerHTML;
+    fireEvent.click(screen.getAllByRole("button", { name: /filtr/i })[0]);
+    fireEvent.click(await screen.findByText("SP"));
+    const pedidos = calls.length;
+    fireEvent.click(screen.getByRole("button", { name: /^Aplicar/ }));
+    await waitFor(() => expect(calls.length).toBeGreaterThan(pedidos));
+    expect((await screen.findByText("Nenhuma empresa encontrada")).parentElement!.innerHTML).toBe(antes);
+    expect(antes).toContain("cadastrar a primeira empresa");
+    expect(document.querySelector(".d4-state")).toBeNull();
+  });
 });
