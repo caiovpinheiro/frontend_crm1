@@ -41,6 +41,21 @@ import { TaskDialog } from "./task-dialog";
 import { AgentAutomationPickerModal } from "./agent-automation-picker-modal";
 import { InternalTemplatePickerModal } from "./internal-template-picker-modal";
 
+/** Faixa horizontal em que o menu aparece inteiro: a janela (8px de folga) menos o que os
+ *  antepassados com `overflow` cortam. */
+function clipBounds(el: HTMLElement): { left: number; right: number } {
+  let left = 8;
+  let right = window.innerWidth - 8;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const overflow = getComputedStyle(p).overflowX;
+    if (!overflow || overflow === "visible") continue;
+    const r = p.getBoundingClientRect();
+    left = Math.max(left, r.left);
+    right = Math.min(right, r.right);
+  }
+  return { left, right };
+}
+
 /**
  * Menu unificado "+" do composer (estilo WhatsApp). Reúne as ações
  * do composer do /inbox v1:
@@ -259,14 +274,20 @@ export function ComposerMenu({
   }, [open]);
 
   // Nova interface: o menu nasce no "+" e desliza para a esquerda o que faltar para caber
-  // na tela, com 8px de folga (protótipo d4.html, `openPop`).
+  // na tela, com 8px de folga (protótipo d4.html, `openPop`). O cartão da conversa corta o
+  // que passa da borda dele: aí o menu alinha a direita com a do "+" (d4-b.js, `openMenu`).
   useLayoutEffect(() => {
     const el = popoverRef.current;
     if (!open || !d4 || !el) return;
     const place = () => {
       el.style.left = "0px";
       const r = el.getBoundingClientRect();
-      const x = Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8));
+      let x = Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8));
+      const clip = clipBounds(el);
+      if (x + r.width > clip.right) {
+        const anchor = el.parentElement?.getBoundingClientRect();
+        x = Math.max(clip.left, Math.min(anchor?.right ?? clip.right, clip.right) - r.width);
+      }
       el.style.left = `${x - r.left}px`;
     };
     place();
