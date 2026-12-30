@@ -24,8 +24,6 @@ describe("Dashboard D4: estados", () => {
     expect(screen.getByText("Nenhum card no painel")).toBeTruthy();
     expect(screen.getByText("Use Adicionar card para inserir gráficos prontos.")).toBeTruthy();
     const add = screen.getByRole("button", { name: "Adicionar card" });
-    // O texto fora de <span>: no celular a regra geral `.d4-btn-primary > span` esconderia o nome.
-    expect(add.querySelector("span")).toBeNull();
     fireEvent.click(add);
     expect(onAdd).toHaveBeenCalledTimes(1);
   });

@@ -655,7 +655,6 @@ export function TemplateComposePanel({
             <button type="button" className="d4-btn" data-variant="ghost" onClick={onCancel}>
               Cancelar
             </button>
-            {/* Texto fora de <span>: a regra geral do celular esconde o <span> do botão primário. */}
             <button
               type="button"
               className="d4-btn d4-btn-primary"

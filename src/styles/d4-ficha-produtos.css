@@ -78,3 +78,8 @@
   .ui-d4 .d4-prod-row, .ui-d4 .d4-prod-row[data-quota] { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .ui-d4 .d4-prod-acts > button[aria-label^="Enviar grade"] { min-height: 44px; }
 }
+/* Editar item: no celular o Salvar é só o ícone (protótipo d4-pr.js); o nome fica para o leitor de tela. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-prod-edit-a > .d4-btn-primary { width: var(--control-h-md); padding: 0; }
+  .ui-d4 .d4-prod-edit-a > .d4-btn-primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

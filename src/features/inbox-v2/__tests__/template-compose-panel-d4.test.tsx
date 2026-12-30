@@ -62,8 +62,6 @@ describe("TemplateComposePanel na D4", () => {
     expect(input.value).toBe("");
     expect(input.placeholder).toBe("Ex.: Marina");
     expect(send().disabled).toBe(true);
-    // Texto fora de <span>: no celular a regra geral esconderia o nome do botão.
-    expect(send().querySelector("span")).toBeNull();
   });
 
   it("preenchida, a prévia acompanha e o envio leva os mesmos dados de antes", async () => {
