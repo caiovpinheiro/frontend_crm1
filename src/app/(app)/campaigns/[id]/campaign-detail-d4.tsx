@@ -39,7 +39,7 @@ import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import type { CampaignAction, CampaignDetail, CampaignStats } from "@/features/campaigns/types";
 import { nf, rate } from "@/features/campaigns/viz";
 
-import { StatusBadge } from "../campaigns-list-d4";
+import { Progress, StatusBadge } from "../campaigns-list-d4";
 import { failureReasonInfo } from "./campaign-failure-reasons-d4";
 
 
@@ -149,7 +149,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
       <span>Lançar</span>
     </button>
   ) : canResume ? (
-    <button type="button" className="d4-btn" disabled={p.busy} onClick={() => p.onAction("resume")}>
+    <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled={p.busy} onClick={() => p.onAction("resume")}>
       <IconPlayerPlay aria-hidden />
       <span>Retomar</span>
     </button>
@@ -250,6 +250,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 </dd>
               </div>
             </dl>
+            {canResume ? <Progress campaign={{ status: c.status, sentCount: sent, failedCount: failed, totalRecipients: total }} /> : null}
           </section>
 
           {notStarted ? (

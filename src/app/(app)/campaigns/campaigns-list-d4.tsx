@@ -635,7 +635,7 @@ function MainActions({
 }
 
 /** Barra + "X de Y processados · faltam N" (sem minutos — D6). */
-function Progress({ campaign: c }: { campaign: CampaignListItem }) {
+export function Progress({ campaign: c }: { campaign: Pick<CampaignListItem, "status" | "sentCount" | "failedCount" | "totalRecipients"> }) {
   const done = (c.sentCount || 0) + (c.failedCount || 0);
   const totalR = c.totalRecipients || 0;
   const left = Math.max(0, totalR - done);

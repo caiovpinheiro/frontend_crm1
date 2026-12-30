@@ -144,4 +144,17 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByRole("button", { name: "Cancelar agendamento" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Editar/ })).toBeNull();
   });
+
+  it("pausada: barra de processados com os números do detalhe e Retomar como ação principal", () => {
+    const onAction = vi.fn();
+    render(
+      <CampaignDetailD4 campaign={{ ...campaign, status: "PAUSED" } as CampaignDetail} total={320} sent={145} delivered={140} read={92} replied={18} failed={5} busy={false} onAction={onAction} retry={null} recipients={null} tagLabel="—" />,
+    );
+    expect(screen.getByText("150 de 320 processados · envio pausado")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "47% do envio concluído" })).toBeTruthy();
+    const resume = screen.getByRole("button", { name: "Retomar" });
+    expect(resume.hasAttribute("data-d4-cta")).toBe(true);
+    fireEvent.click(resume);
+    expect(onAction.mock.calls).toEqual([["resume"]]);
+  });
 });
