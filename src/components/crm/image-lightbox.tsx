@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconExternalLink, IconMessageCircle, IconX } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconDownload, IconExternalLink, IconMessageCircle, IconPhoto, IconX } from "@tabler/icons-react";
 
 import {
   Dialog,
@@ -88,12 +88,15 @@ export function ImageLightbox({
     return (
       <Dialog open onOpenChange={(next) => !next && close()}>
         <DialogContent size="xl">
-          <DialogHeader>
-            <DialogTitle>{alt || "Imagem"}</DialogTitle>
-            <DialogDescription>Prévia do arquivo</DialogDescription>
-          </DialogHeader>
-          <DialogClose />
-          <div className="d4-jan-stack" onClick={(e) => e.stopPropagation()}>
+          {/* Protótipo `c2-lb-head`: arquivo e botões na mesma linha do título; no celular, os botões embaixo. */}
+          <DialogHeader className="d4-jan-lbtop">
+            <span className="d4-tile" aria-hidden="true">
+              <IconPhoto />
+            </span>
+            <div className="d4-jan-lbname">
+              <DialogTitle title={alt || undefined}>{alt || "Imagem"}</DialogTitle>
+              <DialogDescription>Prévia do arquivo</DialogDescription>
+            </div>
             <div className="d4-jan-lbhead">
               <button type="button" className="d4-btn" onClick={handleDownload} aria-label="Baixar imagem">
                 <IconDownload size={16} aria-hidden />
@@ -108,6 +111,9 @@ export function ImageLightbox({
                 <span>Abrir na conversa</span>
               </button>
             </div>
+          </DialogHeader>
+          <DialogClose />
+          <div className="d4-jan-stack" onClick={(e) => e.stopPropagation()}>
             <div className="d4-jan-stage">
               <button type="button" className="d4-jan-icbtn" disabled aria-label="Arquivo anterior" title="Dado pendente: lista de arquivos da conversa">
                 <IconChevronLeft size={20} />
