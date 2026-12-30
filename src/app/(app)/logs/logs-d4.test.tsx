@@ -10,7 +10,7 @@ import { IconBriefcase, IconList, IconPhone } from "@tabler/icons-react";
   disconnect() {}
 };
 
-import { LogsExportD4, LogsFeedD4, LogsPeriodSegD4, type LogRowD4, type LogsFeedD4Props } from "./logs-d4";
+import { LOGS_VERB_D4, LogsExportD4, LogsFeedD4, LogsPeriodSegD4, type LogRowD4, type LogsFeedD4Props } from "./logs-d4";
 
 const row = (over: Partial<LogRowD4> = {}): LogRowD4 => ({
   id: "ev1", occurredAt: new Date().toISOString(), time: "14:21", when: "26/12/2026 às 14:21",
@@ -48,11 +48,23 @@ describe("LogsFeedD4", () => {
     expect(onCopyId).toHaveBeenCalledWith("ev2");
   });
 
-  it("frase do protótipo para tipo conhecido; os outros mantêm o rótulo", () => {
+  it("frase do protótipo para tipo conhecido; os outros ficam neutros", () => {
     render(<LogsFeedD4 {...base({ rows: [row({ verb: "criou o negócio", entityLabel: "Plano Pro — Acme Ltda" }), row({ id: "ev3", verb: null, label: "Mensagem lida", entityLabel: "Marina" })] })} />);
     const texts = [...document.querySelectorAll(".d4-k1-lg-text")].map((p) => p.textContent?.replace(/\s+/g, " ").trim());
     expect(texts[0]).toBe("Ana Souza criou o negócio Plano Pro — Acme Ltda");
-    expect(texts[1]).toBe("Ana Souza Mensagem lida em Marina");
+    expect(texts[1]).toBe("Ana Souza · Mensagem lida · Marina");
+  });
+
+  it("linha neutra sem nome da entidade e quando quem fez foi o sistema", () => {
+    const system = { label: "Sistema", sublabel: null, kind: "SYSTEM" as const, avatarUrl: null, seed: "s" };
+    render(<LogsFeedD4 {...base({ rows: [row({ verb: "mudou a etapa de", entityLabel: null }), row({ id: "ev4", actor: system, label: "Contato criado", entityLabel: "Carla Mendes" })] })} />);
+    const texts = [...document.querySelectorAll(".d4-k1-lg-text")].map((p) => p.textContent?.replace(/\s+/g, " ").trim());
+    expect(texts).toEqual(["Ana Souza · Etapa alterada", "Contato criado · Carla Mendes"]);
+  });
+
+  it("Nota adicionada não tem verbo: o evento grava o nome de quem escreveu", () => {
+    expect(LOGS_VERB_D4.NOTE_ADDED).toBeUndefined();
+    expect(LOGS_VERB_D4.CREATED).toBe("criou o negócio");
   });
 
   it("chip de tipo sem filtro na API fica desligado com dado pendente; os outros filtram", () => {

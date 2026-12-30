@@ -48,7 +48,9 @@ export const LOGS_PENDING_BADGE = "Dado pendente";
 
 /**
  * Frase do protótipo ("Ana Souza criou o negócio Plano Pro — Acme Ltda"): verbo por tipo de evento.
- * Só os tipos em que o nome da entidade é o objeto da frase; os outros mantêm o rótulo.
+ * Só os tipos em que o nome gravado no evento é, com certeza, o objeto da frase. Nos outros a linha fica neutra
+ * ("Ana Souza · Tarefa criada · Acme Ltda"). "Nota adicionada" fica de fora: o evento grava o nome de quem
+ * escreveu, não o do contato ou negócio.
  */
 export const LOGS_VERB_D4: Record<string, string> = {
   CREATED: "criou o negócio",
@@ -62,7 +64,6 @@ export const LOGS_VERB_D4: Record<string, string> = {
   TAG_REMOVED: "removeu uma tag de",
   PRODUCT_ADDED: "adicionou um produto a",
   PRODUCT_REMOVED: "removeu um produto de",
-  NOTE_ADDED: "adicionou uma nota em",
   CONTACT_CREATED: "criou o contato",
   CONTACT_DELETED: "excluiu o contato",
   CONTACT_FIELD_CHANGED: "atualizou um campo de",
@@ -266,12 +267,16 @@ function LogItem({ row, open, onToggle, onCopyId, onCopyLink }: { row: LogRowD4;
                 <b>{row.actor.label}</b> <span>{row.verb}</span> <b>{row.entityLabel}</b>
               </>
             ) : null}
-            {person && !(row.verb && row.entityLabel) ? <b>{row.actor.label} </b> : null}
+            {person && !(row.verb && row.entityLabel) ? (
+              <>
+                <b>{row.actor.label}</b> <span className="d4-k1-lg-in">·</span>{" "}
+              </>
+            ) : null}
             {person && row.verb && row.entityLabel ? null : <span>{row.label}</span>}
             {row.entityLabel && !(person && row.verb) ? (
               <>
                 {" "}
-                <span className="d4-k1-lg-in">em</span> <b>{row.entityLabel}</b>
+                <span className="d4-k1-lg-in">·</span> <b>{row.entityLabel}</b>
               </>
             ) : null}
           </p>
