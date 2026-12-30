@@ -191,3 +191,12 @@ describe.each([
     expect(e.querySelector(`.${icone}`)).toBeNull();
   });
 });
+
+it("Contatos: segmento sem ninguém, sem texto na busca, também mostra a lupa", async () => {
+  mount(ContactsPage, /\/api\/contacts\?/, 200);
+  await screen.findByRole("heading", { name: "Nenhum contato ainda" });
+  fireEvent.click(screen.getAllByRole("button", { name: /^Leads/ })[0]);
+  const e = (await screen.findByRole("heading", { name: "Nenhum contato neste segmento" })).closest(".d4-state")!;
+  expect(e.querySelector(".tabler-icon-search")).not.toBeNull();
+  expect(e.querySelector(".tabler-icon-users")).toBeNull();
+});
