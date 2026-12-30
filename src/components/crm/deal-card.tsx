@@ -1,6 +1,7 @@
 "use client"
 
 import { memo } from "react"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 import { useJustArrived } from "@/lib/just-arrived"
 import { InboundPreview } from "@/components/crm/inbound-preview"
@@ -193,6 +194,7 @@ function truncatePreviewText(text: string, max = PREVIEW_MSG_MAX): string {
  * não traz chrome). Balões inbound contidos, scroll discreto.
  */
 export function AwaitingMessagesTooltip({ texts }: { texts: string[] }) {
+  const d4 = useUiD4Active()
   const unique = texts.map((t) => t.trim()).filter(Boolean)
   if (unique.length === 0) return null
   return (
@@ -200,6 +202,7 @@ export function AwaitingMessagesTooltip({ texts }: { texts: string[] }) {
       className={cn(
         "w-[240px] overflow-hidden rounded-xl border border-black/8",
         "bg-[#f4f5f8] p-2 shadow-[0_10px_28px_rgba(15,20,40,0.18)]",
+        d4 && "d4-awt",
       )}
     >
       <div

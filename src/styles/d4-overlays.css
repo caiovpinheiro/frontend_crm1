@@ -504,3 +504,8 @@
 .ui-d4 .d4-omni [role="option"] .font-semibold { color: var(--foreground); }
 .ui-d4 .d4-omni [class~="bg-white"] { background: var(--popover); box-shadow: 0 0 0 1px var(--d-divider); color: var(--primary-text); }
 .ui-d4 .d4-omni [class*="border-black/"]:not(footer) { border-color: var(--d-divider); background: var(--d-field); }
+
+/* Prévia das mensagens no card do funil: a peça tem claro fixo; aqui vale a cor do tema (balão recebido). */
+.ui-d4 .d4-awt { border-color: var(--d-divider); background: var(--popover); box-shadow: var(--elev-3); }
+.ui-d4 .d4-awt > div { scrollbar-color: var(--border-control-hover) transparent; }
+.ui-d4 .d4-awt > div > div { border-color: transparent; background: var(--d-field); color: var(--foreground); }
