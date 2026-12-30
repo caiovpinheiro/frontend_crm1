@@ -905,6 +905,7 @@ export function ChatArea({
           {searchActive ? (
             <div className="d4-ix-find">
               <ConversationSearchBar
+                variant="d4"
                 query={searchQuery}
                 onQueryChange={setSearchQuery}
                 search={conversationSearch}

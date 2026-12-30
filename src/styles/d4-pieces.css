@@ -994,6 +994,12 @@
 @media (max-width: 760px) { .ui-d4 .d4-ix-cmenu { max-height: calc(100dvh - 83px); overflow-y: auto; } }
 @media (max-width: 760px) { .ui-d4 .d4-ix-cmenu-sub { position: static; max-width: none; padding: 0 0 0 32px; box-shadow: none; } }
 .ui-d4 .d4-ix-find { flex: none; padding: 0 6px; }
+/* Buscar na conversa (protótipo `.b-fl-find`): campo na altura dos controles e o fechar ao lado */
+.ui-d4 .d4-cfind { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-cfind > .d4-search { flex: 1; width: auto; min-width: 0; }
+.ui-d4 .d4-cfind > .d4-btn { flex: none; }
+.ui-d4 .d4-cfind-n { flex: none; font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-cfind .d4-search-clear:disabled { opacity: 0.4; cursor: default; }
 @container d4conv (max-width: 640px) {
   .ui-d4 .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
