@@ -344,7 +344,8 @@
 
 /* ───── Painel admin (/admin/*: moldura D4 fora do CRM) ───── */
 .ui-d4 .d4-k1-ad { gap: 16px; }
-.ui-d4 .d4-k1-ad-main { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; }
+/* relative: o texto só para leitor de tela (`.d4-sr`, absoluto) fica preso à área que rola, em vez de esticar a página */
+.ui-d4 .d4-k1-ad-main { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; }
 .ui-d4 .d4-k1-ad-main > * { flex: none; }
 .ui-d4 .d4-k1-bi-meta { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-bi-search { flex: 1 1 280px; max-width: 420px; }
