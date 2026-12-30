@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
   unobserve() {}
   disconnect() {}
 };
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: { permissions: ["*"] } }), useCan: () => true }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ role: "ADMIN", isSuperAdmin: false }) }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
 
 import { SegmentsD4, type SegmentsD4Props } from "./campaigns-segments-d4";
@@ -56,7 +58,7 @@ describe("SegmentsD4", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.queryByText(/Marina/)).toBeNull();
     const count = document.querySelector(".d4-k1-sg-count")!;
-    expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos de —");
+    expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos. Total da base: Veja em Contatos");
     expect(count.querySelector(".d4-k1-sg-meter")?.childElementCount).toBe(0);
     expect(count.querySelector(".d4-k1-sg-meta")?.textContent).toContain("bia");
     // Lista: "—" em cada segmento; os selos ficam só no cabeçalho (Campanhas e Contatos).
@@ -68,7 +70,7 @@ describe("SegmentsD4", () => {
     // Produção (campaigns-segments.tsx:331-333): só o número; a API manda nomes, a tela não mostra.
     // O total da base pediria outra chamada: fica "—" e a barra, vazia.
     const total = await screen.findByText("12");
-    expect(total.closest("p")?.textContent).toBe("12contatos de —");
+    expect(total.closest("p")?.textContent).toBe("12contatos. Total da base: Veja em Contatos");
     expect(screen.queryByText(/Marina|Por exemplo/)).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];

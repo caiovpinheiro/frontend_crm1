@@ -19,6 +19,7 @@ import {
 import { D4Avatar, D4Badge, D4Callout, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
 import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4SelectHint, useD4SelectMode } from "../_components/d4-select-mode";
 
@@ -34,7 +35,6 @@ export type TeamUserD4 = {
   lastSeenAt?: string | null;
 };
 
-const PENDING_TEAM = "a lista de usuários não traz a equipe (departamento) de cada pessoa.";
 const PENDING_LAST = "a lista de usuários ainda não traz o último acesso.";
 const PENDING_INVITES = "ainda não dá para ver nem reenviar os convites por aqui.";
 /** `null` quando a API não manda presença nem último acesso (selo no cabeçalho); "—" para quem nunca entrou. */
@@ -229,7 +229,7 @@ export function TeamUsersD4({
                 <D4SortTh label="Usuário" dir={dirFor("name")} onSort={() => onSort("name")} />
                 <th scope="col">Função</th>
                 <th scope="col" className="d4-cj-hide-sm">
-                  Equipe <D4PendingBadge title={`Dado pendente: ${PENDING_TEAM}`} />
+                  Equipe <D4SeeIn screen="Departamentos" onSelect={onOpenDepartments} />
                 </th>
                 <th scope="col">Status</th>
                 <th scope="col" className="d4-cj-hide-md">
