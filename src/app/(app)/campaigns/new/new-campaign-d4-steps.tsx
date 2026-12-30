@@ -44,6 +44,7 @@ import { useOrganization } from "@/hooks/use-organization";
 
 import type { NewCampaignD4Props } from "./new-campaign-d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Badge, D4Select } from "@/components/crm/d4";
 
 export type StepErrors = Partial<Record<string, string>>;
@@ -638,8 +639,10 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
         ))}
         {shown.length === 0 ? <p className="d4-ag-hint">Nenhum template com esse nome.</p> : null}
       </div>
-      {/* Dado pendente: a rota só devolve templates aprovados; reprovados e em análise (selos do protótipo) não chegam. */}
-      <p className="d4-ag-hint">Campanhas só podem usar templates aprovados pela Meta. Reprovados e em análise: dado pendente.</p>
+      {/* Aqui só chegam os aprovados; reprovados e em análise ficam na tela de templates. */}
+      <p className="d4-ag-hint">
+        Campanhas só podem usar templates aprovados pela Meta. Reprovados e em análise: <D4SeeInNav to="whatsapp-templates" newTab />
+      </p>
     </>
   );
 }

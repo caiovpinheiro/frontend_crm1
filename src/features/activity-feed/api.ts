@@ -1,4 +1,5 @@
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 import type { FeedEvent } from "@/components/crm/feed";
 
 export type ActivityFeedFilters = {
@@ -64,7 +65,7 @@ export async function fetchActivityFeed(
   const url = apiUrl(`/api/activity-feed${qs ? `?${qs}` : ""}`);
   const res = await fetch(url, { credentials: "include" });
   if (!res.ok) {
-    throw new Error(`Falha ao carregar feed (${res.status})`);
+    throw loadError(`Falha ao carregar feed (${res.status})`, res.status);
   }
   return (await res.json()) as ActivityFeedPage;
 }

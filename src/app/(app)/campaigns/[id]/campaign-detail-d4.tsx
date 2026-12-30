@@ -33,6 +33,7 @@ import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import type { CampaignAction, CampaignDetail, CampaignStats } from "@/features/campaigns/types";
 import { nf, rate } from "@/features/campaigns/viz";
@@ -341,7 +342,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <IconMessage2 />
               </span>
               <h2 className="d4-cd-h">Respostas</h2>
-              <D4PendingBadge title="Dado pendente: ainda não recebemos quem respondeu, o tempo até responder nem o que virou conversa ou negócio." />
+              <D4PendingBadge title="Dado pendente: ainda não recebemos o tempo até responder nem o que virou conversa ou negócio." />
               <Link href="/inbox" className="d4-btn d4-cd-hr" data-variant="ghost">
                 <span>Abrir na Inbox</span>
                 <IconArrowRight aria-hidden />
@@ -352,6 +353,9 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <dt>Responderam</dt>
                 <dd>{nf(replied)}</dd>
                 <dd className="d4-meta">{rate(replied, delivered)}% dos entregues</dd>
+                <dd>
+                  <D4SeeIn screen="Contatos da campanha" href="#d4-cd-recipients" title="Quem respondeu aparece com “Respondeu” na lista" />
+                </dd>
               </div>
               <div>
                 <dt>Tempo até responder</dt>

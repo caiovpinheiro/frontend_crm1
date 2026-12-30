@@ -11,6 +11,9 @@ import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { apiUrl } from "@/lib/api";
+import { isDeniedError, loadError } from "@/lib/load-error";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
@@ -48,7 +51,7 @@ async function fetchCategories(search: string): Promise<CategoryRow[]> {
   if (search) params.set("search", search);
   params.set("includeQuotas", "true");
   const res = await fetch(apiUrl(`/api/discount-categories?${params}`));
-  if (!res.ok) throw new Error("Erro ao carregar categorias");
+  if (!res.ok) throw loadError("Erro ao carregar categorias", res.status);
   const data = (await res.json()) as { categories: CategoryRow[] };
   return data.categories;
 }
@@ -83,7 +86,7 @@ export function CategoriesPage({ search, onSearch }: { search: string; onSearch?
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const { data: categories = [], isLoading } = useQuery({
+  const { data: categories = [], isLoading, isLoadingError, error, refetch } = useQuery({
     queryKey: ["discount-categories", search],
     queryFn: () => fetchCategories(search),
   });
@@ -125,6 +128,7 @@ export function CategoriesPage({ search, onSearch }: { search: string; onSearch?
   };
 
   if (d4) {
+    if (isLoadingError && isDeniedError(error)) return <D4DeniedState to="a Cotas" />;
     // Nova interface: cartão com a tabela (o protótipo não desenhou cotas;
     // mesmo vocabulário de Tags e Produtos).
     const activeCount = categories.filter((c) => c.active).length;
@@ -142,7 +146,9 @@ export function CategoriesPage({ search, onSearch }: { search: string; onSearch?
           meta={
             categories.length
               ? `${categories.length} ${categories.length === 1 ? "categoria" : "categorias"} · ${activeCount} ${activeCount === 1 ? "ativa" : "ativas"}`
-              : "Nenhuma categoria ainda"
+              : isLoadingError
+                ? undefined
+                : "Nenhuma categoria ainda"
           }
           actions={createBtn}
         >
@@ -153,6 +159,8 @@ export function CategoriesPage({ search, onSearch }: { search: string; onSearch?
           ) : null}
           {isLoading ? (
             <D4State kind="loading" icon={IconTicket} title="Carregando categorias" headingLevel={3} />
+          ) : isLoadingError ? (
+            <D4LoadError error={error} onRetry={() => void refetch()} />
           ) : categories.length === 0 ? (
             <D4State
               icon={IconTicket}

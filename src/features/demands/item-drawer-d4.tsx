@@ -29,7 +29,7 @@ import {
 import { D4Avatar, D4Field, D4Input, D4Select, D4State, D4Textarea } from "@/components/crm/d4";
 import { D4Panel } from "@/components/crm/d4/d4-panel";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { DEMAND_PENDING, DemandTypeBadge, DemandVoteChip, demandRef } from "@/app/(app)/demands/demands-d4";
+import { DEMAND_ARCHIVE_PENDING, DEMAND_PENDING, DemandTypeBadge, DemandVoteChip, demandRef } from "@/app/(app)/demands/demands-d4";
 import { EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "./types";
 
 const EVENT_ICON: Record<string, TablerIcon> = {
@@ -119,7 +119,7 @@ export function DemandDrawerD4(p: DemandDrawerD4Props) {
           Excluir
         </button>
       ) : null}
-      <button type="button" className="d4-btn d4-dm-tbtn" disabled title={DEMAND_PENDING}>
+      <button type="button" className="d4-btn d4-dm-tbtn" disabled title={DEMAND_ARCHIVE_PENDING}>
         <IconArchive aria-hidden />
         Arquivar
       </button>

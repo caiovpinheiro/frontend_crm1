@@ -177,7 +177,7 @@ export default function SegmentsPage({
       <SegmentsD4
         segments={(segmentsQuery.data ?? []) as SegmentD4[]}
         loading={segmentsQuery.isLoading}
-        error={segmentsQuery.isError}
+        error={segmentsQuery.isLoadingError}
         onRetry={() => void segmentsQuery.refetch()}
         tags={tagsQuery.data ?? []}
         saving={saveMutation.isPending}

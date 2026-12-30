@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
   unobserve() {}
   disconnect() {}
 };
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: { permissions: ["*"] } }), useCan: () => true }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ role: "ADMIN", isSuperAdmin: false }) }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
 
 import SegmentsPage from "./campaigns-segments";

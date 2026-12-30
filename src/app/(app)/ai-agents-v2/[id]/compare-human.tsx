@@ -306,6 +306,8 @@ export function CompareHuman({ agentId }: { agentId: string }) {
         ? !!refsKey && !!est?.estimatedPoints
         : usable.length > 0 && !missingTeam && !!est?.estimatedPoints);
 
+  const d4 = useAgentFormD4();
+  const cost = d4 ? moneyD4 : money;
   let estimateText: React.ReactNode = null;
   let estimateWarn = false;
   if (estimate.isError) {
@@ -328,7 +330,7 @@ export function CompareHuman({ agentId }: { agentId: string }) {
       estimateText = (
         <>
           <B>{est.availableConversations}</B> {est.availableConversations === 1 ? "conversa" : "conversas"} no período ·
-          compara <B>{est.conversations}</B> · ~<B>{est.estimatedPoints}</B> pontos · ~<B>{money(est.estimatedCostUsd)}</B>
+          compara <B>{est.conversations}</B> · ~<B>{est.estimatedPoints}</B> pontos · ~<B>{cost(est.estimatedCostUsd)}</B>
           {est.availableConversations < params.conversations && (
             <span className="block text-xs">Há menos conversas que a amostra pedida. Para mais, aumente o período.</span>
           )}
@@ -343,7 +345,7 @@ export function CompareHuman({ agentId }: { agentId: string }) {
       estimateText = (
         <>
           <B>{est.conversations}</B> {est.conversations === 1 ? "conversa" : "conversas"} · <B>{est.estimatedPoints}</B> pontos ·
-          ~<B>{money(est.estimatedCostUsd)}</B>
+          ~<B>{cost(est.estimatedCostUsd)}</B>
           {!!est.notFound?.length && <span className="block text-xs">Não encontradas: {est.notFound.join(", ")}</span>}
           {!!est.audioPoints && (
             <span className="block text-xs">
@@ -362,13 +364,13 @@ export function CompareHuman({ agentId }: { agentId: string }) {
       estimateText = (
         <>
           <B>{usable.length}</B> {usable.length === 1 ? "conversa" : "conversas"} · <B>{est.estimatedPoints}</B> pontos (
-          {est.evaluablePoints ?? est.estimatedPoints} avaliáveis) · ~<B>{money(est.estimatedCostUsd)}</B>
+          {est.evaluablePoints ?? est.estimatedPoints} avaliáveis) · ~<B>{cost(est.estimatedCostUsd)}</B>
         </>
       );
     }
   }
 
-  if (useAgentFormD4()) {
+  if (d4) {
     return (
       <>
         <CompareStartD4

@@ -43,6 +43,7 @@ import {
   fetchSwitchableOrganizations,
   orgSwitchCredentialStep,
   requestOrgSwitch,
+  resolveOrgDashboardUrl,
   type SwitchableOrganization,
 } from "@/lib/org-switch";
 import { cn } from "@/lib/utils";
@@ -68,6 +69,11 @@ function OrgMark({ org }: { org: SwitchableOrganization }) {
       )}
     </span>
   );
+}
+
+/** "Esqueci a senha" no mesmo endereço para onde a troca leva. */
+function orgForgotPasswordUrl(slug: string): string {
+  return new URL("/forgot-password", resolveOrgDashboardUrl(slug)).href;
 }
 
 type Step = "list" | "password" | "mfa";
@@ -283,9 +289,12 @@ export function OrgSwitcherDialog({
                 </button>
               </div>
             </D4Field>
-            <button type="button" className="d4-btn" disabled title="Dado pendente: redefinir a senha de outra organização por aqui">
-              <span>Esqueci a senha</span>
-            </button>
+            {/* A tela troca a senha da organização do endereço: abre no endereço da organização escolhida. */}
+            {selected ? (
+              <a className="d4-btn" href={orgForgotPasswordUrl(selected.slug)}>
+                <span>Esqueci a senha</span>
+              </a>
+            ) : null}
             {step === "mfa" ? (
               <D4Field label="Código do app autenticador" hint="Ou um código de backup.">
                 <D4Input ref={mfaRef} autoComplete="one-time-code" placeholder="000000" value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} disabled={busy} />

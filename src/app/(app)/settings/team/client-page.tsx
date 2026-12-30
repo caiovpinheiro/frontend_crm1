@@ -79,6 +79,8 @@ import {
   type TelephonyStatus,
 } from "@/features/telephony/telephony-toggle";
 import { EditUserDialog } from "./edit-user-dialog";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { TeamUsersD4 } from "./team-users-d4";
 import { D4Select } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -264,7 +266,9 @@ function TeamContent() {
     data: users = [],
     isLoading,
     isError,
+    isLoadingError,
     error,
+    refetch: refetchUsers,
   } = useTeamUsersQuery<UserRow>(status !== "unauthenticated");
   // Backend novo manda `telephony` em cada usuário: sem busca por linha.
   // Sem o campo na lista inteira (backend antigo, ou falha da consulta de
@@ -713,7 +717,9 @@ function TeamContent() {
       ) : (
       <>
       <div className={cn(LIST_PAGE_PANE_CLASS, "min-h-min")}>
-      {d4 ? (
+      {d4 && isLoadingError && isDeniedError(error) ? (
+        <D4DeniedState to="a Usuários e equipes" />
+      ) : d4 ? (
         <TeamUsersD4
           rows={visibleUsers}
           totalUsers={users.length}
@@ -751,7 +757,7 @@ function TeamContent() {
             const u = usersById.get(id);
             if (u) setDeleteTarget(u);
           }}
-          error={isError && error instanceof Error ? error.message : null}
+          failure={isError ? { error, onRetry: () => void refetchUsers() } : null}
           toolbar={searchNode}
           onOpenSchedules={() => setActiveTab(1)}
           onOpenDepartments={canManageDepartments ? () => setActiveTab(2) : undefined}

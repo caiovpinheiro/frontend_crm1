@@ -31,6 +31,7 @@ import { KpiStrip } from "@/components/crm/kpi-strip";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { cn } from "@/lib/utils";
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
@@ -99,7 +100,7 @@ async function fetchTabulations(departmentId: string): Promise<TabulationsRespon
     apiUrl(`/api/settings/tabulations?departmentId=${encodeURIComponent(departmentId)}`),
     { credentials: "include" },
   );
-  if (!res.ok) throw new Error("Erro ao carregar tabulações");
+  if (!res.ok) throw loadError("Erro ao carregar tabulações", res.status);
   return res.json();
 }
 

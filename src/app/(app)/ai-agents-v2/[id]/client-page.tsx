@@ -6359,6 +6359,7 @@ function StepThemes({
   /** Assunto a abrir (vindo do "Editar assunto" do teste); `at` distingue cliques repetidos. */
   focusTheme?: { id: string; at: number } | null;
 }) {
+  const d4 = useAgentFormD4();
   const themes = (config.themes as Array<Record<string, unknown>>) ?? [];
   const [openId, setOpenId] = React.useState<string | null>(focusTheme?.id ?? null);
   const [dragIdx, setDragIdx] = React.useState<number | null>(null);
@@ -6381,8 +6382,9 @@ function StepThemes({
 
   const { confirm: confirmRemove, dialog: confirmRemoveDialog } = useConfirm();
   const removeTheme = async (i: number) => {
+    const name = String(themes[i]?.name ?? "");
     const ok = await confirmRemove({
-      title: `Excluir o assunto "${String(themes[i]?.name ?? "")}"?`,
+      title: d4 ? `Excluir o assunto “${name}”?` : `Excluir o assunto "${name}"?`,
       description: "As instruções e o destino deste assunto saem do rascunho. Só vale no WhatsApp depois de publicar.",
       confirmLabel: "Excluir",
       destructive: true,
@@ -6419,7 +6421,6 @@ function StepThemes({
     onChange("themes", next);
   };
 
-  const d4 = useAgentFormD4();
   const steps = useStepsClass();
   const listRef = useReturnToList(openIdx >= 0 ? openId : null);
   // O foco segue o assunto movido; na ponta da lista, passa para o outro botão.

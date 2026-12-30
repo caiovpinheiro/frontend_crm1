@@ -46,6 +46,7 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Avatar, D4Badge, D4Callout, D4Menu, D4MenuPopup, D4Select, D4State, toastWithUndo, type D4MenuItem, type D4Tone } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -62,6 +63,7 @@ import {
   type DemandStage,
 } from "@/features/demands/types";
 
+export const DEMAND_ARCHIVE_PENDING = "Dado pendente: o CRM ainda não arquiva demandas.";
 export const DEMAND_PENDING = "Dado pendente: o servidor ainda não devolve esta informação.";
 
 export const KIND_META: Record<DemandItemKind, { tone: D4Tone; icon: TablerIcon }> = {
@@ -175,6 +177,8 @@ export interface DemandsD4Props {
   activeBoardId: string | null;
   onBoardChange: (id: string) => void;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   /** Atualizar falhou com dados na tela: aviso no topo, dados antigos ficam. */
@@ -257,6 +261,8 @@ export function DemandsD4(props: DemandsD4Props) {
   let body: React.ReactNode;
   if (loading) {
     body = <BoardSkeleton />;
+  } else if (props.denied) {
+    body = <D4DeniedState to="a Demandas" />;
   } else if (error) {
     body = (
       <D4State
@@ -541,7 +547,7 @@ function Board(props: BoardProps) {
             : { label: "Assumir como responsável", icon: IconUserPlus, onSelect: () => props.onAssign(item, props.meId) },
         ]
       : []),
-    { label: "Arquivar", description: "Dado pendente no servidor", icon: IconArchive, disabled: true, separated: true },
+    { label: "Arquivar", pending: DEMAND_ARCHIVE_PENDING, icon: IconArchive, disabled: true, separated: true },
     ...(can.edit ? [{ label: "Excluir…", icon: IconTrash, tone: "danger" as const, onSelect: () => props.onDelete(item) }] : []),
   ];
 

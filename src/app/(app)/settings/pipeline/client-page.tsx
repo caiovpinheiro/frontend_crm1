@@ -40,6 +40,8 @@ import { apiUrl } from "@/lib/api";
 import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
 import { AddAutomationDrawer } from "./add-automation-drawer";
 import { DuplicateDealsSetting } from "./duplicate-deals-setting";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { PipelineSettingsD4 } from "./pipeline-settings-d4";
 import { LostStageReasonsPanel } from "./lost-stage-reasons";
 import {
@@ -1538,7 +1540,8 @@ export default function PipelineSettingsClientPage() {
   const canDeletePipeline = role === "ADMIN" || isSuperAdmin;
   const d4 = useUiD4Active();
 
-  const { data: pipelines } = usePipelines(canFetch);
+  const pipelinesQuery = usePipelines(canFetch);
+  const { data: pipelines } = pipelinesQuery;
   const [pipelineId, setPipelineId] = useState<string | null>(null);
   const [newPipelineOpen, setNewPipelineOpen] = useState(false);
 
@@ -1610,7 +1613,8 @@ export default function PipelineSettingsClientPage() {
   // Automações do backend para look-up e hidratação da lista por estágio.
   // perPage usa o máximo aceito pelo backend (100). Orgs com >100 automações
   // precisariam de paginação adicional; fora do escopo do bugfix atual.
-  const { data: automationsData } = useAutomations({ perPage: 100, enabled: canFetch });
+  const automationsQuery = useAutomations({ perPage: 100, enabled: canFetch });
+  const { data: automationsData } = automationsQuery;
 
   // Persistência do último funil — mesma chave/lógica do `/pipeline`
   // (ver `app/(app)/pipeline/_v2-client.tsx`). Trocar funil aqui ou lá deve
@@ -1644,11 +1648,14 @@ export default function PipelineSettingsClientPage() {
     }
   }, [pipelineId]);
 
-  const { data: board = [], isLoading: boardLoading } = useBoard({
+  const boardQuery = useBoard({
     pipelineId,
     status: "OPEN",
     enabled: canFetch,
   });
+  const { data: board = [], isLoading: boardLoading } = boardQuery;
+  // Nova interface: falha sem nenhum dado carregado (não é "Nenhuma etapa neste funil").
+  const stagesFailed = pipelinesQuery.isLoadingError ? pipelinesQuery : boardQuery.isLoadingError ? boardQuery : null;
 
   // Snapshot do estado original do board — usado para diff ao salvar e para
   // determinar se há alterações pendentes. É atualizado sempre que o board
@@ -2448,7 +2455,16 @@ export default function PipelineSettingsClientPage() {
     <>
       {d4 ? (
         <SettingsV2Shell back={SETTINGS_HUB_BACK} title="Funis e etapas" icon={<IconLayoutKanban size={22} />}>
+        {stagesFailed && isDeniedError(stagesFailed.error) ? (
+        <D4DeniedState to="a Funis e etapas" />
+        ) : (
         <PipelineSettingsD4
+          stagesFailure={stagesFailed ? { error: stagesFailed.error, onRetry: () => void stagesFailed.refetch() } : null}
+          triggersFailure={
+            automationsQuery.isLoadingError
+              ? { error: automationsQuery.error, onRetry: () => void automationsQuery.refetch() }
+              : null
+          }
           pipelines={pipelines ?? []}
           pipelineId={pipelineId}
           onPipelineChange={handleChangePipeline}
@@ -2487,6 +2503,7 @@ export default function PipelineSettingsClientPage() {
             if (real) handleCopyAutomation(real, target, source);
           }}
         />
+        )}
         </SettingsV2Shell>
       ) : (
       <div

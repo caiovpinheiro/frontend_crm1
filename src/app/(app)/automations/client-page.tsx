@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react"
 
+import { isDeniedError } from "@/lib/load-error";
 import { AppLoading } from "@/components/crm/app-loading"
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer"
 import { cn } from "@/lib/utils"
@@ -383,6 +384,7 @@ export default function V2AutomationsClientPage() {
           summary={summaryQuery.data}
           audit={{ data: auditQuery.data, failed: auditQuery.isError }}
           loading={isLoading}
+          denied={listQuery.isLoadingError && isDeniedError(listQuery.error)}
           error={
             isError
               ? listQuery.error instanceof Error

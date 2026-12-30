@@ -223,7 +223,7 @@ export function KeepCardD4(p: KeepCardD4Props) {
     { label: "Duplicar", icon: IconCopy, pending: "Dado pendente: o CRM ainda não duplica notas", disabled: true },
     { label: "Copiar link", icon: IconLink, pending: "Dado pendente: a nota ainda não tem endereço próprio", disabled: true },
     { label: "Compartilhar com a equipe", icon: IconUsers, pending: "Dado pendente: o CRM ainda não compartilha notas", disabled: true },
-    ...(p.onTrash ? [{ label: p.trashLabel ?? "Excluir", icon: IconTrash, tone: "danger" as const, separated: true, onSelect: p.onTrash }] : []),
+    ...(p.onTrash ? [{ label: p.trashLabel ?? "Excluir", description: note.trashed ? undefined : "Dá para restaurar pela Lixeira", icon: IconTrash, tone: "danger" as const, separated: true, onSelect: p.onTrash }] : []),
   ];
 
   return (
@@ -324,7 +324,8 @@ export function KeepCardD4(p: KeepCardD4Props) {
               <IconArchive aria-hidden />
             </button>
           ) : null}
-          <D4Menu label="Mais ações da nota" menuLabel="Ações da nota" icon={IconDots} items={moreItems} className="d4-kp-act" align="end" />
+          {/* Abre para a direita do botão: os selos deixam o menu largo e, para a esquerda, ele cobria a barra lateral. */}
+          <D4Menu label="Mais ações da nota" menuLabel="Ações da nota" icon={IconDots} items={moreItems} className="d4-kp-act" />
         </span>
       </footer>
     </article>

@@ -8,6 +8,7 @@
  * miniatura do fluxo, Importar e Excluir já existiam no CRM e ficam, mas as
  * ações de escrita somem sem a permissão que o servidor confere em cada rota.
  */
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -83,6 +84,8 @@ export interface AutomationsListD4Props {
   summary?: AutomationListSummary;
   audit: AuditState;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   query: string;
@@ -324,6 +327,8 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
               ))}
             </div>
           </div>
+        ) : props.denied ? (
+          <D4DeniedState to="a Automações" />
         ) : error ? (
           <D4State
             kind="error"

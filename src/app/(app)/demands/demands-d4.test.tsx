@@ -71,6 +71,16 @@ describe("DemandsD4", () => {
     expect(screen.getByText(/Arraste um cartão/)).toBeTruthy();
   });
 
+  it("menu ⋯: Arquivar desligado com o selo Dado pendente", () => {
+    render(<DemandsD4 {...props()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ações de Demanda 1" }));
+    const item = screen.getByRole("menuitem", { name: /^Arquivar/ }) as HTMLButtonElement;
+    expect(item.disabled).toBe(true);
+    expect(within(item).getByText("Dado pendente")).toBeTruthy();
+    expect(item.title).toBe("Dado pendente: o CRM ainda não arquiva demandas.");
+    expect(document.body.textContent).not.toMatch(/servidor/i);
+  });
+
   it("voto anuncia o estado e chama onVote", () => {
     render(<DemandsD4 {...props()} />);
     const voted = screen.getByRole("button", { name: /Retirar meu voto em Demanda 2/ });

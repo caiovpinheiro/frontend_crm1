@@ -32,3 +32,24 @@ it("Reenviar fica desligado, com o selo, e não chama nada", () => {
   expect(button.closest("tr")!.querySelector(".d4-badge")!.textContent).toBe("Dado pendente");
   expect(fetchMock).not.toHaveBeenCalled();
 });
+
+it("Equipe: leva a Departamentos só para quem pode abrir a aba", () => {
+  const onOpenDepartments = vi.fn();
+  const props = {
+    rows: [{ id: "u1", name: "Bia", email: "bia@exemplo.test" }],
+    totalUsers: 1,
+    adminCount: 1,
+    isAdmin: false,
+    hasFilters: false,
+    selected: new Set<string>(),
+    dirFor: () => null,
+    roleLabel: () => "Membro",
+    isAdminUser: () => false,
+  } as unknown as ComponentProps<typeof TeamUsersD4>;
+  const { rerender } = render(<TeamUsersD4 {...props} />);
+  expect(screen.getByRole("columnheader", { name: /Equipe/ }).textContent).toBe("Equipe Veja em Departamentos");
+  expect(screen.queryByRole("button", { name: "Departamentos" })).toBeNull();
+  rerender(<TeamUsersD4 {...props} onOpenDepartments={onOpenDepartments} />);
+  fireEvent.click(screen.getByRole("button", { name: "Departamentos" }));
+  expect(onOpenDepartments).toHaveBeenCalledTimes(1);
+});

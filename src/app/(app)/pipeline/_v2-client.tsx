@@ -1,5 +1,7 @@
 "use client";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -1467,6 +1469,7 @@ export default function KanbanV2ClientPage({
                   loading={!canFetch || totalsPending || pipelinesPending || boardPending}
                   pipelinesFailed={pipelinesQuery.isError}
                   boardFailed={boardQuery.isError && !boardQuery.data}
+                  denied={isDeniedError(pipelinesQuery.error) || isDeniedError(boardQuery.error)}
                   onRetry={() => {
                     if (pipelinesQuery.isError) void pipelinesQuery.refetch();
                     else void boardQuery.refetch();
@@ -3035,13 +3038,17 @@ function BoardStateD4({
   loading,
   pipelinesFailed,
   boardFailed,
+  denied,
   onRetry,
 }: {
   loading: boolean;
   pipelinesFailed: boolean;
   boardFailed: boolean;
+  /** O servidor respondeu 403 aos funis ou ao quadro. */
+  denied: boolean;
   onRetry: () => void;
 }) {
+  if (denied && (pipelinesFailed || boardFailed)) return <D4DeniedState to="ao Pipeline" />;
   if (pipelinesFailed || boardFailed) {
     return (
       <D4State

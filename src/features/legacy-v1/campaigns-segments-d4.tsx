@@ -36,6 +36,7 @@ import {
   D4State,
 } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -112,7 +113,6 @@ function condText(f: SegmentFiltersD4, tags: { id: string; name: string }[]): st
 }
 
 const PENDING_COUNT = "Dado pendente: a lista ainda não traz quantos contatos há em cada segmento. Abra o segmento e clique em Prévia.";
-const PENDING_TOTAL = "Dado pendente: o total de contatos da base ainda não aparece aqui.";
 
 async function previewCount(filters: SegmentFiltersD4): Promise<number> {
   const res = await fetch(apiUrl("/api/campaigns/preview"), {
@@ -531,7 +531,7 @@ function SegmentEditor({
           <p role="status" aria-live="polite">
             <strong className="d4-k1-num">{n != null ? fmt(n) : "—"}</strong>
             <span>
-              {n === 1 ? "contato" : "contatos"} de <span title={PENDING_TOTAL}>—</span>
+              {n === 1 ? "contato" : "contatos"}. Total da base: <D4SeeInNav to="contacts" newTab />
             </span>
           </p>
           <button type="button" className="d4-btn d4-k1-sbtn" disabled={counting} onClick={() => void loadPreview()}>

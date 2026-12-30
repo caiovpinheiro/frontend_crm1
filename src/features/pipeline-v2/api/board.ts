@@ -7,6 +7,7 @@
  */
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 
 import { postJsonConditional } from "./board-conditional";
 
@@ -31,8 +32,9 @@ export async function listPipelines(): Promise<PipelineListItemDto[]> {
   const res = await fetch(apiUrl("/api/pipelines"));
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(
+    throw loadError(
       typeof data?.message === "string" ? data.message : "Erro ao carregar pipelines",
+      res.status,
     );
   }
   return normalizePipelineList(data);
@@ -114,8 +116,9 @@ export async function getBoard(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(
+    throw loadError(
       typeof data?.message === "string" ? data.message : "Erro ao carregar quadro",
+      res.status,
     );
   }
   if (Array.isArray(data)) return data as BoardStageDto[];

@@ -55,6 +55,8 @@ import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/com
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4CfgColorPick } from "@/components/crm/d4/d4-config-j2";
 import { apiUrl } from "@/lib/api";
+import { isDeniedError, loadError } from "@/lib/load-error";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { AppLoading } from "@/components/crm/app-loading";
 import { cn } from "@/lib/utils";
 
@@ -89,7 +91,7 @@ const LIST_GRID = "32px minmax(0,1fr) 80px 90px 90px max-content";
 
 async function fetchTags(): Promise<TagRow[]> {
   const res = await fetch(apiUrl("/api/tags?counts=1"));
-  if (!res.ok) throw new Error("Erro ao carregar tags");
+  if (!res.ok) throw loadError("Erro ao carregar tags", res.status);
   return res.json();
 }
 
@@ -138,7 +140,7 @@ function TagsPage() {
   const [sortBy, setSortBy] = React.useState<SortField>("name");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("asc");
 
-  const { data: tags = [], isLoading, isFetching, refetch } = useQuery({
+  const { data: tags = [], isLoading, isFetching, isLoadingError, error, refetch } = useQuery({
     queryKey: ["tags-settings"],
     queryFn: fetchTags,
   });
@@ -387,8 +389,11 @@ function TagsPage() {
     <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
       {isLoading ? (
         <AppLoading variant="inline" className="min-h-0 flex-1" />
+      ) : d4 && isLoadingError && isDeniedError(error) ? (
+        <D4DeniedState to="a Tags" />
       ) : d4 ? (
         <TagsListD4
+          failure={isLoadingError ? { error, onRetry: () => void refetch() } : null}
           all={tags.length}
           rows={sorted}
           unusedCount={unusedCount}

@@ -25,6 +25,8 @@ const m = vi.hoisted(() => ({
   unobserve() {}
   disconnect() {}
 };
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: { permissions: ["*"] } }), useCan: () => true }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ role: "ADMIN", isSuperAdmin: false }) }));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -115,9 +117,10 @@ describe("Agentes de IA (D4)", () => {
     expect(ana.getByText("Ligado")).toBeTruthy();
     expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
-    // A lista só traz a quantidade de números: o nome fica "dado pendente".
+    // A lista só traz a quantidade de números: o nome está na aba do agente.
     expect(ana.getByText("WhatsApp")).toBeTruthy();
-    expect(ana.getByText("Dado pendente")).toBeTruthy();
+    expect(ana.queryByText("Dado pendente")).toBeNull();
+    expect(ana.getByRole("link", { name: "Canais e horários" }).getAttribute("href")).toMatch(/^\/ai-agents-v2\/[^/]+\?section=canais$/);
     expect(ana.queryByText("32%")).toBeNull();
     expect(ana.queryByText(/US\$/)).toBeNull();
     expect(ana.getByRole("link", { name: "Abrir Ana · Recepção" }).getAttribute("href")).toBe("/ai-agents-v2/a1");
