@@ -61,7 +61,7 @@ function renderShell(
       mobileCallButton={null}
       templateModal={null}
       extraDialogs={null}
-      d4Header={over.d4 ? { title: "Inbox", subtitle: "6 na Entrada · 7 aguardando resposta · 1 com erro" } : undefined}
+      d4Header={over.d4 ? { title: "Inbox", summary: { entrada: 6, esperando: 7, erro: 1 }, onRefresh: () => {}, refreshing: false } : undefined}
     />,
   );
 }
@@ -73,7 +73,8 @@ describe("InboxShell D4 no celular", () => {
     const { container } = renderShell("mobile", { d4: true });
     expect(screen.getByText("chat")).toBeTruthy();
     expect(screen.queryByText("lista")).toBeNull();
-    expect(screen.queryByText("6 na Entrada · 7 aguardando resposta · 1 com erro")).toBeNull();
+    expect(container.querySelector(".d4-psum")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Atualizar fila" })).toBeNull();
     expect(container.querySelector(".d4-ix-mconv")).toBeTruthy();
     expect(screen.getByText("rail")).toBeTruthy();
   });
@@ -83,7 +84,8 @@ describe("InboxShell D4 no celular", () => {
     expect(container.querySelector(".d4-ix-mconv")).toBeNull();
     expect(screen.getByText("lista")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
-    expect(screen.getByText("6 na Entrada · 7 aguardando resposta · 1 com erro")).toBeTruthy();
+    expect(container.querySelector(".d4-psum")?.textContent).toBe("6 na Entrada, 7 aguardando resposta, 1 com erro");
+    expect(screen.getByRole("button", { name: "Atualizar fila" })).toBeTruthy();
     // Sem fluxo no CRM: visível, desligado e com o selo.
     expect((screen.getByRole("button", { name: "Nova conversa" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("Dado pendente")).toBeTruthy();

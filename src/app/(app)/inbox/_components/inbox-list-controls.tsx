@@ -10,7 +10,6 @@ import {
   IconCircleCheck,
   IconDots,
   IconLayoutNavbarCollapse,
-  IconRefresh,
   IconRotateClockwise,
   IconSquareCheck,
 } from "@tabler/icons-react";
@@ -237,8 +236,9 @@ export function InboxBulkResolveDialogs({
 
 /**
  * Nova interface (D4): menu ⋯ da lista de conversas. O protótipo não tem
- * estas funções; o dono decidiu mantê-las aqui (Atualizar fila, Período,
- * Notificações, Seleção de múltiplas e Ocultar cabeçalho).
+ * estas funções; o dono decidiu mantê-las aqui (Período, Notificações,
+ * Seleção de múltiplas e Ocultar cabeçalho). "Atualizar fila" fica à vista no
+ * cabeçalho da página (`InboxPageHeadD4`).
  */
 export function InboxListMenuD4({
   soundMuted,
@@ -246,8 +246,6 @@ export function InboxListMenuD4({
   selectionMode,
   onEnterSelectionMode,
   onExitSelectionMode,
-  onRefresh,
-  isRefreshing = false,
   onOpenPeriod,
   periodActive = false,
   onHideHeader,
@@ -258,8 +256,6 @@ export function InboxListMenuD4({
   selectionMode: boolean;
   onEnterSelectionMode: () => void;
   onExitSelectionMode: () => void;
-  onRefresh?: () => void;
-  isRefreshing?: boolean;
   onOpenPeriod?: () => void;
   periodActive?: boolean;
   onHideHeader?: () => void;
@@ -288,7 +284,6 @@ export function InboxListMenuD4({
         onClick={toggle}
       >
         <IconDots aria-hidden />
-        {isRefreshing ? <span className="d4-sr" role="status">Sincronizando conversas</span> : null}
       </button>
       </D4Tip>
       {open && rect && typeof document !== "undefined"
@@ -330,21 +325,8 @@ export function InboxListMenuD4({
                 e.preventDefault();
               }}
             >
-              {onRefresh ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="d4-menu-item"
-                  disabled={isRefreshing}
-                  autoFocus
-                  onClick={run(onRefresh)}
-                >
-                  <IconRefresh aria-hidden />
-                  <span>{isRefreshing ? "Sincronizando…" : "Atualizar fila"}</span>
-                </button>
-              ) : null}
               {onOpenPeriod ? (
-                <button type="button" role="menuitem" className="d4-menu-item" onClick={run(onOpenPeriod)}>
+                <button type="button" role="menuitem" className="d4-menu-item" autoFocus onClick={run(onOpenPeriod)}>
                   <IconCalendar aria-hidden />
                   <span className="d4-menu-t">
                     <span>Período</span>
@@ -352,10 +334,11 @@ export function InboxListMenuD4({
                   </span>
                 </button>
               ) : null}
-              <div className="d4-menu-sep" role="separator" />
+              {onOpenPeriod ? <div className="d4-menu-sep" role="separator" /> : null}
               <button
                 type="button"
                 role="menuitemcheckbox"
+                autoFocus={!onOpenPeriod}
                 aria-checked={!soundMuted}
                 className="d4-menu-item"
                 onClick={run(() => setSoundMuted(!soundMuted))}

@@ -17,7 +17,7 @@ import {
   InboxMobileCompactBar,
   InboxMobilePaneToggle,
 } from "./inbox-header-controls";
-import { InboxPageHeadD4 } from "./inbox-page-head-d4";
+import { InboxPageHeadD4, type InboxPageHeadD4Props } from "./inbox-page-head-d4";
 
 /** D4 no celular: folha do negócio sobre a conversa (protótipo `aside.b-ix-aside`). Esc fecha e devolve o foco. */
 function InboxMobileDealSheetD4({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
@@ -174,7 +174,7 @@ export function InboxShell({
    * Nova interface (D4): faixa de título do protótipo (`.page-head`: "Inbox" + resumo das filas).
    * No celular ela some com a conversa aberta.
    */
-  d4Header?: { title: string; subtitle?: string };
+  d4Header?: InboxPageHeadD4Props;
   pageHeader?: { icon: React.ReactNode; title: string };
   /** Faixa de layout: celular (painel único), tablet (lista + conversa) ou desktop (3 colunas). */
   layout: ViewportLayout;
@@ -253,7 +253,7 @@ export function InboxShell({
             )}
           >
             {d4Header ? (
-              <InboxPageHeadD4 title={d4Header.title} subtitle={d4Header.subtitle} />
+              <InboxPageHeadD4 {...d4Header} />
             ) : (
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
@@ -327,7 +327,7 @@ export function InboxShell({
             )}
           >
             {d4Header && !hasActiveConversation ? (
-              <InboxPageHeadD4 mobile title={d4Header.title} subtitle={d4Header.subtitle} />
+              <InboxPageHeadD4 mobile {...d4Header} />
             ) : (
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
@@ -386,7 +386,7 @@ export function InboxShell({
           )}
         >
           {d4Header ? (
-            <InboxPageHeadD4 title={d4Header.title} subtitle={d4Header.subtitle} />
+            <InboxPageHeadD4 {...d4Header} />
           ) : (
           <InboxCollapsiblePageHeader
             headerHydrated={headerHydrated}
