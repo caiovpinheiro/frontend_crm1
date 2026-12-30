@@ -561,7 +561,7 @@ describe.each([
 
   /** O que o card mostra depois do título. */
   const shown = (title: string) =>
-    screen.getByRole("heading", { name: title }).nextElementSibling?.textContent;
+    screen.getByRole("heading", { name: title }).closest(".d4-dz-cm")?.querySelector(".d4-dz-cm-n")?.textContent;
 
   async function open(cards: typeof extraCards = []) {
     openTab = "deals";

@@ -4019,6 +4019,17 @@
   .ui-d4 .d4-dz-clock > .d4-dz-seg > .d4-seg-item { justify-content: center; width: auto; height: 36px; min-height: 0; }
 }
 
+/* Card criado pela pessoa (protótipo wDynamic) */
+.ui-d4 .d4-dz-cm { position: relative; display: flex; min-width: 0; }
+.ui-d4 .d4-dz-cm-nav { display: flex; flex: 1 1 auto; min-width: 0; border-radius: var(--radius-card); }
+.ui-d4 .d4-dz-cm-nav > .d4-dz-card { flex: 1 1 auto; }
+.ui-d4 .d4-dz-cm[data-rows] .d4-scard-head { padding-right: 96px; }
+.ui-d4 .d4-dz-cm-tools { position: absolute; top: 20px; right: 20px; }
+.ui-d4 .d4-dz-cm-body { min-width: 0; }
+.ui-d4 .d4-dz-cm-total { display: flex; align-items: baseline; gap: 8px; margin: auto 0 0; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dz-cm-n { color: var(--foreground); font: 700 1.25rem/1.75rem var(--d-num-font); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-dz-cm-retry { background: var(--d-field); box-shadow: none; }
+
 /* Adicionar card (protótipo openAdd, .dz-cat / .dz-dyn, d4-dash.css 300-304) */
 .ui-d4 .d4-dz-addseg { display: flex; width: 100%; margin-bottom: 16px; background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-dz-cat-t { margin: 0 0 8px; color: var(--muted-foreground); font: var(--d-type-label); }
