@@ -23,7 +23,10 @@ describe("Dashboard D4: estados", () => {
     // Protótipo: state("empty", "layout-dashboard", "Nenhum card no painel", "Use Adicionar card para inserir gráficos prontos.", botão "Adicionar card")
     expect(screen.getByText("Nenhum card no painel")).toBeTruthy();
     expect(screen.getByText("Use Adicionar card para inserir gráficos prontos.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Adicionar card" }));
+    const add = screen.getByRole("button", { name: "Adicionar card" });
+    // O texto fora de <span>: no celular a regra geral `.d4-btn-primary > span` esconderia o nome.
+    expect(add.querySelector("span")).toBeNull();
+    fireEvent.click(add);
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 

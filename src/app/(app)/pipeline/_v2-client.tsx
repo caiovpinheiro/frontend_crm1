@@ -1599,7 +1599,7 @@ export default function KanbanV2ClientPage({
               onResolved={refreshActiveDealDetail}
             />
           ) : (
-            <DealChatEmptyState />
+            <DealChatEmptyState contactName={!dealContactId ? null : dealContactName === "Contato" ? "o contato" : dealContactName} />
           )
         }
         stageRibbonSlot={

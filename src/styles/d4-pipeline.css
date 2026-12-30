@@ -306,6 +306,8 @@
 
 /* Linha do tempo da conversa: as linhas são `.d4-tl` (d4-pieces.css) */
 .ui-d4 .d4-tlpane { display: flex; flex-direction: column; gap: 12px; min-width: 0; height: 100%; min-height: 0; padding: 4px 2px 12px; overflow-y: auto; }
+/* na ficha do negócio, o vão abaixo das abas é o do protótipo */
+.ui-d4 .d4-tlpane[data-deal] { padding-top: 16px; }
 .ui-d4 .d4-tlpane > * { flex: none; }
 .ui-d4 .d4-tlpane > .d4-btn { align-self: center; height: 40px; }
 @media (max-width: 767px), (pointer: coarse) { .ui-d4 .d4-tlpane > .d4-btn { height: 44px; } }

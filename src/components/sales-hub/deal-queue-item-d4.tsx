@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { IconDots, IconSend } from "@tabler/icons-react";
 
 import type { BoardDeal } from "@/components/pipeline/kanban-types";
@@ -24,6 +25,7 @@ import type { BoardDealDto } from "@/features/pipeline-v2/api";
 import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 import { AssigneePopover } from "@/features/pipeline-v2/extras";
 import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
+import { useCan } from "@/hooks/use-my-permissions";
 
 type StatusFilter = "OPEN" | "WON" | "LOST" | "ALL";
 
@@ -83,6 +85,14 @@ export function DealQueueItemD4({
   const msgTime = msg ? (msg.at ? formatMessageTimeD4(msg.at) : msg.time) : "";
   const outbound = msg?.direction === "out";
   const stage = stages.find((s) => s.id === deal.stageId);
+  // "Mover de etapa" e "Trocar responsável" no "⋯" abrem os mesmos menus dos botões do card,
+  // com a mesma permissão deles.
+  const [moveRequest, setMoveRequest] = useState(0);
+  const [ownerRequest, setOwnerRequest] = useState(0);
+  const canMove = useCan("deal:change_stage");
+  const canTransferOwner = useCan("deal:transfer_owner");
+  const canEditDeal = useCan("deal:edit");
+  const canChangeOwner = canTransferOwner || (canEditDeal && !deal.owner?.id);
   const tagsAdd = (
     <DealTagsDraftD4
       dealId={deal.id}
@@ -202,6 +212,7 @@ export function DealQueueItemD4({
               currentOwnerName={deal.owner?.name ?? null}
               pipelineId={pipelineId}
               statusFilter={statusFilter}
+              openRequest={ownerRequest}
               trigger={
                 deal.owner?.name ? (
                   <D4OwnerPill
@@ -225,6 +236,7 @@ export function DealQueueItemD4({
                 pipelineId={pipelineId}
                 statusFilter={statusFilter}
                 onMoved={onMoved}
+                openRequest={moveRequest}
                 d4={{ name: stage?.name ?? "Etapa", tone: flowStageToneD4(stages, deal.stageId) }}
               />
               <DealActionsMenu
@@ -234,6 +246,8 @@ export function DealQueueItemD4({
                 pipelineId={pipelineId}
                 statusFilter={statusFilter}
                 onOpen={onOpenFullDeal ? () => onOpenFullDeal(deal.id) : undefined}
+                onMoveStage={canMove ? () => setMoveRequest((n) => n + 1) : undefined}
+                onChangeOwner={canChangeOwner ? () => setOwnerRequest((n) => n + 1) : undefined}
                 ariaLabel={`Mais ações de ${title || vm.name}`}
                 trigger={
                   <span className="d4-btn" data-variant="icon" title="Mais ações">

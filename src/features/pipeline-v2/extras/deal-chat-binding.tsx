@@ -14,9 +14,11 @@ import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { toast } from "sonner";
-import { IconMessageCirclePlus } from "@tabler/icons-react";
+import { IconMessageCircle, IconMessageCirclePlus } from "@tabler/icons-react";
 
 import { apiUrl } from "@/lib/api";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { ConnectionRef } from "@/lib/connection-label";
 import { useMessages } from "@/features/inbox-v2/hooks";
 import { useDealDetail } from "@/features/pipeline-v2/hooks/use-deal-detail";
@@ -147,7 +149,26 @@ export function useDealChatBinding(params: {
 }
 
 /** Deal sem contato/telefone: nada para conversar — aponta para a Inbox. */
-export function DealChatEmptyState() {
+export function DealChatEmptyState({ contactName }: { /** Nova interface: contato do negócio; sem contato, o texto pede para vincular um. */ contactName?: string | null }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <D4State
+        icon={IconMessageCircle}
+        title="Nenhuma conversa ligada"
+        text={
+          contactName
+            ? `Quando ${contactName} escrever, a conversa aparece aqui.`
+            : "Vincule um contato com telefone para conversar por aqui."
+        }
+        actions={
+          <Link href="/inbox" className="d4-btn">
+            Abrir Caixa de Entrada
+          </Link>
+        }
+      />
+    );
+  }
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--glass-bg-overlay)] text-[var(--text-muted)]">

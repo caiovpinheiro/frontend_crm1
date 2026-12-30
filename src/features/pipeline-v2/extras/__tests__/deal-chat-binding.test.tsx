@@ -268,4 +268,18 @@ describe("DealChatEmptyState", () => {
     expect(screen.getByText("Sem conversa vinculada")).toBeTruthy();
     expect(screen.getByRole("link").getAttribute("href")).toBe("/inbox");
   });
+
+  it("na nova interface usa o desenho do protótipo, com a mesma ação", () => {
+    document.documentElement.classList.add("ui-d4");
+    try {
+      const { rerender } = render(<DealChatEmptyState contactName="Ana Souza" />);
+      expect(screen.getByRole("heading", { name: "Nenhuma conversa ligada" })).toBeTruthy();
+      expect(screen.getByText("Quando Ana Souza escrever, a conversa aparece aqui.")).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Abrir Caixa de Entrada" }).getAttribute("href")).toBe("/inbox");
+      rerender(<DealChatEmptyState contactName={null} />);
+      expect(screen.getByText("Vincule um contato com telefone para conversar por aqui.")).toBeTruthy();
+    } finally {
+      document.documentElement.classList.remove("ui-d4");
+    }
+  });
 });
