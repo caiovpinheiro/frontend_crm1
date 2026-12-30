@@ -388,8 +388,9 @@
 .ui-d4 .d4-dist-fs { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .ui-d4 .d4-dist-fs > legend { padding: 0 0 8px; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-dist-chks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ui-d4 .d4-dist-chks[data-col] { flex-flow: column nowrap; align-items: stretch; gap: 4px; max-height: 40vh; overflow-y: auto; }
 .ui-d4 .d4-dist-chk { display: flex; align-items: flex-start; gap: 10px; min-height: 32px; padding: 4px 0; color: var(--foreground); font: var(--d-type-body); cursor: pointer; }
-.ui-d4 .d4-dist-chk > .d4-check { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--primary); }
+.ui-d4 .d4-dist-chk > .d4-check, .ui-d4 .d4-dist-chk > .d4-dist-radio { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--primary); }
 .ui-d4 .d4-dist-chk > span { display: flex; flex-direction: column; min-width: 0; }
 .ui-d4 .d4-dist-chk[data-off] { color: var(--muted-foreground); cursor: default; }
 @media (max-width: 760px) {

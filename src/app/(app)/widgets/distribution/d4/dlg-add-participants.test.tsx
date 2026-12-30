@@ -45,4 +45,19 @@ describe("AddParticipantsDialog", () => {
     expect(JSON.parse(init.body as string)).toEqual({ status: "ACTIVE", weight: 1, userIds: ["u1", "u3"] });
     expect(onClose).toHaveBeenCalled();
   });
+
+  it("o que não dá para escolher ao adicionar fica à vista, desligado e com o selo", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AddParticipantsDialog open onClose={() => {}} options={[resp("u1", "Ana")]} departments={[{ id: "d1", name: "Comercial" }]} />
+      </QueryClientProvider>,
+    );
+    const el = (role: string, name: RegExp) => screen.getByRole(role, { name, hidden: true }) as HTMLInputElement;
+    expect(el("checkbox", /Comercial/).disabled).toBe(true);
+    expect(el("radio", /^Ativo/).disabled).toBe(true);
+    expect(el("radio", /^Ativo/).checked).toBe(true);
+    expect(el("combobox", /Peso no rodízio/).disabled).toBe(true);
+    expect(el("combobox", /Cotas por leads/).textContent).toContain("1 de 5");
+    expect(screen.getAllByText("Dado pendente")).toHaveLength(4);
+  });
 });

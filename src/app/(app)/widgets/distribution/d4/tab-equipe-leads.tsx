@@ -302,7 +302,7 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
 
       {eligTarget ? <EligibilityOverrideDialog key={eligTarget.userId} participant={eligTarget} onClose={() => setEligTarget(null)} /> : null}
       <ObservationNoteDialog participant={noteTarget} onClose={() => setNoteTarget(null)} />
-      <AddParticipantsDialog open={adding} onClose={() => setAdding(false)} options={availableToAdd} />
+      <AddParticipantsDialog open={adding} onClose={() => setAdding(false)} options={availableToAdd} departments={ctx.departments} />
     </div>
   );
 }
