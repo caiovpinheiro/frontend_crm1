@@ -137,13 +137,8 @@ export interface D4HeaderSlots {
   accessory?: React.ReactNode
   /** Só D4: classe extra do cabeçalho (ex.: `d4-ph-tight` quando o pai já dá o vão). */
   className?: string
-  subtitle?: React.ReactNode
-  /** Busca global (⌘K) do cabeçalho. */
-  globalSearch?: React.ReactNode
   tabs?: React.ReactNode
   modes?: React.ReactNode
-  tools?: React.ReactNode
-  period?: React.ReactNode
   menu?: React.ReactNode
   primary?: React.ReactNode
 }
@@ -271,11 +266,8 @@ export function PageHeader(props: PageHeaderProps) {
       accessoryEnd={props.pinAccessoryEnd}
       accessoryFills={props.titleAccessoryFills}
       center={props.center}
-      subtitle={props.d4Slots?.subtitle}
-      period={props.d4Slots?.period}
       tabs={props.d4Slots?.tabs}
       modes={props.d4Slots?.modes}
-      tools={props.d4Slots?.tools}
       menu={props.d4Slots?.menu}
       primary={props.d4Slots ? props.d4Slots.primary : props.actions}
       className={[props.className, props.d4Slots?.className].filter(Boolean).join(" ") || undefined}

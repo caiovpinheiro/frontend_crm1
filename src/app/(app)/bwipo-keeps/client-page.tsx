@@ -13,23 +13,27 @@ import { PageChrome } from "@/components/crm/page-header";
 import { HeaderPillToggle, SectionHeader } from "@/components/crm/section-header";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { AppLoading } from "@/components/crm/app-loading";
-import { useIsMobile } from "@/hooks/use-media-query";
+import { useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4Menu, D4State } from "@/components/crm/d4";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { isDeniedError } from "@/lib/load-error";
 import { useSession } from "next-auth/react";
-import { IconArchive, IconBulb, IconDotsVertical, IconPalette, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconArchive, IconBulb, IconDots, IconDotsVertical, IconPalette, IconSearch, IconTrash, IconUsers } from "@tabler/icons-react";
 
 import {
   KeepCardD4,
-  KeepsCmdkD4,
+  KEEPS_CHIPS,
+  KEEPS_SHARED_PENDING,
   KeepsNewButtonD4,
+  KeepsSearchD4,
   KeepsSectionHeadD4,
   KeepsSubtitleD4,
   KeepsToolbarD4,
+  KeepsViewSegD4,
   keepChipFilter,
   keepIsList,
   type KeepsChipD4,
@@ -172,6 +176,8 @@ function CategorySectionHeader({
 
 export default function BwipoKeepsClientPage() {
   const isMobile = useIsMobile();
+  // O corte do CSS do cabeçalho D4: até aqui busca, chips e visões ficam na barra de baixo e no ⋯.
+  const d4Phone = useMediaQuery("(max-width: 760px)");
   const d4 = useUiD4Active();
   const { confirm: confirmD4, dialog: confirmDialog } = useConfirm();
   const [folder, setFolder] = useState<KeepFolder>("notes");
@@ -492,6 +498,33 @@ export default function BwipoKeepsClientPage() {
     });
   }
 
+  const d4Counted = folder === "notes" && !notesQuery.isLoading && !d4Failed && !q && colorFilter.length === 0;
+  const d4Pinned = items.filter((n) => n.pinned).length;
+  const searchD4 = (v: string) => {
+    setQ(v);
+    setD4Page(1);
+  };
+  const colorMenuD4 = showColorFilter ? (
+      <span className="d4-kp-colors">
+        <D4Menu
+          label={colorFilter.length ? `Filtrar por cor (${colorFilter.length})` : "Filtrar por cor"}
+          menuLabel="Cor"
+          icon={IconPalette}
+          align="end"
+          items={[
+            ...(hasUncolored ? [{ key: "none", label: "Padrão" }] : []),
+            ...usedColors.map((c) => ({ key: c, label: c })),
+          ].map((c) => ({
+            label: c.key === "none" ? "Padrão" : (KEEP_COLOR_LABELS[c.key as KeepNoteColorId] ?? c.label),
+            checked: colorFilter.includes(c.key),
+            iconNode: <i className="d4-kp-dot" data-kp-color={c.key === "none" ? undefined : c.key} aria-hidden />,
+            onSelect: () =>
+              setColorFilter((prev) => (prev.includes(c.key) ? prev.filter((x) => x !== c.key) : [...prev, c.key])),
+          }))}
+        />
+      </span>
+    ) : null;
+
   return (
     <Root className={cn("v2-screen v2-screen-fill grid grid-cols-[var(--nav-rail-w,76px)_1fr] overflow-hidden bg-background")}>
       {confirmDialog}
@@ -520,46 +553,75 @@ export default function BwipoKeepsClientPage() {
                 className="d4-ix-ph d4-kp-ph"
                 sticky={false}
                 title="Bwipo Keeps"
-                subtitle={folder === "notes" && !notesQuery.isLoading && !d4Failed && !q && colorFilter.length === 0 ? <KeepsSubtitleD4 items={items} /> : undefined}
-                globalSearch={<KeepsCmdkD4 />}
-                menu={
-                  <span className="d4-kp-hmenu" data-tour="keeps-actions">
-                    <PageTourButton tourId="bwipo-keeps" />
-                    <D4Menu
-                      label="Mais ações de Keeps"
-                      menuLabel="Keeps"
-                      icon={IconDotsVertical}
-                      align="end"
-                      items={[
-                        ...(folder === "notes"
-                          ? (["normal", "categories"] as const).map((m) => ({
-                              label: m === "normal" ? "Keeps" : "Categorias",
-                              group: "Ver como",
-                              radio: true,
-                              checked: viewMode === m,
-                              tourId: m === "normal" ? "keeps-view-mode" : undefined,
-                              onSelect: () => setViewMode(m),
-                            }))
-                          : []),
-                        { label: "Importar Keeps", separated: folder === "notes", iconNode: <Upload size={16} />, tourId: "keeps-import", onSelect: () => importRef.current?.click() },
-                        {
-                          label: "Como importar Keeps",
-                          iconNode: <CirclePlay size={16} />,
-                          tourId: "keeps-import-help",
-                          onSelect: () => window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer"),
-                        },
-                      ]}
+                standard={{
+                  phoneGap: 8,
+                  phoneSubtitle: d4Counted ? <KeepsSubtitleD4 items={items} /> : undefined,
+                  summary: d4Counted
+                    ? {
+                        items: [
+                          <><strong>{items.length.toLocaleString("pt-BR")}</strong> {items.length === 1 ? "nota" : "notas"}</>,
+                          <><strong>{d4Pinned.toLocaleString("pt-BR")}</strong> {d4Pinned === 1 ? "fixada" : "fixadas"}</>,
+                        ],
+                      }
+                    : undefined,
+                  ...(d4Phone
+                    ? null
+                    : {
+                        search: <KeepsSearchD4 q={q} onQ={searchD4} />,
+                        shortcuts: (
+                          <>
+                            <D4HeaderChips
+                              label="Filtros"
+                              options={KEEPS_CHIPS.map((c) => ({ ...c, count: d4Counts[c.id] }))}
+                              value={d4Chip}
+                              onChange={chooseChip}
+                            />
+                            {colorMenuD4}
+                          </>
+                        ),
+                        views: folder === "notes" ? <KeepsViewSegD4 mode={viewMode} onChange={setViewMode} /> : null,
+                        secondary: <PageTourButton tourId="bwipo-keeps" />,
+                      }),
+                  menu: (
+                    <span className="d4-kp-hmenu" data-tour="keeps-actions">
+                      {d4Phone ? <PageTourButton tourId="bwipo-keeps" /> : null}
+                      <D4Menu
+                        label="Mais ações de Keeps"
+                        menuLabel="Keeps"
+                        icon={d4Phone ? IconDotsVertical : IconDots}
+                        align="end"
+                        items={[
+                          ...(d4Phone && folder === "notes"
+                            ? (["normal", "categories"] as const).map((m) => ({
+                                label: m === "normal" ? "Keeps" : "Categorias",
+                                group: "Ver como",
+                                radio: true,
+                                checked: viewMode === m,
+                                tourId: m === "normal" ? "keeps-view-mode" : undefined,
+                                onSelect: () => setViewMode(m),
+                              }))
+                            : []),
+                          { label: "Importar Keeps", separated: d4Phone && folder === "notes", iconNode: <Upload size={16} />, tourId: "keeps-import", onSelect: () => importRef.current?.click() },
+                          {
+                            label: "Como importar Keeps",
+                            iconNode: <CirclePlay size={16} />,
+                            tourId: "keeps-import-help",
+                            onSelect: () => window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer"),
+                          },
+                          ...(d4Phone ? [] : [{ label: "Compartilhadas", icon: IconUsers, disabled: true, pending: KEEPS_SHARED_PENDING, separated: true }]),
+                        ]}
+                      />
+                    </span>
+                  ),
+                  primary: (
+                    <KeepsNewButtonD4
+                      onClick={() => {
+                        if (folder !== "notes") chooseChip("all");
+                        requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-d4-kp-new]")?.click());
+                      }}
                     />
-                  </span>
-                }
-                primary={
-                  <KeepsNewButtonD4
-                    onClick={() => {
-                      if (folder !== "notes") chooseChip("all");
-                      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-d4-kp-new]")?.click());
-                    }}
-                  />
-                }
+                  ),
+                }}
               />
             ) : (
               <SectionHeader
@@ -649,35 +711,6 @@ export default function BwipoKeepsClientPage() {
                     </div>
                   </div>
                 }
-                d4Slots={{
-                  accessory: null,
-                  modes:
-                    folder === "notes" ? (
-                      <div data-tour="keeps-view-mode">
-                        <HeaderPillToggle
-                          value={viewMode}
-                          onChange={setViewMode}
-                          options={[
-                            { key: "normal", label: "Keeps" },
-                            { key: "categories", label: "Categorias" },
-                          ]}
-                        />
-                      </div>
-                    ) : undefined,
-                  tabs: (
-                    <div data-tour="keeps-folders" className="min-w-0">
-                      <HeaderPillToggle
-                        value={folder}
-                        onChange={setFolder}
-                        options={[
-                          { key: "notes", label: "Notas", icon: Lightbulb },
-                          { key: "archive", label: "Arquivo", icon: Archive },
-                          { key: "trash", label: "Lixeira", icon: Trash2 },
-                        ]}
-                      />
-                    </div>
-                  ),
-                }}
                 menuSlot={
                   <div className={cn("flex shrink-0 items-center gap-1", isMobile && "ml-auto")}>
                   <PageTourButton tourId="bwipo-keeps" />
@@ -733,39 +766,8 @@ export default function BwipoKeepsClientPage() {
           />
         ) : null}
 
-        {d4 ? (
-          <KeepsToolbarD4
-            q={q}
-            onQ={(v) => {
-              setQ(v);
-              setD4Page(1);
-            }}
-            chip={d4Chip}
-            onChip={chooseChip}
-            counts={d4Counts}
-            extra={
-              showColorFilter ? (
-                <span className="d4-kp-colors">
-                  <D4Menu
-                    label={colorFilter.length ? `Filtrar por cor (${colorFilter.length})` : "Filtrar por cor"}
-                    menuLabel="Cor"
-                    icon={IconPalette}
-                    align="end"
-                    items={[
-                      ...(hasUncolored ? [{ key: "none", label: "Padrão" }] : []),
-                      ...usedColors.map((c) => ({ key: c, label: c })),
-                    ].map((c) => ({
-                      label: c.key === "none" ? "Padrão" : (KEEP_COLOR_LABELS[c.key as KeepNoteColorId] ?? c.label),
-                      checked: colorFilter.includes(c.key),
-                      iconNode: <i className="d4-kp-dot" data-kp-color={c.key === "none" ? undefined : c.key} aria-hidden />,
-                      onSelect: () =>
-                        setColorFilter((prev) => (prev.includes(c.key) ? prev.filter((x) => x !== c.key) : [...prev, c.key])),
-                    }))}
-                  />
-                </span>
-              ) : null
-            }
-          />
+        {d4 && d4Phone ? (
+          <KeepsToolbarD4 q={q} onQ={searchD4} chip={d4Chip} onChip={chooseChip} counts={d4Counts} extra={colorMenuD4} />
         ) : null}
         {notesQuery.isLoading || (categoriesMode && categoriesQuery.isLoading) ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />

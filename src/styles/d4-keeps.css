@@ -17,7 +17,6 @@
 .ui-d4 .d4-kp-ph .d4-kp-new { height: 40px; padding: 0 16px; gap: 8px; font: 600 14px / 20px var(--font-sans); }
 .ui-d4 .d4-kp-new > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-kp-hmenu { display: inline-flex; align-items: center; gap: 4px; }
-.ui-d4 .d4-kp-ph .d4-ph-find + .d4-ph-do { margin-left: 0; }
 
 /* Rodapé de paginação no fim da grade, sem grudar (equivale ao sticky={false} da F, que ainda não está neste branch). */
 .ui-d4 .d4-kp-page .d4-lp-foot { position: static; z-index: auto; background: transparent; }
@@ -111,8 +110,7 @@
 
 @media (max-width: 760px) {
   .ui-d4 .d4-kp-page { padding: 4px 16px 16px; }
-  .ui-d4 .d4-kp-ph .d4-ph-title { font: 700 24px / 30px var(--font-sans); }
-  .ui-d4 .d4-kp-ph .d4-ph-find { display: none; }
+  .ui-d4 .d4-kp-ph .d4-ph-do > .d4-kp-hmenu { order: -1; }
   .ui-d4 .d4-kp-ph .d4-kp-new { height: 44px; padding: 0 14px; }
   .ui-d4 .d4-kp-ph .d4-ph-do > .d4-kp-new.d4-btn > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-kp-ph .d4-ph-do > .d4-kp-new { width: auto; min-width: 0; padding: 0 14px; }

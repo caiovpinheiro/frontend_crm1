@@ -110,12 +110,9 @@ function SectionHeaderD4({
         accessoryEnd={pinAccessoryEnd}
         center={center}
         className={d4Slots?.className}
-        subtitle={d4Slots?.subtitle}
-        globalSearch={d4Slots?.globalSearch}
-        period={d4Slots?.period ?? period}
+        period={period}
         tabs={d4Slots?.tabs}
         modes={d4Slots?.modes}
-        tools={d4Slots?.tools}
         menu={d4Slots?.menu ?? (menu ? menuSlot : undefined)}
         primary={d4Slots ? d4Slots.primary : actions}
       />

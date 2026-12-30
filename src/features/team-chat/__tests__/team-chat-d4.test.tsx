@@ -95,6 +95,17 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("Bwipo Chat D4 — lista", () => {
+  it("cabeçalho: não lidas na pílula e Nova conversa como ação principal (fora do ⋯ da lista)", () => {
+    const p = props();
+    const { container } = render(<TeamChatD4 {...p} />);
+    expect(container.querySelector(".d4-psum")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Nova conversa" }));
+    expect(p.onNew).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Mais opções da lista" }));
+    expect(screen.queryByRole("menuitem", { name: "Nova conversa" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Novo grupo" })).toBeTruthy();
+  });
+
   it("subtítulo com o total de não lidas", () => {
     expect(unreadSubtitle(5)).toBe("Chat interno do time · 5 mensagens não lidas");
     expect(unreadSubtitle(1)).toBe("Chat interno do time · 1 mensagem não lida");

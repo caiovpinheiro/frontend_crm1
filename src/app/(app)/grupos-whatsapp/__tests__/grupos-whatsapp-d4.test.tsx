@@ -101,7 +101,8 @@ describe("GruposWhatsAppD4", () => {
   it("sincronizando: botão ocupado não chama de novo e a lista vazia avisa", () => {
     render(<GruposWhatsAppD4 {...base({ syncing: true, groups: [] })} />);
     const b = screen.getByRole("button", { name: /Atualizar/ });
-    expect(b.getAttribute("aria-busy")).toBe("true");
+    expect((b as HTMLButtonElement).disabled).toBe(true);
+    expect(b.closest(".d4-ph-do")?.querySelector("[role=status]")?.textContent).toBe("Atualizando grupos");
     fireEvent.click(b);
     expect(onSync).not.toHaveBeenCalled();
     expect(screen.getByText("Sincronizando grupos…")).toBeTruthy();

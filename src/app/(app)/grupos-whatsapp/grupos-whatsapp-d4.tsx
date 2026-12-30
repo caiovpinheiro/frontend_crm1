@@ -35,6 +35,7 @@ import { D4Avatar, D4Badge, D4Skeleton, D4State, formatPhoneText } from "@/compo
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { isDeniedError } from "@/lib/load-error";
 import { MessageContent } from "@/components/crm/message-bubble/message-content";
 import { QuotedPreview, ReactionBadge } from "@/components/crm/message-bubble/bubble-parts";
@@ -64,19 +65,6 @@ export function wgWhen(iso: string): string {
   return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-/** Busca global do cabeçalho: o ⌘K é peça da casca (lote G); aqui fica no lugar, desligado. */
-function CmdkSlot() {
-  return (
-    <button type="button" className="d4-search d4-ix-cmdk" disabled title="Busca global: ainda não disponível na nova interface">
-      <IconSearch aria-hidden />
-      <span>Buscar ou ir para…</span>
-      <kbd className="d4-ix-kbd" aria-hidden="true">
-        ⌘K
-      </kbd>
-    </button>
-  );
-}
-
 export interface GruposWhatsAppD4Props {
   loading: boolean;
   /** A lista falhou sem nenhum dado carregado (não é "nenhum WhatsApp conectado"). */
@@ -100,16 +88,27 @@ export interface GruposWhatsAppD4Props {
   onToggleMembers: () => void;
 }
 
+const ABOUT = "Grupos da conta WhatsApp QR Code.";
+
 export function GruposWhatsAppD4(p: GruposWhatsAppD4Props) {
+  // O corte do CSS do cabeçalho.
+  const phone = useMediaQuery("(max-width: 760px)");
+  const ready = p.connected && !p.loading;
   const head = (
     <D4PageHeader
       className="d4-ix-ph d4-wg-ph"
       sticky={false}
       title="Grupos WhatsApp"
-      subtitle="Grupos da conta WhatsApp QR Code."
-      globalSearch={<CmdkSlot />}
-      primary={
-        p.connected && !p.loading ? (
+      hint={ABOUT}
+      standard={{
+        phoneGap: 8,
+        phoneSubtitle: ABOUT,
+        summary: ready && !p.failure && !p.q.trim()
+          ? { items: [<><strong>{p.groups.length.toLocaleString("pt-BR")}</strong> {p.groups.length === 1 ? "grupo" : "grupos"}</>] }
+          : undefined,
+        refresh: ready && !phone ? { label: "Atualizar", onRefresh: p.onSync, refreshing: p.syncing, status: "Atualizando grupos" } : undefined,
+        // no celular o Atualizar segue com o texto, como antes
+        primary: ready && phone ? (
           <button
             type="button"
             className="d4-btn d4-wg-sync"
@@ -123,8 +122,8 @@ export function GruposWhatsAppD4(p: GruposWhatsAppD4Props) {
             <IconRefresh aria-hidden className={p.syncing ? "animate-spin" : undefined} />
             <span>Atualizar</span>
           </button>
-        ) : null
-      }
+        ) : null,
+      }}
     />
   );
 

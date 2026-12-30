@@ -3,7 +3,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach } from "vitest";
 
-import { KeepCardD4, KeepsToolbarD4, keepChipFilter, keepWhen } from "../keeps-d4";
+import { KEEPS_CHIPS, KeepCardD4, KeepsToolbarD4, KeepsViewSegD4, keepChipFilter, keepWhen } from "../keeps-d4";
 import type { KeepNote } from "@/features/keeps/types";
 
 const note = (over: Partial<KeepNote> = {}): KeepNote => ({
@@ -92,5 +92,14 @@ describe("Keeps D4", () => {
     const now = Date.parse("2026-01-01T12:00:00Z");
     expect(keepWhen("2026-01-01T11:55:00Z", now)).toBe("há 5 min");
     expect(keepWhen("2026-01-01T09:00:00Z", now)).toBe("há 3 h");
+  });
+
+  it("cabeçalho: Keeps/Categorias trocam a visão no alvo do tour; os chips do cabeçalho são só os que funcionam", () => {
+    const on = vi.fn();
+    const { container } = render(<KeepsViewSegD4 mode="normal" onChange={on} />);
+    expect(container.querySelector('[data-tour="keeps-view-mode"]')).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Categorias" }));
+    expect(on).toHaveBeenCalledWith("categories");
+    expect(KEEPS_CHIPS.map((c) => c.label)).toEqual(["Todas", "Fixadas", "Listas", "Arquivadas", "Lixeira"]);
   });
 });
