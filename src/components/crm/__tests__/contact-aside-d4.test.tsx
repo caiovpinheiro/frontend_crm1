@@ -116,6 +116,31 @@ describe("ContactAside (D4)", () => {
     expect(screen.queryByRole("button", { name: "Recolher painel de contato" })).toBeNull();
   });
 
+  it("Organizar seções: quadro com Concluir e linhas com setas, que gravam a mesma ordem do arrastar", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    expect(document.querySelector(".d4-so-bar")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Organizar seções desta lateral" }));
+    const ban = screen.getByRole("group", { name: "Organizar seções" });
+    const names = () => [...document.querySelectorAll(".d4-so-n")].map((e) => e.textContent);
+    const [a, b] = names();
+    expect([a, b].sort()).toEqual(["Contato", "Negócio"]);
+    fireEvent.click(screen.getByRole("button", { name: `Descer ${a}` }));
+    expect(names()).toEqual([b, a]);
+    expect(Object.values({ ...window.localStorage }).some((v) => String(v).includes("campos-negocio"))).toBe(true);
+    fireEvent.click(within(ban).getByRole("button", { name: "Concluir" }));
+    expect(document.querySelector(".d4-so-bar")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Organizar seções" })).toBeNull();
+  });
+
+  it("conversa sem negócio: bloco Negócio vinculado, com Criar negócio desligado e o selo", () => {
+    render(wrap(<ContactAside contact={{ ...contact, deals: [] } as unknown as Contact} />));
+    const block = screen.getByRole("region", { name: "Negócio vinculado" });
+    expect(within(block).getByText("Nenhum negócio vinculado a esta conversa.")).toBeTruthy();
+    expect((within(block).getByRole("button", { name: "Criar negócio" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(block).getByText("Dado pendente")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Campos do negócio" })).toBeNull();
+  });
+
   it("Campos do negócio: campos fora do painel ficam em 'Mais N campos', vazio vira 'Sem valor'", () => {
     render(wrap(<ContactAside contact={contact} />));
     const fields = screen.getByRole("region", { name: "Campos do negócio" });
