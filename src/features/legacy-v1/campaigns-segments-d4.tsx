@@ -126,10 +126,16 @@ async function previewCount(filters: SegmentFiltersD4): Promise<number> {
 }
 
 const fmt = (n: number) => n.toLocaleString("pt-BR");
-const dayMonth = (iso?: string) => {
+/** "hoje", "ontem", "há 3 dias" (dias do calendário); depois de um mês, a data. */
+export const updatedAgo = (iso: string | undefined, now = new Date()) => {
   if (!iso) return "";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  if (Number.isNaN(d.getTime())) return "";
+  const day = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate());
+  const n = Math.max(0, Math.round((day(now) - day(d)) / 86_400_000));
+  if (n === 0) return "hoje";
+  if (n === 1) return "ontem";
+  return n <= 30 ? `há ${n} dias` : `em ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })}`;
 };
 
 export interface SegmentsD4Props {
@@ -283,7 +289,7 @@ export function SegmentsD4(p: SegmentsD4Props) {
 }
 
 function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean; onOpen: () => void }) {
-  const upd = dayMonth(seg.updatedAt ?? seg.createdAt);
+  const upd = updatedAgo(seg.updatedAt ?? seg.createdAt);
   return (
     <li>
       <button type="button" className="d4-k1-sg-row" aria-current={current} onClick={onOpen}>

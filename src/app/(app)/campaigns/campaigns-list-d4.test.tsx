@@ -106,6 +106,7 @@ describe("Campanhas (D4)", () => {
     render(<CampaignsListD4 {...p} />);
     const b = screen.getByRole("button", { name: "Atualizar campanhas" });
     expect(b.getAttribute("title")).toContain("09:05");
+    expect(screen.getByText("Atualizado às 09:05")).toBeTruthy();
     fireEvent.click(b);
     expect(p.onRefresh).toHaveBeenCalledTimes(1);
   });

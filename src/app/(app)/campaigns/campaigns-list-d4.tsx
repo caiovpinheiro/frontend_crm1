@@ -398,6 +398,11 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
                   })}
                 </div>
                 <div className="d4-cpn-end">
+                  {updatedTime ? (
+                    <span className="d4-meta d4-cpn-upd" suppressHydrationWarning>
+                      Atualizado às {updatedTime}
+                    </span>
+                  ) : null}
                   <button
                     type="button"
                     className="d4-btn"
