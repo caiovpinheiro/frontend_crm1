@@ -208,12 +208,14 @@ export function ComposeDialogD4({
                   });
               }}
             />
-            <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled title={EMAIL_PENDING}>
-              Cc
-            </button>
-            <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled title={EMAIL_PENDING}>
-              Cco
-            </button>
+            <span className="d4-em-ccs">
+              <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled title={EMAIL_PENDING}>
+                Cc
+              </button>
+              <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled title={EMAIL_PENDING}>
+                Cco
+              </button>
+            </span>
           </div>
           {c.errors.to ? (
             <p id="d4-em-to-err" className="d4-em-err d4-em-full">
