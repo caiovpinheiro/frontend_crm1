@@ -46,6 +46,7 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Avatar, D4Badge, D4Callout, D4Menu, D4MenuPopup, D4Select, D4State, toastWithUndo, type D4MenuItem, type D4Tone } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -175,6 +176,8 @@ export interface DemandsD4Props {
   activeBoardId: string | null;
   onBoardChange: (id: string) => void;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   /** Atualizar falhou com dados na tela: aviso no topo, dados antigos ficam. */
@@ -257,6 +260,8 @@ export function DemandsD4(props: DemandsD4Props) {
   let body: React.ReactNode;
   if (loading) {
     body = <BoardSkeleton />;
+  } else if (props.denied) {
+    body = <D4DeniedState to="a Demandas" />;
   } else if (error) {
     body = (
       <D4State

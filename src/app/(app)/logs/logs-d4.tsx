@@ -36,6 +36,7 @@ import {
   type TablerIcon,
 } from "@tabler/icons-react";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Avatar, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -117,6 +118,8 @@ export interface LogsTypeChip {
 export interface LogsFeedD4Props {
   rows: LogRowD4[];
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: boolean;
   onRetry: () => void;
   demoBanner: React.ReactNode;
@@ -374,6 +377,8 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
         ))}
       </div>
     );
+  } else if (p.denied) {
+    body = <D4DeniedState to="aos Logs" />;
   } else if (p.error) {
     body = (
       <div className="d4-cl-day d4-k1-lg-fill">

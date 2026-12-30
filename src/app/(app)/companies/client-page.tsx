@@ -30,6 +30,8 @@ import {
 import { Building2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { useCan } from "@/hooks/use-my-permissions";
 import {
   ImportPanel,
@@ -680,7 +682,9 @@ export default function V2CompaniesClientPage() {
         )}
 
         <div className={LIST_PAGE_PANE_CLASS}>
-        {query.error && d4 ? (
+        {d4 && query.isLoadingError && isDeniedError(query.error) ? (
+          <D4DeniedState to="a Empresas" />
+        ) : query.error && d4 ? (
           <D4State
             kind="error"
             title="Não foi possível carregar as empresas"

@@ -1,5 +1,6 @@
 "use client";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -73,6 +74,7 @@ export function ProductsListD4({
   kindFilter,
   onKindFilter,
   loading,
+  denied,
   error,
   onRetry,
   selected,
@@ -107,6 +109,8 @@ export function ProductsListD4({
   kindFilter: ProductKindD4 | "";
   onKindFilter: (k: ProductKindD4 | "") => void;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   selected: Set<string>;
@@ -201,6 +205,8 @@ export function ProductsListD4({
 
       {loading ? (
         <D4State kind="loading" icon={IconPackage} title="Carregando produtos" headingLevel={3} />
+      ) : denied ? (
+        <D4DeniedState to="a Produtos" card={false} headingLevel={3} />
       ) : error ? (
         <D4State
           kind="error"

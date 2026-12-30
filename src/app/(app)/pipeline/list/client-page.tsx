@@ -27,6 +27,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { isDeniedError } from "@/lib/load-error";
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import {
@@ -554,6 +556,7 @@ export default function V2PipelineListClientPage() {
           <ListStateD4
             pipelinesFailed={pipelinesQuery.isError && !pipelineId}
             dealsFailed={!!dealsQuery.error || dealsStuck}
+            denied={isDeniedError(pipelinesQuery.error) || isDeniedError(dealsQuery.error)}
             noPipeline={!pipelineId}
             filtered={hasActiveFilters}
             onRetry={() => {
@@ -1052,6 +1055,7 @@ function ImportExportModal({
 function ListStateD4({
   pipelinesFailed,
   dealsFailed,
+  denied,
   noPipeline,
   filtered,
   onRetry,
@@ -1059,11 +1063,14 @@ function ListStateD4({
 }: {
   pipelinesFailed: boolean;
   dealsFailed: boolean;
+  /** O servidor respondeu 403 aos funis ou aos negócios. */
+  denied: boolean;
   noPipeline: boolean;
   filtered: boolean;
   onRetry: () => void;
   onClear: () => void;
 }) {
+  if (denied && (pipelinesFailed || dealsFailed)) return <D4DeniedState to="ao Pipeline" />;
   if (pipelinesFailed || dealsFailed) {
     return (
       <D4State

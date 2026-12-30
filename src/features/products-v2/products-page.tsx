@@ -20,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { isDeniedError } from "@/lib/load-error";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -450,6 +451,7 @@ export function ProductsV2Page({
           kindFilter={kindFilter}
           onKindFilter={setKindFilter}
           loading={isLoading}
+          denied={isError && products.length === 0 && isDeniedError(error)}
           error={isError ? (error instanceof Error ? error.message : "Erro ao carregar produtos.") : null}
           onRetry={() => void refetch()}
           selected={selected}

@@ -11,6 +11,7 @@
  */
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 import { isPageMockMode } from "@/lib/page-mock-mode";
 
 import type { WidgetDto, WidgetsResponse } from "./types";
@@ -27,7 +28,7 @@ async function getJson<T>(path: string, errLabel: string): Promise<T> {
     } catch {
       /* corpo nao-JSON */
     }
-    throw new Error(message);
+    throw loadError(message, res.status);
   }
   if (!text.trim()) {
     throw new Error("Sessão expirada ou backend indisponível. Recarregue e faça login.");

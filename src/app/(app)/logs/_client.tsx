@@ -49,6 +49,7 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 
+import { isDeniedError } from "@/lib/load-error";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { CallHistoryList } from "@/features/softphone/components/call-history-list";
 import {
@@ -573,7 +574,7 @@ export default function LogsClientPage() {
   }, [filterKey, limit]);
 
   const cursor = cursors[page - 1] ?? null;
-  const { data, isLoading, isError, refetch: refetchFeed } = useActivityFeed(filters, cursor);
+  const { data, isLoading, isError, isLoadingError, error, refetch: refetchFeed } = useActivityFeed(filters, cursor);
 
   const realItems = data?.items ?? [];
   const nextCursor = data?.nextCursor ?? null;
@@ -965,6 +966,7 @@ export default function LogsClientPage() {
           <LogsFeedD4
             rows={d4Rows}
             loading={isLoading && allItems.length === 0 && !isError}
+            denied={isLoadingError && !isDemo && isDeniedError(error)}
             error={isError && !isDemo}
             onRetry={() => void refetchFeed()}
             scope={

@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { isDeniedError } from "@/lib/load-error";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PageHeader } from "@/components/crm/page-header";
 import { EmptyState } from "@/components/crm/empty-state";
@@ -409,7 +410,7 @@ const STATUS_FILTERS: Array<{ val: string; label: string }> = [
 export default function JobOpeningsClientPage() {
   const [statusFilter, setStatusFilter] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
-  const { data: jobs = [], isLoading, isError, refetch } = useJobOpenings(statusFilter || undefined);
+  const { data: jobs = [], isLoading, isError, isLoadingError, error, refetch } = useJobOpenings(statusFilter || undefined);
   const canManage = useCan("job_opening:manage");
   const d4 = useUiD4Active();
 
@@ -418,6 +419,7 @@ export default function JobOpeningsClientPage() {
       <JobOpeningsD4
         jobs={jobs}
         loading={isLoading}
+        denied={isLoadingError && isDeniedError(error)}
         error={isError}
         onRetry={() => void refetch()}
         status={statusFilter}

@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { IconKey, IconShieldCheck } from "@tabler/icons-react";
 
+import { isDeniedError } from "@/lib/load-error";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4ErrorState } from "@/components/crm/d4/d4-error-state";
 import { D4CardSkeleton, D4FormSkeleton } from "@/components/crm/d4/d4-skeleton";
@@ -50,7 +51,7 @@ type TeamUser = RoleUser & { role?: string | null; systemOnline?: boolean };
 export function PermissionsD4({ denied, accessRole }: { denied: boolean; accessRole: string | null }) {
   return (
     <SettingsV2Shell back={SETTINGS_HUB_BACK} title="Permissões" description="Papéis e pessoas" icon={<IconShieldCheck size={22} />}>
-      <div className="d4-pm">{denied ? <DeniedD4 accessRole={accessRole} /> : <PermissionsBody />}</div>
+      <div className="d4-pm">{denied ? <DeniedD4 accessRole={accessRole} /> : <PermissionsBody accessRole={accessRole} />}</div>
     </SettingsV2Shell>
   );
 }
@@ -94,7 +95,7 @@ function DeniedD4({ accessRole }: { accessRole: string | null }) {
   );
 }
 
-function PermissionsBody() {
+function PermissionsBody({ accessRole }: { accessRole: string | null }) {
   const router = useRouter();
   const params = useSearchParams();
   const qc = useQueryClient();
@@ -227,6 +228,9 @@ function PermissionsBody() {
   }
 
   const loadError = rolesQ.error ?? catalogQ.error;
+  // 403 dos papéis ou do catálogo, sem nada carregado: o mesmo "sem acesso" de quem não é administrador.
+  if ((rolesQ.isLoadingError && isDeniedError(rolesQ.error)) || (catalogQ.isLoadingError && isDeniedError(catalogQ.error)))
+    return <DeniedD4 accessRole={accessRole} />;
   if (loadError)
     return (
       <section className="d4-scard">

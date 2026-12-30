@@ -5,6 +5,7 @@
  * (`listPage`/`agentCard`): indicadores, busca com filtros, cartões e rodapé
  * da lista. A tabela, o modelo e o gasto do dia já existiam no CRM e ficam.
  */
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
@@ -62,6 +63,8 @@ export interface AgentsListD4Props {
   visible: V2AgentRow[];
   modelNames?: Map<string, string>;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   query: string;
@@ -188,6 +191,8 @@ export function AgentsListD4(props: AgentsListD4Props) {
               ))}
             </div>
           </div>
+        ) : props.denied ? (
+          <D4DeniedState to="a Agentes de IA" />
         ) : error ? (
           <D4State
             kind="error"

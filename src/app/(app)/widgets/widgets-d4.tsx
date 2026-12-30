@@ -22,6 +22,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Badge, D4State } from "@/components/crm/d4";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -39,6 +40,8 @@ export interface WidgetsD4Props {
   visible: WidgetDto[];
   counts: Record<WidgetsFilter, number>;
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: string | null;
   onRetry: () => void;
   query: string;
@@ -70,6 +73,8 @@ export function WidgetsD4(p: WidgetsD4Props) {
         ))}
       </div>
     );
+  } else if (p.denied) {
+    body = <D4DeniedState to="a Widgets" />;
   } else if (p.error) {
     body = (
       <div className="d4-scard">

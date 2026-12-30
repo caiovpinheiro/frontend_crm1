@@ -31,6 +31,7 @@ import {
   D4State,
   D4Switch,
 } from "@/components/crm/d4";
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4ErrorState } from "@/components/crm/d4/d4-error-state";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
@@ -38,6 +39,7 @@ import {
   formDialogCancelClass,
   formDialogPrimaryClass,
 } from "@/components/ui/form-dialog";
+import { isDeniedError } from "@/lib/load-error";
 import { DeptGlyph } from "@/features/conversations-settings/department-icons";
 
 /**
@@ -177,6 +179,8 @@ export function TabulationsD4(p: TabulationsD4Props) {
   if (!dept) {
     body = p.departmentsLoading ? (
       <D4ListSkeleton rows={4} />
+    ) : isDeniedError(p.departmentsError) ? (
+      <D4DeniedState to="a Tabulações" card={false} headingLevel={3} />
     ) : p.departmentsError ? (
       <D4ErrorState error={p.departmentsError} onRetry={p.onRetryDepartments} headingLevel={3} />
     ) : (
@@ -216,7 +220,9 @@ export function TabulationsD4(p: TabulationsD4Props) {
           </p>
         </div>
 
-        {p.error ? (
+        {isDeniedError(p.error) ? (
+          <D4DeniedState to="a Tabulações" card={false} headingLevel={3} />
+        ) : p.error ? (
           <D4ErrorState error={p.error} onRetry={p.onRetry} headingLevel={3} />
         ) : p.loading ? (
           <D4ListSkeleton rows={5} />

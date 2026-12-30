@@ -6,6 +6,7 @@ import { IconChevronDown, IconColumns, IconLayoutKanban, IconPlus, IconTrash } f
 import { FolderKanban } from "lucide-react";
 import { toast } from "sonner";
 
+import { isDeniedError } from "@/lib/load-error";
 import { AppLoading } from "@/components/crm/app-loading";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
@@ -318,6 +319,7 @@ export default function DemandsClientPage({
           activeBoardId={activeId}
           onBoardChange={setBoardId}
           loading={booting}
+          denied={!filteredBoard && isDeniedError(loadError)}
           error={!filteredBoard && loadError ? loadErrorMessage : null}
           onRetry={() => {
             void boardsQuery.refetch();

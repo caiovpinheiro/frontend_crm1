@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { isDeniedError } from "@/lib/load-error";
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { WidgetsIcon } from "@/components/icons/widgets-icon";
@@ -146,6 +147,7 @@ export default function WidgetsClientPage({
         visible={filteredWidgets}
         counts={counts}
         loading={widgetsQuery.isLoading}
+        denied={widgetsQuery.isLoadingError && isDeniedError(widgetsQuery.error)}
         error={widgetsQuery.error ? widgetsQuery.error.message || "Erro ao carregar widgets." : null}
         onRetry={() => void widgetsQuery.refetch()}
         query={query}

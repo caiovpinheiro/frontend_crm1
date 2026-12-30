@@ -19,6 +19,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Badge, D4Field, D4Input, D4Select, D4State, type D4Tone } from "@/components/crm/d4";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
@@ -55,6 +56,8 @@ export const JOB_STATUS_FILTERS: Array<{ val: string; label: string }> = [
 export interface JobOpeningsD4Props {
   jobs: JobOpening[];
   loading: boolean;
+  /** 403 na consulta principal, sem dado carregado: estado "sem acesso" no lugar do erro. */
+  denied?: boolean;
   error: boolean;
   onRetry: () => void;
   status: string;
@@ -104,6 +107,8 @@ export function JobOpeningsD4(p: JobOpeningsD4Props) {
                 <Skeleton key={i} className="d4-k1-jb-sk" />
               ))}
             </div>
+          ) : p.denied ? (
+            <D4DeniedState to="a Vagas" />
           ) : p.error ? (
             <div className="d4-scard">
               <D4State
