@@ -196,6 +196,7 @@ export function DistributionD4() {
   };
 
   const ctx: DistTabContext = {
+    canOpen,
     canManage,
     currentUserId,
     currentUserImage,

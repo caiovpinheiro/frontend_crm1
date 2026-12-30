@@ -396,6 +396,7 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-dist-fg, .ui-d4 .d4-dist-fg[data-cols="3"], .ui-d4 .d4-dist-fg[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-d4 .d4-dist-chk { min-height: 44px; padding: 10px 0; }
+  .ui-d4 .d4-dist-fb .d4-link { min-height: 44px; }
 }
 
 /* Simular: Departamento, Perfil e Dono (o protótipo põe os três lado a lado) */

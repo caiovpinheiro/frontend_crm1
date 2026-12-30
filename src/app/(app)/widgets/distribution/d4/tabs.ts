@@ -43,6 +43,8 @@ export function parseDistTab(raw: string | null | undefined): DistTab | null {
  * Cobertura, Histórico) usa isto e os hooks de `@/features/distribution/hooks`.
  */
 export interface DistTabContext {
+  /** Abre a tela (regra da navegação); é também a única condição da janela do Expediente, na Cobertura. */
+  canOpen: boolean;
   canManage: boolean;
   currentUserId: string | null;
   currentUserImage: string | null;

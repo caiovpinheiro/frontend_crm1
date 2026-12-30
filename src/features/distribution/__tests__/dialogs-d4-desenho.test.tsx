@@ -52,13 +52,17 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("Editar pessoa", () => {
-  it("mostra a pessoa e a situação, e os campos sem função ficam desligados com o selo", () => {
+  it("mostra a pessoa e a situação; sem permissão nem valor, tudo é leitura e sem selo", () => {
     render(<EditResponsibleDialog responsible={person()} onClose={() => {}} />);
     const dlg = screen.getByRole("dialog", { name: "Distribuição de Ana" });
     expect(within(dlg).getByText("Ana Souza")).toBeTruthy();
     expect(within(dlg).getByText("Elegível")).toBeTruthy();
     expect(within(dlg).getByText("Está com o CRM aberto agora.")).toBeTruthy();
-    expect(within(dlg).getAllByText("Dado pendente")).toHaveLength(4);
+    expect(within(dlg).queryByText("Dado pendente")).toBeNull();
+    expect(within(dlg).getByLabelText(/^Presença/).textContent).toContain("Online");
+    expect(within(dlg).getByLabelText(/^Cotas por leads/).textContent).toContain("—");
+    expect(within(dlg).queryByRole("switch", { name: "Aparece na lista de cobertura" })).toBeNull();
+    expect(within(dlg).queryByRole("button", { name: /^Alterar em Equipe/ })).toBeNull();
     expect((within(dlg).getByLabelText(/^Presença/) as HTMLButtonElement).disabled).toBe(true);
     expect((within(dlg).getByLabelText(/^Cotas por leads/) as HTMLButtonElement).disabled).toBe(true);
     expect((within(dlg).getByLabelText("Seg") as HTMLInputElement).disabled).toBe(true);
@@ -115,6 +119,83 @@ describe("Editar pessoa", () => {
         schedule: { startTime: "09:00", lunchStart: "11:00", lunchEnd: "12:00", endTime: "17:00", timezone: "America/Sao_Paulo", weekdays: [1, 2, 3], saturdayEnabled: true, saturdayStart: "10:00", saturdayEnd: "11:00" },
       },
     });
+  });
+});
+
+describe("Editar pessoa: dias e lista de cobertura", () => {
+  const sent = () => h.update.mock.calls.at(-1)![0].input;
+  const open = (over: Partial<DistributionResponsibleDto> = {}, props = {}) =>
+    render(<EditResponsibleDialog responsible={person({ visibleInCoverage: true, ...over })} onClose={() => {}} canEditCoverage {...props} />);
+  const base = {
+    participates: true,
+    paused: false,
+    queueLimit: 10,
+    volume: 2,
+    type: "vendas",
+    departmentIds: ["d1"],
+    departmentWeights: { d1: 3 },
+    preLunchStopMinutes: 30,
+    schedule: { startTime: "08:00", lunchStart: "12:00", lunchEnd: "13:00", endTime: "18:00", timezone: "America/Sao_Paulo", weekdays: [1, 2, 3], saturdayEnabled: true, saturdayStart: "08:00", saturdayEnd: "12:00" },
+  };
+  const coverage = () => screen.queryByRole("switch", { name: "Aparece na lista de cobertura" });
+  const day = (n: string) => screen.getByLabelText(n) as HTMLInputElement;
+
+  it("salvar sem mexer em nada envia exatamente o corpo de sempre", () => {
+    open();
+    submit();
+    expect(sent()).toStrictEqual(base);
+  });
+
+  it("mudar só um dia muda só weekdays", () => {
+    open();
+    fireEvent.click(day("Sex"));
+    submit();
+    expect(sent()).toStrictEqual({ ...base, schedule: { ...base.schedule, weekdays: [1, 2, 3, 5] } });
+  });
+
+  it("mudar só a chave muda só visibleInCoverage; voltar atrás não envia nada a mais", () => {
+    open();
+    fireEvent.click(coverage()!);
+    submit();
+    expect(sent()).toStrictEqual({ ...base, visibleInCoverage: false });
+    fireEvent.click(coverage()!);
+    submit();
+    expect(sent()).toStrictEqual(base);
+  });
+
+  it("sem o valor atual, somente leitura", () => {
+    open({ visibleInCoverage: undefined, schedule: null });
+    expect(coverage()).toBeNull();
+    expect(day("Seg").disabled).toBe(true);
+    fireEvent.click(day("Seg"));
+    submit();
+    expect("visibleInCoverage" in sent()).toBe(false);
+    expect(sent().schedule.weekdays).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("sem a permissão da janela do Expediente, somente leitura com o valor à vista", () => {
+    open({ visibleInCoverage: false }, { canEditCoverage: false });
+    expect(coverage()).toBeNull();
+    expect(screen.getByText("Não")).toBeTruthy();
+    expect(day("Seg").disabled).toBe(true);
+  });
+
+  it("o último dia marcado não sai, e domingo cadastrado aparece e é preservado", () => {
+    open({ schedule: { ...base.schedule, weekdays: [0, 1] } });
+    expect(day("Dom").checked).toBe(true);
+    fireEvent.click(day("Seg"));
+    expect(day("Dom").disabled).toBe(true);
+    submit();
+    expect(sent().schedule.weekdays).toEqual([0]);
+  });
+
+  it("os atalhos levam à visão certa da Equipe e não gravam", () => {
+    const onGoTeam = vi.fn();
+    open({}, { onGoTeam });
+    fireEvent.click(screen.getByRole("button", { name: "Alterar em Equipe: presença" }));
+    fireEvent.click(screen.getByRole("button", { name: "Alterar em Equipe: cotas por leads" }));
+    expect(onGoTeam.mock.calls).toEqual([["smart"], ["leads"]]);
+    expect(h.update).not.toHaveBeenCalled();
   });
 });
 

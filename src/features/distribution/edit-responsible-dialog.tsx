@@ -18,9 +18,15 @@ import { buildDepartmentWeights } from "@/features/distribution/department-weigh
 export function EditResponsibleDialog({
   responsible,
   onClose,
+  canEditCoverage = false,
+  onGoTeam,
 }: {
   responsible: DistributionResponsibleDto;
   onClose: () => void;
+  /** Só D4: pode mudar dias e "aparece na cobertura" (quem abre a janela do Expediente na aba Cobertura). */
+  canEditCoverage?: boolean;
+  /** Só D4: leva à aba Equipe, onde presença (Inteligente) e cotas (Por Leads) mudam. */
+  onGoTeam?: (view: "smart" | "leads") => void;
 }) {
   const updateMut = useUpdateResponsible();
   const deptsQuery = useDepartments();
@@ -53,6 +59,11 @@ export function EditResponsibleDialog({
   const [satEnd, setSatEnd] = useState(
     responsible.schedule?.saturdayEnd ?? "13:00",
   );
+  // Só a D4 muda estes dois; na clássica seguem o valor recebido.
+  const [weekdays, setWeekdays] = useState<number[]>(
+    responsible.schedule?.weekdays ?? [1, 2, 3, 4, 5],
+  );
+  const [visible, setVisible] = useState(responsible.visibleInCoverage);
   const [deptIds, setDeptIds] = useState<string[]>(
     responsible.departments?.map((d) => d.id) ?? [],
   );
@@ -102,6 +113,8 @@ export function EditResponsibleDialog({
         userId: responsible.userId,
         input: {
           participates,
+          // Vai só quando mudou: sem mexer, o corpo é o de sempre.
+          ...(visible !== responsible.visibleInCoverage ? { visibleInCoverage: visible } : {}),
           paused,
           queueLimit: limit,
           volume: weight,
@@ -115,7 +128,7 @@ export function EditResponsibleDialog({
             startTime: toHhmm(startTime),
             endTime: toHhmm(endTime),
             timezone: responsible.schedule?.timezone ?? "America/Sao_Paulo",
-            weekdays: responsible.schedule?.weekdays ?? [1, 2, 3, 4, 5],
+            weekdays,
             saturdayEnabled,
             saturdayStart: toHhmm(satStart),
             saturdayEnd: toHhmm(satEnd),
@@ -160,6 +173,7 @@ export function EditResponsibleDialog({
             {...{ participates, setParticipates, paused, setPaused, queueLimit, setQueueLimit, volume, setVolume, type, setType }}
             {...{ startTime, setStartTime, endTime, setEndTime, lunchStart, setLunchStart, lunchEnd, setLunchEnd, preLunchStop, setPreLunchStop }}
             {...{ saturdayEnabled, setSaturdayEnabled, satStart, setSatStart, satEnd, setSatEnd, deptIds, toggleDept, deptWeights }}
+            {...{ weekdays, setWeekdays, visible, setVisible, canEditCoverage, onGoTeam }}
             departments={deptsQuery.data}
             departmentsLoading={deptsQuery.isLoading}
             setDeptWeight={(id, v) => setDeptWeights((cur) => ({ ...cur, [id]: v }))}

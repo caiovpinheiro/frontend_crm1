@@ -3,26 +3,31 @@
 /**
  * Miolo da janela "Distribuição de <pessoa>" na D4 (protótipo d4-dist.js `editDlg`).
  * Só desenho: os valores, a regra e o que grava são de `edit-responsible-dialog.tsx`.
- * O que o protótipo tem e esta janela não grava fica à vista, desligado e com o selo.
+ * Dias da semana e "aparece na cobertura" só mudam com o valor atual carregado e para quem
+ * abre a janela do Expediente. Presença e cotas são leitura, com atalho para onde mudam.
  * O que só o CRM tem (peso por departamento) vem depois.
  */
 import { useId, type ReactNode } from "react";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 
 import { D4Field, D4Input, D4Select } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import type { DistributionResponsibleDto } from "@/features/distribution/types";
 
-import { DistSwitch, PersonAvatar, StatusBadge, agoLabel, displayName, presenceOf } from "./dist-parts";
+import { DistSwitch, PersonAvatar, StatusBadge, agoLabel, displayName } from "./dist-parts";
 import { useNow } from "./use-now";
 
-const PRESENCE = { online: "Online", away: "Ausente", offline: "Offline" } as const;
+const PRESENCE = { ONLINE: "Online", AWAY: "Ausente", OFFLINE: "Offline" } as const;
 const DAYS = [
   { value: 1, label: "Seg" },
   { value: 2, label: "Ter" },
   { value: 3, label: "Qua" },
   { value: 4, label: "Qui" },
   { value: 5, label: "Sex" },
+];
+// Fora do desenho, mas podem estar cadastrados pela janela do Expediente: aparecem só nesse caso.
+const EXTRA_DAYS = [
+  { value: 6, label: "Sáb" },
+  { value: 0, label: "Dom" },
 ];
 const noop = () => undefined;
 
@@ -60,15 +65,22 @@ export interface EditResponsibleD4Props {
   toggleDept: (id: string) => void;
   deptWeights: Record<string, string>;
   setDeptWeight: (id: string, v: string) => void;
+  weekdays: number[];
+  setWeekdays: (v: number[]) => void;
+  /** `undefined` = a API não mandou o valor: somente leitura. */
+  visible: boolean | undefined;
+  setVisible: (v: boolean) => void;
+  canEditCoverage: boolean;
+  onGoTeam?: (view: "smart" | "leads") => void;
 }
 
-function Opt({ title, badge, hint, children }: { title: string; badge?: ReactNode; hint?: string; children: (labelId: string) => ReactNode }) {
+function Opt({ title, hint, children }: { title: string; hint?: string; children: (labelId: string) => ReactNode }) {
   const id = useId();
   return (
     <li>
       <div className="d4-dist-fopt">
         <p className="d4-dist-foptt">
-          <span id={id}>{title}</span> {badge}
+          <span id={id}>{title}</span>
         </p>
         {hint ? <p className="d4-meta">{hint}</p> : null}
       </div>
@@ -90,8 +102,18 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
   const { r } = p;
   const now = useNow(30_000);
   const seen = agoLabel(r.lastSeenAt, now);
-  const weekdays = r.schedule?.weekdays ?? [1, 2, 3, 4, 5];
-  const presence = presenceOf(r);
+  const { weekdays, visible, onGoTeam } = p;
+  const saved = r.schedule?.weekdays;
+  const daysEditable = p.canEditCoverage && Array.isArray(saved);
+  const days = [...DAYS, ...EXTRA_DAYS.filter((d) => saved?.includes(d.value))];
+  const toggleDay = (day: number) =>
+    p.setWeekdays(weekdays.includes(day) ? weekdays.filter((d) => d !== day) : [...weekdays, day].sort((a, b) => a - b));
+  const goTeam = (view: "smart" | "leads", what: string) =>
+    onGoTeam ? (
+      <button type="button" className="d4-link" aria-label={`Alterar em Equipe: ${what}`} onClick={() => onGoTeam(view)}>
+        Alterar em Equipe
+      </button>
+    ) : undefined;
   const chosen = (p.departments ?? []).filter((d) => p.deptIds.includes(d.id));
   return (
     <div className="d4-dist-fb">
@@ -113,12 +135,14 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
         <Opt title="Em pausa" hint="Pausa curta: continua no time, mas fica fora da vez.">
           {(id) => <DistSwitch checked={p.paused} labelledBy={id} onToggle={() => p.setPaused(!p.paused)} />}
         </Opt>
-        <Opt
-          title="Aparece na lista de cobertura"
-          badge={<D4PendingBadge title="Esta janela ainda não mostra nem muda isso. Na aba Cobertura dá para ver quem está oculto." />}
-          hint="Desligado, a pessoa some da aba Cobertura."
-        >
-          {() => <span className="d4-meta">—</span>}
+        <Opt title="Aparece na lista de cobertura" hint="Desligado, a pessoa some da aba Cobertura.">
+          {(id) =>
+            p.canEditCoverage && visible !== undefined ? (
+              <DistSwitch checked={visible} labelledBy={id} onToggle={() => p.setVisible(!visible)} />
+            ) : (
+              <span className="d4-meta">{visible === undefined ? "—" : visible ? "Sim" : "Não"}</span>
+            )
+          }
         </Opt>
       </ul>
 
@@ -130,12 +154,8 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
       )}
 
       <div className="d4-dist-fg" data-cols="3">
-        <D4Field
-          label="Presença"
-          badge={<D4PendingBadge title="A presença não muda por esta janela. Quem tem permissão muda no menu de ações da pessoa, na aba Equipe." />}
-          disabled
-        >
-          <D4Select value={presence} disabled onValueChange={noop} options={[{ value: presence, label: PRESENCE[presence] }]} />
+        <D4Field label="Presença" hint={goTeam("smart", "presença")} disabled>
+          <D4Select value="" disabled onValueChange={noop} options={[{ value: "", label: r.status ? PRESENCE[r.status] : "—" }]} />
         </D4Field>
         <D4Field label="Limite de fila" hint="Com a fila cheia, a pessoa sai da vez. Com 0, não recebe.">
           <D4Input type="number" min={0} value={p.queueLimit} onChange={(e) => p.setQueueLimit(e.target.value)} />
@@ -149,11 +169,7 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
         <D4Field label="Peso no rodízio" hint="Quem tem peso maior recebe mais.">
           <D4Input type="number" min={1} value={p.volume} onChange={(e) => p.setVolume(e.target.value)} />
         </D4Field>
-        <D4Field
-          label="Cotas por leads"
-          badge={<D4PendingBadge title="As cotas não mudam por esta janela. Elas ficam na aba Equipe, em Ver: Por Leads." />}
-          disabled
-        >
+        <D4Field label="Cotas por leads" hint={goTeam("leads", "cotas por leads")} disabled>
           <D4Select value="" disabled onValueChange={noop} options={[{ value: "", label: "—" }]} />
         </D4Field>
       </div>
@@ -188,14 +204,23 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
           <Time label="Fim" value={p.endTime} onChange={p.setEndTime} required />
         </div>
         <div className="d4-dist-chks" role="group" aria-label="Dias da semana">
-          {DAYS.map((d) => (
-            <label key={d.value} className="d4-dist-chk" data-off="">
-              <input type="checkbox" className="d4-check" checked={weekdays.includes(d.value)} disabled readOnly />
-              <span>{d.label}</span>
-            </label>
-          ))}
-          <D4PendingBadge title="Os dias da semana ainda não mudam por esta janela. Aqui aparecem os que já valem." />
+          {days.map((d) => {
+            const on = weekdays.includes(d.value);
+            // A API recusa expediente sem nenhum dia: o último marcado não sai.
+            const off = !daysEditable || (on && weekdays.length === 1);
+            return (
+              <label key={d.value} className="d4-dist-chk" data-off={off ? "" : undefined}>
+                <input type="checkbox" className="d4-check" checked={on} disabled={off} onChange={() => !off && toggleDay(d.value)} />
+                <span>{d.label}</span>
+              </label>
+            );
+          })}
         </div>
+        {!saved ? (
+          <p className="d4-meta">Sem expediente cadastrado: ao salvar, vale de segunda a sexta.</p>
+        ) : daysEditable && weekdays.length === 1 ? (
+          <p className="d4-meta">Deixe pelo menos um dia marcado.</p>
+        ) : null}
         <ul className="d4-dist-fopts">
           <Opt title="Trabalha no sábado" hint="No sábado vale o horário próprio, sem almoço.">
             {(id) => <DistSwitch checked={p.saturdayEnabled} labelledBy={id} onToggle={() => p.setSaturdayEnabled(!p.saturdayEnabled)} />}

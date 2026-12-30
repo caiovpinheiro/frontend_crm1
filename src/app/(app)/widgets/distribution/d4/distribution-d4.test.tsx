@@ -101,7 +101,12 @@ vi.mock("./historico-leads", () => ({ HistoricoLeads: () => <div>histórico por 
 vi.mock("./tab-equipe-leads", () => ({ TabEquipeLeads: () => <div>visão por leads</div> }));
 vi.mock("../client-page", () => ({ default: () => <div>tela clássica</div> }));
 vi.mock("@/features/distribution/edit-responsible-dialog", () => ({
-  EditResponsibleDialog: ({ responsible }: { responsible: { name: string } }) => <div role="dialog">editar {responsible.name}</div>,
+  EditResponsibleDialog: (p: { responsible: { name: string }; canEditCoverage?: boolean; onGoTeam?: (v: "smart" | "leads") => void }) => (
+    <div role="dialog" data-cov={String(p.canEditCoverage)}>
+      editar {p.responsible.name}
+      <button onClick={() => p.onGoTeam?.("leads")}>atalho cotas</button>
+    </div>
+  ),
 }));
 vi.mock("@/features/distribution/redistribute-dialog", () => ({
   RedistributeDialog: ({ source }: { source: { name: string } }) => <div role="dialog">redistribuir {source.name}</div>,
@@ -381,6 +386,22 @@ describe("Distribuição D4 — Equipe", () => {
     m.access = { ...m.access, canManage: false };
     render(<DistributionEntry />);
     expect(screen.queryByLabelText("Limite de fila")).toBeNull();
+  });
+});
+
+describe("Distribuição D4 — atalho de Editar pessoa", () => {
+  it("leva à Equipe em Por Leads, fecha a janela e não grava; quem abre a tela edita a cobertura", () => {
+    const view = render(<DistributionEntry />);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Editar / })[0]!);
+    expect(screen.getByRole("dialog").dataset.cov).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "atalho cotas" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(m.replace.mock.calls.at(-1)![0]).toContain("tab=equipe");
+    m.search = "tab=equipe";
+    view.rerender(<QueryClientProvider client={new QueryClient()}><DistributionEntry /></QueryClientProvider>);
+    expect(screen.getByText("visão por leads")).toBeTruthy();
+    expect(m.updateResp).not.toHaveBeenCalled();
+    expect(m.updateSettings).not.toHaveBeenCalled();
   });
 });
 

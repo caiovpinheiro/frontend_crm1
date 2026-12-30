@@ -456,7 +456,22 @@ function LoadCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number; 
           ))}
         </ul>
       )}
-      {editing ? <EditResponsibleDialog responsible={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <EditResponsibleDialog
+          responsible={editing}
+          onClose={() => setEditing(null)}
+          canEditCoverage={ctx.canOpen}
+          onGoTeam={
+            ctx.canOpen
+              ? (view) => {
+                  setEditing(null);
+                  ctx.setViewMode(view);
+                  ctx.goTab("equipe");
+                }
+              : undefined
+          }
+        />
+      ) : null}
     </section>
   );
 }
