@@ -34,8 +34,9 @@ vi.mock("../deal-owner-scope-choice", () => ({
   useCachedConversationDepartmentId: () => null,
   useDepartmentKeepsDealOwner: () => false,
 }));
+vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({ useDepartments: () => ({ data: [], isLoading: false }) }));
 
-import { ConversationActionsMenu } from "../conversation-actions-menu";
+import { AssumeConversationButtonD4, ConversationActionsMenu } from "../conversation-actions-menu";
 
 function openMenu(props: { assigneeType?: string; isResolved?: boolean } = {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -78,6 +79,21 @@ describe("menu ⋯ da D4 depois da janela de Transferir", () => {
     openMenu({ assigneeType: "AI" });
     fireEvent.click(item("Assumir conversa")!);
     expect(h.assign.mock.calls[0][0]).toEqual({ conversationId: "c1", assignedToId: "me", keepDealOwner: false });
+  });
+
+  it("Assumir atendimento no cabeçalho: aparece quando o item do ⋯ aparece e manda a mesma chamada", () => {
+    for (const type of [undefined, null, "HUMAN"]) {
+      const { container } = render(<AssumeConversationButtonD4 conversationId="c1" assigneeType={type} />);
+      expect(container.innerHTML).toBe("");
+      cleanup();
+    }
+    openMenu({ assigneeType: "AI" });
+    fireEvent.click(item("Assumir conversa")!);
+    cleanup();
+    render(<AssumeConversationButtonD4 conversationId="c1" assigneeType="AI" />);
+    fireEvent.click(screen.getByRole("button", { name: "Assumir atendimento" }));
+    expect(h.assign.mock.calls[1][0]).toEqual(h.assign.mock.calls[0][0]);
+    expect([...h.asked]).not.toContain("conversation:reassign_others");
   });
 
   it("Devolver à IA atribui ao agente ativo", () => {

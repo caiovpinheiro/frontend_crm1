@@ -67,8 +67,9 @@ export function LazyChatMediaPlaceholder({
           <Icon />
         </span>
         <span className="d4-bub-file-tx">
-          <strong title={kind === "document" ? fileName : undefined}>{fileName}</strong>
-          {fileName === kindLabel(kind) && !durationLabel ? null : (
+          <strong className={kind === "document" ? "d4-bub-file-full" : undefined}>{fileName}</strong>
+          {/* Documento (protótipo): o nome inteiro. O tamanho não vem na mensagem, então não há segunda linha. */}
+          {kind === "document" || (fileName === kindLabel(kind) && !durationLabel) ? null : (
             <span>
               {kindLabel(kind)}
               {durationLabel ? ` · ${durationLabel}` : ""}

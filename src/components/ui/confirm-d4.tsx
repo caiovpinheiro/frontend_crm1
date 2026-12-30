@@ -21,14 +21,14 @@ import {
  *
  * Dois modelos, como no protótipo:
  * - modelo 1, simples (sem `consequences` e sem `typeToConfirm`; d4-ag.js
- *   `confirmDlg`, "Excluir agente?"): sem ícone, X "Fechar" no canto, título,
- *   texto, Cancelar e Confirmar.
+ *   `confirmDlg`, "Excluir agente?"): X "Fechar" no canto, título, texto,
+ *   Cancelar e Confirmar. Destrutivo: ícone no quadrado vermelho à esquerda.
  *   - não destrutivo: Cancelar sem fundo, Confirmar primário, clique fora fecha;
  *   - destrutivo: `role="alertdialog"`, Cancelar com fundo e foco inicial nele,
  *     botão vermelho, clique fora não fecha (Esc, X e Cancelar fecham).
  * - modelo 2, com lista do que acontece (`consequences`) ou com `typeToConfirm`
- *   (d4.html "Excluir negócio?"): ícone de contexto no quadrado vermelho de 48px
- *   (lixeira por padrão), sem X, lista, foco inicial em Cancelar,
+ *   (d4-s2.js `confirmDlg`): ícone de contexto no quadrado vermelho de 48px à
+ *   esquerda do título, sem X, lista, foco inicial em Cancelar,
  *   `role="alertdialog"`, clique fora não fecha. Com `typeToConfirm`, o botão só
  *   libera quando o texto digitado é igual ao pedido.
  *
@@ -54,9 +54,9 @@ export type ConfirmDialogD4Props = {
   error?: string | null;
   /** Força o modelo 2 sem lista (ex.: "Sair de todas", quando não há a lista de sessões). */
   model2?: boolean;
-  /** Modelo 2 com o ícone ao lado do título e sem ícone no botão vermelho (protótipo d4-s2.js `confirmDlg`, "Desconectar canal"). */
-  iconBeside?: boolean;
-  /** Ícone de contexto do modelo 2 (padrão: lixeira). Ex.: sair, escudo. */
+  /** Ícones dos itens de `consequences`, na mesma ordem: o quadro da lista fica cinza (protótipo `.s2-affected`, "Excluir a tag?"). */
+  consequenceIcons?: React.ReactNode[];
+  /** Ícone do quadrado (padrão: lixeira quando o botão exclui, remove ou apaga; triângulo nos demais). Ex.: sair, escudo. */
   icon?: React.ReactNode;
   /** Modelo 2 com o X "Fechar" no canto (protótipo "Excluir o segmento?"). */
   closeButton?: boolean;
@@ -112,7 +112,7 @@ function ConfirmBody({
   error,
   strict,
   listed,
-  iconBeside,
+  consequenceIcons,
   icon,
   extra,
   closeButton,
@@ -126,7 +126,7 @@ function ConfirmBody({
   const inputId = React.useId();
   const unlocked = !typeToConfirm || typed.trim() === typeToConfirm;
   const items = consequences ?? [];
-  const mark = icon ?? <IconTrash size={24} stroke={2} />;
+  const mark = icon ?? (/exclu|remov|apag/i.test(confirmLabel) ? <IconTrash size={24} stroke={2} /> : <IconAlertTriangle size={24} stroke={2} />);
 
   const confirm = () => {
     if (pending || !unlocked) return;
@@ -143,8 +143,8 @@ function ConfirmBody({
   return (
     <>
       <DialogHeader>
-        {listed ? (
-          <div data-d4-part="confirm-stack" data-d4-row={iconBeside ? "" : undefined}>
+        {strict ? (
+          <div data-d4-part="confirm-stack">
             <span data-d4-part="confirm-ic" data-d4-tone={tone} aria-hidden="true">
               {mark}
             </span>
@@ -161,11 +161,11 @@ function ConfirmBody({
       )}
 
       {items.length > 0 ? (
-        <ul data-d4-part="confirm-list" aria-label={listLabel}>
+        <ul data-d4-part="confirm-list" data-d4-tone={consequenceIcons ? "neutral" : undefined} aria-label={listLabel}>
           {items.map((item, i) => (
             // Protótipo: o triângulo fica só nos itens da lista (d4.html .confirm-list).
             <li key={i}>
-              <IconAlertTriangle size={16} stroke={2} aria-hidden="true" />
+              {consequenceIcons?.[i] ?? <IconAlertTriangle size={16} stroke={2} aria-hidden="true" />}
               <span>{item}</span>
             </li>
           ))}
@@ -229,12 +229,6 @@ function ConfirmBody({
           aria-busy={pending || undefined}
           onClick={confirm}
         >
-          {/* Modelo 2 destrutivo: o botão repete o ícone do quadrado (protótipo "Excluir negócio"). */}
-          {listed && destructive && !tone && !iconBeside && !pending ? (
-            <span data-d4-part="confirm-go-ic" aria-hidden="true">
-              {mark}
-            </span>
-          ) : null}
           {pending ? pendingLabel : confirmLabel}
         </ButtonGlass>
       </DialogFooter>

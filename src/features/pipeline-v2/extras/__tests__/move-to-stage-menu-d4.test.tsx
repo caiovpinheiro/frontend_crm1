@@ -57,6 +57,14 @@ it("campos exigidos vêm da lista de funis; dias só com a data de entrada", () 
   expect(screen.getByRole("option", { name: /Novo lead/ }).textContent).toMatch(/atual$/);
 });
 
+it("em massa, com etapas sem a marca de ganho e perda: vão para o pé, com a mesma chamada", () => {
+  const onSelect = setup({ currentStageId: null, stages: stages.map(({ id, name }) => ({ id, name })) });
+  expect(screen.getAllByRole("option").map((o) => o.querySelector(".d4-mv-n")?.textContent)).toEqual(["Novo lead", "Qualificado", "Proposta"]);
+  fireEvent.click(screen.getByRole("button", { name: "Ganho" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Perdido/ }));
+  expect(onSelect.mock.calls).toEqual([["w", "p1"], ["l", "p1"]]);
+});
+
 it("clássica não ganha nada disso", () => {
   setup({ variant: undefined, stageEnteredAt: "2026-06-07T09:00:00" });
   expect(screen.queryByText("Próxima etapa")).toBeNull();

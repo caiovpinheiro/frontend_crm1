@@ -12,6 +12,7 @@ import {
   IconTag,
   IconTrash,
   IconUser,
+  IconUsers,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
@@ -641,6 +642,7 @@ function TagsPage() {
           destructive
           title={deleting ? `Excluir a tag ${deleting.name}?` : ""}
           description="Os registros continuam existindo, só ficam sem a tag. Esta ação não pode ser desfeita."
+          closeButton
           consequences={
             deleting
               ? [
@@ -653,6 +655,15 @@ function TagsPage() {
                   !deleting.contactCount && !deleting.dealCount ? "Nenhum registro usa esta tag hoje" : null,
                 ].filter((x): x is string => Boolean(x))
               : []
+          }
+          consequenceIcons={
+            deleting
+              ? [
+                  deleting.contactCount ? <IconUsers key="c" size={16} aria-hidden /> : null,
+                  deleting.dealCount ? <IconBriefcase key="d" size={16} aria-hidden /> : null,
+                  !deleting.contactCount && !deleting.dealCount ? <IconTag key="t" size={16} aria-hidden /> : null,
+                ].filter(Boolean)
+              : undefined
           }
           confirmLabel="Excluir tag"
           pendingLabel="Excluindo…"

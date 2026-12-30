@@ -321,7 +321,8 @@ export function PasswordCard({ d4Layout }: { d4Layout?: "security" } = {}) {
             <D4PendingBadge
               title="Dado pendente: a data da última troca de senha ainda não está disponível."
               className="d4-o2-pend"
-            />
+            />{" "}
+            —
           </>
         }
         actions={

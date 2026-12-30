@@ -2050,7 +2050,13 @@ export default function KanbanV2ClientPage({
             color: s.color ?? undefined,
             isLost: s.isLost,
           }))}
-          users={teamUsers.map((u) => ({ id: u.id, name: u.name }))}
+          users={teamUsers.map((u) => ({
+            id: u.id,
+            name: u.name,
+            avatarUrl: u.avatarUrl,
+            systemOnline: u.systemOnline,
+            lastSeenAt: u.lastSeenAt,
+          }))}
           scopeContext={scopeContext}
         />
       ) : null}

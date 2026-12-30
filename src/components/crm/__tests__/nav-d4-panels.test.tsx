@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/layout/update-banner", () => ({ openChangelog: vi.fn(), useAppUpdates: vi.fn() }));
 
-import { NavAccountCard, NavNotificationsHead, NavNotificationsList, type D4NotificationsState } from "../nav-d4-panels";
+import { NavAccountBody, NavAccountCard, NavNotificationsHead, NavNotificationsList, type D4NotificationsState } from "../nav-d4-panels";
 
 afterEach(cleanup);
 
@@ -60,6 +60,14 @@ describe("sino", () => {
 });
 
 describe("cartão da conta", () => {
+  it("'Conta atual' só aparece para quem pode trocar de conta", () => {
+    const p = { orgName: "Clínica Sorriso", onSwitchOrg: vi.fn(), theme: "light" as const, onToggleTheme: vi.fn(), onNavigate: vi.fn(), onLogout: vi.fn() };
+    const { rerender } = render(<NavAccountBody {...p} canSwitchOrg />);
+    expect(screen.getByText("Conta atual").nextElementSibling?.textContent).toBe("Clínica Sorriso");
+    rerender(<NavAccountBody {...p} canSwitchOrg={false} />);
+    expect(screen.queryByText("Conta atual")).toBeNull();
+  });
+
   it("mostra papel e presença e abre as opções de status", () => {
     const onStatus = vi.fn();
     render(<NavAccountCard titleId="me" displayName="Ana Souza" role="MANAGER" status="ONLINE" onStatus={onStatus} />);

@@ -436,6 +436,15 @@ html[data-nav-expanded="true"] {
   }
 }
 
+/* Nova interface: o que rola vai até o pé da janela, como a `.page` do protótipo. O respiro de baixo da moldura
+   deixava uma faixa vazia no pé e subia 16px o rodapé das listas. Ficam com ele as telas de altura fixa
+   (conversas, quadros, calendário de Tarefas) e as Configurações, cujas colunas têm a mesma folga no protótipo. */
+@media (min-width: 768px) {
+  html.ui-d4 .v2-root .v2-screen:not(.d4-set):is(.d4-scr-under, :has([data-page-scroll] .d4-lp-foot, > .d4-dz-main, > main.d4-tk-page:not(.d4-k1-wr-page, [data-view="dia"], [data-view="semana"], [data-view="mes"]))) { padding-bottom: 0; }
+  html.ui-d4 .v2-root .v2-screen > .d4-dz-main > .d4-dz-scroller { padding-bottom: 72px; }
+  html.ui-d4 .v2-root .v2-screen:not(.d4-set) > main.d4-ag-page:not(.d4-ag-ed, :has(> .d4-lp-foot)) { padding-bottom: 16px; }
+}
+
 /* Mobile (< md / 768px): rail lateral some; bottom nav global assume a navegação.
    Com NavRail em `display:none`, forçamos 1 coluna pra o main ocupar 100%
    (senão o item restante cairia na faixa de 72px do grid antigo).

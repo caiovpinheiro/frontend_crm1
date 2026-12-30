@@ -1338,9 +1338,6 @@ function DeleteBlockedD4(p: {
           <D4Tip label={`${p.calloutTitle}. ${p.reason}`}>
             {/* `aria-disabled` (e não `disabled`): recebe foco e mostra a dica; sem `onClick`, não faz nada. */}
             <ButtonGlass type="button" variant="danger" className="d4-btn-p" style={{ translate: "none" }} aria-disabled aria-describedby={reasonId}>
-              <span data-d4-part="confirm-go-ic" aria-hidden="true">
-                <IconTrash size={24} stroke={2} />
-              </span>
               {p.confirmLabel}
             </ButtonGlass>
           </D4Tip>
@@ -1410,13 +1407,6 @@ function DepartmentsListD4({
       Criar departamento
     </button>
   );
-  // No cabeçalho do cartão o texto vira só ícone no celular (regra do .d4-btn-primary com <span>).
-  const headCreateBtn = (
-    <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
-      <IconPlus aria-hidden />
-      <span>Criar departamento</span>
-    </button>
-  );
 
   const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
   const showChecks = selecting && rows.length > 0;
@@ -1429,7 +1419,7 @@ function DepartmentsListD4({
       meta={isLoading || failure ? undefined : meta}
       actions={
         <>
-          {headCreateBtn}
+          {createBtn}
           <D4Menu
             icon={IconDots}
             label="Mais ações de departamentos"

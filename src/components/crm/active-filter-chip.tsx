@@ -9,6 +9,8 @@ export type ActiveFilterChipModel = {
   id: string
   title: string
   count?: number
+  /** Só a nova interface: texto inteiro no lugar de "título: quantidade" (ex.: "Sessão da Meta: Aberta"). A clássica ignora. */
+  textD4?: string
   onRemove: () => void
 }
 
@@ -16,7 +18,7 @@ export function ActiveFilterChip({
   title,
   count,
   onRemove,
-}: Omit<ActiveFilterChipModel, "id">) {
+}: Omit<ActiveFilterChipModel, "id" | "textD4">) {
   const label = count != null ? `${title}: ${count}` : title
   return (
     <button
