@@ -29,9 +29,9 @@
 .ui-d4 .d4-ph-global { flex: 0 1 320px; min-width: 0; }
 /* >= 1280: a área da busca fica com o espaço que sobra depois do título e dos botões; se não couber 320px
    (ex.: detalhe da campanha com Pausar · Encerrar · Duplicar), vira só o ícone em vez de cortar o texto ou espremer o título.
-   O cabeçalho padrão (.d4-std, no fim deste arquivo) sempre usa a lupa e fica de fora. */
+   Chat, Grupos WhatsApp e Keeps têm área fixa (d4-moldura.css) e ficam de fora. */
 @media (min-width: 1280px) {
-  .ui-d4 .d4-ph .d4-ph-find:has(> .d4-ph-global):not(:has(.d4-ph-search)) { container: d4-glob / inline-size; }
+  .ui-d4 .d4-ph:not(.d4-ix-ph) .d4-ph-find:has(> .d4-ph-global):not(:has(.d4-ph-search)) { container: d4-glob / inline-size; }
 }
 @container d4-glob (max-width: 319px) {
   .ui-d4 .d4-ix-cmdk { width: 40px; min-width: 0; padding: 0; justify-content: center; }
@@ -289,6 +289,7 @@
   /* arrumação "duas": a busca geral é um campo, e é ela que cede primeiro */
   .ui-d4 .d4-std[data-d4-layout="duas"] .d4-ph-do > .d4-ix-cmdk { flex: none; width: 320px; padding: 0 16px; font-weight: 400; }
   .ui-d4 .d4-std[data-d4-layout="duas"][data-d4-tight~="1"] .d4-ph-do > .d4-ix-cmdk { width: 200px; }
+  .ui-d4 .d4-std[data-d4-layout="duas"][data-d4-tight~="1"] .d4-ix-cmdk > .d4-ix-kbd { display: none; }
 
   /* aperto 1: filtros só com ícone */
   .ui-d4 .d4-std[data-d4-tight~="1"] .d4-ph-find .d4-pipe-tool,
