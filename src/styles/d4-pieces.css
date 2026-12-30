@@ -4196,4 +4196,6 @@
   .ui-d4 .d4-msg-emo { flex: none; width: max(34px, calc(32px / var(--d-scale, 1))); height: max(34px, calc(32px / var(--d-scale, 1))); }
   .ui-d4 .d4-msg-menu:not(.d4-msg-menu-wide) { width: max(232px, calc(218px / var(--d-scale, 1))); }
   .ui-d4 .d4-own-seg { height: calc(28px / var(--d-scale, 1) + 8px); }
+  /* "Conversa e negócio / Só a conversa": mesma altura das abas logo acima */
+  .ui-d4 .d4-scope-seg { height: calc(28px / var(--d-scale, 1) + 8px); }
 }

@@ -38,6 +38,7 @@ describe("d4-pieces.css", () => {
     mobile(css, ".ui-d4 .d4-mv-won, .ui-d4 .d4-mv-lost { height: calc(34px / var(--d-scale, 1)); }");
     mobile(css, ".ui-d4 .d4-msg-emo { flex: none; width: max(34px, calc(32px / var(--d-scale, 1)));");
     mobile(css, ".ui-d4 .d4-own-seg { height: calc(28px / var(--d-scale, 1) + 8px); }");
+    mobile(css, ".ui-d4 .d4-scope-seg { height: calc(28px / var(--d-scale, 1) + 8px); }");
     mobile(calendar, ".ui-d4 [data-date-picker-portal] .size-8 { width: calc(2rem / var(--d-scale, 1));");
   });
 
