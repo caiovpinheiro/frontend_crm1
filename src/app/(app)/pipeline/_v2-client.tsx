@@ -51,6 +51,7 @@ import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
+import { BoardNoResultsD4, boardHasNoResults } from "@/components/pipeline/board-no-results-d4";
 import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
 import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
@@ -1104,6 +1105,16 @@ export default function KanbanV2ClientPage({
   const boardPending =
     !!pipelineId && columns.length === 0 && !boardQuery.isError && !boardQuery.data;
   const boardStuck = useStuckTimeout(boardPending);
+  // D4: filtro ou busca sem nenhum negócio → um aviso com "Limpar filtros" no lugar das colunas.
+  const noResultsD4 =
+    d4Ui &&
+    boardHasNoResults({
+      filtering: isFiltering,
+      pending: totalsPending,
+      failed: boardQuery.isError,
+      columnCount: columns.length,
+      total: filteredTotal,
+    });
   const waitingForBoard = boardPending && !boardStuck;
 
   const boardIdleUnfetched =
@@ -1398,7 +1409,15 @@ export default function KanbanV2ClientPage({
             data-d4-kc-off={d4Ui && cardFields.off.length ? cardFields.off.join(" ") : undefined}
             className={cn("kanban-board-hscroll flex min-h-0 min-w-0 flex-1 gap-3.5 overflow-x-auto overflow-y-hidden", d4Ui && "d4-board")}
           >
-            {columns.map((col) => {
+            {noResultsD4 ? (
+              <BoardNoResultsD4
+                onClear={() => {
+                  clearFilters();
+                  setSearch("");
+                }}
+              />
+            ) : null}
+            {(noResultsD4 ? [] : columns).map((col) => {
               // Etapa do board que está na tela (paginado ou filtrado): o
               // restante sai do total do servidor, não da lista carregada.
               const columnMore = boardColumnLoadMore(
@@ -1460,7 +1479,7 @@ export default function KanbanV2ClientPage({
               acima da barra de baixo, e sem o mapa vertical. */}
           <ScrollMap
             boardRef={boardRef}
-            columnCount={columns.length}
+            columnCount={noResultsD4 ? 0 : columns.length}
             className={d4Ui ? "d4-smap" : "max-md:hidden"}
           />
           {d4Ui ? null : <ScrollMapVertical boardRef={boardRef} columnCount={columns.length} />}
