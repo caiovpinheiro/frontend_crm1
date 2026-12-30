@@ -1444,6 +1444,10 @@ html.ui-d4 .v2-root {
   --v2-scale: var(--d-scale, 1);
   zoom: var(--v2-scale);
 }
+/* Nova interface: a área que rola a página é a referência dos elementos absolutos dentro dela (`.d4-sr`, `.sr-only`, campo escondido):
+   sem isso eles esticam o documento e sobra um vazio para rolar depois do fim. Sem z-index, para não mudar camadas. */
+.ui-d4 [data-page-scroll], .ui-d4 main.overflow-auto { position: relative; }
+
 /* Celular D4: barra do topo fixa (52px) e barra de baixo flutuante
    (64px + 12px da borda) — o miolo das telas fica entre as duas. */
 @media (max-width: 767px) {
