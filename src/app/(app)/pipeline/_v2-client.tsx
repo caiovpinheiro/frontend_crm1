@@ -935,6 +935,7 @@ export default function KanbanV2ClientPage({
         number: (dealDetail as { number?: number }).number ?? null,
         contactId: dealDetail.contact?.id ?? null,
         contactNumber: (dealDetail.contact as { number?: number } | null)?.number ?? null,
+        contactChannel: dealDetail.contact?.conversations?.[0]?.channel ?? null,
         name: contactName,
         initials: avatarInitials(contactName),
         avatarColor: avatarColorSlugFromName(contactName),

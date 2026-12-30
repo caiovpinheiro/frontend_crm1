@@ -239,6 +239,14 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     window.localStorage.clear();
   });
 
+  it("bloco Contato: ficha completa, número e canal com o que a tela já tem", () => {
+    renderPanel({ deal: { ...deal, contactChannel: "whatsapp" }, connection: null });
+    const block = screen.getByRole("region", { name: "Contato" });
+    expect(within(block).getByRole("link", { name: "Abrir ficha completa" }).getAttribute("href")).toBe("/contacts/ct1");
+    expect(within(block).getByText("#7")).toBeTruthy();
+    expect(within(block).getByText("Canal").parentElement?.textContent).toContain("WhatsApp");
+  });
+
   it("negócio que não existe (404): aviso do protótipo, sem Tentar de novo", () => {
     const onClose = vi.fn();
     renderPanel({ deal: undefined, onClose, loadError: { onRetry: vi.fn(), notFound: true } });

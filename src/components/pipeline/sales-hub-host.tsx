@@ -567,6 +567,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         contactId: dealDetail.contact?.id ?? null,
         contactNumber:
           (dealDetail.contact as { number?: number } | null)?.number ?? null,
+        contactChannel: dealDetail.contact?.conversations?.[0]?.channel ?? null,
         name: contactName,
         initials: avatarInitials(contactName),
         avatarColor: avatarColorSlugFromName(contactName),

@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Link from "next/link"
 import { flushSync } from "react-dom"
 import { useQuery } from "@tanstack/react-query"
 import { apiUrl } from "@/lib/api"
@@ -170,6 +171,8 @@ export interface DealDetail {
   contactId?: string | null
   /** Número sequencial do contato por organização. */
   contactNumber?: number | null
+  /** Tipo do canal da conversa do contato ("whatsapp"…). Nova interface: Canal, quando a conexão não vem. */
+  contactChannel?: string | null
   name: string
   /** Título do negócio. Só a nova interface usa (cabeçalho); sem ele, vale o nome do contato. */
   title?: string | null
@@ -970,6 +973,7 @@ export function DealDetailPanel({
     const connectionText = connection
       ? `${channelTypeLabel(connection.type)} · ${formatConnectionShort(connection)}`
       : null
+    const channelOnly = !connection && deal.contactChannel ? channelTypeLabel(deal.contactChannel) : null
     const emptyText = <span className="d4-ficha-val d4-ficha-empty">+ Adicionar</span>
     return (
       <>
@@ -980,6 +984,13 @@ export function DealDetailPanel({
           open={contactSectionOpen}
           onToggle={() => setContactSectionOpen((v) => !v)}
           dragHandleProps={dragHandleProps}
+          summary={
+            deal.contactId ? (
+              <Link className="d4-ficha-link" href={`/contacts/${encodeURIComponent(deal.contactId)}`}>
+                Abrir ficha completa
+              </Link>
+            ) : undefined
+          }
           actions={
             contactEditSlot || resolvedContactConfig ? (
               <>
@@ -1090,6 +1101,13 @@ export function DealDetailPanel({
                   <ChannelTypeIcon type={connection.type} size={14} />
                   <span title={`Conversando por ${formatConnectionLabel(connection)}`}>{connectionText}</span>
                   <CopyValueButton text={connectionText} />
+                </span>
+              </D4FichaRow>
+            ) : channelOnly ? (
+              <D4FichaRow label="Canal">
+                <span className="d4-ficha-text">
+                  <ChannelTypeIcon type={deal.contactChannel} size={14} />
+                  <span>{channelOnly}</span>
                 </span>
               </D4FichaRow>
             ) : null}
