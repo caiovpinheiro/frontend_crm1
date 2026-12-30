@@ -1721,6 +1721,7 @@
    pílula, tabela de canais com a chave da D4. */
 .ui-d4 [data-d4-part="ia"] > * { padding: 20px; border: 0; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .ui-d4 [data-d4-part="ia"] > .d4-scard > :not(.d4-scard-head) { margin-top: 0; } /* o vão entre as partes é o do cartão */
+.ui-d4 [data-d4-part="ia"] > .d4-scard > .d4-scard-head { align-items: flex-start; } /* texto longo: o ícone fica na linha do título */
 .ui-d4 [data-d4-part="ia-meta"] { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 [data-d4-part="ia-opt"] { border: 0; border-radius: 16px; background: var(--d-work); }
 .ui-d4 [data-d4-part="ia-opt-t"] { color: var(--foreground); font: var(--d-type-label); }
