@@ -2792,7 +2792,7 @@
 /* link de texto (protótipo btn-link): sem pílula nem borda */
 .ui-d4 .d4-nt-all { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; margin-top: 4px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
 .ui-d4 .d4-nt-all:hover:not(:disabled) { text-decoration: underline; }
-.ui-d4 .d4-nt-all:disabled { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-nt-all:disabled { opacity: 0.65; cursor: not-allowed; } /* a mesma medida da pílula desligada */
 .ui-d4 .d4-nt-all:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-nt-all-short { display: none; }
 @media (max-width: 760px) {
