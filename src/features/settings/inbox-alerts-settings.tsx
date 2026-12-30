@@ -12,7 +12,7 @@
  * dele; senão o padrão.
  */
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IconBell, IconChevronDown as ChevronDown, IconLoader2 as Loader2 } from "@tabler/icons-react";
@@ -222,6 +222,31 @@ function summary(config: InboxAlertConfig): string {
 
 const ANCHOR = "alertas-do-inbox";
 
+/**
+ * Nova interface: quem chega pelo item "Alertas do inbox" do menu (`#alertas-do-inbox`)
+ * vai direto ao cartão. O cartão nasce depois da página (espera o papel do usuário) e
+ * cresce quando os dados chegam, por isso rola ao montar e de novo ao terminar de
+ * carregar; se a pessoa já rolou por conta própria, a segunda vez não acontece.
+ */
+function useScrollToAnchorD4(enabled: boolean, loading: boolean) {
+  const [moved] = useState(() => ({ current: false }));
+  useEffect(() => {
+    if (!enabled) return;
+    const mark = () => {
+      moved.current = true;
+    };
+    const events = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
+    for (const e of events) window.addEventListener(e, mark, { passive: true });
+    return () => {
+      for (const e of events) window.removeEventListener(e, mark);
+    };
+  }, [enabled, moved]);
+  useEffect(() => {
+    if (!enabled || moved.current || window.location.hash !== `#${ANCHOR}`) return;
+    document.getElementById(ANCHOR)?.scrollIntoView({ block: "start" });
+  }, [enabled, loading, moved]);
+}
+
 export function InboxAlertsSettings() {
   const d4 = useUiD4Active();
   const { data, isLoading, error, refetch } = useQuery({
@@ -230,6 +255,7 @@ export function InboxAlertsSettings() {
     staleTime: 30_000,
   });
 
+  useScrollToAnchorD4(d4, isLoading);
 
   const description = (
     <>

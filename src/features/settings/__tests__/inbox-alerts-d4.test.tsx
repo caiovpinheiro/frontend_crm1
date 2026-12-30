@@ -32,6 +32,32 @@ function open(d4: boolean, hash = "") {
   );
 }
 
+describe("Alertas do inbox: chegar pelo menu", () => {
+  it("nova interface com #alertas-do-inbox: rola ao cartão ao abrir e quando os dados chegam", async () => {
+    open(true, "#alertas-do-inbox");
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect((scrollIntoView.mock.contexts[0] as Element).id).toBe("alertas-do-inbox");
+    await screen.findByText("Nenhum departamento.");
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it("se a pessoa rolar antes, a página não volta sozinha", async () => {
+    open(true, "#alertas-do-inbox");
+    fireEvent.wheel(window);
+    await screen.findByText("Nenhum departamento.");
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it("sem a âncora, ou na clássica, não rola", async () => {
+    open(true);
+    await screen.findByText("Nenhum departamento.");
+    cleanup();
+    open(false, "#alertas-do-inbox");
+    await screen.findByText("Nenhum departamento.");
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+});
+
 describe("Alertas do inbox: erro ao carregar", () => {
   it("nova interface: Tentar de novo refaz a mesma consulta", async () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 500 });
