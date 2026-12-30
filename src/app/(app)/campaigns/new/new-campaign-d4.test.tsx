@@ -415,6 +415,21 @@ describe("Nova campanha D4 · navegação e erros", () => {
     expect(stepTitle().textContent).toBe("O que será enviado");
   });
 
+  it("o canal vem logo depois da lista de templates, antes de Idioma e Tipo", () => {
+    mount();
+    typeName();
+    next();
+    const before = (x: Element, y: Element) => Boolean(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const channel = document.getElementById("d4cn-channel")!;
+    expect(screen.getByText(/logo abaixo/)).toBeTruthy();
+    expect(before(document.getElementById("d4cn-template")!, channel)).toBe(true);
+    expect(before(channel, screen.getByLabelText("Idioma"))).toBe(true);
+    expect(before(channel, radio(/Texto livre/))).toBe(true);
+    fireEvent.click(radio(/Texto livre/));
+    expect(document.querySelectorAll("#d4cn-channel")).toHaveLength(1);
+    expect(before(document.getElementById("d4cn-channel")!, radio(/Texto livre/))).toBe(true);
+  });
+
   it("trocar o tipo também limpa o template, mas clicar no tipo já marcado não", () => {
     mount();
     typeName();

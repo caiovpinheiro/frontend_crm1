@@ -705,6 +705,50 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
   const chErr = errors.channel;
   const otherLang =
     !!p.selectedTemplate && !!p.templateLanguage.trim() && p.selectedTemplate.language !== p.templateLanguage;
+  // O protótipo não tem este bloco: fica junto da lista que depende dele ("logo abaixo").
+  const channel = (
+    <fieldset className="d4-cn-opts" id="d4cn-channel" aria-describedby={chErr ? "d4cn-ch-err" : undefined}>
+      <legend className="d4-flabel">Canal de envio</legend>
+      {p.channels.loading ? (
+        <p className="d4-ag-hint" role="status">
+          Carregando canais…
+        </p>
+      ) : (
+        <>
+          <Opt
+            name="d4cn-channel"
+            inputId="d4cn-channel-first"
+            checked={p.useLastConversationChannel}
+            onChange={() => p.onChannelChange({ useLast: true, channelId: "" })}
+            title="Último canal conversado"
+            desc="Usa o canal da última conversa de cada contato."
+            extra="Por contato"
+            describedBy={chErr ? "d4cn-ch-err" : undefined}
+          />
+          {p.channels.error ? (
+            <LoadError what="os canais" onRetry={p.channels.onRetry} />
+          ) : p.channels.items.length === 0 ? (
+            <p className="d4-ag-hint">
+              Nenhum canal compatível conectado. Conecte um canal WhatsApp em Configurações → Canais.
+            </p>
+          ) : (
+            p.channels.items.map((ch) => (
+              <Opt
+                key={ch.id}
+                name="d4cn-channel"
+                checked={!p.useLastConversationChannel && p.channelId === ch.id}
+                onChange={() => p.onChannelChange({ useLast: false, channelId: ch.id })}
+                title={ch.name}
+                extra={providerPill(ch.provider)}
+                describedBy={chErr ? "d4cn-ch-err" : undefined}
+              />
+            ))
+          )}
+        </>
+      )}
+      {chErr ? <FieldError id="d4cn-ch-err">{chErr}</FieldError> : null}
+    </fieldset>
+  );
   return (
     <div className="d4-cn-msg">
       <div className="d4-cn-col">
@@ -715,6 +759,7 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
               <TemplateList p={p} errors={errors} />
               {errors.template ? <FieldError id="d4cn-tpl-err">{errors.template}</FieldError> : null}
             </fieldset>
+            {channel}
             <div className="d4-ag-field">
               <label htmlFor="d4cn-lang" className="d4-flabel">
                 Idioma
@@ -765,6 +810,8 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
           </div>
         )}
 
+        {p.type === "TEMPLATE" ? null : channel}
+
         <fieldset className="d4-cn-opts">
           <legend className="d4-flabel">Tipo</legend>
           {TYPE_OPTIONS.map((o) => (
@@ -778,49 +825,6 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
             />
           ))}
         </fieldset>
-
-        <fieldset className="d4-cn-opts" id="d4cn-channel" aria-describedby={chErr ? "d4cn-ch-err" : undefined}>
-          <legend className="d4-flabel">Canal de envio</legend>
-          {p.channels.loading ? (
-            <p className="d4-ag-hint" role="status">
-              Carregando canais…
-            </p>
-          ) : (
-            <>
-              <Opt
-                name="d4cn-channel"
-                inputId="d4cn-channel-first"
-                checked={p.useLastConversationChannel}
-                onChange={() => p.onChannelChange({ useLast: true, channelId: "" })}
-                title="Último canal conversado"
-                desc="Usa o canal da última conversa de cada contato."
-                extra="Por contato"
-                describedBy={chErr ? "d4cn-ch-err" : undefined}
-              />
-              {p.channels.error ? (
-                <LoadError what="os canais" onRetry={p.channels.onRetry} />
-              ) : p.channels.items.length === 0 ? (
-                <p className="d4-ag-hint">
-                  Nenhum canal compatível conectado. Conecte um canal WhatsApp em Configurações → Canais.
-                </p>
-              ) : (
-                p.channels.items.map((ch) => (
-                  <Opt
-                    key={ch.id}
-                    name="d4cn-channel"
-                    checked={!p.useLastConversationChannel && p.channelId === ch.id}
-                    onChange={() => p.onChannelChange({ useLast: false, channelId: ch.id })}
-                    title={ch.name}
-                    extra={providerPill(ch.provider)}
-                    describedBy={chErr ? "d4cn-ch-err" : undefined}
-                  />
-                ))
-              )}
-            </>
-          )}
-          {chErr ? <FieldError id="d4cn-ch-err">{chErr}</FieldError> : null}
-        </fieldset>
-
       </div>
       <MessagePreview p={p} />
     </div>
