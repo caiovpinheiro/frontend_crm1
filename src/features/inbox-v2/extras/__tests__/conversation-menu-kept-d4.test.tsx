@@ -96,6 +96,15 @@ describe("menu ⋯ da D4 depois da janela de Transferir", () => {
     expect([...h.asked]).not.toContain("conversation:reassign_others");
   });
 
+  it("Assumir atendimento só com o ícone (espaço estreito): o nome acessível e a dica continuam dizendo a ação", () => {
+    render(<AssumeConversationButtonD4 conversationId="c1" assigneeType="AI" />);
+    const b = screen.getByRole("button", { name: "Assumir atendimento" });
+    // O nome não depende do texto que some da tela.
+    expect(b.getAttribute("aria-label")).toBe("Assumir atendimento");
+    expect(b.getAttribute("title")).toMatch(/^Assumir atendimento/);
+    expect(b.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("Devolver à IA atribui ao agente ativo", () => {
     openMenu();
     fireEvent.click(item(/^Devolver à IA/)!);

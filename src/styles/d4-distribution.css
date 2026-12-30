@@ -348,13 +348,12 @@
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) [data-d4-part="dlg-close"] { display: inline-grid; flex: none; width: 40px; height: 40px; margin: -8px -8px 0 0; padding: 0; place-items: center; border-radius: 50%; color: var(--muted-foreground); }
 /* Salvar e Cancelar ficam à vista no fim do painel, mesmo com o formulário rolando. */
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) [data-d4-part="dlg-foot"] { position: sticky; bottom: calc(var(--d4-dlg-pb) * -1); z-index: 2; margin-bottom: calc(var(--d4-dlg-pb) * -1); padding: 12px 0 var(--d4-dlg-pb); background: var(--card); }
-.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--d-control); padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:hover { background: var(--d-field-hover); }
+/* O botão de perigo fica de fora: o vermelho vem da peça comum (d4-overlays.css), igual nas outras telas. */
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:not(:where([data-d4-variant="danger"])) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--d-control); padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:not(:where([data-d4-variant="danger"])):hover { background: var(--d-field-hover); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[type="submit"] { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
-.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="danger"] { background: var(--status-danger-solid); color: var(--status-danger-solid-fg); }
-.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="danger"]:hover:not(:disabled) { background: color-mix(in oklab, var(--status-danger-solid) 88%, var(--foreground)); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[disabled] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="switch"] { min-width: 44px; }
