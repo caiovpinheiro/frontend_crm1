@@ -637,6 +637,7 @@ function TagsPage() {
           destructive
           title={deleting ? `Excluir a tag ${deleting.name}?` : ""}
           description="Os registros continuam existindo, só ficam sem a tag. Esta ação não pode ser desfeita."
+          closeButton
           consequences={
             deleting
               ? [
