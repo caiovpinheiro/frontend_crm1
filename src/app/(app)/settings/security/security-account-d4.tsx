@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge, D4Callout, D4SettingsCard } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { PasswordCard, useRevokeSessions } from "@/components/profile/password-card";
 
 /** Título dos controles que o backend ainda não oferece (decisão 1 do coordenador). */
@@ -85,8 +86,17 @@ export function SecurityAccountD4() {
         }
         foot={<span className="d4-meta">Não reconhece um acesso? Saia dele e troque a senha em seguida.</span>}
       >
-        <D4Callout tone="info" icon={IconClockPause} title="Dado pendente" role="note">
-          A lista de sessões ainda não está disponível. “Sair de todas” já encerra as sessões abertas em outros
+        <D4Callout
+          tone="info"
+          icon={IconDeviceMobile}
+          title={
+            <>
+              Lista de sessões <D4PendingBadge title="Dado pendente: a lista de sessões ainda não está disponível." />
+            </>
+          }
+          role="note"
+        >
+          Ainda não dá para ver onde a sua conta está aberta. “Sair de todas” já encerra as sessões abertas em outros
           navegadores e aparelhos.
         </D4Callout>
         <div className="d4-sopt">

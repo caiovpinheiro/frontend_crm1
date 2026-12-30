@@ -164,14 +164,16 @@ function ChannelDetailsD4({ channel }: { channel: ApiChannel }) {
         <dd>{TYPE_LABEL[channel.type] ?? channel.type}</dd>
       </div>
       <div>
-        <dt>Criado em</dt>
-        {created ? (
-          <dd className="d4-num">{created}</dd>
-        ) : (
-          <dd>
-            <D4PendingBadge title="Dado pendente: a data de criação deste canal não foi informada." />
-          </dd>
-        )}
+        <dt>
+          Criado em
+          {created ? null : (
+            <>
+              {" "}
+              <D4PendingBadge title="Dado pendente: a data de criação deste canal não foi informada." />
+            </>
+          )}
+        </dt>
+        <dd className="d4-num">{created ?? "—"}</dd>
       </div>
     </dl>
   );

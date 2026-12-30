@@ -57,3 +57,23 @@ it("Instagram desconectado não promete que as mensagens param", () => {
   render(<Host all={[ch("1", "Insta", "DISCONNECTED", "META_CLOUD_API", "INSTAGRAM")]} />);
   expect(screen.queryByText(/não chegam|não recebe/)).toBeNull();
 });
+
+it("dados que faltam: selo ao lado do nome e — no valor", () => {
+  render(<Host all={[ch("1", "Vendas", "CONNECTED")]} />);
+  const dt = [...document.querySelectorAll("dt")].find((e) => e.textContent?.startsWith("Equipe padrão"))!;
+  expect(dt.querySelector(".d4-badge")?.textContent).toBe("Dado pendente");
+  expect(dt.nextElementSibling?.textContent).toBe("—");
+});
+
+it("⋯ do canal: teste e identificador desligados; Desconectar em vermelho só promete parar onde o servidor para", () => {
+  render(<Host all={[ch("1", "Vendas", "CONNECTED"), ch("2", "Insta", "CONNECTED", "META_CLOUD_API", "INSTAGRAM")]} />);
+  const open = (name: string) => fireEvent.click(screen.getByRole("button", { name: `Mais ações de ${name}` }));
+  open("Vendas");
+  for (const n of [/^Enviar mensagem de teste/, /^Copiar identificador/])
+    expect((screen.getByRole("menuitem", { name: n }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByText("Para de receber mensagens")).toBeTruthy();
+  fireEvent.keyDown(screen.getByRole("menuitem", { name: /^Desconectar/ }), { key: "Escape" });
+  open("Insta");
+  expect(screen.getByRole("menuitem", { name: /^Desconectar/ })).toBeTruthy();
+  expect(screen.queryByText("Para de receber mensagens")).toBeNull();
+});

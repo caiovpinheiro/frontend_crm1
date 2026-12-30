@@ -22,7 +22,8 @@ import { PermissionsPanel, type Selection } from "../permissions/client-page";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
-import { D4Badge, D4SettingsCard } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SettingsCard } from "@/components/crm/d4";
 import { SecurityAccountD4 } from "./security-account-d4";
 import { BiometricLockField } from "@/features/legacy-v1/settings/profile";
 
@@ -63,6 +64,18 @@ const FLAG_LABELS: Record<string, { label: string; warning?: string }> = {
       "Ativa enforcement granular por funil, etapa, campo, sidebar e canais (acesso por usuário a funis e a ver/enviar mensagens por canal) via scope-grants. Use em conjunto com a configuração de permissões.",
   },
 };
+
+/**
+ * Nova interface: só a opção que existe no servidor, em português comum. `permissions_v2_enabled`
+ * não existe no backend (os papéis já valem sempre), então não aparece.
+ */
+const FLAGS_D4 = [
+  {
+    key: "rbac_granular_scope_v1",
+    label: "Acesso detalhado por pessoa e por campo",
+    text: "Ligada, vale o que está em Permissões sobre quem vê cada funil, quem vê e envia mensagens em cada canal e quais campos ficam escondidos ou só para leitura. Confira as permissões antes de ligar.",
+  },
+];
 
 function selectionFromSearch(params: { get: (key: string) => string | null }): Selection {
   const role = params.get("role");
@@ -190,7 +203,7 @@ export function SecurityClientPage() {
   );
 }
 
-const PENDENTE_FLAGS = "Dado pendente: as opções avançadas da organização ainda não podem ser alteradas por aqui.";
+const PENDENTE_FLAGS = "Dado pendente: esta opção da organização ainda não pode ser alterada por aqui.";
 
 /**
  * Nova interface: as feature flags no fim da Segurança, só para quem já via a
@@ -208,16 +221,16 @@ function AdvancedCardD4() {
         icon={IconAdjustments}
         title="Avançado · só administradores"
         meta="Opções da organização inteira"
-        actions={<D4Badge tone="warning">Dado pendente</D4Badge>}
+        actions={<D4PendingBadge title={PENDENTE_FLAGS} />}
       >
-        <p className="d4-meta">{PENDENTE_FLAGS}</p>
-        {Object.entries(FLAG_LABELS).map(([key, meta]) => (
+        <p className="d4-meta">Esta opção ainda não pode ser alterada por aqui.</p>
+        {FLAGS_D4.map(({ key, label, text }) => (
           <div key={key} className="d4-sopt">
             <div className="d4-sopt-t">
               <span className="d4-sopt-title" id={`d4-flag-${key}`}>
-                {meta.label}
+                {label}
               </span>
-              {meta.warning ? <span className="d4-meta">{meta.warning}</span> : null}
+              <span className="d4-meta">{text}</span>
             </div>
             <div className="d4-sopt-c">
               <span title={PENDENTE_FLAGS}>

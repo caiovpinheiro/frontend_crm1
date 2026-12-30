@@ -235,10 +235,10 @@ export function ChannelsCardsD4({
                   <dl className="d4-cj-ch-facts">
                     {PENDING_FACTS.map((f) => (
                       <div key={f.label}>
-                        <dt>{f.label}</dt>
-                        <dd>
-                          <D4PendingBadge title={`Dado pendente: ${f.why}`} />
-                        </dd>
+                        <dt>
+                          {f.label} <D4PendingBadge title={`Dado pendente: ${f.why}`} />
+                        </dt>
+                        <dd>—</dd>
                       </div>
                     ))}
                   </dl>
