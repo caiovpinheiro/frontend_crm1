@@ -5,12 +5,14 @@ import Link from "next/link";
 import {
   IconAlertTriangle,
   IconCircleCheck,
+  IconCopy,
   IconDots,
   IconMessageCircle,
   IconPlug,
   IconPlus,
   IconQrcode,
   IconRefresh,
+  IconSend,
   IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
@@ -41,6 +43,9 @@ const isDown = (c: ApiChannel) => c.status === "DISCONNECTED" || c.status === "F
 const byQr = (c: ApiChannel) => c.provider === "BAILEYS_MD";
 /** Instagram e Facebook: o servidor não barra as mensagens de um canal desconectado. */
 const stillReceives = (c: ApiChannel) => c.type === "INSTAGRAM" || c.type === "FACEBOOK";
+
+/** WhatsApp e Webchat desconectados não recebem (backend: `lib/meta-webhook/handler.ts` inboundPaused, sessão do QR fechada e `lib/webchat/session.ts`). */
+const stopsReceiving = (c: ApiChannel) => c.type === "WHATSAPP" || c.type === "WEBCHAT";
 
 /**
  * Canais na nova interface (protótipo d4-s2.js `channelsHtml` / `chCard`): um
@@ -104,7 +109,8 @@ export function ChannelsCardsD4({
         <>
           <button
             type="button"
-            className="d4-btn d4-btn-ghost d4-btn-icon"
+            className="d4-btn d4-btn-icon"
+            data-variant="ghost"
             aria-label="Atualizar Canais"
             title="Atualizar"
             onClick={onRefresh}
@@ -180,7 +186,19 @@ export function ChannelsCardsD4({
             const qr = ch.status === "QR_READY" || ch.status === "CONNECTING";
             const busy = pendingId === ch.id;
             const items: D4MenuItem[] = [
-              ...(connected ? [{ label: "Desconectar", icon: IconPlug, onSelect: () => onDisconnect(ch) }] : []),
+              { label: "Enviar mensagem de teste", icon: IconSend, disabled: true, pending: "o envio de uma mensagem de teste por aqui ainda não existe." },
+              { label: "Copiar identificador", icon: IconCopy, disabled: true, pending: "ainda não dá para copiar o identificador do canal por aqui." },
+              ...(connected
+                ? [
+                    {
+                      label: "Desconectar",
+                      description: stopsReceiving(ch) ? "Para de receber mensagens" : undefined,
+                      icon: IconPlug,
+                      tone: "danger" as const,
+                      onSelect: () => onDisconnect(ch),
+                    },
+                  ]
+                : []),
               { label: "Excluir canal", icon: IconTrash, tone: "danger" as const, onSelect: () => onDelete(ch) },
             ];
             const type = typeLabel[ch.type] ?? ch.type;
