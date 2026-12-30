@@ -192,6 +192,7 @@
 .ui-d4 .d4-selbar-panel { min-width: 220px; padding: 4px; }
 /* Mover de etapa em massa: mesmas medidas do seletor do card (`.d4-mv-pop`: 340px, 8px em volta). */
 .ui-d4 .d4-selbar-panel > .d4-selbar-mv { width: min(332px, calc(100vw - 24px)); padding: 4px; }
+.ui-d4 .d4-layer[data-sheet] > .d4-selbar-panel > .d4-selbar-mv { width: 100%; }
 
 @media (max-width: 760px) {
   /* acima da barra de baixo do celular */
