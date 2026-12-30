@@ -59,8 +59,16 @@ describe("d4-tokens.css", () => {
   it("a escala geral sai de um único token (--d-scale)", () => {
     const ler = (f: string) =>
       readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    // Escala 1 em todas as telas: 1:1 com o protótipo (sem 0,88 no computador).
-    expect(declarations().filter((d) => d.startsWith("--d-scale"))).toEqual(["--d-scale: 1"]);
+    // 1 no computador (1:1 com o protótipo); 0.85 no celular, até 767px (pedido do dono);
+    // 1 de novo no iPhone, como a interface antiga.
+    expect(declarations().filter((d) => d.startsWith("--d-scale"))).toEqual([
+      "--d-scale: 1",
+      "--d-scale: 0.85",
+      "--d-scale: 1",
+    ]);
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).toMatch(
+      /@media \(max-width: 767px\) \{\s*:root\.ui-d4 \{ --d-scale: 0\.85; \}\s*@supports \(-webkit-touch-callout: none\) \{\s*:root\.ui-d4 \{ --d-scale: 1; \}/,
+    );
     const pieces = [...(ler("./d4-overlays.css") + ler("./d4-pieces.css")).matchAll(/[{;]\s*zoom:\s*([^;}]+)/g)];
     // Única exceção: a barra lateral do computador, 12% menor por decisão do dono (--d4-rail-scale).
     expect(pieces.map((m) => m[1].trim()).filter((v) => !/^var\(--d-scale|^1$/.test(v))).toEqual(["var(--d4-rail-scale, 1)"]);

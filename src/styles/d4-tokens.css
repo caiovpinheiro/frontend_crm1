@@ -520,3 +520,13 @@
    define o tamanho geral: não reduza fonte por tela. As regras "÷ --d-scale"
    continuam válidas e viram o próprio valor do protótipo. */
 :root.ui-d4 { --d-scale: 1; }
+/* Celular (pedido do dono, 30/12/2026): até 767px a D4 fica com os tamanhos da
+   interface antiga (botão ~37px, texto ~11px), mantendo os elementos novos.
+   Vale acima do protótipo, só no celular; no computador segue 1:1.
+   iPhone (WebKit móvel) fica em 1, como a interface antiga faz em globals-v2.css. */
+@media (max-width: 767px) {
+  :root.ui-d4 { --d-scale: 0.85; }
+  @supports (-webkit-touch-callout: none) {
+    :root.ui-d4 { --d-scale: 1; }
+  }
+}
