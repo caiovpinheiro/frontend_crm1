@@ -1207,6 +1207,7 @@
 .ui-d4 .d4-bub-tile > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-bub-file-tx { display: grid; flex: 1; min-width: 0; }
 .ui-d4 .d4-bub-file-tx > strong { font: 600 0.875rem/1.25rem var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-bub-file:has(.d4-bub-file-full) { width: auto; max-width: 100%; }
 .ui-d4 .d4-bub-file-tx > .d4-bub-file-full { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 .ui-d4 .d4-bub-file-tx > span { font: var(--d-type-meta); }
 .ui-d4 .d4-bub[data-dir="in"] .d4-bub-file-tx > span { color: var(--muted-foreground); opacity: 1; }
