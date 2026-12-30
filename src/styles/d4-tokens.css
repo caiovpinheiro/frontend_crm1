@@ -429,6 +429,7 @@
   --d-chart-axis: var(--muted-foreground);
   --d-field: color-mix(in oklab, var(--foreground) 6%, var(--card));
   --d-field-hover: color-mix(in oklab, var(--foreground) 9%, var(--card));
+  --d-heat-bar: color-mix(in oklab, var(--primary) 68%, var(--card)); /* barras do topo do mapa de calor (protótipo --dz-h4) */
   --d-tile: var(--d-selected);
   --d-tile-fg: var(--primary-text);
   --d-skeleton: color-mix(in oklab, var(--foreground) 9%, var(--card));
@@ -504,6 +505,7 @@
   --d-chart-axis: var(--muted-foreground);
   --d-field: color-mix(in oklab, var(--foreground) 9%, var(--card));
   --d-field-hover: color-mix(in oklab, var(--foreground) 13%, var(--card));
+  --d-heat-bar: color-mix(in oklab, var(--primary) 72%, var(--card));
   --d-tile: var(--d-selected);
   --d-tile-fg: var(--primary-text);
   --d-skeleton: color-mix(in oklab, var(--foreground) 12%, var(--card));
