@@ -12,7 +12,7 @@ describe("área que rola a página (D4)", () => {
   });
 
   it("só a moldura de página com campo de busca no cabeçalho deixa de recortar (contorno de foco)", () => {
-    expect(css).toContain(".ui-d4 div:has(> [data-page-scroll]):has(> :not([data-page-scroll]) .d4-ph-search) { overflow: visible; }");
+    expect(css).toContain(".ui-d4 div:has(> [data-page-scroll]):has(> :not([data-page-scroll]) .d4-sfb) { overflow: visible; }");
     expect(css).not.toContain(".ui-d4 div:has(> [data-page-scroll]) { overflow"); 
   });
 });
