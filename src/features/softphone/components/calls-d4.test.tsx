@@ -93,6 +93,26 @@ describe("CallsListD4", () => {
     pause.mockRestore();
   });
 
+  it("telefone com a máscara de Canais; número que não é telefone fica como veio", () => {
+    const base = props().calls[0];
+    render(
+      <CallsListD4
+        {...props({
+          calls: [
+            { ...base, id: "a", contact: { id: "ca", name: "Helena", phone: "+5511987654321" } },
+            { ...base, id: "b", contact: null, contactId: null, phone: "8533224455" },
+            { ...base, id: "c", contact: null, contactId: null, phone: "2041" },
+            { ...base, id: "d", contact: { id: "cd", name: "+5531988887777", phone: null }, phone: "0800" },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText("+55 (11) 98765-4321")).toBeTruthy();
+    expect(screen.getByText("+55 (85) 3322-4455")).toBeTruthy();
+    expect(screen.getByText("2041")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "+55 (31) 98888-7777" })).toBeTruthy();
+  });
+
   it("vazio por filtro oferece Limpar filtros", () => {
     render(<CallsListD4 {...props({ calls: [], total: 0, filtering: true })} />);
     fireEvent.click(screen.getByRole("button", { name: /Limpar filtros/ }));

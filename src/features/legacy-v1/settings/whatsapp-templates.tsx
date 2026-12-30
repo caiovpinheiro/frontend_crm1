@@ -49,7 +49,7 @@ import {
 } from "./message-models/hub-ui";
 import { categoryChangedByMeta, categoryChangeWarning } from "./template-category-change";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { WaTemplatesListD4 } from "@/app/(app)/settings/message-models/wa-templates-list-d4";
+import { WaTemplatesListD4, waChannelLabel } from "@/app/(app)/settings/message-models/wa-templates-list-d4";
 import { WA_TEMPLATES_HREF } from "@/app/(app)/settings/message-models/d4-routes";
 import {
   WaTemplateCloneDialogD4,
@@ -1247,7 +1247,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
           loading={isLoading && Boolean(channelId)}
           error={isError ? (error instanceof Error ? error.message : "Erro ao falar com a Meta.") : null}
           fetching={isFetching}
-          channels={metaChannels.map((c: ApiChannel) => ({ id: c.id, label: formatMetaChannelLabel(c) }))}
+          channels={metaChannels.map((c: ApiChannel) => ({ id: c.id, label: waChannelLabel(c) }))}
           channelId={channelId}
           onChannel={setChannelId}
           showHidden={showHidden}
@@ -1810,7 +1810,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
           ) : null}
           {cloneOpen ? (
             <WaTemplateCloneDialogD4
-              channels={metaChannels.map((c) => ({ value: c.id, label: formatMetaChannelLabel(c) }))}
+              channels={metaChannels.map((c) => ({ value: c.id, label: waChannelLabel(c) }))}
               sourceId={cloneSourceId}
               targetId={cloneTargetId}
               onSource={setCloneSourceId}

@@ -31,7 +31,7 @@ import {
   IconUsersGroup,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Badge, D4Skeleton, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Skeleton, D4State, formatPhoneText } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { MessageContent } from "@/components/crm/message-bubble/message-content";
 import { QuotedPreview, ReactionBadge } from "@/components/crm/message-bubble/bubble-parts";
@@ -275,7 +275,7 @@ function GroupList(p: GruposWhatsAppD4Props) {
             autoComplete="off"
           />
         </label>
-        {p.accountPhone ? <p className="d4-wg-acct">Conta {p.accountPhone}</p> : null}
+        {p.accountPhone ? <p className="d4-wg-acct">Conta {phoneText(p.accountPhone)}</p> : null}
       </div>
       <ul className="d4-wg-items">
         {p.groups.length === 0 ? (
@@ -465,7 +465,7 @@ function GroupConv({
             replyTo={{
               id: replyTo.id,
               preview: replyTo.text,
-              senderName: replyTo.fromMe ? "Você" : replyTo.fromName || replyTo.fromPhone,
+              senderName: replyTo.fromMe ? "Você" : replyTo.fromName || phoneText(replyTo.fromPhone),
             }}
             onCancelReply={() => setReplyTo(null)}
           />
@@ -558,6 +558,9 @@ function GroupConv({
   );
 }
 
+/** Número com a mesma máscara de Canais; o que não é telefone fica como veio. */
+const phoneText = (raw: string | null) => (raw ? (formatPhoneText(raw) ?? raw) : raw);
+
 function BubbleD4({
   msg,
   onReply,
@@ -568,7 +571,7 @@ function BubbleD4({
   onReact: (m: GroupThreadMessage, emoji: string) => void;
 }) {
   const mine = msg.fromMe;
-  const author = msg.fromName || msg.fromPhone || "Participante";
+  const author = msg.fromName || phoneText(msg.fromPhone) || "Participante";
   const [menuOpen, setMenuOpen] = useState(false);
   const actionable = msg.canReact && !msg.pending;
   const bubble = toBubbleMessage(msg);
@@ -632,7 +635,7 @@ function MemberRowD4({
   onToggle: () => void;
 }) {
   const { openIn, pending } = useOpenGroupMember(groupId, member);
-  const label = member.name || member.phone || member.jid;
+  const label = member.name || phoneText(member.phone) || member.jid;
   const actsId = `d4-wg-ma-${member.id}`;
   const role = member.isSuperAdmin ? "Super admin" : member.isAdmin ? "Admin" : "";
   return (
@@ -647,7 +650,7 @@ function MemberRowD4({
         )}
         <span className="d4-wg-mem-t">
           <span className="d4-wg-mem-n">{label}</span>
-          {member.phone && member.name ? <span className="d4-wg-meta">{member.phone}</span> : null}
+          {member.phone && member.name ? <span className="d4-wg-meta">{phoneText(member.phone)}</span> : null}
         </span>
         {role ? <D4Badge>{role}</D4Badge> : null}
       </button>

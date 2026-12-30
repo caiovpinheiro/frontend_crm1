@@ -37,7 +37,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Badge, D4Callout, D4Kpi, D4Select, D4State, type D4Tone } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Callout, D4Kpi, D4Select, D4State, formatPhoneText, type D4Tone } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -291,8 +291,11 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
       : { label: "Saída", tone: "neutral" as const, Icon: IconPhoneOutgoing };
   const st = STATUS[call.status] ?? { label: call.status, tone: "neutral" as const, Icon: IconInfoCircle };
   const StIcon = st.Icon;
-  const name = call.contact?.name ?? null;
   const phone = call.contact?.phone ?? call.phone;
+  const phoneText = formatPhoneText(phone) ?? phone;
+  // Contato criado sozinho pela ligação tem o próprio número como nome.
+  const rawName = call.contact?.name ?? null;
+  const name = rawName && /^[+\d\s()-]+$/.test(rawName) ? (formatPhoneText(rawName) ?? rawName) : rawName;
   const { dial, canDial, loading } = useDealDial({ phone, contactId: call.contact?.id ?? call.contactId ?? undefined });
   const detailId = `d4-cl-det-${call.id}`;
   const DirIcon = dir.Icon;
@@ -311,12 +314,12 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
           <span className="d4-cl-whot">
             {call.contact ? (
               <Link href={`/contacts/${call.contact.id}`} className="d4-cl-link">
-                {name ?? phone}
+                {name ?? phoneText}
               </Link>
             ) : (
-              <span className="d4-cl-name">{phone}</span>
+              <span className="d4-cl-name">{phoneText}</span>
             )}
-            {name ? <span className="d4-cl-meta">{phone}</span> : null}
+            {name ? <span className="d4-cl-meta">{phoneText}</span> : null}
           </span>
         </span>
         <span className="d4-cl-time">
@@ -359,7 +362,7 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
         <div className="d4-cl-detail" id={detailId}>
           {call.recordUrl ? (
             <>
-              <CallPlayerD4 autoPlay src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phone} />
+              <CallPlayerD4 autoPlay src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phoneText} />
               <CallSummaryD4 />
             </>
           ) : missed ? (

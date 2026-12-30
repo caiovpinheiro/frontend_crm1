@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { copyNameOf, duplicateOf, tplButtonsOf } from "./wa-template-dialog-d4";
+import { waChannelLabel } from "./wa-templates-list-d4";
 
 const row = (components: unknown[], extra: Record<string, unknown> = {}) => ({
   id: "1",
@@ -168,4 +169,10 @@ describe("Duplicar template (D4)", () => {
     const components = [BODY, { type: "BUTTONS", buttons }];
     expect(JSON.parse(duplicateOf(row(components), "aviso_v2").json!).components).toEqual(components);
   });
+});
+
+it("rótulo do canal: telefone com a máscara de Canais; sem número, só o nome", () => {
+  expect(waChannelLabel({ name: "Comercial", phoneNumber: "5511987654321" })).toBe("Comercial · +55 (11) 98765-4321");
+  expect(waChannelLabel({ name: "Comercial", phoneNumber: "ramal" })).toBe("Comercial · ramal");
+  expect(waChannelLabel({ name: "Comercial", phoneNumber: null })).toBe("Comercial");
 });
