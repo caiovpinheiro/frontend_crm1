@@ -694,7 +694,7 @@ export default function V2CompaniesClientPage() {
         ) : displayItems.length === 0 && d4 ? (
           <D4State
             kind={debounced || (segment != null && segment !== "todos") ? "noresults" : "empty"}
-            icon={IconBuilding}
+            icon={debounced ? IconSearch : IconBuilding}
             title={debounced ? `Nenhuma empresa para “${debounced}”` : segment != null && segment !== "todos" ? "Nenhuma empresa neste segmento" : "Nenhuma empresa ainda"}
             text={debounced || (segment != null && segment !== "todos") ? "Confira a grafia ou limpe a busca." : "Use o botão Nova empresa para cadastrar a primeira."}
             clearLabel="Limpar busca"

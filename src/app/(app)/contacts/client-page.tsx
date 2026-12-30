@@ -990,7 +990,7 @@ export default function V2ContactsClientPage() {
         ) : displayItems.length === 0 && d4 ? (
           <D4State
             kind={debounced || segment != null || activeFilterCount > 0 || periodActive ? "noresults" : "empty"}
-            icon={IconUsers}
+            icon={debounced ? IconSearch : IconUsers}
             title={debounced ? `Nenhum contato para “${debounced}”` : segment != null || activeFilterCount > 0 || periodActive ? "Nenhum contato neste segmento" : "Nenhum contato ainda"}
             text={debounced || segment != null || activeFilterCount > 0 || periodActive ? "Confira a grafia ou limpe os filtros para ver todos os contatos." : "Crie contatos no Inbox, pelo botão Novo contato ou importando uma planilha."}
             onClear={() => {
