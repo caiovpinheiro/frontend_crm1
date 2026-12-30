@@ -26,6 +26,10 @@
 .ui-d4 .d4-k1-lg .d4-callout-text { font: 400 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-lg-tools { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ui-d4 .d4-k1-lg-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+@media (min-width: 761px) {
+  /* A caixa da busca ocupa só o que usa: "Limpar filtros" fica na mesma linha. */
+  .ui-d4 .d4-k1-lg-bar > .relative { flex: 0 1 auto; width: auto; }
+}
 .ui-d4 .d4-k1-lg-bar .d4-sfb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .ui-d4 .d4-k1-lg-bar .d4-search { flex: 0 1 380px; width: 380px; }
 .ui-d4 .d4-k1-lg-bar .d4-search > svg { width: 20px; height: 20px; }
@@ -163,16 +167,16 @@
 .ui-d4 .d4-k1-jb-bar { display: flex; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--d-chart-fill, var(--d-field)); }
 .ui-d4 .d4-k1-jb-filled { display: block; height: 100%; background: var(--status-success); }
 .ui-d4 .d4-k1-jb-reserved { display: block; height: 100%; background: var(--status-warning); }
+/* Legenda com a mesma cor do trecho da barra. */
+.ui-d4 .d4-k1-jb-key { display: inline-flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-k1-jb-key::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 3px; background: var(--status-warning); }
+.ui-d4 .d4-k1-jb-key[data-k="filled"]::before { background: var(--status-success); }
 .ui-d4 .d4-k1-jb-strong { color: var(--foreground); }
 .ui-d4 .d4-k1-jb-detail { padding: 4px 0 0; border-top: 1px solid var(--d-divider); padding-top: 12px; }
 .ui-d4 .d4-k1-jb-dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ui-d4 .d4-k1-jb-h { margin: 0; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-k1-jb-cands { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-k1-jb-cand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 4px; border-top: 1px solid var(--d-divider); font: 500 0.875rem/1.25rem var(--font-sans); }
-/* Legenda com a mesma cor do trecho da barra. */
-.ui-d4 .d4-k1-jb-key { display: inline-flex; align-items: center; gap: 6px; }
-.ui-d4 .d4-k1-jb-key::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 3px; background: var(--status-warning); }
-.ui-d4 .d4-k1-jb-key[data-k="filled"]::before { background: var(--status-success); }
 .ui-d4 .d4-k1-jb-cand:first-child { border-top: 0; }
 .ui-d4 .d4-k1-jb-stake { display: flex; flex-direction: column; gap: 8px; }
 .ui-d4 .d4-k1-jb-form { display: flex; flex-direction: column; gap: 16px; }

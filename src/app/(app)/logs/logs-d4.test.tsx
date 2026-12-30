@@ -67,6 +67,13 @@ describe("LogsFeedD4", () => {
     expect(LOGS_VERB_D4.CREATED).toBe("criou o negócio");
   });
 
+  it("vazio com busca diz o texto procurado; sem busca, sugere mudar os filtros", () => {
+    const { rerender } = render(<LogsFeedD4 {...base({ rows: [], filtering: true, query: "zzqq" })} />);
+    expect(screen.getByText("Nada encontrado para “zzqq”. Busque pelo nome da pessoa ou do contato.")).toBeTruthy();
+    rerender(<LogsFeedD4 {...base({ rows: [], filtering: true, query: "" })} />);
+    expect(screen.getByText("Mude o tipo, a pessoa ou o período para ver mais eventos.")).toBeTruthy();
+  });
+
   it("chip de tipo sem filtro na API fica desligado com dado pendente; os outros filtram", () => {
     render(<LogsFeedD4 {...base()} />);
     const calls = screen.getByRole("button", { name: /Ligações/ }) as HTMLButtonElement;

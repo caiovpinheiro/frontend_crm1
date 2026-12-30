@@ -1029,6 +1029,7 @@ export default function LogsClientPage() {
               />
             }
             filtering={hasFilters}
+            query={qDebounced.trim()}
             onClearFilters={clearFeedFilters}
             types={d4Types}
             type={entity}

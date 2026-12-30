@@ -129,6 +129,8 @@ export interface LogsFeedD4Props {
   /** Barra: busca + Filtrar (peça da tela) com o período e a pessoa no meio. */
   searchBar: React.ReactNode;
   filtering: boolean;
+  /** Texto buscado (o que já foi para a API), para o vazio dizer o que não foi encontrado. */
+  query?: string;
   onClearFilters: () => void;
   types: LogsTypeChip[];
   type: string;
@@ -406,7 +408,12 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
           <D4State
             icon={IconSearch}
             title="Nenhum evento com esses filtros"
-            text="Mude o tipo, a pessoa ou o período para ver mais eventos."
+            // A API procura no nome de quem fez e no nome gravado no evento; não procura por identificador.
+            text={
+              p.query
+                ? `Nada encontrado para “${p.query}”. Busque pelo nome da pessoa ou do contato.`
+                : "Mude o tipo, a pessoa ou o período para ver mais eventos."
+            }
             actions={
               <button type="button" className="d4-btn d4-k1-primary" onClick={p.onClearFilters}>
                 <IconX aria-hidden />
