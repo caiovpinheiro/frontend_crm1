@@ -46,3 +46,11 @@ it("na clássica leva ao Perfil e não mostra a tela", () => {
   expect(h.replace).toHaveBeenCalledWith("/settings/profile");
   expect(screen.queryByText("Tema")).toBeNull();
 });
+
+it("na clássica não desenha nada (a moldura não pisca) e vai para o Perfil", () => {
+  h.d4 = false;
+  document.documentElement.classList.remove("ui-d4");
+  const { container } = render(<Page />);
+  expect(container.innerHTML).toBe("");
+  expect(h.replace).toHaveBeenCalledWith("/settings/profile");
+});

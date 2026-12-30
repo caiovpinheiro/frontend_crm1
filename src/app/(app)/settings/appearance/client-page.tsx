@@ -17,9 +17,11 @@ export default function AppearanceClientPage() {
   React.useEffect(() => {
     if (!d4 && !isD4Dom()) router.replace("/settings/profile");
   }, [d4, router]);
+  // Fora da nova interface não desenha nada: a moldura "Aparência" não pisca antes de ir para o Perfil.
+  if (!d4) return null;
   return (
     <SettingsV2Shell back={SETTINGS_HUB_BACK} title="Aparência" icon={<IconPalette size={22} />}>
-      {d4 ? <AppearanceD4 /> : null}
+      <AppearanceD4 />
     </SettingsV2Shell>
   );
 }
