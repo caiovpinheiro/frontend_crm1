@@ -386,9 +386,10 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   <span>Voltar</span>
                 </button>
               )}
-              <button type="button" className="d4-btn" data-variant="ghost" disabled title="Salvar rascunho: dado pendente (a API só cria o rascunho no último passo)">
+              <button type="button" className="d4-btn" data-variant="ghost" disabled>
                 <span>Salvar rascunho</span>
               </button>
+              <D4PendingBadge title="Ainda não dá para guardar a campanha pela metade: ela só é criada no último passo, em Criar campanha." />
               </div>
               {step < 4 ? (
                 <button

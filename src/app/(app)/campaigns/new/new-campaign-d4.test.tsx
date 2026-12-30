@@ -430,6 +430,15 @@ describe("Nova campanha D4 · navegação e erros", () => {
     expect(before(document.getElementById("d4cn-channel")!, radio(/Texto livre/))).toBe(true);
   });
 
+  it("Salvar rascunho fica desligado, com o selo e o motivo em português simples", () => {
+    mount();
+    const b = screen.getByRole("button", { name: "Salvar rascunho" }) as HTMLButtonElement;
+    expect(b.disabled).toBe(true);
+    const badge = b.nextElementSibling!;
+    expect(badge.textContent).toBe("Dado pendente");
+    expect(badge.getAttribute("title")).toMatch(/só é criada no último passo/);
+  });
+
   it("trocar o tipo também limpa o template, mas clicar no tipo já marcado não", () => {
     mount();
     typeName();
