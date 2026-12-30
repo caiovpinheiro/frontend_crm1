@@ -14,7 +14,6 @@
 .ui-d4 .d4-cj-copy > .d4-fld-ctl[readonly] { background: var(--d-field); box-shadow: none; } /* cinza, como o campo do protótipo */
 .ui-d4 .d4-cj-copy > .d4-btn { width: 40px; height: 40px; flex: none; }
 @media (max-width: 760px) {
-  .ui-d4 .d4-cj-copy > input { font-size: 16px; }
   .ui-d4 .d4-cj-copy > .d4-btn { width: 44px; height: 44px; }
 }
 .ui-d4 .d4-cj-form { display: grid; gap: 16px; }
