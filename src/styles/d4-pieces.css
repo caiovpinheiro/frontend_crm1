@@ -4070,7 +4070,8 @@
 
 /* Dashboard: a área que rola vai até as bordas da tela, para não cortar a sombra e o contorno dos cards. A tela não
    tem espaço dos lados (globals-v2.css); quem afasta o conteúdo é o cabeçalho e o recuo desta área. */
-.ui-d4 .d4-dz-main > .d4-dz-scroller { padding-inline: 12px 24px; }
+/* position: os textos só para leitor de tela ficam presos aqui; sem isso esticavam a página e sobrava um vazio abaixo do Dashboard */
+.ui-d4 .d4-dz-main > .d4-dz-scroller { position: relative; padding-inline: 12px 24px; }
 .ui-d4 .d4-dz-main > .d4-ph { margin-inline: 12px 24px; }
 .ui-d4 .d4-dz-flow > div > [data-grid-cell] { overflow: visible; }
 @media (max-width: 767px) {
