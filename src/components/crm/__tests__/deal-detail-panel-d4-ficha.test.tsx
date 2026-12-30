@@ -248,9 +248,12 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
   });
 
   it("negócio que não existe (404): aviso do protótipo, sem Tentar de novo", () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
     const onClose = vi.fn();
     renderPanel({ deal: undefined, onClose, loadError: { onRetry: vi.fn(), notFound: true } });
-    expect(screen.getByRole("heading", { name: "Negócio não encontrado" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Negócio", level: 1 })).toBeTruthy();
+    expect(document.documentElement.dataset.mobileChatOpen).toBeUndefined();
+    expect(screen.getByRole("heading", { name: "Negócio não encontrado", level: 2 })).toBeTruthy();
     expect(screen.queryByText("Não foi possível carregar o negócio")).toBeNull();
     expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Voltar ao Pipeline" }));
