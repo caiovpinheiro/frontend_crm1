@@ -2464,7 +2464,8 @@
 .ui-d4 .d4-cal-m abbr { text-decoration: none; }
 @media (min-width: 721px) {
   .ui-d4 .d4-tk-cal[data-month] .d4-cal-m { height: 100%; }
-  .ui-d4 .d4-tk-cal[data-month] .d4-cal-mc { height: auto; min-height: 72px; }
+  /* a mesma altura para todas as semanas: a sobra do cartão se divide por igual */
+  .ui-d4 .d4-tk-cal[data-month] .d4-cal-mc { height: 124px; }
 }
 .ui-d4 .d4-cal-mc { height: 124px; padding: 0; border-top: 1px solid var(--d-divider); vertical-align: top; }
 .ui-d4 .d4-cal-mc + .d4-cal-mc { border-left: 1px solid var(--d-divider); }
