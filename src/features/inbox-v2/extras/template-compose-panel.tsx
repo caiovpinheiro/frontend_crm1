@@ -12,7 +12,7 @@
  *    montando `components` no formato da Cloud API (evita code=132000).
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { toast } from "sonner";
@@ -20,11 +20,15 @@ import {
   IconAlertTriangle,
   IconChevronDown,
   IconChevronRight,
+  IconExternalLink,
   IconLock,
   IconSend,
+  IconTemplate,
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Callout } from "@/components/crm/d4/d4-callout";
+import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { sendTemplate, type WhatsappTemplate } from "@/features/inbox-v2/api";
 import {
@@ -33,6 +37,7 @@ import {
   messagesKey,
 } from "@/features/inbox-v2/hooks";
 import type { OutboundChannelOption } from "@/features/inbox-v2/hooks/use-channels";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { buildTemplateComponents } from "@/lib/meta-whatsapp/build-template-components";
 import type { OperatorVariableMeta } from "@/lib/meta-whatsapp/operator-template-variables";
 import {
@@ -126,6 +131,15 @@ function categoryMeta(category?: string | null): { label: string; color: string 
   return null;
 }
 
+/** Nova interface (D4): categoria e idioma como no protótipo ("Utilidade · pt-BR"). */
+function d4TemplateMeta(template: PendingTemplate): string {
+  const meta = categoryMeta(template.category);
+  const category = meta?.label === "Utility" ? "Utilidade" : meta?.label;
+  return [category, template.language?.replace("_", "-"), "o texto não pode ser editado"]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function slotId(component: string, key: string): string {
   return `${component}::${key}`;
 }
@@ -139,6 +153,27 @@ function fillComponentText(
     const key = raw.trim();
     const value = values[slotId(component, key)]?.trim();
     return value ? value : `{{${key}}}`;
+  });
+}
+
+/** Prévia da D4: valor preenchido em negrito; o que falta, numa etiqueta com o nome da variável. */
+function previewNodes(
+  text: string,
+  component: "header" | "body",
+  values: Record<string, string>,
+  nameOf: (component: "header" | "body", key: string) => string | null,
+): ReactNode[] {
+  return text.split(/(\{\{[^}]+\}\})/g).map((part, i) => {
+    const key = /^\{\{([^}]+)\}\}$/.exec(part)?.[1]?.trim();
+    if (key === undefined) return <Fragment key={i}>{part}</Fragment>;
+    const value = values[slotId(component, key)]?.trim();
+    return value ? (
+      <strong key={i}>{value}</strong>
+    ) : (
+      <span key={i} className="d4-tplp-var">
+        {nameOf(component, key) ?? `{{${key}}}`}
+      </span>
+    );
   });
 }
 
@@ -205,6 +240,11 @@ export function TemplateComposePanel({
   onSelectChannel?: (channelId: string) => void;
 }) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
+  // Hora da bolha de prévia (só na D4).
+  const [previewTime] = useState(() =>
+    new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+  );
   const [vars, setVars] = useState<Record<string, string>>({});
   const [pickOpen, setPickOpen] = useState(false);
   const [confirmedChannelId, setConfirmedChannelId] = useState<string | null>(null);
@@ -420,6 +460,234 @@ export function TemplateComposePanel({
 
   const sendBlockedByChannel =
     channelsReady && (waChannels?.length ?? 0) > 0 && !effectiveChannelId;
+
+  if (d4) {
+    // Protótipo d4-c2.js `tpDetail`: prévia na bolha, variáveis com etiqueta, rodapé
+    // com Cancelar e Enviar. Mesmos campos obrigatórios e mesma chamada da interface atual.
+    const metaOf = (component: string, key: string) =>
+      template.operatorVariables?.find(
+        (v) =>
+          (v.component === "header" ? "header" : "body") === component &&
+          String(v.key ?? "").trim() === key,
+      );
+    const nameOf = (component: string, key: string) => {
+      const custom = metaOf(component, key)?.label?.trim();
+      return custom && custom !== key ? custom : null;
+    };
+    return (
+      <div className="d4-tplp" role="group" aria-label="Template do WhatsApp">
+        {confirmDialogNode}
+        <div className="d4-tplp-head">
+          <div>
+            <p className="d4-tplp-title">Template do WhatsApp</p>
+            <p className="d4-tplp-sub">{d4TemplateMeta(template)}</p>
+          </div>
+          <button
+            type="button"
+            className="d4-btn"
+            data-variant="icon"
+            onClick={onCancel}
+            aria-label="Cancelar template"
+          >
+            <IconX aria-hidden />
+          </button>
+        </div>
+
+        <div className="d4-tplp-body">
+          {channelUnidentified ? (
+            <D4Callout tone="warning" title="Confira o canal de envio">
+              O canal desta conversa não está identificado ou está desconectado.
+              {effectiveChannelId
+                ? " O template será enviado pelo WhatsApp selecionado."
+                : " Escolha um WhatsApp conectado da organização para enviar o template."}
+            </D4Callout>
+          ) : null}
+
+          <div className="d4-tplp-stage">
+            <div className="d4-bub" data-dir="out" role="group" aria-label="Prévia da mensagem">
+              <p className="d4-tplp-name">
+                <IconTemplate aria-hidden />
+                Template · {template.label || template.name}
+              </p>
+              {renderedHeader.trim() ? (
+                <p className="d4-tplp-text" data-part="header">
+                  {previewNodes(template.headerText ?? "", "header", vars, nameOf)}
+                </p>
+              ) : null}
+              <p className="d4-tplp-text">
+                {previewNodes(template.content, "body", vars, nameOf)}
+              </p>
+              <p className="d4-tplp-time">{previewTime}</p>
+              {urlButtons.length > 0 ? (
+                <div className="d4-bub-btns">
+                  {urlButtons.map((b) => (
+                    <div key={b.index} className="d4-bub-btn">
+                      <IconExternalLink aria-hidden />
+                      <span>
+                        {b.text || `Botão ${b.index + 1}`}
+                        <small className="d4-tplp-url">
+                          {renderTemplateButtonUrl(b, filledVars)}
+                        </small>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          {slots.length > 0 ? (
+            <div className="d4-tplp-vars">
+              <p className="d4-fld-label">Variáveis</p>
+              {slots.map((slot) => {
+                const id = templateSlotId(slot);
+                const button = slot.component === "button";
+                const example = button ? null : metaOf(slot.component, slot.key)?.example;
+                return (
+                  <D4Field
+                    key={id}
+                    label={
+                      button ? (
+                        templateButtonSlotLabel(slot)
+                      ) : (
+                        <span className="d4-tplp-lbl">
+                          <span className="d4-tplp-var">{`{{${slot.key}}}`}</span>
+                          <span>
+                            {nameOf(slot.component, slot.key) ??
+                              (slot.component === "header" ? "Cabeçalho" : "Corpo")}
+                          </span>
+                        </span>
+                      )
+                    }
+                  >
+                    <D4Input
+                      value={vars[id] ?? ""}
+                      onChange={(e) => setVars((prev) => ({ ...prev, [id]: e.target.value }))}
+                      placeholder={
+                        button
+                          ? "Final da URL (ex.: código da prova)"
+                          : example
+                            ? `Ex.: ${example}`
+                            : `Valor para {{${slot.key}}}`
+                      }
+                      autoComplete="off"
+                    />
+                  </D4Field>
+                );
+              })}
+            </div>
+          ) : null}
+
+          <div className="d4-tplp-flow">
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="ghost"
+              onClick={() => setFlowOpen((v) => !v)}
+              aria-expanded={flowOpen}
+            >
+              {flowOpen ? <IconChevronDown aria-hidden /> : <IconChevronRight aria-hidden />}
+              Flow (opcional)
+            </button>
+            {flowOpen ? (
+              <div className="d4-tplp-vars">
+                <p className="d4-fld-hint">
+                  Só para templates com botão Flow. Em branco, o CRM gera o token sozinho em cada
+                  envio. Os dados iniciais seguem a{" "}
+                  <a
+                    href="https://developers.facebook.com/docs/whatsapp/flows"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    documentação da Meta
+                  </a>
+                  .
+                </p>
+                <D4Field label="Token do Flow (opcional)">
+                  <D4Input
+                    value={flowToken}
+                    onChange={(e) => setFlowToken(e.target.value)}
+                    placeholder="Vazio: gerado no envio"
+                    autoComplete="off"
+                  />
+                </D4Field>
+                <D4Field
+                  label="JSON inicial do Flow"
+                  error={flowJsonError ? <span role="alert">{flowJsonError}</span> : undefined}
+                >
+                  <D4Textarea
+                    value={flowJson}
+                    onChange={(e) => {
+                      setFlowJson(e.target.value);
+                      setFlowJsonError(null);
+                    }}
+                    placeholder='Ex.: {"screen":"NOME_DA_TELA","data":{"campo":"valor"}}'
+                    rows={3}
+                  />
+                </D4Field>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="d4-tplp-foot">
+          {channelUnidentified && (waChannels?.length ?? 0) > 0 ? (
+            <button
+              type="button"
+              className="d4-btn d4-tplp-chan"
+              onClick={() => setPickOpen(true)}
+              disabled={sendMutation.isPending}
+            >
+              <span>{selectedLabel ?? "Escolher canal"}</span>
+            </button>
+          ) : showChannelSelector ? (
+            <ChannelSelector
+              channels={waChannels ?? []}
+              selectedChannelId={selectedChannelId ?? null}
+              conversationChannelId={conversationChannelId ?? null}
+              customerChannelId={customerChannelId}
+              onSelect={onSelectChannel!}
+              disabled={sendMutation.isPending}
+              className="d4-tplp-chan"
+            />
+          ) : null}
+          <div className="d4-tplp-acts">
+            <button type="button" className="d4-btn" data-variant="ghost" onClick={onCancel}>
+              Cancelar
+            </button>
+            {/* Texto fora de <span>: a regra geral do celular esconde o <span> do botão primário. */}
+            <button
+              type="button"
+              className="d4-btn d4-btn-primary"
+              disabled={sendMutation.isPending || !allFilled || sendBlockedByChannel}
+              title={
+                sendBlockedByChannel
+                  ? "Escolha um canal conectado para enviar"
+                  : !allFilled
+                    ? "Preencha todas as variáveis primeiro"
+                    : "Enviar template"
+              }
+              onClick={() => void handleSendClick()}
+            >
+              <IconSend aria-hidden />
+              {sendMutation.isPending ? "Enviando…" : "Enviar template"}
+            </button>
+          </div>
+        </div>
+
+        {channelUnidentified || pickOpen ? (
+          <ChannelPickModal
+            open={pickOpen}
+            onOpenChange={setPickOpen}
+            channels={waChannels ?? []}
+            selectedChannelId={confirmedChannelId ?? selectedChannelId ?? null}
+            suggestedChannelId={suggestedChannelId}
+            onConfirm={handleConfirmChannel}
+          />
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="absolute bottom-full left-0 mb-2 w-full rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] p-3 shadow-[var(--glass-shadow-sm)] backdrop-blur-md">
