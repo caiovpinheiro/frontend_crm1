@@ -998,7 +998,9 @@ export default function LogsClientPage() {
                       aria-label="Pessoa"
                       value={ownerUserIds.length === 1 ? ownerUserIds[0] : ownerUserIds.length > 1 ? "__many" : ""}
                       onValueChange={(v) => {
-                        if (v !== "__many") setOwnerUserIds(v ? [v] : []);
+                        // "Automações e sistema" é o filtro Ator: abre onde ele fica.
+                        if (v === "__sys") setD4FiltersOpen(true);
+                        else if (v !== "__many") setOwnerUserIds(v ? [v] : []);
                       }}
                       options={[
                         { value: "", label: "Todas as pessoas" },
@@ -1006,7 +1008,7 @@ export default function LogsClientPage() {
                         ...[...d4People]
                           .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR"))
                           .map((u) => ({ value: u.id, label: u.name || "Sem nome" })),
-                        { value: "__sys", label: "Automações e sistema", disabled: true, description: "Dado pendente: use Mais filtros › Ator" },
+                        { value: "__sys", label: "Automações e sistema", description: "Veja em Mais filtros › Ator" },
                         { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: a API não filtra eventos feitos por contatos" },
                       ]}
                     />

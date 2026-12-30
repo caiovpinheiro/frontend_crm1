@@ -66,6 +66,12 @@ describe("AddDealDialog (nova interface): linha final", () => {
     expect(screen.getByRole("link", { name: "Gerenciar campos" })).toBeTruthy();
   });
 
+  it("Empresa: diz onde fica, sem selo de dado pendente", async () => {
+    await open([required]);
+    expect(screen.getByText(/Veja em/).textContent).toBe("Veja em Ficha do negócio");
+    expect(screen.queryByText("Dado pendente")).toBeNull();
+  });
+
   it("quem não pode configurar campos não vê o link", async () => {
     h.can = false;
     await open([required, optional]);
