@@ -29,6 +29,8 @@
 @media (min-width: 761px) {
   /* A caixa da busca ocupa só o que usa: "Limpar filtros" fica na mesma linha. */
   .ui-d4 .d4-k1-lg-bar > .relative { flex: 0 1 auto; width: auto; }
+  /* Busca e tipos presos no topo ao rolar. A sombra cobre a lista que passa por baixo e pelos lados, sem margem negativa. */
+  .ui-d4 .d4-k1-lg > .d4-k1-lg-tools { position: sticky; top: 0; z-index: 5; background: var(--d-canvas); box-shadow: 0 8px 0 var(--d-canvas), -8px 0 0 var(--d-canvas), 8px 0 0 var(--d-canvas), -8px 8px 0 var(--d-canvas), 8px 8px 0 var(--d-canvas); }
 }
 .ui-d4 .d4-k1-lg-bar .d4-sfb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .ui-d4 .d4-k1-lg-bar .d4-search { flex: 0 1 380px; width: 380px; }
