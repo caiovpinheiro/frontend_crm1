@@ -354,7 +354,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <dd>{nf(replied)}</dd>
                 <dd className="d4-meta">{rate(replied, delivered)}% dos entregues</dd>
                 <dd>
-                  <D4SeeIn screen="Destinatários" href="#d4-cd-recipients" title="Quem respondeu aparece com “Respondeu” na lista" />
+                  <D4SeeIn screen="Contatos da campanha" href="#d4-cd-recipients" title="Quem respondeu aparece com “Respondeu” na lista" />
                 </dd>
               </div>
               <div>

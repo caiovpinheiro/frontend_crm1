@@ -161,6 +161,7 @@ function TriggerForm({
           </ButtonGlass>
         }
       >
+        <div className="d4-j2-dpform">
         <ul className="d4-j2-dpcat" role="list">
           {ACTIONS.map((a) => {
             const off = a.k !== "flow";
@@ -193,6 +194,7 @@ function TriggerForm({
         <p className="d4-meta">
           As outras ações ficam dentro do fluxo. <D4SeeInNav to="automations" newTab />
         </p>
+        </div>
       </FormDialog>
     );
   }
@@ -275,7 +277,7 @@ function TriggerForm({
             ))}
           </div>
           <p className="d4-meta">
-            A espera é um passo do fluxo. <D4SeeInNav to="automations" newTab />
+            “Depois de um tempo” é um passo do fluxo. <D4SeeInNav to="automations" newTab />
           </p>
         </fieldset>
 
