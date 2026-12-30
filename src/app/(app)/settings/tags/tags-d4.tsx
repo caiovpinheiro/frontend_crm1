@@ -300,7 +300,7 @@ export function TagsListD4({
           headingLevel={3}
           actions={
             filtered ? (
-              <button type="button" className="d4-btn" onClick={onClearFilters}>
+              <button type="button" className="d4-btn d4-btn-card" onClick={onClearFilters}>
                 Limpar busca
               </button>
             ) : undefined

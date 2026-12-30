@@ -191,7 +191,7 @@ export function RulesD4({
                   <p className="d4-ag-strong">{name}</p>
                   <p className="d4-ag-hint">{ruleSummary(r, text)}</p>
                 </div>
-                <button type="button" className="d4-btn" data-edit={String(r.id)} aria-label={`Editar o atalho “${name}”`} onClick={() => setOpenId(String(r.id))}>
+                <button type="button" className="d4-btn d4-btn-card" data-edit={String(r.id)} aria-label={`Editar o atalho “${name}”`} onClick={() => setOpenId(String(r.id))}>
                   <IconPencil aria-hidden />
                   <span>Editar</span>
                 </button>

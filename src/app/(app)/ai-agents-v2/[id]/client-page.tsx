@@ -6516,7 +6516,7 @@ function StepThemes({
                     <button type="button" className="d4-btn" data-variant="icon" data-move="down" aria-label={`Descer “${name}”`} disabled={i === themes.length - 1} onClick={() => moveThemeBy(i, 1)}>
                       <IconChevronDown aria-hidden />
                     </button>
-                    <button type="button" className="d4-btn" data-edit={id} aria-label={`Editar o assunto “${name}”`} onClick={() => setOpenId(id)}>
+                    <button type="button" className="d4-btn d4-btn-card" data-edit={id} aria-label={`Editar o assunto “${name}”`} onClick={() => setOpenId(id)}>
                       <IconPencil aria-hidden />
                       <span>Editar</span>
                     </button>

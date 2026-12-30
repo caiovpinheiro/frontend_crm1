@@ -161,7 +161,7 @@ export function QuickRepliesD4() {
             text="Confira a grafia ou limpe a busca para ver todas as respostas."
             headingLevel={3}
             actions={
-              <button type="button" className="d4-btn" onClick={() => setSearch("")}>
+              <button type="button" className="d4-btn d4-btn-card" onClick={() => setSearch("")}>
                 Limpar busca
               </button>
             }

@@ -236,7 +236,7 @@ export function ProductsListD4({
             text="Confira a grafia ou limpe a busca para ver todo o catálogo."
             headingLevel={3}
             actions={
-              <button type="button" className="d4-btn" onClick={() => onSearch("")}>
+              <button type="button" className="d4-btn d4-btn-card" onClick={() => onSearch("")}>
                 Limpar busca
               </button>
             }
