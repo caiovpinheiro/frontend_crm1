@@ -60,6 +60,16 @@ describe("Encerrar campanha", () => {
     expect(h.mutate.mock.calls.map((c) => c[0])).toEqual([{ id: "c1", action: "cancel" }]);
   });
 
+  it.each([
+    ["SENDING", "Os contatos que ainda estão na fila não vão receber a mensagem."],
+    ["PAUSED", "Os contatos que ainda estão na fila não vão receber a mensagem."],
+    ["PROCESSING", "O envio é interrompido. Alguns contatos ainda podem receber."],
+  ])("%s: a primeira frase diz o que o servidor garante", async (status, phrase) => {
+    const list = items(await ask(status, "Encerrar envio"));
+    expect(list[0]).toBe(phrase);
+    expect(list).toHaveLength(3);
+  });
+
   it("voltar atrás não chama nada", async () => {
     const d = await ask("SENDING", "Encerrar envio");
     await act(async () => fireEvent.click(d.getByRole("button", { name: "Continuar enviando" })));

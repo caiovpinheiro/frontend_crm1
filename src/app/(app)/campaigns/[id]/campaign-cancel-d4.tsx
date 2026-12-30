@@ -47,7 +47,10 @@ export function cancelCampaignPrompt(c: Pick<CampaignDetail, "name" | "status">)
       </>
     ),
     consequences: [
-      "Os contatos que ainda estão na fila não vão receber a mensagem.",
+      // Com a fila ainda sendo montada, o servidor pode seguir com parte dela (campaigns-worker.ts:763).
+      c.status === "PROCESSING"
+        ? "O envio é interrompido. Alguns contatos ainda podem receber."
+        : "Os contatos que ainda estão na fila não vão receber a mensagem.",
       "As mensagens já enviadas não são canceladas.",
       "Não dá para retomar. Para enviar ao restante, crie outra campanha.",
     ],
