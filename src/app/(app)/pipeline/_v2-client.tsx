@@ -1635,6 +1635,7 @@ export default function KanbanV2ClientPage({
                     canMove={canMove}
                     onSelect={onSelectStage}
                     openRequest={panelStageRequest}
+                    stageEnteredAt={dealDetailVm?.stageEnteredAt}
                   />
                 ) : (
                   <StageDropdown
@@ -2187,8 +2188,11 @@ function CardMoveMenu({
   onRequestMove,
   d4 = false,
   openRequest = 0,
+  stageEnteredAt,
 }: {
   d4?: boolean;
+  /** D4: entrada na etapa atual (ISO), para "atual · N d". */
+  stageEnteredAt?: string | null;
   /** D4: cada incremento abre o menu (item "Mover de etapa" do "⋯"). */
   openRequest?: number;
   dealId: string;
@@ -2220,6 +2224,7 @@ function CardMoveMenu({
           onSelect={onSelectStage}
           d4={d4}
           openRequest={openRequest}
+          stageEnteredAt={stageEnteredAt}
         />
       )}
     </StagePicker>
@@ -2244,7 +2249,10 @@ function CardMoveDropdown({
   onSelect,
   d4 = false,
   openRequest = 0,
+  stageEnteredAt,
 }: {
+  /** D4: entrada na etapa atual (ISO), para "atual · N d". */
+  stageEnteredAt?: string | null;
   /** D4: cada incremento abre o menu, ancorado no canto do card. */
   openRequest?: number;
   stages: BoardStageDto[];
@@ -2375,6 +2383,7 @@ function CardMoveDropdown({
             currentPipelineId={currentPipelineId}
             isPending={isPending}
             variant={d4 ? "d4" : undefined}
+            stageEnteredAt={stageEnteredAt}
             header={
               d4 ? undefined : (
                 <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -2855,6 +2864,7 @@ const BoardDealCard = memo(function BoardDealCard({
             onRequestMove={onRequestMove}
             d4
             openRequest={moveRequest}
+            stageEnteredAt={raw?.stageEnteredAt}
           />
         }
         moreSlot={

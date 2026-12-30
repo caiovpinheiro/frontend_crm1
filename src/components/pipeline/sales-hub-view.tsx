@@ -1364,6 +1364,7 @@ export function SalesHubView({
                       pipelineId={pipelineId}
                       statusFilter={statusFilter}
                       openRequest={stageMenuRequest}
+                      stageEnteredAt={activeDeal.stageEnteredAt}
                     />
                     ) : (
                     <HubStageDropdown

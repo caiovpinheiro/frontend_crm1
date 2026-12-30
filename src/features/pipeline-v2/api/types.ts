@@ -182,4 +182,6 @@ export interface PipelineListStageDto {
   isLost?: boolean;
   /** Total de negócios na etapa (GET /api/pipelines). */
   dealCount?: number;
+  /** Campos do negócio exigidos para entrar na etapa (GET /api/pipelines). */
+  requiredDealFieldIds?: string[];
 }

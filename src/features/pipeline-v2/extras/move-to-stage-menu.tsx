@@ -19,9 +19,10 @@
  */
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { IconCircleX, IconSearch, IconTrophy } from "@tabler/icons-react";
+import { IconArrowRight, IconCircleX, IconSearch, IconTrophy } from "@tabler/icons-react";
 import * as React from "react";
 
+import { daysSinceD4 } from "@/components/crm/d4/format";
 import { usePipelines } from "@/features/pipeline-v2/hooks";
 import type { PipelineListStageDto } from "@/features/pipeline-v2/api";
 import { cn } from "@/lib/utils";
@@ -63,6 +64,8 @@ interface MoveToStageMenuProps {
    * X de N", busca, etapas abertas em linha do tempo e Ganho/Perdido no pé.
    */
   variant?: "d4";
+  /** Nova interface: entrada do negócio na etapa atual (ISO). Sem a data, a linha diz só "atual". */
+  stageEnteredAt?: string | null;
 }
 
 /**
@@ -120,6 +123,7 @@ export function MoveToStageMenu({
   header,
   enableCrossPipeline = true,
   variant,
+  stageEnteredAt,
 }: MoveToStageMenuProps) {
   const d4 = variant === "d4";
   const [q, setQ] = React.useState("");
@@ -150,7 +154,19 @@ export function MoveToStageMenu({
     const cur = open.findIndex((st) => st.id === currentStageId);
     const needle = q.trim().toLowerCase();
     const rows = needle ? open.filter((st) => st.name.toLowerCase().includes(needle)) : open;
-    const pipeName = pipelines.find((p) => p.id === currentPipelineId)?.name;
+    const pipe = pipelines.find((p) => p.id === currentPipelineId);
+    const pipeName = pipe?.name;
+    // Quantos campos a etapa exige (GET /api/pipelines); quem barra a entrada segue sendo o servidor.
+    const requires = (id: string) => {
+      const n = pipe?.stages?.find((st) => st.id === id)?.requiredDealFieldIds?.length ?? 0;
+      return n > 0 ? (
+        <span className="d4-mv-m" data-tone="warning">
+          pede {n} {n === 1 ? "campo" : "campos"}
+        </span>
+      ) : null;
+    };
+    const days = daysSinceD4(stageEnteredAt);
+    const following = cur >= 0 && !needle ? open[cur + 1] : undefined;
     const isClosed = currentStageId != null && (won?.id === currentStageId || lost?.id === currentStageId);
     return (
       <div className={cn("d4-mv", className)}>
@@ -169,6 +185,21 @@ export function MoveToStageMenu({
             autoComplete="off"
           />
         </label>
+        {following ? (
+          <button
+            type="button"
+            className="d4-mv-o d4-mv-next"
+            disabled={isPending}
+            onClick={() => onSelect(following.id, currentPipelineId)}
+          >
+            <IconArrowRight aria-hidden="true" />
+            <span className="d4-mv-n">
+              <span className="d4-mv-k">Próxima etapa</span>
+              <span>{following.name}</span>
+            </span>
+            {requires(following.id)}
+          </button>
+        ) : null}
         {rows.length === 0 ? (
           <p className="d4-mv-empty" role="status">Nenhuma etapa com “{q.trim()}”</p>
         ) : (
@@ -190,7 +221,11 @@ export function MoveToStageMenu({
                   >
                     <span className="d4-mv-dot" aria-hidden="true" />
                     <span className="d4-mv-n">{st.name}</span>
-                    {isCurrent ? <span className="d4-mv-m">atual</span> : null}
+                    {isCurrent ? (
+                      <span className="d4-mv-m">atual{days != null ? ` · ${days} d` : ""}</span>
+                    ) : (
+                      requires(st.id)
+                    )}
                   </button>
                 </li>
               );

@@ -775,6 +775,13 @@
 .ui-d4 .d4-mv-o[data-st="cur"] { font-weight: 600; }
 .ui-d4 .d4-mv-n { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .ui-d4 .d4-mv-m { flex: none; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-mv-m[data-tone="warning"] { color: var(--status-warning-fg); }
+/* atalho da próxima etapa, acima da trilha */
+.ui-d4 .d4-mv-o.d4-mv-next { background: color-mix(in oklab, var(--primary) 10%, transparent); }
+.ui-d4 .d4-mv-o.d4-mv-next:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 16%, transparent); }
+.ui-d4 .d4-mv-next > svg { flex: none; width: 16px; height: 16px; color: var(--primary-text); }
+.ui-d4 .d4-mv-next > .d4-mv-n { display: flex; flex-direction: column; }
+.ui-d4 .d4-mv-k { color: var(--muted-foreground); font: 500 0.6875rem/1rem var(--font-sans); letter-spacing: 0.02em; text-transform: uppercase; }
 .ui-d4 .d4-mv-dot { position: relative; z-index: 1; flex: none; width: 10px; height: 10px; border: 2px solid var(--muted-foreground); border-radius: 50%; background: var(--popover); }
 .ui-d4 .d4-mv-o[data-st="past"] .d4-mv-dot { background: var(--muted-foreground); }
 .ui-d4 .d4-mv-o[data-st="cur"] .d4-mv-dot { width: 12px; height: 12px; margin: 0 -1px; border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 25%, transparent); }
@@ -786,8 +793,8 @@
 .ui-d4 .d4-mv-won > span, .ui-d4 .d4-mv-lost > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-mv-won { background: var(--status-success-soft); color: var(--status-success-fg); }
 .ui-d4 .d4-mv-won:hover { background: color-mix(in oklab, var(--status-success-soft) 80%, var(--status-success)); }
-.ui-d4 .d4-mv-lost { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); }
-.ui-d4 .d4-mv-lost:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-mv-lost { background: var(--status-danger-soft); color: var(--status-danger-fg); }
+.ui-d4 .d4-mv-lost:hover { background: color-mix(in oklab, var(--status-danger-soft) 80%, var(--status-danger)); }
 .ui-d4 .d4-mv-won:disabled, .ui-d4 .d4-mv-lost:disabled { opacity: 0.55; cursor: default; }
 .ui-d4 .d4-mv .d4-menu-item > svg:last-child:not(:first-child) { width: 16px; height: 16px; }
 
