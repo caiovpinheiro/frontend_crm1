@@ -162,7 +162,7 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
                 ? {
                     items: [
                       total === undefined ? null : <><strong>{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "ligação" : "ligações"}</>,
-                      <CallsSubtitleD4 enabled />,
+                      <CallsSubtitleD4 key="ramal" enabled />,
                     ],
                   }
                 : undefined,
