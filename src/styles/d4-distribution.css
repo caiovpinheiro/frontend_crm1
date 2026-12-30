@@ -157,9 +157,9 @@
 /* filtros numa linha só no computador: a busca cede e o horário dos departamentos fica em ícone (nome na dica) */
 @media (min-width: 1280px) {
   .ui-d4 .d4-dist-tools > .d4-ag-search { flex: 1 1 180px; max-width: 280px; }
-  .ui-d4 .d4-dist-dhours { width: var(--control-h-md); height: var(--control-h-md); padding: 0; }
-  .ui-d4 .d4-dist-dhours > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ui-d4 .d4-dist-dhours > svg:last-child { display: none; }
+  .ui-d4 .d4-btn.d4-dist-dhours { width: var(--control-h-md); height: var(--control-h-md); padding: 0; }
+  .ui-d4 .d4-btn.d4-dist-dhours > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-btn.d4-dist-dhours > svg:last-child { display: none; }
 }
 .ui-d4 .d4-dist-card .d4-dist-chip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-dist-selall { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-h-sm); color: var(--foreground); font: var(--d-type-label); cursor: pointer; }

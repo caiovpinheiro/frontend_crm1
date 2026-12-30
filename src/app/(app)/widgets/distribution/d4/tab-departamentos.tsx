@@ -37,9 +37,11 @@ const DAY_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 function hoursLabel(d: Department): string {
   const h = d.operatingHours ?? { start: "09:00", end: "18:00", weekdays: [1, 2, 3, 4, 5] };
   const days = [...h.weekdays].sort((a, b) => a - b);
-  const weekdays = days.length === 5 && days.join(",") === "1,2,3,4,5";
-  const dayStr = weekdays ? "Seg a sex" : days.map((x) => DAY_SHORT[x]).join(", ");
-  return `${dayStr} · ${h.start}–${h.end}`;
+  const seguidos = days.length > 2 && days.every((x, i) => i === 0 || x === days[i - 1]! + 1);
+  const dayStr = seguidos
+    ? `${DAY_SHORT[days[0]!]} a ${DAY_SHORT[days.at(-1)!]}`
+    : days.map((x) => DAY_SHORT[x]).join(", ");
+  return `${dayStr.charAt(0).toUpperCase()}${dayStr.slice(1)} · ${h.start}–${h.end}`;
 }
 
 function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext; stat?: { distributed: number; distributedByAi: number; pending: number }; locked: boolean }) {
