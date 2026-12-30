@@ -69,7 +69,8 @@
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="danger"] { background: var(--status-danger-solid); color: var(--status-danger-solid-fg); }
 /* Cancelar sem fundo. Marca explícita `data-d4-role="cancel"` (vale em qualquer rodapé, até com ação de perigo ao lado);
-   sem nenhuma marca no rodapé, vale a reserva: o 1º botão glass, quando não há ação de perigo (protótipo §2.7). */
+   sem nenhuma marca no rodapé, vale a reserva: o 1º botão glass, quando não há ação de perigo (protótipo §2.7).
+   `data-d4-role="cancel-soft"` fica fora das duas: é o Cancelar cinza das janelas que o protótipo desenha com btn-secondary. */
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-role="cancel"],
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role])):not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child) { background: transparent; }
 @media (hover: hover) {

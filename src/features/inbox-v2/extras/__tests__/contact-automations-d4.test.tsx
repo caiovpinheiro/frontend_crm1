@@ -135,6 +135,12 @@ describe("ContactAutomationsDialogD4", () => {
     // Pausar e Reexecutar: presentes, desabilitados
     expect(screen.getByRole("button", { name: "Pausar", hidden: true }).getAttribute("aria-disabled")).toBe("true");
     expect(screen.getByRole("button", { name: "Reexecutar", hidden: true }).getAttribute("aria-disabled")).toBe("true");
+    // A dica aponta para o Histórico, que vem depois do cartão na janela.
+    const again = screen.getByRole("button", { name: "Reexecutar", hidden: true });
+    expect(again.getAttribute("title")).toBe("Para reexecutar, use o Histórico, abaixo.");
+    const past = screen.getByRole("heading", { name: "Histórico", hidden: true });
+    expect(again.compareDocumentPosition(past) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pausar", hidden: true }).getAttribute("title")).not.toBe(again.getAttribute("title"));
     expect(screen.getByRole("link", { name: "Editar", hidden: true }).getAttribute("href")).toBe("/automations/a1");
   });
 

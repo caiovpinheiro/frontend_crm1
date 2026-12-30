@@ -63,6 +63,8 @@ export type ConfirmOptions = {
   closeButton?: boolean;
   /** Só D4: `warning` deixa o quadrado do ícone laranja (protótipo "Sair sem salvar?"); o botão segue vermelho. */
   tone?: "warning";
+  /** Só D4: Cancelar cinza em janela não destrutiva (o padrão é sem fundo). */
+  softCancel?: boolean;
 };
 
 type ConfirmState = ConfirmOptions & {
@@ -150,6 +152,7 @@ export function useConfirm() {
       icon={state?.icon}
       closeButton={state?.closeButton}
       tone={state?.tone}
+      softCancel={state?.softCancel}
       turn={state?.turn}
       pending={pending}
       error={error}

@@ -667,10 +667,16 @@ export function BulkActionsBar({
               Mover para {pendingMove?.stageName ?? "a etapa"}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              O quadro e a lista só carregam parte dos negócios (por isso aparece
-              200). Escolha se a movimentação vale só para os marcados ou para
-              todos que batem no filtro atual — o servidor resolve os IDs, até
-              5000, no worker de leads.
+              {d4 ? (
+                "O quadro e a lista mostram só parte dos negócios. Escolha se a mudança vale só para os marcados ou para todos que batem com o filtro atual, até 5.000 por vez."
+              ) : (
+                <>
+                  O quadro e a lista só carregam parte dos negócios (por isso aparece
+                  200). Escolha se a movimentação vale só para os marcados ou para
+                  todos que batem no filtro atual — o servidor resolve os IDs, até
+                  5000, no worker de leads.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-1.5 py-1">

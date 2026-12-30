@@ -699,8 +699,8 @@ export default function V2CompaniesClientPage() {
             kind={debounced || segmentActive || panelActive ? "noresults" : "empty"}
             icon={debounced || segmentActive || panelActive ? IconSearch : IconBuilding}
             title={debounced ? `Nenhuma empresa para “${debounced}”` : segmentActive || panelActive ? "Nenhuma empresa neste segmento" : "Nenhuma empresa ainda"}
-            text={panelActive ? "Confira a grafia ou limpe os filtros para ver todas as empresas." : debounced || segmentActive ? "Confira a grafia ou limpe a busca." : "Use o botão Nova empresa para cadastrar a primeira."}
-            clearLabel={panelActive ? "Limpar filtros" : "Limpar busca"}
+            text={panelActive ? "Confira a grafia ou limpe os filtros para ver todas as empresas." : debounced ? "Confira a grafia ou limpe a busca." : segmentActive ? "Limpe os filtros para ver todas as empresas." : "Use o botão Nova empresa para cadastrar a primeira."}
+            clearLabel={panelActive || !debounced ? "Limpar filtros" : "Limpar busca"}
             onClear={() => {
               setSearch("");
               setSegment(null);

@@ -147,7 +147,7 @@ export function DealQueueSortMenu({
           onClick={toggle}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label={`Ordenar fila: ${SORT_LABELS[sortMode]}`}
+          aria-label={`Ordenar: ${SORT_LABELS[sortMode]}`}
           title={compact ? SORT_LABELS[sortMode] : undefined}
         >
           <SortIcon aria-hidden />

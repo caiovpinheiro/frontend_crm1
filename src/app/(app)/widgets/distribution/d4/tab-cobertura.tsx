@@ -186,7 +186,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
         <section className="d4-callout" aria-label="Dados de exemplo da cobertura">
           <IconAlertTriangle aria-hidden />
           <div>
-            <p className="d4-callout-text">Dados de exemplo: a API não devolveu agentes; equipe ilustrativa (só em desenvolvimento).</p>
+            <p className="d4-callout-text">Dados de exemplo: não recebemos os agentes; equipe ilustrativa (só em desenvolvimento).</p>
           </div>
         </section>
       ) : null}

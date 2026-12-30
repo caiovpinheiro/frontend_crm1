@@ -3,6 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
 import {
   addDealTag,
   createDeal,
@@ -406,8 +408,16 @@ interface SetStatusVars {
   lostReason?: string;
 }
 
+/** Nova interface: o servidor responde "lostReason é obrigatório…" quando a perda vai sem motivo. */
+function dealStatusErrorD4(message: string): string {
+  return /lostReason|motivo da perda é obrigatório/i.test(message)
+    ? "O negócio não foi marcado como perdido: falta o motivo da perda."
+    : message;
+}
+
 export function useSetDealStatus(pipelineId: string | null, _status: StatusFilter = "OPEN") {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
 
   return useMutation<{ deal: BoardDealDto }, Error, SetStatusVars>({
     mutationFn: (vars) =>
@@ -423,7 +433,7 @@ export function useSetDealStatus(pipelineId: string | null, _status: StatusFilte
         "Negocio reaberto";
       toast.success(label);
     },
-    onError: (err) => toast.error(err.message || "Falha ao alterar status"),
+    onError: (err) => toast.error((d4 ? dealStatusErrorD4(err.message) : err.message) || "Falha ao alterar status"),
   });
 }
 

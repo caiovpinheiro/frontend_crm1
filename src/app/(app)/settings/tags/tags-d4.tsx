@@ -116,7 +116,7 @@ export function tagUsageText(t: TagRowD4): string {
 }
 
 /** "Mesclar tags" do protótipo: a API não junta tags (ponto de backend). */
-export const TAG_MERGE_PENDING = pendingTitle("a API ainda não junta duas tags em uma");
+export const TAG_MERGE_PENDING = pendingTitle("ainda não dá para juntar duas tags em uma.");
 
 /**
  * Tags na nova interface (protótipo d4-s2.js `tagsHtml`/`tagRows`): cartão com
@@ -300,7 +300,7 @@ export function TagsListD4({
           headingLevel={3}
           actions={
             filtered ? (
-              <button type="button" className="d4-btn" onClick={onClearFilters}>
+              <button type="button" className="d4-btn d4-btn-card" onClick={onClearFilters}>
                 Limpar busca
               </button>
             ) : undefined

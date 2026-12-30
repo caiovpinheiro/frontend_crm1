@@ -584,7 +584,7 @@ export function ImportDealsDialogD4({
                 </span>
               </p>
               <p className="d4-meta">
-                Planilhas grandes rodam no servidor: você acompanha o andamento e pode continuar usando o CRM.
+                Planilhas grandes demoram mais: você acompanha o andamento e pode continuar usando o CRM.
               </p>
             </>
           ) : null}
@@ -665,7 +665,7 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
       <DialogContent size="md" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
           <DialogTitle>Exportar negócios</DialogTitle>
-          <DialogDescription>O arquivo é montado no servidor e baixa sozinho quando terminar.</DialogDescription>
+          <DialogDescription>Preparamos o arquivo e ele baixa sozinho quando terminar.</DialogDescription>
         </DialogHeader>
         <DialogClose />
         <form

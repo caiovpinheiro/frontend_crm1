@@ -9,9 +9,15 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ can: new Set<string>(), stage: [] as number[], owner: [] as number[] }));
+const h = vi.hoisted(() => ({
+  d4: true,
+  can: new Set<string>(),
+  stage: [] as number[],
+  owner: [] as number[],
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
 
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: h.toast }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/dynamic", async () => {
   const { InboxDealMenuD4 } = await import("../inbox-deal-menu-d4");
@@ -48,7 +54,7 @@ vi.mock("../inbox-deal-slots", () => ({
   },
 }));
 vi.mock("../inbox-tags", () => ({ ContactTagsTray: () => null, ConversationTagsTray: () => null, DealTagsTray: () => null }));
-vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }));
 vi.mock("@/hooks/use-media-query", async (orig) => ({ ...(await orig<object>()), useViewportLayout: () => "desktop" }));
 vi.mock("@/hooks/use-my-permissions", async (orig) => ({ ...(await orig<object>()), useCan: (p: string) => h.can.has(p) }));
 vi.mock("@/components/pipeline/loss-reason-dialog", () => ({
@@ -57,19 +63,29 @@ vi.mock("@/components/pipeline/loss-reason-dialog", () => ({
 }));
 
 import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
+import { dealDetailKey } from "@/features/pipeline-v2/hooks/use-deal-detail";
 import { InboxContactAside } from "../inbox-contact-aside";
 import { InboxDealMenuD4 } from "../inbox-deal-menu-d4";
 
 let writes: { url: string; method: string; body: unknown }[] = [];
 let required = true;
+/** Recusa do servidor à gravação da situação (status e mensagem). */
+let refusal: { status: number; message: string } | null = null;
 beforeEach(() => {
   writes = [];
   required = true;
+  refusal = null;
+  h.d4 = true;
+  h.toast.success.mockReset();
+  h.toast.error.mockReset();
   h.can = new Set();
   h.stage = [];
   h.owner = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (init?.method && init.method !== "GET") writes.push({ url, method: init.method, body: JSON.parse(String(init.body)) });
+    if (refusal && url.endsWith("/status")) {
+      return new Response(JSON.stringify({ message: refusal.message }), { status: refusal.status, headers: { "Content-Type": "application/json" } });
+    }
     const body = url.includes("loss-reasons") ? { reasons: [], lossReasonRequired: required } : { deal: { id: "d1" } };
     return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
   });
@@ -114,6 +130,52 @@ describe("mesmo pedido do ⋯ do Pipeline", () => {
     expect(inbox).toEqual(pipeline);
     expect(inbox).toMatchObject({ body });
     expect(inbox.url).toContain("/api/deals/d1/status");
+  });
+});
+
+describe("o servidor recusa a perda", () => {
+  const PLAIN = "O negócio não foi marcado como perdido: falta o motivo da perda.";
+
+  it.each([
+    ["sem motivo", "lostReason é obrigatório quando status é LOST.", PLAIN],
+    ["funil exige motivo", "Motivo da perda é obrigatório neste funil.", PLAIN],
+    ["outra recusa: a mensagem do servidor", "Você não pode alterar esta etapa.", "Você não pode alterar esta etapa."],
+  ])("%s: avisa em português simples e o negócio continua aberto, com o item ligado", async (_n, message, notice) => {
+    required = false;
+    refusal = { status: 400, message };
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    // O que a tela já tem do negócio (detalhe e ficha do contato).
+    const detail = { id: "d1", status: "OPEN" };
+    const sidebar = { deals: [{ id: "d1", status: "OPEN" }] };
+    qc.setQueryData(dealDetailKey("d1"), detail);
+    qc.setQueryData(["contact-sidebar", "ct1"], sidebar);
+    render(
+      <QueryClientProvider client={qc}>
+        <InboxDealMenuD4 deal={{ id: "d1", title: "Acme", status: "OPEN" }} pipelineId="p1" onOpenPage={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    const trigger = () => screen.getByRole("button", { name: "Mais ações de Acme" });
+    const lost = () => screen.getByRole("menuitem", { name: "Marcar como perdido" }) as HTMLButtonElement;
+    fireEvent.click(trigger());
+    await waitFor(() => expect(lost().disabled).toBe(false));
+    fireEvent.click(lost());
+    await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith(notice));
+    expect(h.toast.error).toHaveBeenCalledTimes(1);
+    expect(h.toast.success).not.toHaveBeenCalled();
+    expect(writes).toHaveLength(1);
+    expect(qc.getQueryData(dealDetailKey("d1"))).toEqual(detail);
+    expect(qc.getQueryData(["contact-sidebar", "ct1"])).toEqual(sidebar);
+    fireEvent.click(trigger());
+    await waitFor(() => expect(lost().disabled).toBe(false));
+    expect(screen.queryByRole("menuitem", { name: "Reabrir negócio" })).toBeNull();
+  });
+
+  it("interface clássica: o aviso continua como veio do servidor", async () => {
+    h.d4 = false;
+    required = false;
+    refusal = { status: 400, message: "lostReason é obrigatório quando status é LOST." };
+    await run("pipeline", "OPEN", /perdido/i);
+    await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith(refusal!.message));
   });
 });
 

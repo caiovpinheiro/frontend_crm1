@@ -232,7 +232,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             className="d4-tchip"
             aria-pressed={false}
             disabled
-            title="Dado pendente: o servidor ainda não filtra a lista por este estado"
+            title="Dado pendente: ainda não dá para filtrar a lista por este estado."
           >
             {c.label} <span className="d4-ag-n">{c.count}</span>
           </button>

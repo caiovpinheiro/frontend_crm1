@@ -210,13 +210,13 @@ describe("Empresas: vazio com segmento, filtro do painel ou período", () => {
   };
   const vazio = async () => (await screen.findByRole("heading", { name: "Nenhuma empresa neste segmento" })).closest(".d4-state")!;
 
-  it("segmento: lupa, com o mesmo texto e botão de antes", async () => {
+  it("segmento sem busca: lupa, com texto e botão de filtros", async () => {
     await abre();
     fireEvent.click(screen.getAllByRole("button", { name: /^Sem e-mail/ })[0]);
     const e = await vazio();
     expect(e.querySelector(".tabler-icon-search")).not.toBeNull();
-    expect(e.textContent).toContain("Confira a grafia ou limpe a busca.");
-    expect(e.querySelector("button")!.textContent).toBe("Limpar busca");
+    expect(e.textContent).toContain("Limpe os filtros para ver todas as empresas.");
+    expect(e.querySelector("button")!.textContent).toBe("Limpar filtros");
   });
 
   it.each(["SP", "Santos", "Software", "Hoje"])("%s: frase de Contatos, e Limpar filtros volta ao vazio sem filtro", async (opcao) => {

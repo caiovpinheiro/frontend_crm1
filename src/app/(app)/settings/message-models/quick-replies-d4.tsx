@@ -35,7 +35,7 @@ import {
 } from "@/features/conversations-settings/hooks/use-quick-replies";
 import { DEFAULT_QUICK_REPLIES } from "@/features/inbox-v2/extras/quick-reply-catalog";
 
-export const QR_SHORTCUT_PENDING = pendingTitle("a API ainda não tem atalho próprio; o “/” da conversa busca pelo título");
+export const QR_SHORTCUT_PENDING = pendingTitle("a resposta rápida ainda não tem atalho próprio; o “/” da conversa busca pelo título.");
 const MAX_BODY = 1000;
 /** Mesmos tipos da janela clássica. */
 const MEDIA_ACCEPT_QR = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm";
@@ -161,7 +161,7 @@ export function QuickRepliesD4() {
             text="Confira a grafia ou limpe a busca para ver todas as respostas."
             headingLevel={3}
             actions={
-              <button type="button" className="d4-btn" onClick={() => setSearch("")}>
+              <button type="button" className="d4-btn d4-btn-card" onClick={() => setSearch("")}>
                 Limpar busca
               </button>
             }

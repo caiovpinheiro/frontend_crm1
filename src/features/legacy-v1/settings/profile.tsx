@@ -544,9 +544,9 @@ export default function ProfilePage() {
 }
 
 /* ── Nova interface: o que o protótipo tem e o backend ainda não (aparece desligado) ── */
-const PENDING_ROLE = "o perfil ainda não tem cargo no backend.";
+const PENDING_ROLE = "o CRM ainda não guarda o cargo de cada pessoa.";
 const PENDING_EMAIL_SIG = "o CRM ainda não guarda assinatura de e-mail por pessoa.";
-const PENDING_LOCALE = "o backend ainda não guarda idioma, fuso horário e formato de data por pessoa.";
+const PENDING_LOCALE = "o CRM ainda não guarda idioma, fuso horário e formato de data por pessoa.";
 
 function PendingBadge({ why }: { why: string }) {
   return (
