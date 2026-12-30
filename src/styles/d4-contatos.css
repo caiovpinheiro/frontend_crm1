@@ -255,9 +255,6 @@
 /* Cartão de empresa: avatar de 48px (protótipo .avatar-lg), não os 56px do avatar grande genérico. */
 .ui-d4 .d4-ec-top .d4-avatar { width: 48px; height: 48px; font-size: 1.125rem; }
 
-/* Excluir contato: o que não é apagado, abaixo da lista vermelha */
-.ui-d4 .d4-ct-kept { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
-
 /* Menu ⋯ da ficha: "Arquivar" desligado parece desligado (texto apagado, sem realce ao passar). */
 .ui-d4 .d4-menu-item.d4-ct-off, .ui-d4 .d4-menu-item.d4-ct-off:hover { background: transparent; color: var(--muted-foreground); cursor: not-allowed; }
 .ui-d4 .d4-menu-item.d4-ct-off > svg { opacity: 0.6; }
