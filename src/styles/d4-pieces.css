@@ -3932,7 +3932,7 @@
 .ui-d4 .d4-cpn-stats dd.d4-meta { font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 .d4-cpn-prog { display: grid; gap: 6px; }
 .ui-d4 .d4-cpn-prog > .d4-progress { max-width: none; }
-.ui-d4 .d4-cpn-prog > .d4-progress[data-d4-tone="warning"] > span { background: var(--status-warning-solid); }
+.ui-d4 .d4-cpn-prog > .d4-progress[data-d4-tone="warning"] > span { background: var(--status-warning); }
 .ui-d4 .d4-cpn-none { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cpn-none > svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
 .ui-d4 .d4-cpn-flag { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: var(--d-type-label); color: var(--status-warning-fg); }
