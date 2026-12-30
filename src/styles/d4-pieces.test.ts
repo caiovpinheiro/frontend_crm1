@@ -105,6 +105,14 @@ describe("d4-pieces.css", () => {
     expect(css).not.toMatch(/\[data-d4-kc-off\] \.d4-deal \{ min-height: 0; \}/);
   });
 
+  it("Kanban: cartão fora da tela não é calculado, menos o que passa da altura mínima", () => {
+    // Fora da tela a altura vem só do min-height: o cartão com "Campos do card" é mais alto e não pode entrar.
+    const regras = [...css.matchAll(/([^{}]+)\{([^{}]*content-visibility[^{}]*)\}/g)]
+      .filter((m) => m[1].includes(".d4-deal"))
+      .map((m) => `${m[1].trim()} {${m[2]}}`);
+    expect(regras).toEqual([".ui-d4 .d4-board .d4-deal:not(:has(> .d4-kc-flds)) { content-visibility: auto; }"]);
+  });
+
   it("cabeçalho padrão: filtros, visões e ação principal só perdem o texto no passo de aperto de cada um, e ele segue no leitor", () => {
     const passo = (n: number, alvo: string) =>
       expect(css).toMatch(new RegExp(`\\.ui-d4 \\.d4-std\\[data-d4-tight~="${n}"\\] ${alvo} > span[^{}]*\\{ position: absolute; width: 1px;`));
