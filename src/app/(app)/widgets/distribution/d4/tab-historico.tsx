@@ -276,7 +276,7 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
           <D4State icon={IconHistory} headingLevel={3} title="Nenhuma distribuição registrada" text="Assim que a Distribuição Inteligente rodar, o histórico aparece aqui." />
         ) : filtered.length === 0 ? (
           <D4State
-            icon={IconSearch}
+            icon={IconHistory}
             headingLevel={3}
             title="Nada com esses filtros"
             text="Mude o resultado, o departamento ou o período para ver outros registros."
