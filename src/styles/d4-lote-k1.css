@@ -169,6 +169,10 @@
 .ui-d4 .d4-k1-jb-h { margin: 0; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-k1-jb-cands { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-k1-jb-cand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 4px; border-top: 1px solid var(--d-divider); font: 500 0.875rem/1.25rem var(--font-sans); }
+/* Legenda com a mesma cor do trecho da barra. */
+.ui-d4 .d4-k1-jb-key { display: inline-flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-k1-jb-key::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 3px; background: var(--status-warning); }
+.ui-d4 .d4-k1-jb-key[data-k="filled"]::before { background: var(--status-success); }
 .ui-d4 .d4-k1-jb-cand:first-child { border-top: 0; }
 .ui-d4 .d4-k1-jb-stake { display: flex; flex-direction: column; gap: 8px; }
 .ui-d4 .d4-k1-jb-form { display: flex; flex-direction: column; gap: 16px; }
