@@ -140,7 +140,7 @@ export function ComposeDialogD4({
         bodyClassName="d4-em-dbody"
         headerAccessory={
           <span className="d4-em-hbtns">
-            <button type="button" className="d4-em-hbtn" disabled aria-label="Minimizar para o canto da tela" title={EMAIL_PENDING}>
+            <button type="button" className="d4-em-hbtn" disabled aria-label="Minimizar para o canto da tela" title="Dado pendente: ainda não dá para minimizar a janela do e-mail.">
               <IconMinus aria-hidden />
             </button>
             <button type="button" className="d4-em-hbtn d4-em-wide" aria-pressed={full} aria-label="Tela cheia" onClick={() => setFull((f) => !f)}>

@@ -111,10 +111,11 @@
 .ui-d4 .d4-em-dlg { width: min(820px, calc(100vw - 32px)); max-width: 820px; }
 .ui-d4 .d4-em-dlg-full { width: calc(100vw - 32px); max-width: none; height: calc(100vh - 32px); max-height: none; }
 .ui-d4 .d4-em-save { color: var(--muted-foreground); }
-.ui-d4 .d4-em-hbtns { display: inline-flex; gap: 12px; }
+/* O X da janela fica em top 16 (40px) no computador e 26 (44px) no celular; estes acompanham o centro dele. */
+.ui-d4 .d4-em-hbtns { position: relative; top: -4px; display: inline-flex; gap: 12px; }
 .ui-d4 .d4-em-hbtn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
 .ui-d4 .d4-em-hbtn:hover:not(:disabled) { background: var(--d-field); color: var(--foreground); }
-.ui-d4 .d4-em-hbtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-em-hbtn:disabled { cursor: not-allowed; }
 .ui-d4 .d4-em-hbtn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-em-hbtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-em-dbody > * { margin: 0; }
@@ -212,6 +213,7 @@
 
 @media (max-width: 760px) {
   .ui-d4 .d4-em-dlg { width: 100%; max-width: none; }
+  .ui-d4 .d4-em-hbtns { top: 8px; }
   .ui-d4 .d4-em-form { grid-template-columns: 52px minmax(0, 1fr); }
   .ui-d4 .d4-em-torow { flex-wrap: wrap; }
   .ui-d4 .d4-em-ccs { flex: 1 0 100%; }
