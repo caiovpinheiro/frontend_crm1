@@ -55,12 +55,15 @@ export function D4Sheet({
   title,
   onClose,
   head,
+  nav,
   children,
 }: {
   title: string;
   onClose: () => void;
   /** Cabeçalho próprio no lugar de título + fechar (ex.: notificações, perfil). Use `titleId` no título. */
   head?: (ids: { titleId: string; close: ReactNode }) => ReactNode;
+  /** Painel de navegação (Mais, perfil, notificações): o fundo só escurece, sem desfoque. */
+  nav?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -95,7 +98,7 @@ export function D4Sheet({
   );
 
   return (
-    <div className="d4-sheet-wrap">
+    <div className="d4-sheet-wrap" data-nav={nav ? "" : undefined}>
       <button type="button" className="d4-sheet-backdrop" aria-label="Fechar" tabIndex={-1} onClick={onClose} />
       <div ref={ref} className="d4-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         {head ? (
