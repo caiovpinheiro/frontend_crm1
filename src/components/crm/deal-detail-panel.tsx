@@ -41,6 +41,7 @@ import {
 import { D4DealViewMenuContext } from "@/components/crm/d4/d4-deal-view-menu"
 import { D4FieldMissing, D4FieldValue, d4FieldCopyText, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
+import { D4OrganizeBanner, D4OrganizeBar } from "@/components/crm/d4-organize-sections"
 import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
@@ -668,14 +669,19 @@ export function DealDetailPanel({
     [sectionOrder, activeSidebarTab, sectionHiddenMap, customFieldsSlot, productsSlot, d4],
   )
 
-  function handleSidebarDragEnd(result: DropResult) {
-    if (!result.destination) return
-    // Índices relativos à aba atual → traduz p/ posição absoluta.
-    const from = tabbedSections[result.source.index]
-    const to = tabbedSections[result.destination.index]
+  // Arrastar e setas (D4) gravam pela mesma função. Índices relativos à aba atual → traduz p/ posição absoluta.
+  function moveSidebarSection(fromIndex: number, toIndex: number) {
+    const from = tabbedSections[fromIndex]
+    const to = tabbedSections[toIndex]
     if (!from || !to) return
     reorderSections(sectionOrder.indexOf(from), sectionOrder.indexOf(to))
   }
+
+  function handleSidebarDragEnd(result: DropResult) {
+    if (!result.destination) return
+    moveSidebarSection(result.source.index, result.destination.index)
+  }
+  const organizingD4 = organizeD4 && activeSidebarTab === "perfil"
 
   // ESC fecha o painel quando esta aberto. Ignora se algum input/
   // textarea/contenteditable estiver focado para nao atrapalhar
@@ -1762,10 +1768,11 @@ export function DealDetailPanel({
                       organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
                     />
                   ) : null}
+                  {organizingD4 ? <D4OrganizeBanner onDone={() => setOrganizeD4(false)} /> : null}
                   <DragDropContext onDragEnd={handleSidebarDragEnd}>
                     <Droppable droppableId="sidebar-sections">
                       {(droppableProvided) => (
-                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack" data-d4-organize={organizeD4 || undefined}>
+                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack" data-d4-organize={organizingD4 || undefined}>
                           {tabbedSections.map((sectionId, index) => (
                             <Draggable key={sectionId} draggableId={sectionId} index={index}>
                               {(provided, snapshot) => (
@@ -1775,12 +1782,22 @@ export function DealDetailPanel({
                                   className="d4-ficha-item"
                                   data-dragging={snapshot.isDragging || undefined}
                                 >
+                                  {/* Organizando: só a linha compacta aparece; o bloco fica montado, sem perder o que está em edição. */}
+                                  {organizingD4 ? (
+                                    <D4OrganizeBar
+                                      label={sectionId === "contato" ? "Contato" : "Negócio"}
+                                      index={index}
+                                      count={tabbedSections.length}
+                                      onMove={moveSidebarSection}
+                                      dragHandleProps={provided.dragHandleProps}
+                                    />
+                                  ) : null}
                                   {sectionId === "contato"
-                                    ? contactBlockD4(provided.dragHandleProps)
+                                    ? contactBlockD4(organizingD4 ? null : provided.dragHandleProps)
                                     : sectionId === "produtos"
                                       ? productsBlockD4(provided.dragHandleProps)
                                       : sectionId === "campos"
-                                        ? dealFieldsBlockD4(provided.dragHandleProps)
+                                        ? dealFieldsBlockD4(organizingD4 ? null : provided.dragHandleProps)
                                         : null}
                                 </div>
                               )}

@@ -18,6 +18,29 @@
 .ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so { width: 32px; margin-left: auto; padding: 0; background: transparent; }
 .ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so:hover { background: var(--d-chrome-hover); }
 .ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
+/* Organizar seções (protótipo d4-so.css): quadro com Concluir e uma linha compacta por seção. */
+.ui-d4 .d4-so-ban { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; border: 1px dashed color-mix(in oklab, var(--primary) 45%, var(--border)); border-radius: 14px; background: color-mix(in oklab, var(--primary) 6%, var(--card)); }
+.ui-d4 .d4-so-ban-t { display: grid; flex: 1 1 200px; gap: 2px; min-width: 0; font: 400 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-so-ban-t > strong { font-weight: 600; }
+.ui-d4 .d4-so-ban-t > span { color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-so-ban-a { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; }
+.ui-d4 .d4-so-ban-a > .d4-btn { height: var(--control-h-sm); padding: 0 12px; }
+.ui-d4 .d4-so-ban-a > .d4-btn:disabled { opacity: 0.5; cursor: default; }
+.ui-d4 .d4-ficha-stack[data-d4-organize] > .d4-ficha-item:has(> .d4-so-bar) > :not(.d4-so-bar) { display: none; }
+.ui-d4 .d4-so-bar { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 6px 8px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-so-h { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--muted-foreground); cursor: grab; }
+.ui-d4 .d4-so-h:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); }
+.ui-d4 .d4-so-h:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-so-h > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-so-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-so-bar > .d4-btn { flex: none; width: 32px; height: 32px; padding: 0; background: transparent; box-shadow: none; }
+.ui-d4 .d4-so-bar > .d4-btn:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-so-bar > .d4-btn > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-so-bar > .d4-btn[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-so-h, .ui-d4 .d4-so-bar > .d4-btn { width: 44px; height: 44px; }
+  .ui-d4 .d4-so-ban-a > .d4-btn { min-height: 44px; }
+}
 /* Organizando: as alças de arrastar ficam à vista (sem precisar do hover). */
 .ui-d4 .d4-ficha-stack[data-d4-organize] .d4-ficha-grip { opacity: 1; }
 

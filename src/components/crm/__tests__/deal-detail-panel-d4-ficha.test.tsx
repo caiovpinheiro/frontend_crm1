@@ -216,6 +216,29 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     expect(document.querySelector(".d4-callout")?.textContent).toContain("Preço");
   });
 
+  it("Organizar seções: setas gravam a ordem que o arrastar grava, e Concluir fecha o modo", () => {
+    window.localStorage.clear();
+    renderPanel({});
+    const key = "crm:deal-detail:sidebar-order:v4";
+    // Fora do modo, a alça de cada bloco já está lá: organizar não é passo obrigatório.
+    expect(screen.getByLabelText("Arrastar seção Contato")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Organizar seções desta lateral" }));
+    const ban = screen.getByRole("group", { name: "Organizar seções" });
+    expect((within(ban).getByRole("button", { name: "Restaurar padrão" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(ban).getByText("Dado pendente")).toBeTruthy();
+    expect((screen.getByRole("switch", { name: "Mostrar Contato" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Subir Negócio" }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Subir Negócio" }));
+    expect(window.localStorage.getItem(key)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Descer Negócio" }));
+    const saved = JSON.parse(window.localStorage.getItem(key)!) as string[];
+    expect(saved.indexOf("contato")).toBeLessThan(saved.indexOf("campos"));
+    expect(screen.getByRole("button", { name: "Subir Contato" }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(within(ban).getByRole("button", { name: "Concluir" }));
+    expect(screen.queryByRole("group", { name: "Organizar seções" })).toBeNull();
+    window.localStorage.clear();
+  });
+
   it("negócio que não existe (404): aviso do protótipo, sem Tentar de novo", () => {
     const onClose = vi.fn();
     renderPanel({ deal: undefined, onClose, loadError: { onRetry: vi.fn(), notFound: true } });
