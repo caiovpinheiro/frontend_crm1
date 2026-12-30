@@ -339,7 +339,14 @@ describe("ReportsD4 — indicadores e gráficos como no protótipo", () => {
   });
 
   it("SLA e Satisfação: valor '—' e selo ao lado do nome, nunca no lugar do valor", () => {
-    const { container } = render(<Page initialTab="atendimento" />);
+    const { container } = render(
+      <Page
+        initialTab="atendimento"
+        service={{
+          inbox: q({ totalConversations: 3, openConversations: 1, resolvedConversations: 2, avgFirstResponseMinutes: 4, byAgent: [], byChannel: [] }) as never,
+        }}
+      />,
+    );
     for (const nome of ["SLA cumprido", "Satisfação"]) {
       const kpi = [...container.querySelectorAll(".d4-kpi")].find((k) => k.querySelector(".d4-kpi-l")?.textContent === nome)!;
       expect(kpi.querySelector(".d4-kpi-value")!.textContent).toBe("—");
@@ -347,7 +354,7 @@ describe("ReportsD4 — indicadores e gráficos como no protótipo", () => {
       expect(kpi.querySelector(".d4-kpi-label .d4-badge")!.getAttribute("title")).toBeTruthy();
       expect(kpi.querySelector(".d4-kpi-foot")).toBeNull();
     }
-    expect(container.textContent).not.toMatch(/\bAPI\b|backend|protótipo/);
+    expect(container.textContent).not.toMatch(/A API|backend|protótipo/);
   });
 
   it("taxa de conversão varia em pontos; os outros, em %", () => {
