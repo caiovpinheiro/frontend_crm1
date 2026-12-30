@@ -211,7 +211,7 @@
 .ui-d4 .d4-seg-item[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .ui-d4 .d4-seg-item:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 @media (max-width: 760px) {
-  .ui-d4 .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-seg-item:has(> svg) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-seg-item:where(:has(> svg)) { width: 44px; padding: 0; justify-content: center; }
 }
 
@@ -1793,8 +1793,7 @@
 .ui-d4 [data-d4-part="note-send"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 
 /* ── Dashboard (protótipo d4-dash.css .dz-*) ─────────────────────────────
-   Cabeçalho: título e ações numa linha e a barra (busca, período, abas) na
-   de baixo; a partir de 1360px tudo numa linha só, como no Pipeline. */
+   Cabeçalho: o padrão (d4-page.css); aqui só o celular. */
 .ui-d4 .d4-dz-tabs { height: var(--d-control); padding: 4px; }
 .ui-d4 .d4-dz-tabs > .d4-seg-item[aria-selected="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .ui-d4 .d4-dz-org, .ui-d4 .d4-dz-add { height: var(--d-control); padding: 0 16px; gap: 8px; font: 600 0.875rem/1.25rem var(--font-sans); }
@@ -1858,8 +1857,6 @@
   .ui-d4 .d4-dz-head .d4-ph-do { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 8px; }
   .ui-d4 .d4-dz-head .d4-ph-do:has(> .d4-dz-org[aria-pressed="true"]) { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org[aria-pressed="true"] { background: var(--d-selected); color: var(--foreground); }
-  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"] { display: none; } /* a lupa global fica no topo do celular */
-  .ui-d4 .d4-dz-head .d4-ph-do > .d4-tip-hold:has(> .d4-btn[data-variant="icon"]) { display: none; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add { position: static; width: auto; height: 48px; padding: 0 16px; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org > span, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
@@ -3977,9 +3974,6 @@
 .ui-d4 .d4-cpn-sort > svg { width: 16px; height: 16px; flex: none; color: var(--muted-foreground); }
 .ui-d4 .d4-cpn-sort > select { border: 0; background: none; color: inherit; font: 500 0.8125rem/1.125rem var(--font-sans); outline: none; }
 .ui-d4 .d4-cpn-sort:focus-within { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
-@media (min-width: 761px) and (max-width: 1499px) {
-  .ui-d4 .d4-cpn-upd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
 @media (max-width: 640px) {
   .ui-d4 .d4-cpn-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

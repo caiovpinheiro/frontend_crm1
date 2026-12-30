@@ -26,12 +26,6 @@
 .ui-d4 .d4-k1-lg .d4-callout-text { font: 400 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-lg-tools { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ui-d4 .d4-k1-lg-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
-@media (min-width: 761px) {
-  /* A caixa da busca ocupa só o que usa: "Limpar filtros" fica na mesma linha. */
-  .ui-d4 .d4-k1-lg-bar > .relative { flex: 0 1 auto; width: auto; }
-  /* Busca e tipos presos no topo ao rolar. A sombra cobre a lista que passa por baixo e pelos lados, sem margem negativa. */
-  .ui-d4 .d4-k1-lg > .d4-k1-lg-tools { position: sticky; top: 0; z-index: 5; background: var(--d-canvas); box-shadow: 0 8px 0 var(--d-canvas), -8px 0 0 var(--d-canvas), 8px 0 0 var(--d-canvas), -8px 8px 0 var(--d-canvas), 8px 8px 0 var(--d-canvas); }
-}
 .ui-d4 .d4-k1-lg-bar .d4-sfb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .ui-d4 .d4-k1-lg-bar .d4-search { flex: 0 1 380px; width: 380px; }
 .ui-d4 .d4-k1-lg-bar .d4-search > svg { width: 20px; height: 20px; }
@@ -477,6 +471,7 @@
   .ui-d4 .d4-k1-lg-lbl { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--muted-foreground); font: var(--d-type-meta); }
   .ui-d4 .d4-k1-sbtn { min-height: 44px; }
   .ui-d4 .d4-k1-lg-export { min-height: 44px; }
+  .ui-d4 .d4-k1-ph .d4-ph-do > .d4-k1-menuwrap { order: -1; }
 }
 
 /* ───── Comum (acertos do coordenador) ───── */
@@ -528,17 +523,8 @@
 }
 /* "Exportar relatório" desligado (dado pendente) com cara de desligado. */
 .ui-d4 .d4-k1-an-page .d4-ph-do > .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-/* Selo "Dado pendente": junto do botão; no celular, embaixo da data. */
-.ui-d4 .d4-k1-an-pend { display: inline-flex; flex: none; align-self: center; }
-.ui-d4 .d4-k1-an-why { display: none; flex: none; }
-/* Com o selo no cabeçalho, o ⌘K encurta para nada passar da borda nem quebrar o título. */
-@media (min-width: 1101px) and (max-width: 1439px) {
-  .ui-d4 .d4-k1-an-page .d4-ph-do > .d4-ix-cmdk { flex-basis: 200px; width: 200px; }
-}
-@media (max-width: 760px) {
-  .ui-d4 .d4-k1-an-pend { display: none; }
-  .ui-d4 .d4-k1-an-why { display: flex; }
-}
+/* Celular: o motivo do Exportar desligado, embaixo da data. */
+.ui-d4 .d4-k1-an-why { display: flex; flex: none; }
 @media (max-width: 1023px) {
   /* Largura média: o ⌘K vira só a lupa (como o cabeçalho faz em ≥ 1280 sem espaço), em vez de cortar o texto. */
   .ui-d4 .d4-k1-ph .d4-ph-global { flex: none; }
@@ -551,8 +537,6 @@
 .ui-d4 .d4-k1-ph .d4-ph-do > .d4-btn.d4-k1-primary > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 /* Analytics no celular: abas numa linha; período ao lado do funil (seletor), não sozinho numa linha. */
 @media (max-width: 760px) {
-  .ui-d4 .d4-k1-an-page .d4-rp-bar > .d4-rp-tabs { flex: 1 1 100%; }
-  .ui-d4 .d4-k1-an-page .d4-rp-bar > .d4-tk-spacer { display: none; }
   .ui-d4 .d4-k1-an-page .d4-rp-bar > .d4-rp-scope { flex: 1 1 0; min-width: 0; }
   .ui-d4 .d4-k1-an-page .d4-rp-bar > .d4-rp-per { flex: none; }
   .ui-d4 .d4-k1-an-page .d4-rp-bar > .d4-rp-per:last-child { margin-left: auto; }

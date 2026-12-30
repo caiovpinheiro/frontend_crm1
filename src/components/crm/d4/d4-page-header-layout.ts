@@ -32,9 +32,10 @@ function headerOverflows(main: Element): boolean {
 }
 
 /**
- * Faz o conteúdo caber, do mais folgado ao mais apertado, na mesma ordem em todas as telas: itens do resumo saem
+ * Faz o conteúdo caber, do mais folgado ao mais apertado, na mesma ordem em todas as telas: atalhos em pílulas viram
+ * um botão com menu (só em quem usa `D4HeaderChips`); itens do resumo saem
  * inteiros, da direita para a esquerda (o primeiro fica); depois os filtros viram ícone; por fim visões, secundárias
- * e a ação principal. Escreve só atributos (`data-d4-lines`, `data-d4-tight`, `data-off`): o visual é do d4-page.css.
+ * e a ação principal. Escreve só atributos (`data-d4-lines`, `data-d4-chips`, `data-d4-tight`, `data-off`): o visual é do d4-page.css.
  */
 export function fitD4Header(
   root: HTMLElement,
@@ -51,6 +52,8 @@ export function fitD4Header(
   let tight = 0;
   let shown = leadOnly && lines === 1 ? Math.min(1, items.length) : items.length;
   show(shown);
+  delete root.dataset.d4Chips;
+  if (root.querySelector(".d4-hchips") && overflows(main)) root.dataset.d4Chips = "menu";
   while (shown > 1 && overflows(main)) show(--shown);
   for (const step of TIGHT_STEPS) {
     if (!overflows(main)) break;

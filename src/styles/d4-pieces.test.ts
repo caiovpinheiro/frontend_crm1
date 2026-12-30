@@ -110,9 +110,14 @@ describe("d4-pieces.css", () => {
       expect(css).toMatch(new RegExp(`\\.ui-d4 \\.d4-std\\[data-d4-tight~="${n}"\\] ${alvo} > span[^{}]*\\{ position: absolute; width: 1px;`));
     passo(1, "\\.d4-ph-find \\.d4-per-trigger");
     passo(1, "\\.d4-ph-find \\.d4-fbtn");
-    passo(2, "\\.d4-ph-modes \\.d4-seg-item");
+    passo(2, "\\.d4-ph-modes \\.d4-seg-item:has\\(> svg\\)");
     passo(3, "\\.d4-ph-do > \\.d4-btn-primary");
     expect(css).toMatch(/\.ui-d4 \.d4-std \.d4-psum-i\[data-off\] \{ position: absolute;/);
+  });
+
+  it("lista com seleção: a coluna abre espaço para \"Selecionar todos\" com regra mais forte que o respiro comum do cabeçalho", () => {
+    // comum: `.d4-ct-list > :first-child > :not(.d4-ct-hmenu):not(.d4-ct-check)` (6 classes); com uma classe a menos a caixa cobre o nome da coluna
+    expect(css).toMatch(/\.ui-d4 \.d4-ct-list\.d4-ct-sel > :first-child > \.d4-ct-check \+ \* \{ padding-left: 52px; \}/);
   });
 
   it("cabeçalho padrão: nenhuma tela arruma o computador por conta própria", () => {
