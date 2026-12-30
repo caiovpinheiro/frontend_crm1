@@ -568,9 +568,11 @@ export function TaskList({
         const late = taskMatchesSituation(task, "overdue", now);
         const ty = TYPE_ONE[a.kind] ?? TYPE_ONE.tarefa;
         const start = taskStart(task);
-        const near = keyOf(task) === dateKey(now) || keyOf(task) === dateKey(addDays(now, 1));
+        const tomorrow = keyOf(task) === dateKey(addDays(now, 1));
+        const near = tomorrow || keyOf(task) === dateKey(now);
         const time = near
-          ? hhmm(start)
+          ? // Na agenda o dia já está no título; na Lista, a linha diz "amanhã" (protótipo).
+            `${tomorrow && !typeColor ? "amanhã " : ""}${hhmm(start)}`
           : `${String(start.getDate()).padStart(2, "0")}/${String(start.getMonth() + 1).padStart(2, "0")} ${hhmm(start)}`;
         return (
           <li key={a.id} className="d4-tk" data-done={done || undefined}>
