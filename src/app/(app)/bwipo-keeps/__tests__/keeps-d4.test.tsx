@@ -52,6 +52,20 @@ describe("Keeps D4", () => {
     cleanup();
   });
 
+  it("menu ⋯: explica a lixeira só fora dela, e os itens sem função seguem com Dado pendente", () => {
+    const abrir = (over: Partial<KeepNote>, trashLabel: string) => {
+      render(<KeepCardD4 note={note(over)} meName="Ana" onOpen={() => undefined} onTrash={() => undefined} trashLabel={trashLabel} />);
+      fireEvent.click(screen.getByRole("button", { name: "Mais ações da nota" }));
+      const text = screen.getByRole("menu").textContent ?? "";
+      cleanup();
+      return text;
+    };
+    const menu = abrir({}, "Mover para a lixeira");
+    expect(menu).toContain("Dá para restaurar pela Lixeira");
+    expect(menu.match(/Dado pendente/g)).toHaveLength(3);
+    expect(abrir({ trashed: true }, "Excluir para sempre")).not.toContain("restaurar");
+  });
+
   it("cartão: título, lista com progresso, fixar e marcar item", () => {
     render(<KeepCardD4 note={note()} meName="Ana" onOpen={() => undefined} onPin={onPin} onContent={onContent} />);
     expect(screen.getByRole("heading", { name: "Pendências" })).toBeTruthy();
