@@ -151,33 +151,20 @@ export function DealActionsMenu({
 
   function askDelete() {
     if (!dealId) return;
-    const d4 = variant === "d4";
+    // O menu fecha antes da janela (protótipo); cancelar devolve o foco ao ⋯.
+    setOpen(false);
+    triggerRef.current?.focus();
     const name = lossSummary?.title?.trim();
-    if (d4) {
-      // O menu fecha antes da janela (protótipo); cancelar devolve o foco ao ⋯.
-      setOpen(false);
-      triggerRef.current?.focus();
-    }
-    // A clássica mantém a janela de antes; o texto novo é só da nova interface.
-    void confirm(
-      d4
-        ? {
-            title: DELETE_DEAL_COPY.title,
-            description: name
-              ? `Você está prestes a excluir ${name}. Não dá para desfazer.`
-              : "Você está prestes a excluir este negócio. Não dá para desfazer.",
-            consequences: DELETE_DEAL_COPY.consequences,
-            extra: <p className="d4-meta">{DELETE_DEAL_COPY.kept}</p>,
-            confirmLabel: DELETE_DEAL_COPY.confirm,
-            destructive: true,
-          }
-        : {
-            title: "Excluir negócio?",
-            description: "Esta ação não pode ser desfeita.",
-            confirmLabel: "Excluir",
-            destructive: true,
-          },
-    ).then((ok) => {
+    void confirm({
+      title: DELETE_DEAL_COPY.title,
+      description: name
+        ? `Você está prestes a excluir ${name}. Não dá para desfazer.`
+        : "Você está prestes a excluir este negócio. Não dá para desfazer.",
+      consequences: DELETE_DEAL_COPY.consequences,
+      extra: <p className="d4-meta">{DELETE_DEAL_COPY.kept}</p>,
+      confirmLabel: DELETE_DEAL_COPY.confirm,
+      destructive: true,
+    }).then((ok) => {
       if (!ok) return;
       deleteDealMut.mutate(
         { dealId },
