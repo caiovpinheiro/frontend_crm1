@@ -146,15 +146,22 @@ export function MoveToStageMenu({
   const rootStages = usePipelineMoveStages(currentPipelineId, stages);
 
   if (d4 && view.kind === "root") {
-    const open = [...rootStages]
+    const pipe = pipelines.find((p) => p.id === currentPipelineId);
+    // Em massa, a tela manda só id, nome e cor: ordem e Ganho/Perdido vêm da lista de funis.
+    const full = rootStages.map((st) => {
+      const known = pipe?.stages?.find((x) => x.id === st.id);
+      return known
+        ? { ...st, position: st.position ?? known.position, isWon: st.isWon ?? known.isWon, isLost: st.isLost || known.isLost }
+        : st;
+    });
+    const open = full
       .filter((st) => !st.isWon && !st.isLost)
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-    const won = rootStages.find((st) => st.isWon);
-    const lost = rootStages.find((st) => st.isLost);
+    const won = full.find((st) => st.isWon);
+    const lost = full.find((st) => st.isLost);
     const cur = open.findIndex((st) => st.id === currentStageId);
     const needle = q.trim().toLowerCase();
     const rows = needle ? open.filter((st) => st.name.toLowerCase().includes(needle)) : open;
-    const pipe = pipelines.find((p) => p.id === currentPipelineId);
     const pipeName = pipe?.name;
     // Quantos campos a etapa exige (GET /api/pipelines); quem barra a entrada segue sendo o servidor.
     const requires = (id: string) => {
