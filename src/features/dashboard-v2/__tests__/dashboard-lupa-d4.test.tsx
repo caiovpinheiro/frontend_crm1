@@ -121,3 +121,39 @@ describe("Dashboard D4: lupa do cabeçalho", () => {
     expect(document.activeElement).toBe(lupa);
   });
 });
+
+describe("Dashboard D4 no celular", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: /max-width: 76[07]px/.test(query),
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+  });
+
+  it("Adicionar card e Organizar ficam no menu ⋯; organizando, aparece Concluir", async () => {
+    mount();
+    const more = await screen.findByRole("button", { name: "Mais ações do dashboard" });
+    expect(screen.queryByRole("button", { name: "Organizar" })).toBeNull();
+    fireEvent.click(more);
+    expect(screen.getByRole("menuitem", { name: "Adicionar card" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Organizar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Concluir" }));
+    expect(screen.getByRole("button", { name: "Mais ações do dashboard" })).toBeTruthy();
+  });
+
+  it("Atendimentos: o relógio sai do cabeçalho e fica dentro de Filtrar", async () => {
+    mount();
+    fireEvent.click(await screen.findByRole("tab", { name: "Atendimentos" }));
+    expect(screen.queryByRole("group", { name: "Relógio dos tempos" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+    // `<dialog>` simulado no jsdom fica fora da árvore acessível: busca pelo texto.
+    fireEvent.click(screen.getByText("Corrido"));
+    expect(document.querySelector(".d4-dz-head")!.textContent).toContain("relógio corrido");
+  });
+});

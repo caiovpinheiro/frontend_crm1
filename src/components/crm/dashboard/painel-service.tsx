@@ -216,7 +216,7 @@ export function PainelAgoraWidget({
       <D4DashSection
         id="agora"
         title="Agora"
-        subtitle={withClock(`agora · atualizado às ${formatAsOf(data.asOf)}`, clock)}
+        subtitle={withClock(`todas as datas · atualizado às ${formatAsOf(data.asOf)}`, clock)}
       >
         <div className="d4-dz-kpi-grid" data-cols="3">
           <D4Kpi

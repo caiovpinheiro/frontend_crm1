@@ -48,11 +48,10 @@ describe("MobileShellD4", () => {
     expect(document.activeElement).toBe(lupa);
   });
 
-  it("plano da empresa sem dado: '—' com selo; Mais só escurece o fundo e Criar continua com desfoque", () => {
+  it("topo só com o nome da empresa, sem selo de dado pendente; Mais só escurece o fundo e Criar continua com desfoque", () => {
     render(<QueryClientProvider client={new QueryClient()}><MobileShellD4 /></QueryClientProvider>);
-    const plan = document.querySelector(".d4-mtop-plan")!;
-    expect(plan.textContent).toBe("— Dado pendente");
-    expect(plan.querySelector(".d4-badge")?.getAttribute("title")).toBeTruthy();
+    expect(document.querySelector(".d4-mtop-name")).toBeTruthy();
+    expect(document.querySelector("header.d4-mtop")!.textContent).not.toContain("Dado pendente");
     fireEvent.click(screen.getByRole("button", { name: "Mais" }));
     expect(document.querySelector(".d4-sheet-wrap")!.hasAttribute("data-nav")).toBe(true);
     cleanup();

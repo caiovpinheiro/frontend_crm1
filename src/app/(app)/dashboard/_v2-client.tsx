@@ -1,6 +1,7 @@
 "use client";
 
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -59,7 +60,7 @@ import {
   D4TabulationTop,
 } from "@/components/crm/dashboard/d4-tabulations";
 import { useUserRole } from "@/hooks/use-user-role";
-import { useIsMobile } from "@/hooks/use-media-query";
+import { useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 import { ActivityStatsError } from "@/features/activity-feed/use-activity-stats";
@@ -410,6 +411,8 @@ function ManagerHome({
   const isService = activeTab === "service";
   const isMobile = useIsMobile();
   const d4 = useUiD4Active();
+  // Mesma largura em que o CSS da D4 (d4-dz-head) troca para o cabeçalho de celular.
+  const d4Phone = useMediaQuery("(max-width: 760px)") && d4;
   const { data: organization } = useOrganization();
 
   // Funis (com etapas) da lista do shell: resolve `?pipeline=7` → CUID e
@@ -678,6 +681,8 @@ function ManagerHome({
       canFetch={canFetch}
       effectivePipelineId={effectivePipelineId}
       variant={isService ? "service" : "deals"}
+      clock={d4Phone ? clock : undefined}
+      onClockChange={setClock}
       actorUserIds={tabActorUserIds}
       onActorUserIdsChange={setTabActorUserIds}
       departmentIds={tabDepartmentIds}
@@ -722,9 +727,11 @@ function ManagerHome({
   // Nova interface (protótipo d4-dash.js `header()`): título | busca, Filtrar,
   // período e relógio, Negócios/Atendimentos | Organizar e Adicionar card.
   // Exportar/Importar (sem par no protótipo) ficam no menu ⋯.
+  // Celular: título e ⋯ (Adicionar card, Organizar) | abas | busca, Filtrar e período;
+  // o relógio vai para dentro de Filtrar e o nome da empresa já está na barra do topo.
   const d4PipelineName = pipelines?.find((p) => p.id === effectivePipelineId)?.name;
   const d4Sub = [
-    organization?.name,
+    d4Phone ? undefined : organization?.name,
     dashboardPeriodLabel(filters),
     isService
       ? `relógio ${clock === "elapsed" ? "corrido" : "comercial"}`
@@ -744,7 +751,7 @@ function ManagerHome({
       period={
         <>
           <DashboardPeriodD4 filters={filters} onPatch={patch} />
-          {isService ? <ClockToggle value={clock} onChange={setClock} /> : null}
+          {isService && !d4Phone ? <ClockToggle value={clock} onChange={setClock} /> : null}
         </>
       }
       modes={
@@ -789,6 +796,8 @@ function ManagerHome({
       <>
       {/* Lupa do protótipo: abre a paleta "Buscar ou ir para" (peça única D4Cmdk). */}
       <D4Cmdk variant="icon" />
+      {/* No celular o botão só aparece para concluir; começar fica no menu ⋯. */}
+      {!d4Phone || organizing ? (
       <button
         type="button"
         className="d4-btn d4-dz-org"
@@ -796,11 +805,27 @@ function ManagerHome({
         onClick={() => setOrganizing((value) => !value)}
       >
         {organizing ? <IconCheck aria-hidden="true" /> : <IconLayoutGrid aria-hidden="true" />}
-        <span>{organizing ? "Concluir organização" : "Organizar"}</span>
+        <span>{organizing ? (d4Phone ? "Concluir" : "Concluir organização") : "Organizar"}</span>
       </button>
+      ) : null}
       </>
       }
+      menu={
+        d4Phone && !organizing ? (
+          <D4Menu
+            className="d4-dz-phone-more"
+            label="Mais ações do dashboard"
+            menuLabel="Ações do dashboard"
+            align="end"
+            items={[
+              { label: "Adicionar card", icon: IconPlus, onSelect: () => setAddCardOpen(true) },
+              { label: "Organizar", icon: IconLayoutGrid, onSelect: () => setOrganizing(true) },
+            ]}
+          />
+        ) : undefined
+      }
       primary={
+      d4Phone ? undefined : (
       <button
         type="button"
         className="d4-btn d4-btn-primary d4-dz-add"
@@ -809,6 +834,7 @@ function ManagerHome({
         <IconPlus aria-hidden="true" />
         <span>Adicionar card</span>
       </button>
+      )
       }
     />
   ) : undefined;

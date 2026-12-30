@@ -47,7 +47,6 @@ import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
 import { navAlertForHref, useNavMessageAlerts } from "@/components/layout/nav-message-alerts";
 import { requestCreate, type CreateIntent } from "@/hooks/use-create-intent";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useOrganization } from "@/hooks/use-organization";
 import { useUserRole } from "@/hooks/use-user-role";
 import { useSidebarPreferences } from "@/features/sidebar/hooks";
@@ -143,9 +142,6 @@ export function MobileShellD4() {
           </span>
           <span className="d4-mtop-name">
             <strong>{companyName || "Bwipo"}</strong>
-            <span className="d4-mtop-plan">
-              — <D4PendingBadge title="O plano da empresa ainda não chega nesta tela." />
-            </span>
           </span>
         </Link>
         <D4Cmdk variant="icon" />

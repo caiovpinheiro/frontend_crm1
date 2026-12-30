@@ -24,6 +24,7 @@ import {
   SOURCE_NONE,
   type DashboardFiltersState,
 } from "@/features/dashboard-v2/api";
+import { CLOCK_OPTIONS, type DashboardClock } from "@/features/dashboard-v2/clock-label";
 import { useDashboardFilterOptions } from "@/features/dashboard-v2/hooks";
 import { countStructuralDashboardFilters } from "@/features/dashboard-v2/use-dashboard-filters";
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
@@ -53,9 +54,14 @@ export function DashboardSearchFilterBar({
   liveUserOptions = [],
   departmentOptions = [],
   d4 = false,
+  clock,
+  onClockChange,
 }: {
   /** Nova interface (D4): busca e "Filtrar" no desenho da barra do protótipo. */
   d4?: boolean;
+  /** Celular (D4), aba Atendimentos: o relógio dos tempos entra no painel. Ausente = fica no cabeçalho. */
+  clock?: DashboardClock;
+  onClockChange?: (next: DashboardClock) => void;
   search: string;
   onSearch: (value: string) => void;
   filters: DashboardFiltersState;
@@ -250,6 +256,31 @@ export function DashboardSearchFilterBar({
         groups={
           variant === "service"
             ? [
+                ...(clock
+                  ? [
+                      {
+                        id: "clock",
+                        label: "Relógio",
+                        hint: "Comercial conta só o horário de atendimento; corrido conta as 24h",
+                        icon: IconClock,
+                        count: 0,
+                        body: (
+                          <ChipWrap>
+                            {CLOCK_OPTIONS.map((o) => (
+                              <FilterChip
+                                key={o.value}
+                                tone="fill"
+                                selected={clock === o.value}
+                                onClick={() => onClockChange?.(o.value)}
+                              >
+                                {o.label}
+                              </FilterChip>
+                            ))}
+                          </ChipWrap>
+                        ),
+                      },
+                    ]
+                  : []),
                 {
                   id: "users",
                   label: "Usuário",

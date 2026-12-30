@@ -612,7 +612,6 @@
   .ui-d4 .d4-mtop-logo > img { width: 100%; height: 100%; object-fit: cover; }
   .ui-d4 .d4-mtop-name { display: grid; min-width: 0; }
   .ui-d4 .d4-mtop-name > strong { overflow: hidden; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-  .ui-d4 .d4-mtop-plan { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); white-space: nowrap; }
   /* sino: 44 × 44 (protótipo btn-icon btn-ghost), selo 20 × 20 no canto; a lupa é a D4Cmdk (regra abaixo) */
   .ui-d4 .d4-mtop-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; }
   .ui-d4 .d4-mtop-btn > svg { width: 20px; height: 20px; }
@@ -1881,36 +1880,37 @@
 .ui-d4 .d4-dz-more > button { width: var(--d-control); height: var(--d-control); background: var(--ctl-bg); color: var(--foreground); box-shadow: var(--ctl-shadow); }
 .ui-d4 .d4-dz-more > button:hover { background: var(--ctl-bg-hover); opacity: 1; }
 @media (max-width: 760px) {
-  /* Celular (protótipo): título sozinho; Organizar e Adicionar card lado a lado;
-     busca inteira; Filtrar e período lado a lado; abas inteiras, com rótulo. */
+  /* Celular: título e ⋯ na mesma linha; abas inteiras, com rótulo; busca, Filtrar (ícone)
+     e período numa linha só. Relógio dentro de Filtrar; Organizar e Adicionar card no ⋯. */
   .ui-d4 .d4-dz-tabs { height: 44px; }
   .ui-d4 .d4-dz-tabs > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  /* cabeçalho em linhas (protótipo 412): título · Organizar | Adicionar card · busca · Filtrar | período · abas */
-  .ui-d4 .d4-dz-head .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ui-d4 .d4-dz-head .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .ui-d4 .d4-dz-head .d4-ph-main::after { display: none; }
-  /* subtítulo "Org · período · funil" visível embaixo do título (protótipo 412); no computador segue só para leitor de tela */
+  /* subtítulo "período · relógio/funil" visível embaixo do título; no computador segue só para leitor de tela */
   .ui-d4 .d4-dz-head .d4-ph-id > .d4-sr { position: static; width: auto; height: auto; margin: 2px 0 0; overflow: hidden; clip: auto; clip-path: none; color: var(--muted-foreground); font: var(--d-type-body); text-overflow: ellipsis; white-space: nowrap; }
-  .ui-d4 .d4-dz-head .d4-ph-id { min-height: 0; }
-  .ui-d4 .d4-dz-head .d4-ph-do { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 8px; }
-  .ui-d4 .d4-dz-head .d4-ph-do:has(> .d4-dz-org[aria-pressed="true"]) { grid-template-columns: minmax(0, 1fr); }
-  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org[aria-pressed="true"] { background: var(--d-selected); color: var(--foreground); }
-  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"] { display: none; } /* a lupa global fica no topo do celular */
+  .ui-d4 .d4-dz-head .d4-ph-id { min-width: 0; min-height: 0; }
+  .ui-d4 .d4-dz-head .d4-ph-do { order: 2; margin: 0; align-self: center; }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"]:not(.d4-dz-phone-more) { display: none; } /* a lupa global fica no topo do celular */
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-tip-hold:has(> .d4-btn[data-variant="icon"]) { display: none; }
-  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add { position: static; width: auto; height: 48px; padding: 0 16px; }
-  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org > span, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
-  .ui-d4 .d4-dz-head .d4-ph-find { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .ui-d4 .d4-dz-head .d4-ph-search, .ui-d4 .d4-dz-head .d4-ph-search > div, .ui-d4 .d4-dz-head .d4-sfb { display: contents; }
-  .ui-d4 .d4-dz-head .d4-ph-find .d4-search { grid-column: 1 / -1; }
-  .ui-d4 .d4-dz-head .d4-ph-find .d4-search > input { font-size: 1rem; }
-  .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn { position: relative; width: auto; padding: 0 16px; }
-  .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .ui-d4 .d4-dz-head .d4-ph-modes { order: 4; overflow: visible; }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org { position: static; width: auto; height: 44px; padding: 0 16px; background: var(--d-selected); color: var(--foreground); }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-dz-head .d4-ph-modes { order: 3; grid-column: 1 / -1; overflow: visible; }
   .ui-d4 .d4-dz-head .d4-ph-modes > .d4-dz-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .ui-d4 .d4-dz-head .d4-ph-modes > .d4-dz-tabs > .d4-seg-item { width: auto; }
+  .ui-d4 .d4-dz-head .d4-ph-find { order: 4; grid-column: 1 / -1; display: flex; flex-wrap: nowrap; gap: 8px; }
+  .ui-d4 .d4-dz-head .d4-ph-search, .ui-d4 .d4-dz-head .d4-ph-search > div, .ui-d4 .d4-dz-head .d4-sfb { display: contents; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-search > input { font-size: 1rem; text-overflow: ellipsis; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn { flex: none; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-per-trigger { width: auto; max-width: 50%; padding: 0 14px; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-per-trigger > span:not(.d4-count) { position: static; width: auto; min-width: 0; height: auto; overflow: hidden; clip-path: none; text-overflow: ellipsis; white-space: nowrap; }
   .ui-d4 .d4-kpi { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; padding: 20px; }
   .ui-d4 .d4-kpi-label { flex: none; min-height: 48px; gap: 6px 12px; }
   .ui-d4 .d4-kpi-tile { position: static; margin: 0; }
+  /* Dashboard: ícone e (?) na 1ª linha, nome inteiro na 2ª e número no pé, alinhado com o do cartão ao lado. */
+  .ui-d4 .d4-dz-kpi-grid > .d4-kpi { padding: 16px; }
+  .ui-d4 .d4-dz-kpi-grid > .d4-kpi > .d4-kpi-label > .d4-kpi-l { order: 2; flex: 1 1 100%; }
+  .ui-d4 .d4-dz-kpi-grid > .d4-kpi > .d4-kpi-label > .d4-dz-help { order: 1; margin-left: auto; }
+  .ui-d4 .d4-dz-kpi-grid > .d4-kpi > .d4-kpi-value { margin-top: auto; }
 }
 /* ===== Configurações › Campos personalizados (protótipo d4-s2.js fieldsHtml / d4-s2.css .s2-item) ===== */
 .ui-d4 .d4-sfields { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -4092,13 +4092,6 @@
 
 /* Atendimentos: verde de "Finalizadas" (protótipo --dz-c3; no escuro, em globals-v2.css) */
 .ui-d4 .d4-dz-main { --d4-dz-c3: oklch(0.697 0.135 172.1); }
-/* celular: Comercial | Corrido na largura toda, como as abas */
-@media (max-width: 760px) {
-  .ui-d4 .d4-dz-head .d4-ph-find > .d4-dz-clock { grid-column: 1 / -1; }
-  .ui-d4 .d4-dz-clock > .d4-dz-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: 44px; min-height: 0; padding: 4px; }
-  .ui-d4 .d4-dz-clock > .d4-dz-seg > .d4-seg-item { justify-content: center; width: auto; height: 36px; min-height: 0; }
-}
-
 /* Card criado pela pessoa (protótipo wDynamic) */
 .ui-d4 .d4-dz-cm { position: relative; display: flex; min-width: 0; }
 .ui-d4 .d4-dz-cm-nav { display: flex; flex: 1 1 auto; min-width: 0; border-radius: var(--radius-card); }
