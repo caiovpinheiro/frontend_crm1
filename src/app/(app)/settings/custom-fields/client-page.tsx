@@ -73,6 +73,7 @@ import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/com
 import { D4Badge, D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { d4DragStyle } from "@/lib/d4-drag-style";
 import { D4Checkbox, D4Section, D4Switch } from "@/components/crm/d4/d4-field-controls";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
@@ -704,6 +705,7 @@ function CustomFieldsPage() {
                               <li
                                 ref={drag.innerRef}
                                 {...drag.draggableProps}
+                                style={d4DragStyle(drag.draggableProps.style)}
                                 className="d4-sfield d4-j2-field"
                                 data-d4-dragging={snapshot.isDragging ? "" : undefined}
                                 tabIndex={0}
@@ -1267,6 +1269,7 @@ function CardExtensionManager({ toolbar }: { toolbar?: React.ReactNode } = {}) {
                               <li
                                 ref={drag.innerRef}
                                 {...drag.draggableProps}
+                                style={d4DragStyle(drag.draggableProps.style)}
                                 className="d4-sfield"
                                 data-d4-dragging={snapshot.isDragging ? "" : undefined}
                               >

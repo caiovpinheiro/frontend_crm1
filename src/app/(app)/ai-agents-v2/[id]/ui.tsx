@@ -7,6 +7,7 @@
 
 import * as React from "react";
 
+import { d4Scale } from "@/lib/ui-variant";
 import { cn } from "@/lib/utils";
 
 import { useAgentFormD4, useFieldInfo } from "./form-context";
@@ -198,7 +199,7 @@ export function D4Seg<T extends string>({
     if (!el || !on || el.scrollWidth <= el.clientWidth) return;
     const a = el.getBoundingClientRect();
     const b = on.getBoundingClientRect();
-    if (b.right > a.right || b.left < a.left) el.scrollLeft += b.left - a.left - 4;
+    if (b.right > a.right || b.left < a.left) el.scrollLeft += (b.left - a.left) / d4Scale() - 4;
   }, [value]);
   return (
     <div ref={ref} className="d4-seg d4-ag-seg" role="group" aria-label={label}>

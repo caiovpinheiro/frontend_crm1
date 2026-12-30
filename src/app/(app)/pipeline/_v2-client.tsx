@@ -52,6 +52,7 @@ import { D4MenuPopup, D4OwnerEmptyPill, D4OwnerPill, D4State, type D4MenuItem, t
 import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { d4DragStyle } from "@/lib/d4-drag-style";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
 import { ApiError } from "@/lib/api";
 import { BoardNoResultsD4, boardHasNoResults } from "@/components/pipeline/board-no-results-d4";
@@ -2662,7 +2663,7 @@ function DroppableColumnBody({
               role={d4Ui && dragProvided.dragHandleProps ? "group" : dragProvided.dragHandleProps?.role}
               aria-roledescription={d4Ui && dragProvided.dragHandleProps ? "cartão arrastável" : undefined}
               style={{
-                ...dragProvided.draggableProps.style,
+                ...d4DragStyle(dragProvided.draggableProps.style, { detached: true }),
                 opacity: dragSnapshot.isDragging ? 0.9 : 1,
                 cursor: canChangeStage ? undefined : "default",
               }}

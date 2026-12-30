@@ -14,6 +14,7 @@ import {
 import { d4Scale } from "@/lib/ui-variant"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+import { d4DragStyle } from "@/lib/d4-drag-style"
 import {
   D4DealBadges,
   D4State,
@@ -1818,6 +1819,7 @@ export function DealDetailPanel({
                                 <div
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
+                                  style={d4DragStyle(provided.draggableProps.style)}
                                   className="d4-ficha-item"
                                   data-dragging={snapshot.isDragging || undefined}
                                 >

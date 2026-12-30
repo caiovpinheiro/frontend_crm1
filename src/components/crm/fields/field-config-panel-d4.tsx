@@ -24,6 +24,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { d4DragStyle } from "@/lib/d4-drag-style";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useFieldLayout } from "@/hooks/use-field-layout";
@@ -299,6 +300,7 @@ function EntityFieldsSectionD4({ entity, panelCtx }: { entity: FieldConfigEntity
                         <div
                           ref={dragProvided.innerRef}
                           {...dragProvided.draggableProps}
+                          style={d4DragStyle(dragProvided.draggableProps.style)}
                           className="d4-cfg-row"
                           data-off={isVisible ? undefined : "true"}
                           data-dragging={dragSnapshot.isDragging ? "true" : undefined}

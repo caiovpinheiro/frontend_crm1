@@ -7,6 +7,7 @@ import { useTeamUsers } from "@/features/inbox-v2/hooks/use-permissions"
 import { useResendMessage } from "@/features/inbox-v2/hooks/use-messages"
 import { isBaileysChannelProvider } from "@/features/inbox-v2/adapters"
 import { cn } from "@/lib/utils"
+import { d4Scale } from "@/lib/ui-variant"
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome"
 import { registerKeepsChatTourBridge } from "@/features/product-tour/keeps-tour-bridge"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -581,7 +582,8 @@ export function ChatArea({
   const listFillsViewport = (container: HTMLElement) => {
     const list = container.querySelector("ul")
     const listH = list instanceof HTMLElement ? list.getBoundingClientRect().height : 0
-    return listH + 24 >= container.clientHeight
+    // O rect vem em px da janela; `clientHeight`, em px de layout.
+    return listH / d4Scale() + 24 >= container.clientHeight
   }
 
   // Esconde o botão só quando o operador está no fim; mostra sempre que
@@ -1640,8 +1642,8 @@ function ChatTabsBar({
     if (on) {
       const b = bar.getBoundingClientRect()
       const t = on.getBoundingClientRect()
-      if (t.right > b.right) bar.scrollLeft += t.right - b.right + 24
-      else if (t.left < b.left) bar.scrollLeft -= b.left - t.left + 24
+      if (t.right > b.right) bar.scrollLeft += (t.right - b.right) / d4Scale() + 24
+      else if (t.left < b.left) bar.scrollLeft -= (b.left - t.left) / d4Scale() + 24
     }
     fade()
     bar.addEventListener("scroll", fade, { passive: true })

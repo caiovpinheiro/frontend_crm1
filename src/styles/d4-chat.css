@@ -251,7 +251,7 @@
 /* ═══ Detalhes (.aside do protótipo: coluna a partir de 1280px; antes, painel por cima) ═══ */
 .ui-d4 .d4-chat-aside { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
 @media (max-width: 1279px) {
-  .ui-d4 .d4-chat-aside { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 45; width: min(var(--d-aside-w, 380px), calc(100vw - 24px)); border-radius: var(--radius-shell); background: var(--d-pane); box-shadow: var(--elev-4); }
+  .ui-d4 .d4-chat-aside { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 45; width: min(var(--d-aside-w, 380px), calc(100vw / var(--d-scale, 1) - 24px)); border-radius: var(--radius-shell); background: var(--d-pane); box-shadow: var(--elev-4); }
 }
 
 /* ═══ Esqueleto ═══ */

@@ -1465,11 +1465,12 @@ html.ui-d4 .v2-root {
 .ui-d4 [data-radix-popper-content-wrapper] > * { --radix-dropdown-menu-content-available-height: calc(var(--radix-popper-available-height) / var(--d-scale, 1)) !important; --radix-dropdown-menu-trigger-width: calc(var(--radix-popper-anchor-width) / var(--d-scale, 1)) !important; zoom: var(--d-scale, 1); }
 
 /* Celular D4: barra do topo fixa (52px) e barra de baixo flutuante
-   (64px + 12px da borda) — o miolo das telas fica entre as duas. */
+   (64px + 12px da borda) — o miolo das telas fica entre as duas.
+   Área segura, `dvh` e `vw` são da janela: dentro da área em escala, ÷ --d-scale. */
 @media (max-width: 767px) {
   html.ui-d4 .v2-root .v2-screen {
     padding-top: calc(52px + 8px);
-    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1));
   }
   /* Kanban: o quadro vai até o pé da tela (os cards passam por baixo da
      barra flutuante, como no protótipo); a folga fica no fim de cada coluna. */
@@ -1482,10 +1483,10 @@ html.ui-d4 .v2-root {
   html.ui-d4 .v2-root .v2-screen:is(.d4-scr-under, :has([data-page-scroll], > .d4-dz-main, > main.d4-tk-page:not(.d4-k1-wr-page), .d4-scr-end, > .d4-setidx)) { padding-bottom: 0; }
   html.ui-d4 .v2-root .v2-screen :is([data-page-scroll], .d4-dz-scroller, .d4-scr-end, .d4-setidx),
   html.ui-d4 .v2-root .v2-screen.d4-scr-under > main {
-    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1));
   }
   /* página D4: 152px no fim, como a `.page` do protótipo no celular */
-  html.ui-d4 .v2-root .v2-screen > main.d4-tk-page:not(.d4-k1-wr-page) { padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
+  html.ui-d4 .v2-root .v2-screen > main.d4-tk-page:not(.d4-k1-wr-page) { padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); }
   html.ui-d4 .v2-root .v2-screen > .d4-kp-page { padding-bottom: 0; }
   html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill) {
     padding-left: 16px;
@@ -1498,7 +1499,7 @@ html.ui-d4 .v2-root {
   /* Editor de automação: o canvas vai até 12px acima da barra de baixo. */
   html.ui-d4 .v2-root .v2-screen:has(.d4-fx-page) {
     padding-top: calc(52px + 12px);
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1));
   }
   /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
@@ -1506,8 +1507,8 @@ html.ui-d4 .v2-root {
   html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-chat-page),
   html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-wg-page),
   html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-em-page) {
-    padding-top: calc(12px + env(safe-area-inset-top, 0px));
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-top: calc(12px + env(safe-area-inset-top, 0px) / var(--d-scale, 1));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1));
   }
   /* Flow do Pipeline com um negócio aberto (protótipo `data-immersive`): conversa e painel com 8 px de margem */
   html.ui-d4 .v2-root .v2-screen:has(> .d4-fl-host[data-fl-deal]) { padding: 8px; }
