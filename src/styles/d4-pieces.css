@@ -93,6 +93,8 @@
 .ui-d4 .d4-btn[data-variant="ghost"]:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn[data-variant="icon"] { width: var(--control-h-sm); padding: 0; background: transparent; box-shadow: none; }
 .ui-d4 .d4-btn[data-variant="icon"]:hover { background: var(--ctl-bg-hover); }
+/* o ⋯ tem 20px no protótipo; os outros só-ícone (copiar, arquivar, fechar) seguem com 16px */
+.ui-d4 .d4-btn[data-variant="icon"] > :is(.tabler-icon-dots, .tabler-icon-dots-vertical) { width: 20px; height: 20px; }
 
 /* etapa (K06): s1–s4 dos tokens; Ganho = success; Perdido = neutral */
 .ui-d4 .d4-stage { --d4-stage: var(--d-stage-1); }

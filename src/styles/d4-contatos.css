@@ -112,6 +112,7 @@
 
 /* ═══ Tabela de Contatos: nome quebra linha em vez de cortar (protótipo .b-cell-title) ═══ */
 .ui-d4 .d4-row-more { display: flex; justify-content: flex-end; }
+.ui-d4 .d4-row-more > .d4-btn { flex: none; } /* sem isto o botão de 32px encolhe para 16 na coluna estreita */
 
 
 /* Fim da lista: colunas que ainda não recebem dado. */
