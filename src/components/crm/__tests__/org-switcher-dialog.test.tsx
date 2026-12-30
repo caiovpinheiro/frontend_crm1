@@ -22,6 +22,7 @@ vi.mock("@/lib/org-switch", async (orig) => {
 });
 
 import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
+import { resolveOrgDashboardUrl } from "@/lib/org-switch";
 
 const LIST = {
   currentOrganizationId: "orgA",
@@ -143,5 +144,19 @@ describe("OrgSwitcherDialog", () => {
     fireEvent.click(await orgButton("Beta"));
     expect(await screen.findByText(/continua na organização atual/)).toBeTruthy();
     expect(h.completeOrgSwitch).not.toHaveBeenCalled();
+  });
+
+  it("nova interface: Esqueci a senha abre a tela que já existe, no endereço da organização escolhida, sem chamar nada", async () => {
+    document.documentElement.classList.add("ui-d4");
+    try {
+      renderDialog();
+      fireEvent.click(await orgButton("Zeta"));
+      const link = await screen.findByRole("link", { name: "Esqueci a senha", hidden: true });
+      expect(link.getAttribute("href")).toBe(resolveOrgDashboardUrl("zeta").replace("/dashboard", "/forgot-password"));
+      expect(link.getAttribute("href")).toMatch(/\/forgot-password$/);
+      expect(switchBodies).toEqual([]);
+    } finally {
+      document.documentElement.classList.remove("ui-d4");
+    }
   });
 });
