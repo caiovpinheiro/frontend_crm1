@@ -998,11 +998,20 @@
 /* celular baixo: o menu rola em vez de passar do fim da tela (71 px = onde ele começa) */
 @media (max-width: 760px) { .ui-d4 .d4-ix-cmenu { max-height: calc(100dvh - 83px); overflow-y: auto; } }
 @media (max-width: 760px) { .ui-d4 .d4-ix-cmenu-sub { position: static; max-width: none; padding: 0 0 0 32px; box-shadow: none; } }
-.ui-d4 .d4-ix-find { flex: none; padding: 0 6px; }
+.ui-d4 .d4-ix-find { flex: none; padding: 0 6px 8px; }
 /* Buscar na conversa (protótipo `.b-fl-find`): campo na altura dos controles e o fechar ao lado */
 .ui-d4 .d4-cfind { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-cfind > .d4-search { flex: 1; width: auto; min-width: 0; }
 .ui-d4 .d4-cfind > .d4-btn { flex: none; }
+.ui-d4 .d4-cfind-date { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
+.ui-d4 .d4-cfind-date > .d4-sel { width: auto; }
+/* celular (protótipo `.ix-find`): o campo na primeira linha; data e fechar embaixo */
+@media (max-width: 720px) {
+  .ui-d4 .d4-cfind:has(> .d4-cfind-date) { flex-wrap: wrap; }
+  .ui-d4 .d4-cfind:has(> .d4-cfind-date) > .d4-search { flex: 1 1 100%; }
+  .ui-d4 .d4-cfind-date { flex: 1 1 0; }
+  .ui-d4 .d4-cfind-date > .d4-sel { flex: 1 1 0; min-width: 0; }
+}
 .ui-d4 .d4-cfind-n { flex: none; font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cfind .d4-search-clear:disabled { opacity: 0.4; cursor: default; }
 @container d4conv (max-width: 640px) {
@@ -1196,6 +1205,7 @@
 .ui-d4 .d4-bub-tile > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-bub-file-tx { display: grid; flex: 1; min-width: 0; }
 .ui-d4 .d4-bub-file-tx > strong { font: 600 0.875rem/1.25rem var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-bub-file-tx > .d4-bub-file-full { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 .ui-d4 .d4-bub-file-tx > span { font: var(--d-type-meta); }
 .ui-d4 .d4-bub[data-dir="in"] .d4-bub-file-tx > span { color: var(--muted-foreground); opacity: 1; }
 .ui-d4 .d4-bub-file-ic { width: 18px; height: 18px; flex: none; opacity: 0.8; }
@@ -1205,7 +1215,6 @@
 .ui-d4 .d4-bub[data-media="sticker"]:not(:has(.d4-bub-file)) { background: transparent; box-shadow: none; padding-inline: 0; }
 .ui-d4 .d4-bub[data-media="sticker"] img { max-width: 160px; max-height: 160px; border-radius: 0; }
 
-.ui-d4 .d4-bub-file-tx > .d4-bub-file-full { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 /* ═══ Inbox — reações (d4.html .bub-react) e menu da mensagem ═══ */
 .ui-d4 .d4-bub-react { position: absolute; left: 10px; bottom: -14px; z-index: 3; display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 32px; height: 26px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-2); font-size: 0.8125rem; line-height: 1; color: var(--foreground); }
 .ui-d4 .d4-bub-react[role="button"] { cursor: pointer; }

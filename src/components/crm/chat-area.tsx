@@ -902,18 +902,7 @@ export function ChatArea({
               {headerActionsSlot}
             </div>
           </header>
-          {searchActive ? (
-            <div className="d4-ix-find">
-              <ConversationSearchBar
-                variant="d4"
-                query={searchQuery}
-                onQueryChange={setSearchQuery}
-                search={conversationSearch}
-                onClose={closeSearch}
-                inputRef={searchInputRef}
-              />
-            </div>
-          ) : tabsEnabled ? (
+          {tabsEnabled ? (
             <ChatTabsBar
               d4
               notesCount={notesCount}
@@ -928,6 +917,20 @@ export function ChatArea({
                 keeps: !keepsSlot,
               }}
             />
+          ) : null}
+          {/* Protótipo: as abas ficam e a busca abre embaixo delas. */}
+          {searchActive ? (
+            <div className="d4-ix-find">
+              <ConversationSearchBar
+                variant="d4"
+                query={searchQuery}
+                onQueryChange={setSearchQuery}
+                search={conversationSearch}
+                onClose={closeSearch}
+                inputRef={searchInputRef}
+                datesPending
+              />
+            </div>
           ) : null}
         </>
       ) : (
