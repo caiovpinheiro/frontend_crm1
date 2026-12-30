@@ -2157,6 +2157,7 @@
 .ui-d4 .d4-dz-stats[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ui-d4 .d4-dz-stats[data-cols="4"] > div { align-content: start; }
 .ui-d4 .d4-dz-eyebrow { margin: 0 0 8px; font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0.04em; color: var(--muted-foreground); }
+.ui-d4 .d4-dz-topbar { background: var(--d-heat-bar); }
 .ui-d4 .d4-dz-scroll:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 /* Estado vazio em uma linha. */
 .ui-d4 .d4-dz-empty { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

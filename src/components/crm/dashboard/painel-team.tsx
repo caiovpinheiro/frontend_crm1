@@ -217,11 +217,12 @@ function HeatmapCard({
                       aria-hidden
                       className={cn(
                         "block min-h-px w-full rounded-t-xs",
-                        peak?.hour !== h && "bg-muted-foreground/55",
+                        // Nova interface: todas azuis, como o protótipo; a hora de pico segue escrita abaixo do mapa.
+                        d4 ? "d4-dz-topbar" : peak?.hour !== h && "bg-muted-foreground/55",
                       )}
                       style={{
                         height: `${totalsMax > 0 ? (t / totalsMax) * 100 : 0}%`,
-                        background: peak?.hour === h ? color : undefined,
+                        background: !d4 && peak?.hour === h ? color : undefined,
                       }}
                     />
                   </div>
