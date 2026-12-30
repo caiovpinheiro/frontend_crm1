@@ -81,7 +81,10 @@ it("nova interface: canal por QR Code avisa dos grupos", async () => {
 it("nova interface: o X fecha como o Cancelar, sem excluir", async () => {
   for (const name of ["Fechar", "Cancelar"]) {
     const dlg = await openD4();
-    fireEvent.click(within(dlg).getByRole("button", { name }));
+    const b = within(dlg).getByRole("button", { name });
+    // A janela só aceita fechar depois do primeiro toque (o clique que abriu não conta).
+    fireEvent.pointerDown(b);
+    fireEvent.click(b);
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(m.calls.some((c) => c.startsWith("DELETE"))).toBe(false);
     cleanup();
