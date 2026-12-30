@@ -310,6 +310,7 @@ export default function InboxV2ClientPage({
     rows,
     tabCounts,
     filterTotal,
+    listError,
   } = useInboxConversationList({
     tab,
     filters,
@@ -794,6 +795,7 @@ export default function InboxV2ClientPage({
       d4Empty={
         d4Ui
           ? {
+              failure: listError ? { error: listError, onRetry: () => void refreshInboxQueue() } : null,
               query: searchInput,
               filtered: hasInboxChipFilters(filters) || isInboxPeriodActive(filters),
               onClearSearch: () => setSearchInput(""),

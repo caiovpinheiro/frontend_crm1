@@ -212,7 +212,11 @@ describe.each(CASES)("$name", (c) => {
     expect(screen.queryByText(ERRO)).toBeNull();
   });
 
-  it.skipIf(c.soRede)("403: sem acesso, com Pedir acesso desligado e o Perfil", async () => {
+  if (c.soRede) {
+    it.todo("500 e 403: falta a consulta parar de devolver lista vazia quando o servidor responde erro");
+    return;
+  }
+  it("403: sem acesso, com Pedir acesso desligado e o Perfil", async () => {
     answer = () => json({ message: "Forbidden" }, 403);
     mount(c);
     expect(await screen.findByText(`Você não tem acesso ${c.acesso}`)).toBeTruthy();

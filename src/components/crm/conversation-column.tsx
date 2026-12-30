@@ -57,7 +57,10 @@ import { TooltipGlass } from "./tooltip-glass"
 import { ConversationCard, type Conversation } from "./conversation-card"
 import { ConversationCardD4 } from "./conversation-card-d4"
 import { InboxQueuePopoverD4, inboxQueueIconD4, inboxQueueToneD4 } from "./inbox-queue-popover-d4"
+import { D4DeniedState } from "./d4/d4-denied-state"
+import { D4LoadError, type D4LoadFailure } from "./d4/d4-error-state"
 import { D4State } from "./d4/d4-state"
+import { isDeniedError } from "@/lib/load-error"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { CheckboxGlass } from "./checkbox-glass"
 import { QueueSection } from "@/features/inbox-v2/extras/queue-section"
@@ -68,6 +71,8 @@ interface ConversationColumnProps {
    * (busca sem resultado, filtros sem resultado, fila vazia).
    */
   d4Empty?: {
+    /** A lista falhou sem nenhuma conversa carregada: não é fila vazia. */
+    failure?: D4LoadFailure | null
     /** Busca digitada (vazia = sem busca). */
     query?: string
     /** Há filtros (chips ou período) cortando a lista. */
@@ -1162,6 +1167,12 @@ export function ConversationColumn({
           <div className="px-2 py-6 text-center text-xs text-[var(--text-muted)]">
             Selecione ao menos uma fila para ver as conversas
           </div>
+        ) : d4 && d4Empty?.failure && displayed.length === 0 ? (
+          isDeniedError(d4Empty.failure.error) ? (
+            <D4DeniedState to="à Inbox" card={false} />
+          ) : (
+            <D4LoadError {...d4Empty.failure} headingLevel={2} />
+          )
         ) : (
           <>
             {queueSections.map((section) => {

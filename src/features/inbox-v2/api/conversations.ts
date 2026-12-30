@@ -8,6 +8,7 @@
  */
 
 import { apiUrl } from "@/lib/api";
+import { loadError } from "@/lib/load-error";
 
 import {
   INBOX_SELECT_ALL_BLOCKED_MESSAGE,
@@ -109,8 +110,9 @@ export async function listConversations(
   const res = await fetch(apiUrl(buildConversationsUrl(params)), signal ? { signal } : undefined);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(
+    throw loadError(
       typeof data?.message === "string" ? data.message : "Erro ao carregar conversas",
+      res.status,
     );
   }
   return data as ConversationListResponse;

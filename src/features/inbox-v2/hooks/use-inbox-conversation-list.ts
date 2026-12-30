@@ -59,6 +59,7 @@ export function useInboxConversationList(params: {
     isFetchingNextPage,
     isPlaceholderData,
     isError: isListError,
+    error: listQueryError,
   } = useConversations({
     tab,
     filters: serverFilters,
@@ -138,5 +139,10 @@ export function useInboxConversationList(params: {
     rows,
     tabCounts,
     filterTotal,
+    /**
+     * Só a nova interface lê: a lista falhou sem nenhuma conversa carregada (não é "fila vazia").
+     * A clássica segue como estava.
+     */
+    listError: isListError && !listData ? listQueryError : null,
   };
 }

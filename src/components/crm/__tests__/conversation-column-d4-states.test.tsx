@@ -59,6 +59,24 @@ describe("ConversationColumn D4 — estados", () => {
     expect(onClearFilters).toHaveBeenCalledTimes(1);
   });
 
+  it.each([["uma fila", ["esperando"]], ["várias filas", ["esperando", "entrada"]]])(
+    "falhou sem dado (%s): estado de erro no lugar da fila vazia, e Tentar de novo",
+    (_n, selectedTabIds) => {
+      const onRetry = vi.fn();
+      mount({ selectedTabIds, d4Empty: { query: "kato", failure: { error: new Error("P2024"), onRetry } } });
+      expect(screen.getByRole("alert").textContent).toContain("Não foi possível atualizar");
+      expect(screen.queryByText(/Fila vazia|Nenhuma conversa/)).toBeNull();
+      expect(document.body.textContent).not.toContain("P2024");
+      fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("403: sem acesso à Inbox", () => {
+    mount({ d4Empty: { failure: { error: Object.assign(new Error("x"), { status: 403 }), onRetry: vi.fn() } } });
+    expect(screen.getByRole("heading", { name: "Você não tem acesso à Inbox" })).toBeTruthy();
+  });
+
   it("nenhuma fila marcada: Ver todas as conversas marca Todas", () => {
     const onToggleTab = vi.fn();
     mount({ selectedTabIds: [], onToggleTab });
@@ -70,7 +88,7 @@ describe("ConversationColumn D4 — estados", () => {
 
 describe("ConversationColumn clássica — sem mudança", () => {
   it("lista vazia mantém o texto simples", () => {
-    mount({ d4Empty: { query: "kato" } });
+    mount({ d4Empty: { query: "kato", failure: { error: new Error("x"), onRetry: vi.fn() } } });
     expect(screen.getByText("Nenhuma conversa encontrada.")).toBeTruthy();
     expect(document.querySelector(".d4-state")).toBeNull();
   });
