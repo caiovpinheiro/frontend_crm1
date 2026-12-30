@@ -987,6 +987,8 @@
 .ui-d4 .d4-ix-own, .ui-d4 .d4-ix-take, .ui-d4 .d4-ix-resolve, .ui-d4 .d4-ix-side { flex: none; min-width: 36px; }
 .ui-d4 .d4-ix-take { height: 36px; padding: 0 12px; gap: 6px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-ix-take > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ix-head .d4-ix-take { background: var(--primary); }
+.ui-d4 .d4-ix-head .d4-ix-take:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
 .ui-d4 .d4-ix-own > .d4-avatar { flex: none; }
 .ui-d4 .d4-ix-own > svg, .ui-d4 .d4-ix-resolve > svg, .ui-d4 .d4-ix-side > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ix-cmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-popover, 50); }
