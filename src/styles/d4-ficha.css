@@ -72,7 +72,8 @@
    Pedido do dono (26/12, com prints): cores iguais às do protótipo, no lugar dos blocos brancos de 18/12.
    Células e controles dentro do bloco usam o branco do cartão (`--card`). Inbox, Flow e página do negócio. */
 .ui-d4 .d4-ficha-blk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--d-work); box-shadow: none; }
-.ui-d4 .d4-ficha-blk .d4-btn:not([data-variant="icon"]) { background: var(--card); }
+/* Só o botão comum: o primário (Configurar campos: "Criar campo", "Grupo", "Salvar") continua azul. */
+.ui-d4 .d4-ficha-blk .d4-btn:not([data-variant="icon"]):not(.d4-btn-primary) { background: var(--card); }
 .ui-d4 .d4-ficha-blk-head { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 18px; }
 .ui-d4 .d4-ficha-blk-head > h2 { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-ficha-blk-head > h2 > button { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 18px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
