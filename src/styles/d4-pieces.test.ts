@@ -120,6 +120,11 @@ describe("d4-pieces.css", () => {
     expect(css).toMatch(/\.ui-d4 \.d4-ct-list\.d4-ct-sel > :first-child > \.d4-ct-check \+ \* \{ padding-left: 52px; \}/);
   });
 
+  it("celular: a regra que esconde o nome do segmento não pesa mais que a das telas que o mostram (Tarefas, Dashboard, Empresas)", () => {
+    expect(css).toMatch(/\.ui-d4 \.d4-seg-item:where\(:has\(> svg\)\) > span \{ position: absolute;/);
+    expect(css).not.toMatch(/\.ui-d4 \.d4-seg-item:has\(> svg\) > span/);
+  });
+
   it("cabeçalho padrão: nenhuma tela arruma o computador por conta própria", () => {
     expect(css).not.toMatch(/\.d4-lview|\.d4-psum-x|\.d4-pipe-list|\.d4-lst-sv/);
   });

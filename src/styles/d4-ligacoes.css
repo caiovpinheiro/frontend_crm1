@@ -148,6 +148,7 @@
   .ui-d4 .d4-cl-search { flex: 1 1 100%; width: auto; height: 44px; }
   .ui-d4 .d4-cl-seg { flex: 1 1 100%; height: 44px; }
   .ui-d4 .d4-cl-seg > .d4-seg-item { flex: 1; justify-content: center; padding: 0 8px; }
+  .ui-d4 .d4-cl-seg > .d4-seg-item > svg { display: none; }
   .ui-d4 .d4-cl-chip { height: 44px; }
   .ui-d4 .d4-cl-tools .d4-cl-sel { flex: 1 1 160px; width: auto; min-width: 0; height: 44px; }
   .ui-d4 .d4-cl-day { padding: 14px; }

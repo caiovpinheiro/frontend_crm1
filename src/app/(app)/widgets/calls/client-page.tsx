@@ -169,7 +169,7 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
               ...(phone || !enabled
                 ? null
                 : {
-                    search: <CallsSearchD4 value={search} onChange={setSearch} />,
+                    search: <CallsSearchD4 placeholder="Nome ou número…" value={search} onChange={setSearch} />,
                     filters: (
                       <>
                         {periodPicker(false)}

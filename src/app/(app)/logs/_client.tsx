@@ -757,7 +757,7 @@ export default function LogsClientPage() {
   );
   const d4FeedSearch = (
     <FeedSearchFilterBar
-      d4Placeholder="Buscar por pessoa ou contato"
+      d4Placeholder={phone ? "Buscar por pessoa ou contato" : "Pessoa ou contato…"}
       d4FiltersOpen={d4FiltersOpen}
       onD4FiltersOpenChange={setD4FiltersOpen}
       d4AfterSearch={
@@ -1956,7 +1956,7 @@ function FeedSearchFilterBar({
         value={search}
         onChange={onSearch}
         placeholder={d4Placeholder ?? "Pesquisar e filtrar eventos..."}
-        ariaLabel={d4Placeholder ?? "Buscar e filtrar eventos"}
+        ariaLabel={d4Placeholder ? "Buscar por pessoa ou contato" : "Buscar e filtrar eventos"}
         afterSearch={d4AfterSearch}
         withFilter={!controlled}
         filterOpen={open}

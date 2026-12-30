@@ -94,7 +94,7 @@ export const CALLS_SEGMENTS: { id: CallsSegment; label: string; icon?: typeof Ic
   { id: "missed", label: "Perdidas", icon: IconPhoneOff },
 ];
 
-export function CallsSearchD4({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function CallsSearchD4({ value, onChange, placeholder = "Buscar por nome ou número" }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <label className="d4-search d4-cl-search">
       <IconSearch aria-hidden />
@@ -102,7 +102,7 @@ export function CallsSearchD4({ value, onChange }: { value: string; onChange: (v
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Buscar por nome ou número"
+        placeholder={placeholder}
         aria-label="Buscar por nome ou número"
         autoComplete="off"
       />
