@@ -38,6 +38,7 @@ import { toast } from "sonner";
 
 import { D4Callout, D4Checkbox, D4Field, D4Input, D4Section, D4Select, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4ErrorState } from "@/components/crm/d4/d4-error-state";
+import { D4SaveBar } from "@/components/crm/d4/d4-save-bar";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import {
   DEFAULT_DEAL_NATIVE_FIELDS,
@@ -522,29 +523,15 @@ function Editor({ id, loaded }: { id: string; loaded: FlowDefDetail }) {
       </D4SettingsCard>
 
       {dirty ? (
-        <>
-          <div className="d4-selbar d4-j2-savebar" data-placement="fixed" role="region" aria-label="Alterações não salvas">
-            <IconAlertCircle aria-hidden className="d4-j2-savebar-ic" />
-            <span className="d4-j2-savebar-t">Alterações não salvas</span>
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="ghost"
-              disabled={busy}
-              onClick={() => {
-                setProblem(null);
-                setDraft(toDraft(base));
-              }}
-            >
-              Descartar
-            </button>
-            <button type="button" className="d4-btn d4-btn-primary" onClick={onSave} disabled={busy}>
-              {save.isPending ? <IconLoader2 aria-hidden className="animate-spin" /> : null}
-              {save.isPending ? "Salvando…" : "Salvar"}
-            </button>
-          </div>
-          <div className="d4-selbar-gap" aria-hidden />
-        </>
+        <D4SaveBar
+          saving={save.isPending}
+          busy={busy}
+          onDiscard={() => {
+            setProblem(null);
+            setDraft(toDraft(base));
+          }}
+          onSave={onSave}
+        />
       ) : null}
 
       <ConfirmDialogD4

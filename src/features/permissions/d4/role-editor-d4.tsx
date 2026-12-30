@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
-import { IconAlertCircle, IconAlertTriangle, IconCopy, IconInfoCircle, IconKey, IconLoader2, IconLock, IconPencil, IconShieldCheck, IconTrash } from "@tabler/icons-react";
+import { IconAlertTriangle, IconCopy, IconInfoCircle, IconKey, IconLock, IconPencil, IconShieldCheck, IconTrash } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4/d4-callout";
+import { D4SaveBar } from "@/components/crm/d4/d4-save-bar";
 import { D4SettingsCard } from "@/components/crm/d4/d4-settings";
 import { usePipelinesQuery } from "@/features/shared/queries/pipelines";
 import { toEditorItems } from "@/features/sidebar/sidebar-customization";
@@ -268,36 +269,20 @@ export function RoleEditorD4({
       />
 
       {dirty ? (
-        <div className="d4-selbar d4-j2-savebar" data-placement="fixed" role="region" aria-label="Alterações não salvas">
-          <IconAlertCircle aria-hidden className="d4-j2-savebar-ic" />
-          <span className="d4-j2-savebar-t">Alterações não salvas</span>
-          <button
-            type="button"
-            className="d4-btn"
-            data-variant="ghost"
-            disabled={busy}
-            onClick={() => {
+        <D4SaveBar
+          saving={busy}
+          reserveSpace={false}
+          onDiscard={() => {
+            setError(null);
+            onEdits({});
+          }}
+          onSave={() => {
+            if (losses.length) {
               setError(null);
-              onEdits({});
-            }}
-          >
-            Descartar
-          </button>
-          <button
-            type="button"
-            className="d4-btn d4-btn-primary"
-            disabled={busy}
-            onClick={() => {
-              if (losses.length) {
-                setError(null);
-                setAsking(true);
-              } else void save();
-            }}
-          >
-            {busy ? <IconLoader2 aria-hidden className="animate-spin" /> : null}
-            {busy ? "Salvando…" : "Salvar"}
-          </button>
-        </div>
+              setAsking(true);
+            } else void save();
+          }}
+        />
       ) : null}
 
       <RemoveAccessDialogD4
