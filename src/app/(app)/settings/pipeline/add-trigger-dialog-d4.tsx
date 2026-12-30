@@ -20,6 +20,7 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Checkbox, D4Input, D4Select, D4Switch } from "@/components/crm/d4";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { useAutomations } from "@/features/automations-v2/hooks";
 import { useChannelOptions, useFieldOptions, useTagOptions } from "@/components/automations/editor-data";
 import { newDefaultCondition, sanitizeConditions, type TriggerCondition } from "./trigger-conditions";
@@ -61,7 +62,7 @@ const CARD_TEXT: Record<string, string> = {
 export function d4TriggerText(crmLabel: string): string {
   return CARD_TEXT[crmLabel] ?? crmLabel;
 }
-const ACTION_PENDING = pendingTitle("hoje o gatilho da etapa só inicia uma automação; as outras ações ficam dentro do fluxo, em Automações");
+const ACTION_ELSEWHERE = "O gatilho da etapa inicia uma automação; esta ação fica dentro do fluxo. Veja em Automações";
 
 /** Eventos que a API aceita no gatilho da etapa (mesmos valores da janela clássica). */
 const EVENTS = [
@@ -78,8 +79,9 @@ const WHEN = [
   { k: "delay", label: "Depois de um tempo" },
   { k: "hours", label: "No próximo horário de atendimento" },
 ];
-const WHEN_PENDING = pendingTitle("a API ainda não guarda espera no gatilho da etapa: ele roda na hora");
-const ON_PENDING = pendingTitle("pausar ainda não existe");
+const DELAY_ELSEWHERE = "O gatilho roda na hora; a espera é um passo do fluxo. Veja em Automações";
+const HOURS_PENDING = pendingTitle("o gatilho roda na hora e ainda não sabe esperar o próximo horário de atendimento");
+const ON_ELSEWHERE = "Para pausar, desligue a automação. Veja em Automações";
 const APPLY_PENDING = pendingTitle("a página ainda não aplica o gatilho a quem já está na etapa");
 
 const COND_TYPES = [
@@ -168,7 +170,7 @@ function TriggerForm({
                   type="button"
                   className="d4-j2-dpcati"
                   aria-disabled={off ? "true" : undefined}
-                  title={off ? ACTION_PENDING : undefined}
+                  title={off ? ACTION_ELSEWHERE : undefined}
                   autoFocus={!off}
                   onClick={(e) => {
                     if (off) return e.preventDefault();
@@ -181,13 +183,16 @@ function TriggerForm({
                   <span>
                     <strong>{a.label}</strong>
                     <span className="d4-meta">{a.desc}</span>
-                    {off ? <span className="d4-sr"> (indisponível)</span> : null}
+                    {off ? <span className="d4-sr"> (fica dentro do fluxo, em Automações)</span> : null}
                   </span>
                 </button>
               </li>
             );
           })}
         </ul>
+        <p className="d4-meta">
+          As outras ações ficam dentro do fluxo. <D4SeeInNav to="automations" newTab />
+        </p>
       </FormDialog>
     );
   }
@@ -263,12 +268,15 @@ function TriggerForm({
           <legend className="d4-fld-label">Quando roda</legend>
           <div className="d4-j2-dprads" role="radiogroup" aria-label="Quando roda">
             {WHEN.map((w) => (
-              <label key={w.k} className="d4-j2-dprad" title={w.k === "now" ? undefined : WHEN_PENDING} data-disabled={w.k === "now" ? undefined : "true"}>
+              <label key={w.k} className="d4-j2-dprad" title={w.k === "now" ? undefined : w.k === "delay" ? DELAY_ELSEWHERE : HOURS_PENDING} data-disabled={w.k === "now" ? undefined : "true"}>
                 <input type="radio" name="d4-dp-when" value={w.k} checked={w.k === "now"} disabled={w.k !== "now"} readOnly />
                 <span>{w.label}</span>
               </label>
             ))}
           </div>
+          <p className="d4-meta">
+            A espera é um passo do fluxo. <D4SeeInNav to="automations" newTab />
+          </p>
         </fieldset>
 
         <fieldset className="d4-j2-dpfs">
@@ -328,12 +336,14 @@ function TriggerForm({
         />
 
         {editing ? (
-          <div className="d4-j2-dponrow" title={ON_PENDING}>
+          <div className="d4-j2-dponrow" title={ON_ELSEWHERE}>
             <span id="d4-dp-on-l">
-              <strong>Gatilho ligado <D4PendingBadge title={ON_PENDING} className="d4-o2-pend" /></strong>
-              <span className="d4-meta">Pausar ainda não existe</span>
+              <strong>Gatilho ligado</strong>
+              <span className="d4-meta">
+                Para pausar, desligue a automação. <D4SeeInNav to="automations" newTab />
+              </span>
             </span>
-            <D4Switch checked onCheckedChange={() => {}} disabled aria-labelledby="d4-dp-on-l" title={ON_PENDING} />
+            <D4Switch checked onCheckedChange={() => {}} disabled aria-labelledby="d4-dp-on-l" title={ON_ELSEWHERE} />
           </div>
         ) : null}
       </div>
