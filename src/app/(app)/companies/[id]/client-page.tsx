@@ -155,7 +155,7 @@ export default function CompanyDetailClientPage({ id }: { id: string }) {
           }
         />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto pr-2">
+        <div className="d4-scr-end flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto pr-2">
           {query.isLoading && (
             <GlassCard className="p-8 text-center text-[13px] text-[var(--text-muted)]">
               Carregando empresa...

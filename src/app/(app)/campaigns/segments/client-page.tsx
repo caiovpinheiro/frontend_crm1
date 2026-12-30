@@ -32,7 +32,7 @@ export default function SegmentsClientPage() {
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
-      <main className="flex min-w-0 flex-col gap-3.5 overflow-auto pr-2">
+      <main className="d4-scr-end flex min-w-0 flex-col gap-3.5 overflow-auto pr-2">
         <PageHeader
           back={{ href: "/campaigns", label: "Campanhas" }}
           icon={<IconUsers size={22} />}

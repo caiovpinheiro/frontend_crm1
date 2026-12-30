@@ -1456,13 +1456,17 @@ html.ui-d4 .v2-root {
   html.ui-d4 .v2-root .v2-screen:has(.d4-board) {
     padding-bottom: 0;
   }
-  /* Contatos, Empresas e ficha: a folga da barra de baixo vai para o fim do que rola.
-     Na tela ela encurtava a área de rolagem e o conteúdo era cortado reto 100px acima do pé. */
-  html.ui-d4 .v2-root .v2-screen.d4-scr-under { padding-bottom: 0; }
-  html.ui-d4 .v2-root .v2-screen.d4-scr-under [data-page-scroll],
+  /* Tela que rola: a folga da barra de baixo vai para o fim do que rola (área comum das listas, página D4,
+     Dashboard e `.d4-scr-end`). Na tela ela encurtava a rolagem e o conteúdo era cortado reto 100px acima do pé.
+     Telas sem rolagem própria (conversas, e-mail, editor) seguem com a folga na tela. */
+  html.ui-d4 .v2-root .v2-screen:is(.d4-scr-under, :has([data-page-scroll], > .d4-dz-main, > main.d4-tk-page:not(.d4-k1-wr-page), .d4-scr-end, > .d4-setidx)) { padding-bottom: 0; }
+  html.ui-d4 .v2-root .v2-screen :is([data-page-scroll], .d4-dz-scroller, .d4-scr-end, .d4-setidx),
   html.ui-d4 .v2-root .v2-screen.d4-scr-under > main {
     padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   }
+  /* página D4: 152px no fim, como a `.page` do protótipo no celular */
+  html.ui-d4 .v2-root .v2-screen > main.d4-tk-page:not(.d4-k1-wr-page) { padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
+  html.ui-d4 .v2-root .v2-screen > .d4-kp-page { padding-bottom: 0; }
   html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill) {
     padding-left: 16px;
     padding-right: 16px;
