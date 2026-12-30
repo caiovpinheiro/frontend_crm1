@@ -371,6 +371,24 @@ export default function V2PipelineListClientPage() {
 
   // D4: a tela inteira é o único <main> (cabeçalho e abas dentro dele).
   const Root = d4 ? "main" : "div";
+  const bulkBar = pipelineId ? (
+    <BulkActionsBar
+      selectedCount={selectedIds.size}
+      selectedIds={selectedIds}
+      onClear={() => setSelectedIds(new Set())}
+      pipelineId={pipelineId}
+      stages={stages}
+      users={teamUsers.map((u) => ({
+        id: u.id,
+        name: u.name,
+        avatarUrl: u.avatarUrl,
+        systemOnline: u.systemOnline,
+        lastSeenAt: u.lastSeenAt,
+      }))}
+      scopeContext={scopeContext}
+    />
+  ) : null;
+
   return (
     <Root
       className={cn(
@@ -631,19 +649,11 @@ export default function V2PipelineListClientPage() {
           className={selectedIds.size > 0 ? "relative z-50" : undefined}
         />
         </div>
+        {/* Nova interface: dentro do que rola, a folga da barra fica no fim da lista em vez de cortá-la. */}
+        {d4 ? bulkBar : null}
       </PageChrome>
 
-      {pipelineId ? (
-        <BulkActionsBar
-          selectedCount={selectedIds.size}
-          selectedIds={selectedIds}
-          onClear={() => setSelectedIds(new Set())}
-          pipelineId={pipelineId}
-          stages={stages}
-          users={teamUsers.map((u) => ({ id: u.id, name: u.name }))}
-          scopeContext={scopeContext}
-        />
-      ) : null}
+      {d4 ? null : bulkBar}
 
       <AddDealDialog
         open={addOpen}

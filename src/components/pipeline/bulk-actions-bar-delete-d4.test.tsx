@@ -76,3 +76,17 @@ it("clássica: texto igual ao de antes", async () => {
   expect(await screen.findByText("Tem certeza que deseja excluir 2 negócios? Esta ação não pode ser desfeita.")).toBeTruthy();
   expect(screen.queryByText(/histórico dos negócios/)).toBeNull();
 });
+
+it("Responsável em massa: pessoa com apoio, Sem responsável por último, mesma chamada", async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BulkActionsBar selectedCount={2} selectedIds={new Set(["a", "b"])} onClear={vi.fn()} pipelineId="p1" stages={[]} users={[{ id: "u1", name: "Pessoa Um", systemOnline: true }]} />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Responsável" }));
+  const items = await screen.findAllByRole("menuitem");
+  expect(items.map((i) => i.textContent)).toEqual([expect.stringContaining("Pessoa Um"), "Sem responsável"]);
+  expect(items[0]!.querySelector(".d4-avatar, .d4-avc")).not.toBeNull();
+  fireEvent.click(items[0]!);
+  await waitFor(() => expect(m.bodies).toEqual([{ dealIds: ["a", "b"], action: "change_owner", ownerId: "u1" }]));
+});
