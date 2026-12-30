@@ -778,7 +778,6 @@ export function DealProductsD4({ dealId, hideTitle = false, d4Block }: DealProdu
                 }}
               >
                 <IconSend aria-hidden />
-                {/* Sem <span>: no celular a regra geral esconderia o nome. */}
                 {sendingCourseOfferId != null ? "Preparando…" : selectedItems.length > 1 ? "Enviar produtos" : "Enviar produto"}
               </button>
               {canSelectProducts ? (

@@ -478,7 +478,6 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
                       {st.key === "Reprovado" ? (
                         <button type="button" className="d4-btn d4-btn-primary" aria-disabled="true" aria-label={`Corrigir e reenviar ${r.name} (indisponível)`} title={FIX_PENDING} onClick={(e) => e.preventDefault()}>
                           <IconPencil aria-hidden />
-                          {/* Sem <span>: no celular a regra geral encolheria o botão. */}
                           Corrigir e reenviar
                         </button>
                       ) : (

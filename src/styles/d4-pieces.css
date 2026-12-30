@@ -208,8 +208,6 @@
 .ui-d4 .d4-seg-item[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .ui-d4 .d4-seg-item:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 @media (max-width: 760px) {
-  .ui-d4 .d4-btn-primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ui-d4 .d4-btn-primary:where(:has(> span)) { width: var(--control-h-md); padding: 0; }
   .ui-d4 .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-seg-item:where(:has(> svg)) { width: 44px; padding: 0; justify-content: center; }
 }
@@ -1058,6 +1056,9 @@
   .ui-d4 .d4-ix-head { padding: 10px 10px 10px 6px; gap: 8px; }
   .ui-d4 .d4-ix-head .d4-btn { min-height: 36px; }
   .ui-d4 .d4-ix-head .d4-btn[data-variant="icon"], .ui-d4 .d4-ix-head .d4-ix-take { width: 44px; height: 44px; }
+  /* "Assumir atendimento" só com o ícone em todo o celular, também com a conversa mais larga que 640px. */
+  .ui-d4 .d4-ix-head .d4-ix-take { padding: 0; }
+  .ui-d4 .d4-ix-head .d4-ix-take > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* celular: o Encerrar fica no "+" do composer e no ⋯ (protótipo) */
   .ui-d4 .d4-ix-head .d4-ix-resolve { display: none; }
 }
@@ -2260,9 +2261,7 @@
   .ui-d4 .d4-ssavebar-t { margin-right: 4px; white-space: normal; }
 }
 @media (max-width: 760px) {
-  /* No Perfil o botão principal mantém o texto (Salvar, Atualizar senha, Salvar menu). */
-  .ui-d4 .d4-sprof .d4-btn-primary { width: auto; padding: 0 16px; }
-  .ui-d4 .d4-sprof .d4-btn-primary > span { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
+  .ui-d4 .d4-sprof .d4-btn-primary { padding: 0 16px; }
 }
 .ui-d4 .d4-sopt[data-d4-wrap] > .d4-sopt-t { flex-basis: 240px; }
 

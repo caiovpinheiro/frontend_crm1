@@ -132,8 +132,6 @@
 .ui-d4 .d4-cj-ch-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
 /* Botões do cartão na medida do protótipo (.btn): 40px (44px no toque) e letra 14. */
 .ui-d4 .d4-cj-ch-act > .d4-btn { flex: none; height: var(--d-control); padding: 0 18px; gap: 8px; font: 500 0.875rem/1.25rem var(--font-sans); }
-/* O botão primário do celular vira só ícone (d4-pieces.css); no cartão, Reconectar fica com o texto. */
-.ui-d4 .d4-cj-ch-act > .d4-btn-primary { width: auto; padding: 0 18px; }
 .ui-d4 .d4-cj-ch-act > .d4-btn.d4-cj-ch-more { width: var(--d-control); margin-left: auto; padding: 0; }
 @media (max-width: 1180px) {
   .ui-d4 .d4-cj-chs { grid-template-columns: minmax(0, 1fr); }

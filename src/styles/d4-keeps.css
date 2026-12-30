@@ -270,7 +270,6 @@
   .ui-d4 .d4-kn-sw { width: 44px; height: 44px; }
   .ui-d4 .d4-kn .d4-kn-foot > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-kn .d4-kn-foot > .d4-btn-primary { flex: 1 1 100%; height: 48px; }
-  .ui-d4 .d4-kn .d4-kn-foot > .d4-btn-primary > span { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
   .ui-d4 .d4-kn .d4-kn-seg .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-kn .d4-kn-seg .d4-seg-item:where(:has(> svg)) { width: auto; padding: 0 14px; }
 }

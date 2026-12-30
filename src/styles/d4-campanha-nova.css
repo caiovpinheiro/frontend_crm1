@@ -128,7 +128,6 @@
 .ui-d4 .d4-cn-foot > .d4-btn { width: auto; height: var(--control-h-md); padding: 0 18px; text-decoration: none; }
 .ui-d4 .d4-cn-foot > .d4-btn-primary { height: var(--control-h-lg); padding: 0 24px; font: 600 var(--text-body-lg)/var(--text-body-lg-lh) var(--font-sans); }
 .ui-d4 .d4-cn-foot > .d4-btn > svg { width: 18px; height: 18px; }
-.ui-d4 .d4-cn-foot > .d4-btn > span { position: static; width: auto; height: auto; clip-path: none; overflow: hidden; }
 .ui-d4 .d4-cn-next[aria-disabled="true"] { opacity: 0.7; cursor: default; }
 
 @media (max-width: 1100px) {
