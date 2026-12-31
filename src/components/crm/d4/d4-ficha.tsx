@@ -37,16 +37,18 @@ export function D4FichaButton({
   ...props
 }: Omit<React.ComponentPropsWithRef<"button">, "aria-label"> & { label: string }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={title ?? label}
-      className={cn("d4-btn d4-ficha-btn", className)}
-      data-variant="icon"
-      {...props}
-    >
-      {children}
-    </button>
+    <D4Tip>
+      <button
+        type="button"
+        aria-label={label}
+        title={title ?? label}
+        className={cn("d4-btn d4-ficha-btn", className)}
+        data-variant="icon"
+        {...props}
+      >
+        {children}
+      </button>
+    </D4Tip>
   );
 }
 

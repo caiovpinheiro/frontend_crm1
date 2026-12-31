@@ -9,6 +9,7 @@
  * e a janela do "Executar automação" (AgentAutomationPickerModal → D4).
  */
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconSettingsAutomation } from "@tabler/icons-react";
 
 import { useContactActiveAutomations } from "@/features/inbox-v2/hooks";
@@ -40,23 +41,25 @@ export function ComposerAutomationsButtonD4({
 
   return (
     <>
-      <button
-        type="button"
-        className={head ? "d4-btn d4-ix-tool d4-ix-auto" : "d4-cp-auto"}
-        data-variant={head ? "icon" : undefined}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={label}
-        title={total ? `Automações (${total})` : "Automações"}
-        onClick={() => setOpen(true)}
-      >
-        <IconSettingsAutomation aria-hidden />
-        {total ? (
-          <span className="d4-cp-auto-n" aria-hidden="true" data-paused={running ? undefined : ""}>
-            {total}
-          </span>
-        ) : null}
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          className={head ? "d4-btn d4-ix-tool d4-ix-auto" : "d4-cp-auto"}
+          data-variant={head ? "icon" : undefined}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={label}
+          title={total ? `Automações (${total})` : "Automações"}
+          onClick={() => setOpen(true)}
+        >
+          <IconSettingsAutomation aria-hidden />
+          {total ? (
+            <span className="d4-cp-auto-n" aria-hidden="true" data-paused={running ? undefined : ""}>
+              {total}
+            </span>
+          ) : null}
+        </button>
+      </D4Tip>
       <AgentAutomationPickerModal
         open={open}
         onClose={() => setOpen(false)}

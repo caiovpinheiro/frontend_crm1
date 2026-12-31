@@ -611,22 +611,24 @@ export function ChatHeadD4({
               <IconSearch aria-hidden />
             </button>
           </D4Tip>
-          <button
-            type="button"
-            className="d4-btn d4-ix-tool d4-chat-det"
-            data-variant="icon"
-            aria-label={detailsBadge > 0 && !detailsOpen ? `Detalhes da conversa, ${detailsBadge} itens` : "Detalhes da conversa"}
-            title="Detalhes"
-            aria-pressed={detailsOpen}
-            onClick={onToggleDetails}
-          >
-            <IconLayoutSidebarRight aria-hidden />
-            {detailsBadge > 0 && !detailsOpen ? (
-              <span className="d4-count" aria-hidden="true">
-                {detailsBadge > 99 ? "99+" : detailsBadge}
-              </span>
-            ) : null}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-ix-tool d4-chat-det"
+              data-variant="icon"
+              aria-label={detailsBadge > 0 && !detailsOpen ? `Detalhes da conversa, ${detailsBadge} itens` : "Detalhes da conversa"}
+              title="Detalhes"
+              aria-pressed={detailsOpen}
+              onClick={onToggleDetails}
+            >
+              <IconLayoutSidebarRight aria-hidden />
+              {detailsBadge > 0 && !detailsOpen ? (
+                <span className="d4-count" aria-hidden="true">
+                  {detailsBadge > 99 ? "99+" : detailsBadge}
+                </span>
+              ) : null}
+            </button>
+          </D4Tip>
           <D4Menu label="Mais ações da conversa" menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" />
         </div>
       </header>

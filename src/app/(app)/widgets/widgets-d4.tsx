@@ -250,19 +250,21 @@ function WidgetCardD4({
             </button>
           </D4Tip>
         ) : null}
-        <button
-          type="button"
-          className="d4-btn d4-k1-wd-rm"
-          data-variant={disabled ? "ghost" : "icon"}
-          aria-label={`Remover ${name}`}
-          title="Remover"
-          aria-busy={pending || undefined}
-          disabled={!canManage || pending}
-          onClick={() => onUninstall(w.slug)}
-        >
-          {pending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconTrash aria-hidden />}
-          {disabled ? <span>Remover</span> : null}
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-btn d4-k1-wd-rm"
+            data-variant={disabled ? "ghost" : "icon"}
+            aria-label={`Remover ${name}`}
+            title="Remover"
+            aria-busy={pending || undefined}
+            disabled={!canManage || pending}
+            onClick={() => onUninstall(w.slug)}
+          >
+            {pending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconTrash aria-hidden />}
+            {disabled ? <span>Remover</span> : null}
+          </button>
+        </D4Tip>
         {!disabled ? (
           <Link href={openHref} className="d4-btn" data-variant="ghost" aria-label={`Abrir ${name}`}>
             <span>Abrir</span>

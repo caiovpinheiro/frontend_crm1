@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ d4: true }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }));
 
+import { D4FichaButton } from "./d4-ficha";
 import { D4Tip } from "./d4-tip";
 
 afterEach(cleanup);
@@ -56,5 +57,19 @@ describe("D4Tip sem label", () => {
     expect((await screen.findByRole("tooltip")).textContent).toContain("Enviar");
     expect(b.hasAttribute("title")).toBe(false);
     expect(b.getAttribute("aria-label")).toBe("Enviar");
+  });
+
+  it("botão da ficha: title só na interface atual, dica na nova", async () => {
+    h.d4 = false;
+    const ui = <D4FichaButton label="Fechar painel do contato" title="Fechar">{icone}</D4FichaButton>;
+    render(ui);
+    expect(screen.getByRole("button", { name: "Fechar painel do contato" }).title).toBe("Fechar");
+    cleanup();
+    h.d4 = true;
+    render(ui);
+    const b = screen.getByRole("button", { name: "Fechar painel do contato" });
+    expect(b.hasAttribute("title")).toBe(false);
+    fireEvent.focus(b);
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Fechar");
   });
 });
