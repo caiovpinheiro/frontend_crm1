@@ -133,6 +133,7 @@ export function TeamUsersD4({
     <D4Menu
       icon={IconDots}
       label="Mais ações de usuários e equipes"
+      tip
       menuLabel="Usuários e equipes"
       align="end"
       items={[

@@ -16,6 +16,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import {
   LIST_CARD_ROW_CLASS,
@@ -168,22 +169,26 @@ export function SidebarItemsEditor({
                 <GripVertical />
               </span>
               <span className="d4-smove">
-                <button
-                  type="button"
-                  onClick={() => move(idx, idx - 1)}
-                  disabled={disabled || idx === 0}
-                  aria-label={`Mover ${meta.title} para cima`}
-                >
-                  <ChevronUp aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => move(idx, idx + 1)}
-                  disabled={disabled || idx === items.length - 1}
-                  aria-label={`Mover ${meta.title} para baixo`}
-                >
-                  <ChevronDown aria-hidden />
-                </button>
+                <D4Tip label={`Mover ${meta.title} para cima`}>
+                  <button
+                    type="button"
+                    onClick={() => move(idx, idx - 1)}
+                    disabled={disabled || idx === 0}
+                    aria-label={`Mover ${meta.title} para cima`}
+                  >
+                    <ChevronUp aria-hidden />
+                  </button>
+                </D4Tip>
+                <D4Tip label={`Mover ${meta.title} para baixo`}>
+                  <button
+                    type="button"
+                    onClick={() => move(idx, idx + 1)}
+                    disabled={disabled || idx === items.length - 1}
+                    aria-label={`Mover ${meta.title} para baixo`}
+                  >
+                    <ChevronDown aria-hidden />
+                  </button>
+                </D4Tip>
               </span>
               <span className="d4-scard-ic" aria-hidden>
                 <Icon />

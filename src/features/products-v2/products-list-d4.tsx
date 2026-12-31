@@ -185,7 +185,7 @@ export function ProductsListD4({
       actions={
         <>
           <D4CfgRefresh label="Produtos" onClick={onRefresh} busy={refreshing} />
-          <D4S2Menu name="Produtos" items={menuItems} />
+          <D4S2Menu tip name="Produtos" items={menuItems} />
           {createBtn}
         </>
       }

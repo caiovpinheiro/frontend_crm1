@@ -1424,6 +1424,7 @@ function DepartmentsListD4({
           <D4Menu
             icon={IconDots}
             label="Mais ações de departamentos"
+            tip
             menuLabel="Departamentos"
             align="end"
             items={[selectItem]}

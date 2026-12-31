@@ -109,7 +109,7 @@ export function CatalogsListD4({
       meta={meta}
       actions={
         <>
-          <D4S2Menu name="Catálogos" items={stats.total > 0 ? [selectItem] : []} />
+          <D4S2Menu tip name="Catálogos" items={stats.total > 0 ? [selectItem] : []} />
           {createBtn}
         </>
       }
