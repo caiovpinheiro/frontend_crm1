@@ -105,9 +105,6 @@ export function D4FilterPanel({
   children,
 }: D4FilterPanelProps) {
   const free = layout === "free"
-  // Celular: no rodapé, "Limpar tudo" e a ação dividem a linha. Só nas telas em que o protótipo desenha
-  // o rodapé empilhado (Contatos, Dashboard, Inbox e Funil) a ação ocupa a linha de cima.
-  const pileFoot = stacked || sheet || Boolean(funnelFoot) || Boolean(criteriaFoot)
   const clearOff = clearDisabled ?? count <= 0
   const body = (
     <>
@@ -188,7 +185,7 @@ export function D4FilterPanel({
         ref={dialogRef}
         aria-label={label}
         size={free && wide ? "2xl" : "md"}
-        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack", windowed && "d4-fp-win", sheet && "d4-fp-sheet", pileFoot && "d4-fp-pile")}
+        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack", windowed && "d4-fp-win", sheet && "d4-fp-sheet")}
         bodyClassName={free ? "d4-fp-full" : undefined}
       >
         {body}

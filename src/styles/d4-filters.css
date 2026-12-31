@@ -95,10 +95,10 @@
   .ui-d4 .d4-fp .d4-fp-foot.d4-fp-foot.d4-fp-foot > button { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 12px; }
   .ui-d4 .d4-fp .d4-fp-foot.d4-fp-foot.d4-fp-foot > .d4-fp-status { flex: 1 1 100%; text-align: center; }
 }
-/* Contatos, Dashboard, Inbox e Funil no celular, como no protótipo: a ação na linha toda e, embaixo, "Limpar tudo" (no Funil, ao lado de "Salvar filtro"). */
+/* Rodapé no celular, igual em todas as telas (protótipo): a ação na linha toda e, embaixo, "Limpar tudo" (no Funil, ao lado de "Salvar filtro"). */
 @media (max-width: 760px) {
-  .ui-d4 .d4-fp-pile .d4-fp-foot.d4-fp-foot.d4-fp-foot > button:last-child { order: 1; flex: 1 1 100%; }
-  .ui-d4 .d4-fp-pile .d4-fp-foot.d4-fp-foot.d4-fp-foot > button:not(:last-child) { order: 2; }
+  .ui-d4 .d4-fp .d4-fp-foot.d4-fp-foot.d4-fp-foot > button:last-child { order: 1; flex: 1 1 100%; }
+  .ui-d4 .d4-fp .d4-fp-foot.d4-fp-foot.d4-fp-foot > button:not(:last-child) { order: 2; }
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-fp-pill, .ui-d4 .d4-fp-row { min-height: 44px; }

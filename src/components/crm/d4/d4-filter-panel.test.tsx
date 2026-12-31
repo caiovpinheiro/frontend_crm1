@@ -177,7 +177,7 @@ describe("painel de filtros (D4)", () => {
   })
 })
 
-/** O rodapé é um só: "Limpar tudo" · (Salvar filtro) · ação. No celular, na mesma linha, salvo nas telas que o protótipo empilha. */
+/** O rodapé é um só: "Limpar tudo" · (Salvar filtro) · ação. No celular, a ação na linha toda e os outros embaixo. */
 describe("rodapé de Filtrar, igual em todas as telas", () => {
   const RAIZ = `${process.cwd()}/src`
   const PECAS = /^components\/crm\/(d4\/d4-filter-panel|filter-columns-modal|filter-sidebar-dialog|filter-popover)\.tsx$/
@@ -190,7 +190,6 @@ describe("rodapé de Filtrar, igual em todas as telas", () => {
     })
   const telas = (re: RegExp) => usos.filter(([, tag]) => re.test(tag)).map(([f]) => f).sort()
   const botoes = () => [...screen.getByRole("dialog").querySelectorAll('[data-d4-part="dlg-foot"] > button')].map((b) => b.textContent)
-  const painel = () => screen.getByRole("dialog").querySelector('[data-d4-part="dlg-panel"]')!
 
   it("mesmos botões, na mesma ordem, em qualquer variante", async () => {
     const p = { open: true, onClose: vi.fn(), onClear: vi.fn(), count: 1, children: <p>x</p> }
@@ -199,7 +198,6 @@ describe("rodapé de Filtrar, igual em todas as telas", () => {
     for (const v of [{}, { stacked: true }, { sheet: true, countInSubtitle: true }, { criteriaFoot: { one: "a", many: "b", none: "c" }, windowed: true }, { funnelFoot: {} }]) {
       rerender(<D4FilterPanel {...p} {...v} />)
       expect(botoes()).toEqual(["Limpar tudo", "Concluir"])
-      expect(painel().classList.contains("d4-fp-pile"), JSON.stringify(v)).toBe(Object.keys(v).length > 0)
     }
     rerender(<D4FilterPanel {...p} funnelFoot={{}} extraFooter={<button>Salvar filtro</button>} />)
     expect(botoes()).toEqual(["Limpar tudo", "Salvar filtro", "Concluir"])
@@ -207,14 +205,12 @@ describe("rodapé de Filtrar, igual em todas as telas", () => {
     expect(botoes()).toEqual(["Limpar tudo", "Aplicar"])
   })
 
-  it("só as telas do protótipo empilham; tela nova cai na mesma linha", () => {
+  it("toda janela de Filtrar usa o rodapé comum", () => {
     expect(usos.length).toBeGreaterThanOrEqual(16)
-    expect(telas(/^\s*(stacked|sheet|criteriaFoot|funnelFoot)\b/m)).toEqual([
-      "app/(app)/contacts/client-page.tsx",
-      "components/pipeline/kanban-filters/v2/variant-modal-three-col.tsx",
-      "features/dashboard-v2/components/dashboard-filters.tsx",
-      "features/inbox-v2/extras/filter-panel.tsx",
-    ])
+    const comRodape = (readdirSync(RAIZ, { recursive: true }) as string[]).filter(
+      (f) => f.endsWith(".tsx") && !f.includes(".test.") && readFileSync(`${RAIZ}/${f}`, "utf8").includes("d4-fp-foot"),
+    )
+    expect(comRodape).toEqual(["components/crm/d4/d4-filter-panel.tsx"])
   })
 
   it('"Aplicar" só na tela que guarda a escolha até o botão', () => {
@@ -226,14 +222,13 @@ describe("rodapé de Filtrar, igual em todas as telas", () => {
     }
   })
 
-  it("celular: a linha é dividida por igual e só `d4-fp-pile` a quebra", () => {
-    const css = readFileSync(`${RAIZ}/styles/d4-filters.css`, "utf8")
-    const regras = css.split("\n").filter((l) => /d4-fp-foot[^{]*> button/.test(l)).map((l) => l.trim())
+  it("celular: um formato só, sem regra por tela", () => {
+    const regras = readdirSync(`${RAIZ}/styles`).filter((f) => f.endsWith(".css")).flatMap((f) => readFileSync(`${RAIZ}/styles/${f}`, "utf8").split("\n")).filter((l) => /d4-fp-foot[^{]*> button/.test(l)).map((l) => l.trim())
     const pe = ".d4-fp-foot.d4-fp-foot.d4-fp-foot > button"
     expect(regras).toEqual([
       `.ui-d4 .d4-fp ${pe} { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 12px; }`,
-      `.ui-d4 .d4-fp-pile ${pe}:last-child { order: 1; flex: 1 1 100%; }`,
-      `.ui-d4 .d4-fp-pile ${pe}:not(:last-child) { order: 2; }`,
+      `.ui-d4 .d4-fp ${pe}:last-child { order: 1; flex: 1 1 100%; }`,
+      `.ui-d4 .d4-fp ${pe}:not(:last-child) { order: 2; }`,
     ])
   })
 })
