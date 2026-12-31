@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { IconArrowLeft, IconRefresh } from "@tabler/icons-react";
 
+import { D4AutoTip } from "@/components/crm/d4/d4-auto-tip";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4_HEADER_LAYOUT, d4HeaderLines, d4HeaderNeed, fitD4Header } from "@/components/crm/d4/d4-page-header-layout";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
@@ -255,6 +256,7 @@ function StandardHeader({ title, hint, back, standard, as: Tag = "div", classNam
           {has(tabs) ? <div className="d4-ph-tabs">{tabs}</div> : null}
         </div>
         <div ref={setRow} className="d4-factive-row" />
+        <D4AutoTip root={ref} />
       </Tag>
     </D4ActiveFiltersSlot.Provider>
   );

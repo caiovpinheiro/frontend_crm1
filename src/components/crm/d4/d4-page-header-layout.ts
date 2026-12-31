@@ -114,15 +114,24 @@ export function fitD4Header(
     tight = step;
     root.dataset.d4Tight = TIGHT_STEPS.slice(0, step).join(" ");
   }
-  // botão que ficou só com ícone: o nome vira dica (quem já tem dica própria fica como está)
+  // botão que ficou só com ícone: o nome vira dica (`D4AutoTip`); quem já tem dica própria fica como está
   LABELS.forEach((selector, i) =>
     root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
       if (tight > i && !el.title && !el.hasAttribute("data-state")) {
-        el.title = el.getAttribute("aria-label") ?? el.querySelector(":scope > span")?.textContent ?? "";
-        el.dataset.autoTitle = "";
-      } else if (tight <= i && "autoTitle" in el.dataset) {
-        el.removeAttribute("title");
-        delete el.dataset.autoTitle;
+        const text = el.querySelector(":scope > span")?.textContent ?? "";
+        el.dataset.autoTip = el.getAttribute("aria-label") ?? text;
+        // o texto some da tela e do leitor: sem `aria-label` próprio, o nome fica aqui
+        if (text && (!el.hasAttribute("aria-label") || "autoName" in el.dataset)) {
+          el.setAttribute("aria-label", text);
+          el.dataset.autoTip = text;
+          el.dataset.autoName = "";
+        }
+      } else if (tight <= i && "autoTip" in el.dataset) {
+        delete el.dataset.autoTip;
+        if ("autoName" in el.dataset) {
+          el.removeAttribute("aria-label");
+          delete el.dataset.autoName;
+        }
       }
     }),
   );

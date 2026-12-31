@@ -89,7 +89,8 @@ export function scan(name: string, text: string): Record<Rule, number> {
       if (/\babsolute\b/.test(cls) && /\b(top-full|bottom-full|top-\[calc\(100%|mt-1)/.test(cls) && /shadow/.test(cls)) hit("popover", n);
       if (/^(Dropdown|Popover|Select|ContextMenu|HoverCard)Primitive\.Content$/.test(tag)) hit("popover", n);
       if (tag === "D4OptionList" && /tags?"/i.test(attr("label"))) hit("tags", n);
-      if (/^(button|a|Link)$/.test(tag) && attr("title") && ts.isJsxElement(n) && n.children.length && n.children.every((c) => iconOnly(c, sf))) {
+      // `<span class="d4-btn">` é o desenho do botão dentro do gatilho de um menu.
+      if ((/^(button|a|Link)$/.test(tag) || (tag === "span" && /\bd4-btn\b/.test(cls))) && attr("title") && ts.isJsxElement(n) && n.children.length && n.children.every((c) => iconOnly(c, sf))) {
         const parent = ts.isJsxElement(n.parent) ? n.parent.openingElement.tagName.getText(sf) : "";
         if (!/Tip/.test(parent)) hit("title", n);
       }

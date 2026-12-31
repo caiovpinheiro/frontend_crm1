@@ -2621,6 +2621,8 @@
 /* ═══ Dica (tooltip) D4: uma peça só para ui/tooltip e tooltip-glass (protótipo d4.html l.417 [data-tip]) ═══
    Fundo escuro da marca (--foreground), raio 10, 500 12/16, sombra suave, sem seta, sem atraso e sem animação. */
 .ui-d4 [data-d4-tip] { max-width: 320px; padding: 6px 10px; border: 0; border-radius: var(--radius-tooltip); background: var(--foreground); color: var(--background); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; box-shadow: var(--elev-2); backdrop-filter: none; animation: none; }
+/* Dica dos botões do cabeçalho que ficaram só com ícone (d4-auto-tip.tsx). */
+.ui-d4 .d4-auto-tip { position: fixed; top: 0; left: 0; z-index: var(--z-popover); pointer-events: none; }
 /* Dica em controle desligado: o span em volta recebe ponteiro e foco (o botão desligado não recebe). */
 .ui-d4 .d4-tip-hold { display: inline-flex; min-width: 0; border-radius: var(--radius-md); }
 .ui-d4 .d4-tip-hold:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }

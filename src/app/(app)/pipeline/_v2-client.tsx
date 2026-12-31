@@ -2741,9 +2741,11 @@ function PanelMoreActions({
         lossSummary={lossSummary}
         ariaLabel={dealTitle ? `Mais ações de ${dealTitle}` : "Mais ações"}
         trigger={
-          <span className="d4-btn" data-variant="icon" title="Mais ações">
-            <IconDots aria-hidden />
-          </span>
+          <D4Tip>
+            <span className="d4-btn" data-variant="icon" title="Mais ações">
+              <IconDots aria-hidden />
+            </span>
+          </D4Tip>
         }
       />
     );
@@ -2885,9 +2887,11 @@ const BoardDealCard = memo(function BoardDealCard({
             ariaLabel={`Mais ações de ${raw?.title?.trim() || deal.name}`}
             lossSummary={dealSummary(raw)}
             trigger={
-              <span className="d4-btn" data-variant="icon" title="Mais ações">
-                <IconDots aria-hidden />
-              </span>
+              <D4Tip>
+                <span className="d4-btn" data-variant="icon" title="Mais ações">
+                  <IconDots aria-hidden />
+                </span>
+              </D4Tip>
             }
           />
         }

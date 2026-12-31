@@ -101,6 +101,12 @@
    "Linha de filtros ativos, levada para o lugar dela na página."
   ]
  },
+ "src/components/crm/d4/d4-auto-tip.tsx": {
+  "popover": [
+   1,
+   "É a dica dos botões do cabeçalho que ficaram só com ícone."
+  ]
+ },
  "src/components/crm/d4/d4-command-palette.tsx": {
   "popover": [
    1,

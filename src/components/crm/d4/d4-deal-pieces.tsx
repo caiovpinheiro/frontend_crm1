@@ -200,7 +200,7 @@ export function D4OwnerPill({
   imageUrl?: string | null;
   onChange?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   expanded?: boolean;
-  /** Só o visual (com a seta), para ir dentro do botão de um popover existente. */
+  /** Só o visual (com a seta), para ir dentro do botão de um popover existente (é o botão que tem a dica com o nome). */
   trigger?: boolean;
   className?: string;
   /** Responsável é agente de IA: o avatar de IA (o mesmo do cabeçalho da conversa). */
@@ -209,7 +209,7 @@ export function D4OwnerPill({
   const first = firstNameD4(name) || name;
   if (trigger) {
     return (
-      <span className={cn("d4-btn d4-owner", className)} title={name}>
+      <span className={cn("d4-btn d4-owner", className)}>
         <D4Avatar size="xs" name={name} imageUrl={imageUrl} bot={bot} srLabel={false} />
         <span className="d4-sr">Responsável: </span>
         <span>{first}</span>
