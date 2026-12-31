@@ -70,6 +70,30 @@ function Pop({ onClose = () => {} }: { onClose?: (r: string) => void }) {
 }
 
 describe("D4Layer", () => {
+  it("devolve o foco mesmo quando a dica do gatilho troca a ref no mesmo commit (responsável, Campos do card)", async () => {
+    function WithTip() {
+      const [open, setOpen] = React.useState(false);
+      const ref = React.useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          {/* ref nova a cada desenho, como a que o `asChild` do Radix compõe */}
+          <button type="button" ref={(el) => { ref.current = el; }} onClick={() => setOpen(true)}>Responsável</button>
+          <D4Layer open={open} onClose={() => setOpen(false)} anchor={ref} role="dialog" aria-label="Pessoas">
+            <button type="button">Gestor Demo</button>
+          </D4Layer>
+        </>
+      );
+    }
+    render(<WithTip />);
+    fireEvent.click(screen.getByRole("button", { name: "Responsável" }));
+    await tick();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Gestor Demo" }));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await tick();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Responsável" }));
+  });
+
   it("foca o 1º controle; Esc fecha, é consumido e devolve o foco", async () => {
     const onClose = vi.fn();
     render(<Pop onClose={onClose} />);

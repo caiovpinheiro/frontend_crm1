@@ -117,10 +117,16 @@ export function useLayerPosition(
   }: { side?: D4LayerSide; align?: D4LayerAlign; offset?: number; scaled?: boolean | "self" } = {},
 ): D4LayerPlacement | null {
   const [placement, setPlacement] = React.useState<D4LayerPlacement | null>(null);
+  // Guarda também o elemento: com `asChild` (dica, menu) o React solta a ref do gatilho no mesmo
+  // commit em que a camada sai, e `anchor.current` está nulo bem na hora de devolver o foco.
   const anchorRef = React.useRef(anchor);
-  React.useLayoutEffect(() => {
+  const anchorEl = React.useRef<HTMLElement | null>(null);
+  const keepAnchor = () => {
     anchorRef.current = anchor;
-  });
+    if (!("x" in anchor) && anchor.current) anchorEl.current = anchor.current;
+  };
+  React.useLayoutEffect(keepAnchor);
+  React.useEffect(keepAnchor);
 
   React.useLayoutEffect(() => {
     if (!open) return;
@@ -352,10 +358,16 @@ function LayerPanel({
   }, [ready, autoFocus]);
 
   // O gatilho pode trocar enquanto a camada está aberta: vale o último.
+  // Guarda também o elemento: com `asChild` (dica, menu) o React solta a ref do gatilho no mesmo
+  // commit em que a camada sai, e `anchor.current` está nulo bem na hora de devolver o foco.
   const anchorRef = React.useRef(anchor);
-  React.useLayoutEffect(() => {
+  const anchorEl = React.useRef<HTMLElement | null>(null);
+  const keepAnchor = () => {
     anchorRef.current = anchor;
-  });
+    if (!("x" in anchor) && anchor.current) anchorEl.current = anchor.current;
+  };
+  React.useLayoutEffect(keepAnchor);
+  React.useEffect(keepAnchor);
   React.useLayoutEffect(() => {
     const panel = panelRef.current;
     return () => {
@@ -363,7 +375,7 @@ function LayerPanel({
       const at = document.activeElement;
       // O foco já foi para outro campo: não roubar.
       if (!restoreFocus || "x" in a || (at && at !== document.body && !panel?.contains(at))) return;
-      a.current?.focus({ preventScroll: true });
+      (a.current ?? anchorEl.current)?.focus({ preventScroll: true });
     };
   }, [restoreFocus]);
 
