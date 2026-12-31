@@ -1195,7 +1195,8 @@ export default function LogsClientPage() {
           ) : callsWidget.enabled !== true ? (
             <CallsNotEnabledState />
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-3">
+            // D4: sem encolher — o que passa da tela rola e respeita a folga da barra do celular.
+            <div className={d4 ? "flex flex-[1_0_auto] flex-col gap-3" : "flex min-h-0 flex-1 flex-col gap-3"}>
               {d4 ? <CallsKpisD4 stats={callsStats} /> : <CallsMiniDash stats={callsStats} />}
               <CallHistoryList
                 view={view}

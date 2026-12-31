@@ -117,7 +117,7 @@ export function SystemUsageTab({
 
   if (d4 && (summaryQuery.isLoading || summaryQuery.isError || items.length === 0)) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex flex-[1_0_auto] flex-col gap-3">
         <UsageKpisD4 kpis={kpis} />
         {summaryQuery.data?.pending ? (
           <D4Callout tone="info" icon={IconClockPlay} title="Aguardando primeira coleta de atividade">
@@ -126,7 +126,7 @@ export function SystemUsageTab({
         ) : null}
         <div className="d4-scard" aria-busy={summaryQuery.isLoading || undefined}>
           {summaryQuery.isLoading ? (
-            <div className="min-h-[12rem]" aria-label="Carregando uso do sistema" />
+            <D4ListSkeleton rows={4} label="Carregando uso do sistema" />
           ) : summaryQuery.isError ? (
             <D4State
               kind="error"
@@ -151,7 +151,7 @@ export function SystemUsageTab({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", d4 ? "flex-[1_0_auto]" : "min-h-0 flex-1")}>
       {d4 ? <UsageKpisD4 kpis={kpis} /> : null}
       {d4 && summaryQuery.data?.pending ? (
         <D4Callout tone="info" icon={IconClockPlay} title="Aguardando primeira coleta de atividade">
