@@ -36,6 +36,12 @@ const base = (o: Partial<WidgetsD4Props> = {}): WidgetsD4Props => ({
 beforeEach(() => { Object.values(on).forEach((f) => f.mockReset()); mutate.mockReset(); });
 afterEach(() => cleanup());
 
+
+const phoneWidth = () =>
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760px"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+/** Está antes na tela (ordem do documento). */
+const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 describe("WidgetsD4", () => {
   it("cartões com o texto de Ligações da clássica e as ações certas", () => {
     render(<WidgetsD4 {...base()} />);
@@ -63,5 +69,26 @@ describe("WidgetsD4", () => {
     rerender(<WidgetsD4 {...base({ error: "Falhou" })} />);
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(on.retry).toHaveBeenCalled();
+  });
+  it("computador: busca e filtro na linha do título; celular: embaixo dele", () => {
+    const { container, unmount } = render(<WidgetsD4 {...base()} />);
+    const head = container.querySelector("header.d4-std") as HTMLElement;
+    const search = screen.getByRole("searchbox", { name: "Buscar widgets por nome ou categoria" });
+    expect(head.contains(search)).toBe(true);
+    const chip = screen.getByRole("button", { name: /^Disponíveis/ });
+    expect(head.contains(chip)).toBe(true);
+    expect(before(search, chip)).toBe(true);
+    expect(head.querySelector(".d4-psum")!.textContent).toBe("3 widgets");
+    expect(container.querySelector(".d4-ag-tools")).toBeNull();
+    unmount();
+    phoneWidth();
+    try {
+      const { container: phone } = render(<WidgetsD4 {...base()} />);
+      const tools = phone.querySelector(".d4-ag-tools")!;
+      expect(tools.contains(screen.getByRole("searchbox"))).toBe(true);
+      expect(tools.contains(screen.getByRole("button", { name: /^Disponíveis/ }))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
