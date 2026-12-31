@@ -37,6 +37,7 @@ import { Label } from "@/components/ui/label";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Textarea } from "@/components/ui/textarea";
 import { D4Badge, D4Select, D4SettingsCard, D4State, D4Textarea } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useCanOpenSecurityD4 } from "@/app/(app)/settings/_components/settings-nav-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipHost } from "@/components/ui/tooltip";
@@ -560,9 +561,9 @@ function PendingSelect({ id, label, why }: { id: string; label: string; why: str
   return (
     <div className="d4-sfld">
       <label htmlFor={id}>{label}</label>
-      <select id={id} className="d4-fld-ctl d4-cj-select" disabled title={`Dado pendente: ${why}`}>
-        <option value="" aria-label="Sem valor" />
-      </select>
+      <D4Tip label={`Dado pendente: ${why}`} hold>
+        <D4Select id={id} disabled options={[]} value={null} placeholder="Sem valor" />
+      </D4Tip>
     </div>
   );
 }

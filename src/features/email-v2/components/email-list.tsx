@@ -1,9 +1,22 @@
 "use client";
 
 import * as React from "react";
-import { IconUser } from "@tabler/icons-react";
+import {
+  IconAlertOctagon,
+  IconFolder,
+  IconFolderOff,
+  IconFolderSymlink,
+  IconMail,
+  IconMailCheck,
+  IconMailOpened,
+  IconRestore,
+  IconTrash,
+  IconUser,
+} from "@tabler/icons-react";
 import type { EmailCustomFolder, EmailFolder, EmailListItem } from "../api/types";
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
+import { D4ContextMenu, type D4MenuItem } from "@/components/crm/d4/d4-menu";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { IdentityAvatar } from "@/components/crm/identity-avatar";
 import { FOLDER_TONE, resolveFolderTone } from "../lib/folder-colors";
@@ -640,11 +653,13 @@ function ContextMenu({
   onMoveToCustomFolder?: (id: string, folderId: string) => void;
   onRemoveFromCustomFolder?: (id: string) => void;
 }) {
+  const d4 = useUiD4Active();
   const ref = React.useRef<HTMLDivElement>(null);
   const [pos, setPos] = React.useState({ x, y });
 
   // Fecha em clique fora e Escape
   React.useEffect(() => {
+    if (d4) return; // na D4 a camada do menu cuida disso
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
@@ -655,7 +670,7 @@ function ContextMenu({
       document.removeEventListener("mousedown", onClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, [onClose]);
+  }, [onClose, d4]);
 
   // Ajusta posição quando ultrapassa a viewport (right/bottom edges)
   React.useLayoutEffect(() => {
@@ -678,6 +693,53 @@ function ContextMenu({
   function run(fn?: () => void) {
     if (fn) fn();
     onClose();
+  }
+
+  if (d4) {
+    // Os mesmos itens, nas mesmas condições da lista abaixo.
+    const items: D4MenuItem[] = [];
+    if (onToggleRead)
+      items.push({
+        label: email.isRead ? "Marcar como não lida" : "Marcar como lida",
+        icon: email.isRead ? IconMail : IconMailOpened,
+        onSelect: () => onToggleRead(email.id, !email.isRead),
+      });
+    if (!inTrash && onMoveToCustomFolder) {
+      if (folders.length > 0)
+        items.push({
+          label: "Mover para pasta",
+          icon: IconFolderSymlink,
+          children: folders.map((f) => ({
+            label: f.name,
+            icon: IconFolder,
+            onSelect: () => onMoveToCustomFolder(email.id, f.id),
+          })),
+        });
+      else items.push({ label: "Crie pastas na barra lateral para mover", icon: IconFolder, disabled: true });
+    }
+    if (inCustomFolder && onRemoveFromCustomFolder)
+      items.push({
+        label: "Remover da pasta (voltar para Inbox)",
+        icon: IconFolderOff,
+        onSelect: () => onRemoveFromCustomFolder(email.id),
+      });
+    const first = items.length;
+    if (!inTrash && !inSpam && email.folder !== "SENT" && onMarkSpam)
+      items.push({ label: "Marcar como spam", icon: IconAlertOctagon, onSelect: () => onMarkSpam(email.id) });
+    if (inSpam && onNotSpam) items.push({ label: "Não é spam", icon: IconMailCheck, onSelect: () => onNotSpam(email.id) });
+    if (inTrash && onRestore)
+      items.push({ label: "Restaurar para Caixa de entrada", icon: IconRestore, onSelect: () => onRestore(email.id) });
+    if (items[first]) items[first].separated = true;
+    if (!inTrash && onTrash)
+      items.push({ label: "Mover para lixeira", icon: IconTrash, tone: "danger", onSelect: () => onTrash(email.id) });
+    if (inTrash && onDeletePermanent)
+      items.push({
+        label: "Excluir permanentemente",
+        icon: IconTrash,
+        tone: "danger",
+        onSelect: () => onDeletePermanent(email.id),
+      });
+    return <D4ContextMenu x={x} y={y} label="Ações do e-mail" items={items} onClose={onClose} />;
   }
 
   return (

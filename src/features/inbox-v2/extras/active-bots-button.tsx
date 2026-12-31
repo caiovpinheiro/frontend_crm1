@@ -20,11 +20,14 @@ import {
   Play,
   Plus,
 } from "lucide-react";
-import { IconRobot } from "@tabler/icons-react";
+import { IconPlus, IconRobot } from "@tabler/icons-react";
 
 import { useIdleEnabled } from "@/hooks/use-idle-enabled";
 import { cn } from "@/lib/utils";
 import { apiUrl } from "@/lib/api";
+import { D4Layer } from "@/components/crm/d4/d4-layer";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import {
   blockKeyForStepType,
@@ -217,6 +220,7 @@ export function ActiveBotsButton({
   className,
 }: ActiveBotsButtonProps) {
   const { open, rect, triggerRef, popoverRef, toggle, close } = usePortalPopover();
+  const d4 = useUiD4Active();
   const idle = useIdleEnabled(2000);
   const { data: active = [], isLoading } = useContactActiveAutomations(
     idle || open ? contactId : null,
@@ -316,6 +320,65 @@ export function ActiveBotsButton({
     </>
   ) : null;
 
+  const body = (
+    <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+      {(isLoading || (open && loadingHistory && rows.length === 0)) && (
+        <p className="px-5 py-4 text-xs text-[var(--text-muted)]">
+          Carregando…
+        </p>
+      )}
+
+      {!isLoading && rows.length === 0 && !loadingHistory && (
+        <div className="flex flex-col items-center px-5 py-7 text-center">
+          <p className="text-sm font-semibold text-[var(--text-primary)]">
+            Nenhuma automação neste contato
+          </p>
+          <p className="mt-1 text-xs leading-snug text-[var(--text-muted)]">
+            Dispare um fluxo para acompanhar passos, execuções e histórico aqui.
+          </p>
+          <button
+            type="button"
+            onClick={openPicker}
+            className="mt-3 inline-flex cursor-pointer items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <Plus className="size-3.5" aria-hidden />
+            Adicionar
+          </button>
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <ul className="divide-y divide-border">
+          {rows.map((row) => (
+            <AutomationRow
+              key={row.key}
+              row={row}
+              history={history.filter(
+                (h) => h.automationId === row.automationId,
+              )}
+              expanded={expandedId === row.key}
+              onToggle={() =>
+                setExpandedId((id) => (id === row.key ? null : row.key))
+              }
+              cancelPending={cancel.isPending}
+              runningReplay={runningId === row.automationId}
+              onPause={() => {
+                if (row.contextId) cancel.mutate(row.contextId);
+              }}
+              onPlay={() => void handleReplay(row)}
+            />
+          ))}
+        </ul>
+      )}
+
+      {cancel.isError && (
+        <p className="px-5 py-2 text-xs text-amber-600">
+          {cancel.error?.message ?? "Erro ao interromper a automação."}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <div
       className={cn(
@@ -334,7 +397,29 @@ export function ActiveBotsButton({
       )}
       {badges}
 
-      {open && typeof document !== "undefined"
+      {d4 ? (
+        <D4Layer
+          open={open}
+          onClose={close}
+          anchor={triggerRef}
+          side="top"
+          align="end"
+          role="dialog"
+          aria-label="Automações"
+          className="d4-auto-pop"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="d4-auto-pop-h">
+            <h2>Automações</h2>
+            <button type="button" className="d4-btn" data-variant="ghost" onClick={openPicker}>
+              <IconPlus aria-hidden />
+              Adicionar
+            </button>
+          </div>
+          {body}
+        </D4Layer>
+      ) : open && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}
@@ -371,62 +456,7 @@ export function ActiveBotsButton({
                 </button>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-                {(isLoading || (open && loadingHistory && rows.length === 0)) && (
-                  <p className="px-5 py-4 text-xs text-[var(--text-muted)]">
-                    Carregando…
-                  </p>
-                )}
-
-                {!isLoading && rows.length === 0 && !loadingHistory && (
-                  <div className="flex flex-col items-center px-5 py-7 text-center">
-                    <p className="text-sm font-semibold text-[var(--text-primary)]">
-                      Nenhuma automação neste contato
-                    </p>
-                    <p className="mt-1 text-xs leading-snug text-[var(--text-muted)]">
-                      Dispare um fluxo para acompanhar passos, execuções e histórico aqui.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={openPicker}
-                      className="mt-3 inline-flex cursor-pointer items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                    >
-                      <Plus className="size-3.5" aria-hidden />
-                      Adicionar
-                    </button>
-                  </div>
-                )}
-
-                {rows.length > 0 && (
-                  <ul className="divide-y divide-border">
-                    {rows.map((row) => (
-                      <AutomationRow
-                        key={row.key}
-                        row={row}
-                        history={history.filter(
-                          (h) => h.automationId === row.automationId,
-                        )}
-                        expanded={expandedId === row.key}
-                        onToggle={() =>
-                          setExpandedId((id) => (id === row.key ? null : row.key))
-                        }
-                        cancelPending={cancel.isPending}
-                        runningReplay={runningId === row.automationId}
-                        onPause={() => {
-                          if (row.contextId) cancel.mutate(row.contextId);
-                        }}
-                        onPlay={() => void handleReplay(row)}
-                      />
-                    ))}
-                  </ul>
-                )}
-
-                {cancel.isError && (
-                  <p className="px-5 py-2 text-xs text-amber-600">
-                    {cancel.error?.message ?? "Erro ao interromper a automação."}
-                  </p>
-                )}
-              </div>
+              {body}
             </div>,
             document.body,
           )
@@ -495,7 +525,8 @@ function AutomationRow({
 
         <div className="flex shrink-0 items-center gap-1">
           {isLive ? (
-            <button
+            <D4Tip label="Interromper automação">
+<button
               type="button"
               disabled={cancelPending}
               onClick={onPause}
@@ -505,8 +536,10 @@ function AutomationRow({
               <Pause className="size-3 fill-current" aria-hidden />
               <span className="sr-only">Interromper {row.name}</span>
             </button>
+</D4Tip>
           ) : (
-            <button
+            <D4Tip label="Executar novamente">
+<button
               type="button"
               disabled={runningReplay}
               onClick={onPlay}
@@ -516,8 +549,10 @@ function AutomationRow({
               <Play className="size-3 translate-x-px fill-current" aria-hidden />
               <span className="sr-only">Executar {row.name}</span>
             </button>
+</D4Tip>
           )}
-          <Link
+          <D4Tip label="Editar automação">
+<Link
             href={`/automations/${row.automationId}`}
             title="Editar automação"
             className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-overlay)]"
@@ -525,6 +560,7 @@ function AutomationRow({
             <Pencil className="size-3.5" aria-hidden />
             <span className="sr-only">Editar {row.name}</span>
           </Link>
+</D4Tip>
         </div>
       </div>
 
