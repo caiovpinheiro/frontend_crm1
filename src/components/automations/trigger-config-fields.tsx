@@ -144,11 +144,13 @@ function StageMultiSelect({
     return p ? { id: p.id, name: p.name } : null;
   };
 
+  const emit = (next: string[]) => onChange(next, ownerOf(next), namesOf(next));
+
   const toggle = (sid: string) => {
     const next = values.includes(sid)
       ? values.filter((v) => v !== sid)
       : [...values, sid];
-    onChange(next, ownerOf(next), namesOf(next));
+    emit(next);
   };
 
   if (isLoading) {
@@ -204,7 +206,7 @@ function StageMultiSelect({
           empty={values.length === 0}
           options={visiblePipelines.flatMap((p) => p.stages.map((s) => ({ value: s.id, label: s.name, group: p.name })))}
           value={values}
-          onToggle={toggle}
+          onValueChange={emit}
           searchPlaceholder="Buscar estágio…"
           action={values.length > 0 ? { label: "Limpar seleção", onClick: () => onChange([], null, []) } : null}
         />

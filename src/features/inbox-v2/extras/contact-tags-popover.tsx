@@ -172,9 +172,9 @@ export function ContactTagsPopover({
           tags={allTags}
           value={[...selectedIds]}
           onValueChange={(next) => {
-            // Um clique, uma tag: a que entrou ou a que saiu.
-            const changed = next.find((id) => !selectedIds.has(id)) ?? [...selectedIds].find((id) => !next.includes(id));
-            if (changed) toggleTag(changed);
+            // Marcar e desmarcar mudam uma tag; "Limpar" tira todas: uma chamada para cada diferença.
+            const after = new Set(next);
+            for (const id of new Set([...next, ...selectedIds])) if (after.has(id) !== selectedIds.has(id)) toggleTag(id);
           }}
           busy={setTagsMutation.isPending || createTagMutation.isPending}
           loading={tagsQuery.isLoading}

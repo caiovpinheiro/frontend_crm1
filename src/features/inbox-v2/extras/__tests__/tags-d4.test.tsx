@@ -37,14 +37,14 @@ afterEach(cleanup);
 const CASOS = [
   {
     onde: "conversa",
-    ui: (id: string | null) => <TagsPopover conversationId={id} currentTags={[tag("Quente")]} triggerVariant="d4" />,
+    ui: (id: string | null, atuais = ["Quente"]) => <TagsPopover conversationId={id} currentTags={atuais.map(tag)} triggerVariant="d4" />,
     titulo: "Tags da conversa",
     por: api.addConversationTag,
     tirar: api.removeConversationTag,
   },
   {
     onde: "contato",
-    ui: (id: string | null) => <ContactTagsPopover contactId={id} currentTags={[tag("Quente")]} triggerVariant="d4" />,
+    ui: (id: string | null, atuais = ["Quente"]) => <ContactTagsPopover contactId={id} currentTags={atuais.map(tag)} triggerVariant="d4" />,
     titulo: "Tags do contato",
     por: api.addContactTag,
     tirar: api.removeContactTag,
@@ -52,8 +52,8 @@ const CASOS = [
 ];
 
 describe.each(CASOS)("Tags: $onde", ({ ui, titulo, por, tirar }) => {
-  const mostrar = (id: string | null = "x1") =>
-    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui(id)}</QueryClientProvider>);
+  const mostrar = (id: string | null = "x1", atuais?: string[]) =>
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui(id, atuais)}</QueryClientProvider>);
   const gatilho = () => screen.getByRole("button", { name: `Editar tags ${titulo.slice(5)}` }) as HTMLButtonElement;
   const abrir = async () => {
     mostrar();
@@ -81,6 +81,17 @@ describe.each(CASOS)("Tags: $onde", ({ ui, titulo, por, tirar }) => {
     fireEvent.click(screen.getByRole("option", { name: /Quente/ }));
     await waitFor(() => expect(tirar.mock.calls).toEqual([["x1", "Quente"]]));
     expect(por).not.toHaveBeenCalled();
+  });
+
+  it("Limpar com 3 tags tira as 3", async () => {
+    api.listTags.mockResolvedValue(["Quente", "Frio", "VIP", "Outra"].map(tag));
+    mostrar("x1", ["Quente", "Frio", "VIP"]);
+    fireEvent.click(gatilho());
+    await screen.findByRole("option", { name: /VIP/ });
+    fireEvent.click(screen.getByRole("button", { name: "Limpar" }));
+    await waitFor(() => expect(tirar.mock.calls).toEqual([["x1", "Quente"], ["x1", "Frio"], ["x1", "VIP"]]));
+    expect(por).not.toHaveBeenCalled();
+    expect(screen.getByText("3 etiquetas removidas")).toBeTruthy();
   });
 
   it("buscar filtra; nome novo cria e já aplica; nome igual não oferece criar", async () => {

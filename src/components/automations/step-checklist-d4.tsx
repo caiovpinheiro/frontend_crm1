@@ -7,7 +7,7 @@ import { D4ChoiceLayer, D4SelectTrigger, useD4Choice } from "@/components/crm/d4
 
 /**
  * Lista de marcar dos passos e gatilhos (estágios, canais) na nova interface: a camada e
- * a lista da D4. Quem usa decide o que cada marca faz (`onToggle`), como na interface atual.
+ * a lista da D4. `onValueChange` traz a lista inteira depois da mudança: "Limpar" tira várias de uma vez.
  */
 export function StepChecklistD4({
   id,
@@ -16,7 +16,7 @@ export function StepChecklistD4({
   empty,
   options,
   value,
-  onToggle,
+  onValueChange,
   searchPlaceholder,
   emptyText,
   action,
@@ -29,7 +29,7 @@ export function StepChecklistD4({
   empty?: boolean;
   options: readonly D4Option[];
   value: readonly string[];
-  onToggle: (id: string) => void;
+  onValueChange: (value: string[]) => void;
   /** Com ele, a lista tem busca. */
   searchPlaceholder?: string;
   emptyText?: string;
@@ -60,10 +60,7 @@ export function StepChecklistD4({
           searchable={!!searchPlaceholder}
           searchPlaceholder={searchPlaceholder}
           emptyText={emptyText}
-          onValueChange={(next) => {
-            const changed = next.find((v) => !value.includes(v)) ?? value.find((v) => !next.includes(v));
-            if (changed) onToggle(changed);
-          }}
+          onValueChange={onValueChange}
           onDone={choice.close}
         />
       </D4ChoiceLayer>

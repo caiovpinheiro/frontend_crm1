@@ -235,6 +235,11 @@ export function ActiveChannelMultiSelect({
   const setAll = () => onChange("all", []);
   const setNone = () => onChange("selected", []);
 
+  const emit = (next: string[]) => {
+    if (next.length === allIds.length && allIds.length > 0) onChange("all", []);
+    else onChange("selected", next);
+  };
+
   const toggle = (cid: string) => {
     if (selectAll) {
       onChange(
@@ -246,11 +251,7 @@ export function ActiveChannelMultiSelect({
     const next = values.includes(cid)
       ? values.filter((v) => v !== cid)
       : [...values, cid];
-    if (next.length === allIds.length && allIds.length > 0) {
-      onChange("all", []);
-      return;
-    }
-    onChange("selected", next);
+    emit(next);
   };
 
   const triggerLabel = selectAll
@@ -277,7 +278,7 @@ export function ActiveChannelMultiSelect({
             })),
           )}
           value={checkedIds}
-          onToggle={toggle}
+          onValueChange={emit}
           emptyText={
             isLoading
               ? "Carregando…"
