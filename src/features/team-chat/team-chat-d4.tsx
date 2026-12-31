@@ -162,7 +162,7 @@ export function TeamChatD4(p: TeamChatD4Props) {
               <D4Skeleton width="40%" height={44} radius={18} className="d4-chat-sk-out" />
               <D4Skeleton width="60%" height={56} radius={18} />
             </div>
-            <D4Skeleton width="100%" height={120} radius={24} />
+            <D4Skeleton width="100%" height={48} radius={24} />
           </div>
         </div>
         <span className="d4-sr">Carregando…</span>
