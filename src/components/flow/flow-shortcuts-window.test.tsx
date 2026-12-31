@@ -106,7 +106,7 @@ describe("teclas do fluxo com janela aberta", () => {
     nadaAgiu();
   });
 
-  it("Adicionar passo: foco no botão da lista e foco perdido na página", () => {
+  it("Adicionar passo: foco no botão da lista e foco perdido na página", async () => {
     for (const d4 of [true, false]) {
       document.documentElement.classList.toggle("ui-d4", d4);
       const { unmount } = render(
@@ -114,7 +114,10 @@ describe("teclas do fluxo com janela aberta", () => {
           <StepPickerModal open onClose={vi.fn()} onSelect={vi.fn()} />
         </Fluxo>,
       );
-      teclas(screen.getByRole("dialog").querySelector("button")!);
+      // Na junção a janela passou a ser a peça comum (<dialog> aberto por showModal).
+      const janela = () => document.querySelector<HTMLElement>('dialog[open], [role="dialog"]');
+      await waitFor(() => expect(janela()).toBeTruthy());
+      teclas(janela()!.querySelector("button")!);
       teclas(document.body);
       nadaAgiu();
       unmount();
