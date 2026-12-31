@@ -371,6 +371,10 @@ describe("ReportsD4 — indicadores e gráficos como no protótipo", () => {
 
   it("receita: meses em minúscula, mês em andamento marcado e legenda", () => {
     const { container } = render(<Page sales={sales({})} />);
+    // O funil em camadas do Dashboard e do protótipo (d4-m2.js:593), não o ícone de filtro.
+    const cartao = container.querySelector("#d4-rp-funnel-t")!.parentElement!.parentElement!;
+    expect(cartao.querySelector("svg.tabler-icon-chart-funnel")).toBeTruthy();
+    expect(cartao.querySelector("svg.tabler-icon-filter")).toBeNull();
     const bars = [...container.querySelectorAll(".d4-rp-mbars > li")];
     expect(bars.map((b) => b.querySelector(".d4-rp-mbar-l")!.textContent)).toEqual(["out", "nov (parcial)"]);
     expect(bars.map((b) => b.hasAttribute("data-partial"))).toEqual([false, true]);

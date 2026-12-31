@@ -13,7 +13,7 @@ import {
   IconChartLine,
   IconChartPie,
   IconClock,
-  IconFilter,
+  IconChartFunnel,
   IconMessages,
   IconMoodSmile,
   IconPercentage,
@@ -218,7 +218,7 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
   const year = sales.revenueTo?.slice(0, 4);
   return (
     <div className="d4-rp-bento">
-      <Card cls="c6" icon={IconFilter} id="d4-rp-funnel-t" title="Funil de conversão" meta={sales.funnelName ? `Funil ${sales.funnelName}` : undefined}>
+      <Card cls="c6" icon={IconChartFunnel} id="d4-rp-funnel-t" title="Funil de conversão" meta={sales.funnelName ? `Funil ${sales.funnelName}` : undefined}>
         <Chart q={sales.funnel} empty={(d) => d.length === 0}>
           {(rows) => <FunnelRowsD4 rows={rows} legend />}
         </Chart>
