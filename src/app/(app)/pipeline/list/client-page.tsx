@@ -42,6 +42,7 @@ import { PageChrome } from "@/components/crm/page-header";
 import { PipelineHeader } from "@/components/crm/pipeline-header";
 import { SavedFiltersButtonD4 } from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
 import { PipelineSwitcher, AddDealDialog } from "@/features/pipeline-v2/extras";
+import { ExportDealsDialogD4, ImportDealsDialogD4 } from "@/features/pipeline-v2/deals-import-export-d4";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
@@ -986,6 +987,14 @@ function ImportExportModal({
   /** Funil + filtros ativos: habilita "exportar só a base filtrada". */
   exportScope?: ExportScope;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return activeTab === "import" ? (
+      <ImportDealsDialogD4 onClose={onClose} onDone={bump} />
+    ) : (
+      <ExportDealsDialogD4 scope={exportScope} onClose={onClose} />
+    );
+  }
   return (
     <div
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/25 px-4 py-4 backdrop-blur-[2px] sm:px-6 sm:py-6"

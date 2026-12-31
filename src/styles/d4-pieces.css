@@ -3789,7 +3789,6 @@
    e o ciano das famílias são redeclarados aqui. */
 .ui-d4 .d4-dlgroot[open] { background: none; }
 .ui-d4 .d4-dlgroot::backdrop { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
-.ui-d4 .d4-dlgbg { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
 .ui-d4 .d4-dlg { --d4-fx-cyan: oklch(0.52 0.1 215); border: 0; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
 .ui-d4 .d4-dlg-head { position: relative; padding: 24px 24px 8px; }
 .ui-d4 .d4-dlg-title { font-size: 1.125rem; font-weight: 600; line-height: 1.5rem; letter-spacing: normal; text-wrap: balance; color: var(--foreground); }
@@ -3812,19 +3811,17 @@
 @media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-fxl .d4-fxl-row button { min-height: 44px; } }
 
 /* Seletor de passos (.fx-pick) */
-.ui-d4 .d4-fxp { --d4-fx-cyan: oklch(0.52 0.1 215); border: 0; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
-.ui-d4 .d4-fxp .d4-fxp-hd { border-bottom: 0; background: none; backdrop-filter: none; padding: 24px 24px 8px; }
-.ui-d4 .d4-fxp .d4-fxp-hd > div:first-child { gap: 12px; }
-.ui-d4 .d4-fxp .d4-dlg-x { position: static; margin: -4px -8px 0 4px; scale: none; }
-.ui-d4 .d4-fxp .d4-fxp-tile { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--status-ai-solid))); color: var(--primary-foreground); box-shadow: none; }
-.ui-d4 .d4-fxp .d4-dlg-title { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; }
-.ui-d4 .d4-fxp .d4-dlg-desc { margin-top: 4px; font-size: 0.875rem; }
-.ui-d4 .d4-fxp .d4-fxp-q { margin-top: 12px; }
+.ui-d4 .d4-fxp { --d4-fx-cyan: oklch(0.52 0.1 215); }
+@media (min-width: 761px) { .ui-d4 .d4-fxp[data-d4-part="dlg-panel"] { max-width: 720px; } }
+.ui-d4 .d4-fxp .d4-fxp-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--status-ai-solid))); color: var(--primary-foreground); }
+/* A busca fica presa no alto enquanto os passos rolam. */
+.ui-d4 .d4-fxp .d4-fxp-q { position: sticky; top: -16px; z-index: 2; margin: -8px 0 0; padding: 8px 0 4px; background: var(--popover); }
 .ui-d4 .d4-fxp .d4-fxp-search { width: 100%; height: 40px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); padding-left: 12px; }
 .ui-d4 .d4-fxp .d4-fxp-search input { font-size: 0.875rem; }
 .ui-d4 .d4-fxp .d4-fxp-search:focus-within { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
-.ui-d4 .d4-fxp .d4-fxp-body { display: grid; align-content: start; gap: 20px; padding: 16px 24px; }
-.ui-d4 .d4-fxp .d4-fxp-body > section { margin-top: 0; }
+.ui-d4 .d4-fxp .d4-fxp-body { display: grid; align-content: start; gap: 16px; }
+.ui-d4 .d4-fxp .d4-fxp-body > * { margin-top: 0; }
+.ui-d4 .d4-fxp .d4-fxp-body > .d4-fxp-q { margin-top: -8px; }
 .ui-d4 .d4-fxp .d4-fxp-st { margin-bottom: 8px; gap: 8px; }
 .ui-d4 .d4-fxp .d4-fxp-st > span:first-child { width: auto; height: auto; background: none; box-shadow: none; color: var(--d4-fxp-sc, var(--muted-foreground)); }
 .ui-d4 .d4-fxp .d4-fxp-st > span:first-child svg { width: 16px; height: 16px; }
@@ -3878,11 +3875,8 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-dlgroot[open] { align-items: flex-end; padding: 0; }
   .ui-d4 .d4-dlg { width: 100%; max-width: none; margin: 0; border-radius: var(--radius-shell) var(--radius-shell) 0 0; max-height: calc(100dvh - 40px); animation: d4-sheet-up var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
-  .ui-d4 .d4-fxp { position: fixed; left: 0; right: 0; top: auto; bottom: 0; translate: none; width: 100%; max-width: none; max-height: calc(100dvh - 40px); border-radius: var(--radius-shell) var(--radius-shell) 0 0; }
   .ui-d4 .d4-fxp .d4-fxp-grid { grid-template-columns: 1fr; }
   .ui-d4 .d4-fxp .d4-fxp-search { height: 44px; }
-  .ui-d4 .d4-fxp .d4-fxp-hd { padding-left: 16px; padding-right: 16px; }
-  .ui-d4 .d4-fxp .d4-fxp-body { padding-left: 16px; padding-right: 16px; }
   .ui-d4 .d4-fx-simp { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
   .ui-d4 .d4-dlg-x { width: 44px; height: 44px; top: 12px; right: 12px; }
   .ui-d4 .d4-fx-sim-x { width: 44px; height: 44px; }
