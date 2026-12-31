@@ -17,6 +17,7 @@ import {
   IconStarFilled,
   IconUsers,
   IconUsersGroup,
+  IconChevronLeft,
   IconChevronRight,
   IconLoader2,
   IconRobot,
@@ -28,12 +29,15 @@ import {
 } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Layer } from "@/components/crm/d4/d4-layer";
+import { D4MenuLayer } from "@/components/crm/d4/d4-menu";
 import {
   useAssignConversation,
 } from "@/features/inbox-v2/hooks";
 import { RequirePermission } from "@/components/auth/require-permission";
 import { useExecuteDistribution } from "@/features/distribution/hooks";
 import { applyDistributionToast } from "@/features/distribution/outcome-toast";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { apiUrl } from "@/lib/api";
 import { useHideChatEvents } from "@/components/crm/chat-timeline";
 
@@ -208,6 +212,9 @@ export function ConversationActionsMenu({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [deptMenuOpen, setDeptMenuOpen] = useState(false);
+  const deptItemRef = useRef<HTMLButtonElement>(null);
+  /** D4: no celular os departamentos são a 2ª página da mesma folha; no computador, um submenu ao lado. */
+  const phone = useMediaQuery("(max-width: 760px)");
   // "Transferir também o dono do negócio?" — vale para Assumir, Devolver à
   // IA e Distribuir p/ departamento. null = padrão do departamento atual.
   const [keepOwner, setKeepOwner] = useState<boolean | null>(null);
@@ -277,6 +284,8 @@ export function ConversationActionsMenu({
       setDeptMenuOpen(false);
       return;
     }
+    // Na D4, Esc e clique fora são da camada (`D4Layer`): o menu mora fora deste container.
+    if (d4) return;
     function onClickOutside(e: MouseEvent) {
       if (
         containerRef.current &&
@@ -288,25 +297,9 @@ export function ConversationActionsMenu({
     }
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
-  }, [open]);
-
-  // D4: foco no primeiro item ao abrir; setas/Home/End entre os itens; Esc
-  // fecha e devolve o foco ao ⋯ (como o menu ⋯ da lista).
-  useEffect(() => {
-    if (!open || !d4) return;
-    const first = menuRef.current?.querySelector<HTMLElement>(".d4-menu-item:not(:disabled)");
-    first?.focus();
-    function onKey(e: globalThis.KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      setOpen(false);
-      setDeptMenuOpen(false);
-      triggerRef.current?.focus();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
   }, [open, d4]);
 
+  // D4: setas/Home/End entre os itens. Foco no primeiro item, Esc e foco de volta no ⋯ vêm da `D4Layer`.
   function onMenuKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (!d4) return;
     const items = Array.from(
@@ -418,6 +411,26 @@ export function ConversationActionsMenu({
     );
   }
 
+  /** D4: a lista de departamentos (submenu no computador, página da folha no celular). */
+  const departmentItems = departmentsQuery.isLoading ? (
+    <p className="d4-own-empty" role="presentation">Carregando…</p>
+  ) : (departmentsQuery.data ?? []).length === 0 ? (
+    <p className="d4-own-empty" role="presentation">Nenhum departamento cadastrado.</p>
+  ) : (
+    (departmentsQuery.data ?? []).map((d) => (
+      <button
+        key={d.id}
+        type="button"
+        role="menuitem"
+        className="d4-menu-item"
+        disabled={executeDist.isPending}
+        onClick={() => handleDistributeToDepartment(d)}
+      >
+        <span className="d4-menu-l">{d.name}</span>
+      </button>
+    ))
+  );
+
   return (
     <div ref={containerRef} className="relative inline-flex items-center gap-1.5">
       {isAiAssignee && !d4 && (
@@ -456,11 +469,29 @@ export function ConversationActionsMenu({
       </ButtonGlass>
       )}
 
-      {open && d4 ? (
+      {d4 ? (
         // Ordem do protótipo (`conv-menu`): encerrar; eventos, link, Bwipo Chat, favoritas, departamento
         // e IA. Depois, o que só o CRM tem: transferir, buscar, a regra do dono do negócio e a assinatura.
-        <div ref={menuRef} className="d4-menu d4-ix-cmenu">
-          <div role="menu" aria-label="Ações da conversa" onKeyDown={onMenuKeyDown}>
+        <D4Layer
+          open={open}
+          onClose={() => setOpen(false)}
+          anchor={triggerRef}
+          align="end"
+          role="dialog"
+          aria-label="Ações da conversa"
+          className="d4-menu"
+        >
+          {phone && deptMenuOpen ? (
+            <div role="menu" aria-label="Escolha o departamento">
+              <button type="button" role="menuitem" className="d4-menu-item d4-menu-back" onClick={() => setDeptMenuOpen(false)}>
+                <IconChevronLeft aria-hidden />
+                <span className="d4-menu-l">Distribuir para departamento</span>
+              </button>
+              {departmentItems}
+            </div>
+          ) : (
+          <>
+          <div ref={menuRef} role="menu" aria-label="Ações da conversa" onKeyDown={onMenuKeyDown}>
             {onToggleResolve ? (
               <RequirePermission permission="conversation:resolve">
                 <button
@@ -530,46 +561,20 @@ export function ConversationActionsMenu({
               </button>
             ) : null}
             {!isResolved ? (
-              <div className="d4-ix-cmenu-dept" role="none">
-                <button
-                  type="button"
-                  role="menuitem"
-                  aria-haspopup="menu"
-                  aria-expanded={deptMenuOpen}
-                  className="d4-menu-item"
-                  disabled={executeDist.isPending}
-                  onClick={() => setDeptMenuOpen((v) => !v)}
-                >
-                  {executeDist.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconUsers aria-hidden />}
-                  <span>Distribuir para departamento</span>
-                  <IconChevronRight className="d4-ix-cmenu-go" aria-hidden />
-                </button>
-                {deptMenuOpen ? (
-                  <div className="d4-menu d4-ix-cmenu-sub">
-                    <p className="d4-pop-h">Escolha o departamento</p>
-                    {departmentsQuery.isLoading ? (
-                      <p className="d4-xfer-sub">Carregando…</p>
-                    ) : (departmentsQuery.data ?? []).length === 0 ? (
-                      <p className="d4-xfer-sub">Nenhum departamento cadastrado.</p>
-                    ) : (
-                      <div role="menu" aria-label="Escolha o departamento">
-                        {(departmentsQuery.data ?? []).map((d) => (
-                          <button
-                            key={d.id}
-                            type="button"
-                            role="menuitem"
-                            className="d4-menu-item"
-                            disabled={executeDist.isPending}
-                            onClick={() => handleDistributeToDepartment(d)}
-                          >
-                            <span className="d4-menu-l">{d.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : null}
-              </div>
+              <button
+                ref={deptItemRef}
+                type="button"
+                role="menuitem"
+                aria-haspopup="menu"
+                aria-expanded={deptMenuOpen}
+                className="d4-menu-item"
+                disabled={executeDist.isPending}
+                onClick={() => setDeptMenuOpen((v) => !v)}
+              >
+                {executeDist.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconUsers aria-hidden />}
+                <span>Distribuir para departamento</span>
+                <IconChevronRight className="d4-menu-chev" aria-hidden />
+              </button>
             ) : null}
             {isAiAssignee ? (
               <button
@@ -627,7 +632,25 @@ export function ConversationActionsMenu({
           {!isResolved || d4Footer ? <div className="d4-menu-sep" /> : null}
           {!isResolved ? <DealOwnerScopeChoice keepDealOwner={keepDealOwner} onChange={setKeepOwner} /> : null}
           {d4Footer}
-        </div>
+          </>
+          )}
+          {deptMenuOpen && !phone ? (
+            <D4MenuLayer
+              anchor={deptItemRef}
+              side="left"
+              offset={4}
+              aria-label="Escolha o departamento"
+              focusKey={departmentsQuery.isLoading}
+              onClose={(refocus) => {
+                setDeptMenuOpen(false);
+                if (refocus) deptItemRef.current?.focus();
+              }}
+            >
+              <div className="d4-menu-label" role="presentation">Escolha o departamento</div>
+              {departmentItems}
+            </D4MenuLayer>
+          ) : null}
+        </D4Layer>
       ) : null}
 
       {open && !d4 && (
