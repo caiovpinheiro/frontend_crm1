@@ -19,7 +19,7 @@ import { EmojiPicker } from "@/components/inbox/emoji-picker"
 import { EmojiPickerD4 } from "@/features/team-chat/emoji-picker-d4"
 import { QUICK_REACTIONS } from "./constants"
 import type { Message } from "./types"
-import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant"
+import { d4LayoutRect, d4Viewport } from "@/lib/ui-variant"
 
 /**
  * Menu de contexto estilo WhatsApp — qualquer bolha não-nota (recebidas

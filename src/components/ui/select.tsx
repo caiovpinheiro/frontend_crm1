@@ -214,17 +214,19 @@ function readItems(nodes: React.ReactNode): D4Option[] {
 function SelectContentD4({ children }: { children?: React.ReactNode }) {
   const { value, onValueChange, open, setOpen, triggerRef, labels, registerLabel } = useSelectContext("SelectContent");
   const anchor = React.useRef<HTMLElement | null>(null);
-  const [width, setWidth] = React.useState(0);
+  const [{ width, label }, setTrigger] = React.useState({ width: 0, label: "Opções" });
   React.useEffect(() => {
     collectItemLabels(children, labels, registerLabel);
   }, [children, labels, registerLabel]);
   React.useLayoutEffect(() => {
     if (!open) return;
     anchor.current = triggerRef.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]') ?? triggerRef.current;
-    setWidth(anchor.current ? d4LayoutRect(anchor.current).width : 0);
+    setTrigger({
+      width: anchor.current ? d4LayoutRect(anchor.current).width : 0,
+      label: anchor.current?.getAttribute("aria-label") ?? "Opções",
+    });
   }, [open, triggerRef]);
   const options = readItems(children);
-  const label = triggerRef.current?.querySelector('[data-slot="select-trigger"]')?.getAttribute("aria-label") ?? "Opções";
   return (
     <D4ChoiceLayer open={open} onClose={() => setOpen(false)} anchor={anchor} label={label} width={width}>
       <D4OptionList
