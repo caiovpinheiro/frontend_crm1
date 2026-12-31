@@ -21,12 +21,14 @@ import {
   IconFileText,
   IconInfoCircle,
   IconPaperclip,
+  IconTemplate,
   IconX,
 } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4TemplatePreview, D4VarText, operatorVariableName } from "@/components/crm/d4/d4-template";
 import { D4Switch } from "@/components/crm/d4/d4-field-controls";
 import { Textarea } from "@/components/ui/textarea";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -155,6 +157,8 @@ function ScheduleDialogBody({
   const [useFallback, setUseFallback] = useState(false);
   const [fallbackTemplate, setFallbackTemplate] =
     useState<ScheduleFallbackTemplate | null>(null);
+  /** Só D4: o template como veio do seletor, para a prévia. Não vai no agendamento. */
+  const [fallbackSource, setFallbackSource] = useState<WhatsappTemplate | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   /** Só D4: o motivo da recusa fica embaixo do campo além do aviso. */
   const [formError, setFormError] = useState<string | null>(null);
@@ -365,13 +369,29 @@ function ScheduleDialogBody({
                 {useFallback ? (
                   <div className="d4-sch-tpl">
                     {fallbackTemplate ? (
-                      <span className="d4-badge" data-d4-tone="info">
-                        <IconFileText aria-hidden />
-                        {fallbackTemplate.label || fallbackTemplate.name}
-                      </span>
+                      <D4TemplatePreview
+                        label="Template escolhido"
+                        name={fallbackTemplate.label || fallbackTemplate.name}
+                        header={
+                          fallbackSource?.headerText?.trim() ? (
+                            <D4VarText
+                              format
+                              text={fallbackSource.headerText}
+                              nameOf={(k) => operatorVariableName(fallbackSource.operatorVariables, "header", k)}
+                            />
+                          ) : null
+                        }
+                        body={
+                          fallbackSource?.body ? (
+                            <D4VarText format text={fallbackSource.body} nameOf={(k) => operatorVariableName(fallbackSource.operatorVariables, "body", k)} />
+                          ) : null
+                        }
+                        placeholder="Este modelo não tem texto."
+                        buttons={(fallbackSource?.buttons ?? []).map((b) => ({ text: b.text ?? "", type: b.type }))}
+                      />
                     ) : null}
                     <ButtonGlass type="button" variant="glass" size="sm" onClick={() => setPickerOpen(true)}>
-                      <IconFileText aria-hidden />
+                      <IconTemplate aria-hidden />
                       <span>{fallbackTemplate ? "Trocar template" : "Escolher template fallback"}</span>
                     </ButtonGlass>
                   </div>
@@ -395,7 +415,10 @@ function ScheduleDialogBody({
             conversationId={conversationId}
             channelId={channelId}
             contactName={contactName}
-            onPick={(tpl) => setFallbackTemplate(fallbackTemplateFromPicker(tpl))}
+            onPick={(tpl) => {
+              setFallbackTemplate(fallbackTemplateFromPicker(tpl));
+              setFallbackSource(tpl);
+            }}
           />
         )}
       </>

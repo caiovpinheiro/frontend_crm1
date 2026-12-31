@@ -96,6 +96,7 @@ export function ComposerMenu({
   showWhatsappTemplates = true,
   showAttachments = true,
   onRecordAudio,
+  onOpenQuickReplies,
 }: {
   conversationId: string | null;
   /** Canal de envio atual — filtra templates WhatsApp da WABA correta. */
@@ -151,6 +152,8 @@ export function ComposerMenu({
   showAttachments?: boolean;
   /** Nova interface: "Gravar áudio" fica neste menu (no protótipo não há microfone na barra). */
   onRecordAudio?: () => void;
+  /** Só D4: janela "Respostas rápidas" do campo de mensagem, a partir de "Templates do WhatsApp". */
+  onOpenQuickReplies?: () => void;
 }) {
   const d4 = useUiD4Active();
   const [open, setOpen] = useState(false);
@@ -418,7 +421,7 @@ export function ComposerMenu({
                 }}
                 className={itemClass}
               >
-                {d4 ? <IconTemplate size={15} /> : <IconMessageCode size={15} />}{" "}
+                <IconMessageCode size={15} />{" "}
                 {label("Modelos internos", "Respostas prontas da equipe")}
               </button>
 
@@ -431,7 +434,7 @@ export function ComposerMenu({
                   }}
                   className={itemClass}
                 >
-                  <IconFileText size={15} /> {label("Templates WhatsApp", "Aprovados pela Meta")}
+                  {d4 ? <IconTemplate size={15} /> : <IconFileText size={15} />} {label("Templates WhatsApp", "Aprovados pela Meta")}
                 </button>
               ) : null}
 
@@ -564,6 +567,7 @@ export function ComposerMenu({
         channelId={channelId}
         contactName={contactName}
         onPick={onPickTemplate}
+        onOpenQuickReplies={onOpenQuickReplies}
       />
       <CallPermissionTemplateDialog
         open={callPermissionOpen}

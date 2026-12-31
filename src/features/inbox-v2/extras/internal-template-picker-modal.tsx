@@ -293,6 +293,7 @@ export function InternalTemplatePickerModal({
   if (d4) {
     return (
       <RespostasRapidasD4
+        models
         open={open}
         onClose={onClose}
         query={query}

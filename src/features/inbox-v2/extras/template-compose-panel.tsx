@@ -12,7 +12,7 @@
  *    montando `components` no formato da Cloud API (evita code=132000).
  */
 
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { toast } from "sonner";
@@ -20,15 +20,14 @@ import {
   IconAlertTriangle,
   IconChevronDown,
   IconChevronRight,
-  IconExternalLink,
   IconLock,
   IconSend,
-  IconTemplate,
   IconX,
 } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4TemplatePreview, D4VarRow, D4VarText, operatorVariableName } from "@/components/crm/d4/d4-template";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { sendTemplate, type WhatsappTemplate } from "@/features/inbox-v2/api";
 import {
@@ -156,27 +155,6 @@ function fillComponentText(
   });
 }
 
-/** Prévia da D4: valor preenchido em negrito; o que falta, numa etiqueta com o nome da variável. */
-function previewNodes(
-  text: string,
-  component: "header" | "body",
-  values: Record<string, string>,
-  nameOf: (component: "header" | "body", key: string) => string | null,
-): ReactNode[] {
-  return text.split(/(\{\{[^}]+\}\})/g).map((part, i) => {
-    const key = /^\{\{([^}]+)\}\}$/.exec(part)?.[1]?.trim();
-    if (key === undefined) return <Fragment key={i}>{part}</Fragment>;
-    const value = values[slotId(component, key)]?.trim();
-    return value ? (
-      <strong key={i}>{value}</strong>
-    ) : (
-      <span key={i} className="d4-tplp-var">
-        {nameOf(component, key) ?? `{{${key}}}`}
-      </span>
-    );
-  });
-}
-
 const fieldClass =
   "h-8 rounded-[var(--radius-sm)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-2.5 text-[12.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)]";
 
@@ -241,6 +219,7 @@ export function TemplateComposePanel({
 }) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
+  const uid = useId();
   // Hora da bolha de prévia (só na D4).
   const [previewTime] = useState(() =>
     new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
@@ -470,10 +449,17 @@ export function TemplateComposePanel({
           (v.component === "header" ? "header" : "body") === component &&
           String(v.key ?? "").trim() === key,
       );
-    const nameOf = (component: string, key: string) => {
-      const custom = metaOf(component, key)?.label?.trim();
-      return custom && custom !== key ? custom : null;
-    };
+    const nameOf = (component: string, key: string) =>
+      operatorVariableName(template.operatorVariables, component === "header" ? "header" : "body", key);
+    // Valor preenchido em negrito; o que falta, na etiqueta com o nome da variável.
+    const part = (component: "header" | "body", text: string) => (
+      <D4VarText
+        format
+        text={text}
+        nameOf={(key) => nameOf(component, key)}
+        valueFor={(key) => vars[slotId(component, key)]?.trim()}
+      />
+    );
     return (
       <div className="d4-tplp" role="group" aria-label="Template do WhatsApp">
         {confirmDialogNode}
@@ -502,65 +488,42 @@ export function TemplateComposePanel({
                 : " Escolha um WhatsApp conectado da organização para enviar o template."}
             </D4Callout>
           ) : null}
-
-          <div className="d4-tplp-stage">
-            <div className="d4-bub" data-dir="out" role="group" aria-label="Prévia da mensagem">
-              <p className="d4-tplp-name">
-                <IconTemplate aria-hidden />
-                Template · {template.label || template.name}
-              </p>
-              {renderedHeader.trim() ? (
-                <p className="d4-tplp-text" data-part="header">
-                  {previewNodes(template.headerText ?? "", "header", vars, nameOf)}
-                </p>
-              ) : null}
-              <p className="d4-tplp-text">
-                {previewNodes(template.content, "body", vars, nameOf)}
-              </p>
-              <p className="d4-tplp-time">{previewTime}</p>
-              {urlButtons.length > 0 ? (
-                <div className="d4-bub-btns">
-                  {urlButtons.map((b) => (
-                    <div key={b.index} className="d4-bub-btn">
-                      <IconExternalLink aria-hidden />
-                      <span>
-                        {b.text || `Botão ${b.index + 1}`}
-                        <small className="d4-tplp-url">
-                          {renderTemplateButtonUrl(b, filledVars)}
-                        </small>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          </div>
+          <D4TemplatePreview
+            label="Prévia da mensagem"
+            name={template.label || template.name}
+            header={renderedHeader.trim() ? part("header", template.headerText ?? "") : null}
+            body={part("body", template.content)}
+            time={previewTime}
+            buttons={urlButtons.map((b) => ({
+              type: "URL",
+              text: b.text || `Botão ${b.index + 1}`,
+              url: renderTemplateButtonUrl(b, filledVars),
+            }))}
+          />
 
           {slots.length > 0 ? (
-            <div className="d4-tplp-vars">
+            <div className="d4-tpl-vars">
               <p className="d4-fld-label">Variáveis</p>
               {slots.map((slot) => {
                 const id = templateSlotId(slot);
                 const button = slot.component === "button";
                 const example = button ? null : metaOf(slot.component, slot.key)?.example;
+                const fieldId = `${uid}-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
                 return (
-                  <D4Field
+                  <D4VarRow
                     key={id}
-                    label={
-                      button ? (
-                        templateButtonSlotLabel(slot)
-                      ) : (
-                        <span className="d4-tplp-lbl">
-                          <span className="d4-tplp-var">{`{{${slot.key}}}`}</span>
-                          <span>
-                            {nameOf(slot.component, slot.key) ??
-                              (slot.component === "header" ? "Cabeçalho" : "Corpo")}
-                          </span>
-                        </span>
-                      )
+                    code={`{{${slot.key}}}`}
+                    htmlFor={fieldId}
+                    name={
+                      button
+                        ? "Botão"
+                        : (nameOf(slot.component, slot.key) ?? (slot.component === "header" ? "Cabeçalho" : "Corpo"))
                     }
+                    hint={button ? templateButtonSlotLabel(slot) : undefined}
                   >
                     <D4Input
+                      id={fieldId}
+                      aria-label={button ? templateButtonSlotLabel(slot) : undefined}
                       value={vars[id] ?? ""}
                       onChange={(e) => setVars((prev) => ({ ...prev, [id]: e.target.value }))}
                       placeholder={
@@ -572,7 +535,7 @@ export function TemplateComposePanel({
                       }
                       autoComplete="off"
                     />
-                  </D4Field>
+                  </D4VarRow>
                 );
               })}
             </div>

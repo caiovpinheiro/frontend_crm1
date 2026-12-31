@@ -7,6 +7,7 @@ import {
   IconPhone,
   IconSearch,
   IconSend,
+  IconTemplate,
 } from "@tabler/icons-react";
 
 import {
@@ -16,6 +17,9 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { D4TemplatePreview, D4VarText } from "@/components/crm/d4/d4-template";
+import { D4TemplateOption, D4TemplateOptionList, templateMeta } from "@/components/crm/d4/d4-template-list";
 import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -106,11 +110,13 @@ export function CallPermissionTemplateDialog({
         : filtered.length === 0 && templates.length > 0
           ? `Nenhum template encontrado para “${query.trim()}”.`
           : null;
+    const current = templates.find((t) => t.name === selected) ?? null;
     return (
       <FormDialog
         open={open}
         onOpenChange={onOpenChange}
-        size="md"
+        size="lg"
+        className="d4-jan-tpldlg"
         title="Pedir permissão de ligação"
         description={`Enviar template de voz para ${who || "o cliente"}. O cliente recebe a mensagem e decide se autoriza a ligação.`}
         footer={
@@ -123,37 +129,50 @@ export function CallPermissionTemplateDialog({
           />
         }
       >
-        <div className="d4-jan-stack">
-          <D4PickSearch value={query} onChange={setQuery} placeholder="Buscar template" label="Buscar template" autoFocus />
-          <p className="d4-meta">{templates.length === 1 ? "1 disponível" : `${templates.length} disponíveis`}</p>
-          {state ? (
-            <div className="d4-jan-empty" role={error ? "alert" : undefined}>{state}</div>
-          ) : templates.length === 0 ? (
-            <div className="d4-jan-empty">
-              Nenhum template aprovado de permissão de ligação. Cadastre em{" "}
-              <a href="/settings/message-models?tab=whatsapp">Configurações → Templates</a>.
-            </div>
-          ) : (
-            <div className="d4-jan-list" role="listbox" aria-label="Templates">
-              {filtered.map((tpl) => (
-                <div key={`${tpl.name}:${tpl.language}`} className="d4-jan-tplrow" data-selected={tpl.name === selected}>
-                  <button type="button" role="option" aria-selected={tpl.name === selected} className="d4-jan-row" onClick={() => setSelected(tpl.name)}>
-                    <span className="d4-jan-tplic" aria-hidden>
-                      <IconPhone size={18} />
-                    </span>
-                    <span className="d4-jan-row-t">
-                      <b>{tpl.name}</b>
-                      <span>{tpl.language || "pt_BR"}</span>
-                      {tpl.bodyText ? <span className="d4-jan-body">{previewNodes(tpl.bodyText, who)}</span> : null}
-                    </span>
-                    <span className="d4-jan-mark" data-kind="radio" aria-hidden>
-                      <IconCheck />
-                    </span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+        <div className="d4-jan-2col">
+          <div className="d4-jan-stack">
+            <D4PickSearch value={query} onChange={setQuery} placeholder="Buscar template" label="Buscar template" autoFocus />
+            <p className="d4-meta">{templates.length === 1 ? "1 disponível" : `${templates.length} disponíveis`}</p>
+            {state ? (
+              <div className="d4-jan-empty" role={error ? "alert" : undefined}>{state}</div>
+            ) : templates.length === 0 ? (
+              <div className="d4-jan-empty">
+                Nenhum template aprovado de permissão de ligação. Cadastre em{" "}
+                <a href="/settings/message-models?tab=whatsapp">Configurações → Templates</a>.
+              </div>
+            ) : (
+              <D4TemplateOptionList label="Templates">
+                {filtered.map((tpl) => (
+                  <D4TemplateOption
+                    key={`${tpl.name}:${tpl.language}`}
+                    name={tpl.name}
+                    meta={templateMeta(null, tpl.language || "pt_BR")}
+                    body={tpl.bodyText}
+                    selected={tpl.name === selected}
+                    onSelect={() => setSelected(tpl.name)}
+                  />
+                ))}
+              </D4TemplateOptionList>
+            )}
+          </div>
+          <div className="d4-jan-preview" data-empty={!current} aria-live="polite">
+            {current ? (
+              <>
+                <p className="d4-jan-label">Prévia</p>
+                <D4TemplatePreview
+                  compact
+                  name={current.name}
+                  header={current.headerText ? <D4VarText format text={current.headerText} valueFor={() => who || null} /> : null}
+                  body={current.bodyText ? <D4VarText format text={current.bodyText} valueFor={() => who || null} /> : null}
+                  placeholder="Este modelo não tem texto."
+                  footer={current.footerText}
+                  buttons={current.buttons.map((text) => ({ text }))}
+                />
+              </>
+            ) : (
+              <D4State icon={IconTemplate} headingLevel={3} title="Escolha um template" text="A prévia aparece aqui." />
+            )}
+          </div>
         </div>
       </FormDialog>
     );
