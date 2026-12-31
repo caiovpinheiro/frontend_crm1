@@ -536,3 +536,16 @@
 .ui-d4 .d4-awt { border-color: var(--d-divider); background: var(--popover); box-shadow: var(--elev-3); }
 .ui-d4 .d4-awt > div { scrollbar-color: var(--border-control-hover) transparent; }
 .ui-d4 .d4-awt > div > div { border-color: transparent; background: var(--d-field); color: var(--foreground); }
+
+/* ═══ Tela de bloqueio do app (biometria e atualização obrigatória; components/layout/*) ═══
+   Fundo opaco: nada do que está atrás aparece. Cartão com a casca e os textos da janela. */
+.ui-d4 .d4-lock { display: grid; place-items: center; padding: 24px; background: var(--d-canvas); color: var(--foreground); }
+.ui-d4 .d4-lock-card { zoom: var(--d-scale, 1); display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 360px; padding: 24px; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); text-align: center; }
+.ui-d4 .d4-lock-ic { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-lock-ic > svg { width: 24px; height: 24px; }
+.ui-d4 .d4-lock-title { margin: 0; color: var(--popover-foreground); font: 600 1.125rem/1.5rem var(--font-sans); letter-spacing: normal; }
+.ui-d4 .d4-lock-desc { margin: 4px 0 0; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-lock-err { margin: 8px 0 0; color: var(--status-danger-fg); font: var(--d-type-body); }
+.ui-d4 .d4-lock-card > .d4-btn { width: 100%; min-height: 48px; justify-content: center; gap: 8px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-lock-card > .d4-lock-out { margin-top: -8px; background: transparent; box-shadow: none; }
+@media (hover: hover) { .ui-d4 .d4-lock-card > .d4-lock-out:hover { background: var(--d-field); } }
