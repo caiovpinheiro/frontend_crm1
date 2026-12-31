@@ -694,11 +694,7 @@ function Thread({
       conversationFiles={variant ? conversationFiles : undefined}
       roomId={room.id}
       mentionPeople={room.members}
-      placeholder={
-        variant
-          ? `Mensagem para ${room.kind === "DM" ? (room.name.trim().split(/\s+/)[0] ?? room.name) : `#${room.name}`}`
-          : "Digite uma mensagem"
-      }
+      placeholder={variant ? "Mensagem" : "Digite uma mensagem"}
       quote={quote}
       onTyping={pingTyping}
       onClearQuote={() => setQuote(null)}
