@@ -193,6 +193,39 @@ export function anyLayerOpen(): boolean {
   return hasOpenLayer() || foreignLayerOpen();
 }
 
+/**
+ * O toque no fundo escurecido fecha a folha já no `pointerdown`; o clique do MESMO
+ * toque chega depois, quando o fundo sumiu, e cairia no que está atrás. Segura os
+ * eventos de mouse desse toque (e só deles).
+ */
+function swallowTap() {
+  const types = ["mousedown", "mouseup", "click"] as const;
+  let timer = 0;
+  const end = () => {
+    window.clearTimeout(timer);
+    for (const t of types) window.removeEventListener(t, swallow, true);
+    window.removeEventListener("pointerdown", end, true);
+    window.removeEventListener("pointercancel", end, true);
+    window.removeEventListener("pointerup", late, true);
+  };
+  const swallow = (e: Event) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type === "click") end();
+  };
+  // Toque longo ou arrastado não gera clique: não sobra trava para o próximo.
+  const late = () => {
+    timer = window.setTimeout(end, 500);
+  };
+  for (const t of types) window.addEventListener(t, swallow, true);
+  window.addEventListener("pointerdown", end, true);
+  window.addEventListener("pointercancel", end, true);
+  window.addEventListener("pointerup", late, true);
+}
+
+/** O alvo é o fundo da folha (e não algo dentro dela)? */
+const isBackdrop = (t: EventTarget | null) => t instanceof Element && t.matches(".d4-layer[data-sheet], .d4-menu-layer[data-sheet]");
+
 export type D4LayerCloseReason = "esc" | "outside";
 
 /**
@@ -224,6 +257,7 @@ export function useLayerDismiss(
       const a = latest.current.anchor;
       if (!("x" in a) && a.current?.contains(e.target as Node)) return;
       inside.current = false;
+      if (isBackdrop(e.target) && isTop()) swallowTap();
       timer = window.setTimeout(() => {
         if (!inside.current) latest.current.onClose("outside");
       }, 0);
