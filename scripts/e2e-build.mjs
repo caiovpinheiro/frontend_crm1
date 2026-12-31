@@ -13,6 +13,7 @@ const env = {
   NEXT_PUBLIC_PREVIEW_MODE: "true",
   NEXT_PUBLIC_PREVIEW_MODE_ALLOW_PRODUCTION_BUILD: "true",
   NEXT_PUBLIC_UI_D4_TOGGLE: "1",
+  NEXT_PUBLIC_UI_D4_PIECES: "1",
   NEXT_TELEMETRY_DISABLED: "1",
   // Backend inexistente de propósito (porta 9, "discard"): no navegador as
   // chamadas `/api/*` ficam no próprio host e caem nos mocks do preview; o
