@@ -572,6 +572,7 @@ export default function BwipoKeepsClientPage() {
                           <>
                             <D4HeaderChips
                               label="Filtros"
+                              tourId="keeps-folders"
                               options={KEEPS_CHIPS.map((c) => ({ ...c, count: d4Counts[c.id] }))}
                               value={d4Chip}
                               onChange={chooseChip}
@@ -583,34 +584,37 @@ export default function BwipoKeepsClientPage() {
                         secondary: <PageTourButton tourId="bwipo-keeps" />,
                       }),
                   menu: (
-                    <span className="d4-kp-hmenu" data-tour="keeps-actions">
+                    <span className="d4-kp-hmenu">
                       {d4Phone ? <PageTourButton tourId="bwipo-keeps" /> : null}
-                      <D4Menu
-                        label="Mais ações de Keeps"
-                        menuLabel="Keeps"
-                        icon={IconDots}
-                        align="end"
-                        items={[
-                          ...(d4Phone && folder === "notes"
-                            ? (["normal", "categories"] as const).map((m) => ({
-                                label: m === "normal" ? "Keeps" : "Categorias",
-                                group: "Ver como",
-                                radio: true,
-                                checked: viewMode === m,
-                                tourId: m === "normal" ? "keeps-view-mode" : undefined,
-                                onSelect: () => setViewMode(m),
-                              }))
-                            : []),
-                          { label: "Importar Keeps", separated: d4Phone && folder === "notes", iconNode: <Upload size={16} />, tourId: "keeps-import", onSelect: () => importRef.current?.click() },
-                          {
-                            label: "Como importar Keeps",
-                            iconNode: <CirclePlay size={16} />,
-                            tourId: "keeps-import-help",
-                            onSelect: () => window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer"),
-                          },
-                          ...(d4Phone ? [] : [{ label: "Compartilhadas", icon: IconUsers, disabled: true, pending: KEEPS_SHARED_PENDING, separated: true }]),
-                        ]}
-                      />
+                      {/* só o ⋯: o passeio abre o primeiro botão daqui */}
+                      <span className="d4-kp-hmenu" data-tour="keeps-actions">
+                        <D4Menu
+                          label="Mais ações de Keeps"
+                          menuLabel="Keeps"
+                          icon={IconDots}
+                          align="end"
+                          items={[
+                            ...(d4Phone && folder === "notes"
+                              ? (["normal", "categories"] as const).map((m) => ({
+                                  label: m === "normal" ? "Keeps" : "Categorias",
+                                  group: "Ver como",
+                                  radio: true,
+                                  checked: viewMode === m,
+                                  tourId: m === "normal" ? "keeps-view-mode" : undefined,
+                                  onSelect: () => setViewMode(m),
+                                }))
+                              : []),
+                            { label: "Importar Keeps", separated: d4Phone && folder === "notes", iconNode: <Upload size={16} />, tourId: "keeps-import", onSelect: () => importRef.current?.click() },
+                            {
+                              label: "Como importar Keeps",
+                              iconNode: <CirclePlay size={16} />,
+                              tourId: "keeps-import-help",
+                              onSelect: () => window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer"),
+                            },
+                            ...(d4Phone ? [] : [{ label: "Compartilhadas", icon: IconUsers, disabled: true, pending: KEEPS_SHARED_PENDING, separated: true }]),
+                          ]}
+                        />
+                      </span>
                     </span>
                   ),
                   primary: (

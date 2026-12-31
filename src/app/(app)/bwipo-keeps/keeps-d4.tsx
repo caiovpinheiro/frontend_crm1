@@ -101,7 +101,7 @@ export const KEEPS_CHIPS: { id: KeepsChipD4; label: string }[] = [
 
 export function KeepsSearchD4({ q, onQ }: { q: string; onQ: (q: string) => void }) {
   return (
-    <label className="d4-search d4-kp-search">
+    <label className="d4-search d4-kp-search" data-tour="keeps-search">
       <IconSearch aria-hidden />
       <span className="d4-sr">Buscar nas notas</span>
       <input type="search" value={q} onChange={(e) => onQ(e.target.value)} placeholder="Buscar nas notas" autoComplete="off" />
@@ -153,7 +153,7 @@ export function KeepsToolbarD4({
   return (
     <div className="d4-kp-tools">
       <KeepsSearchD4 q={q} onQ={onQ} />
-      <div className="d4-kp-chips" role="group" aria-label="Filtros">
+      <div className="d4-kp-chips" role="group" aria-label="Filtros" data-tour="keeps-folders">
         {chips.map((c) =>
           c.id === "shared" ? (
             <button
