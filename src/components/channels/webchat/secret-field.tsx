@@ -16,6 +16,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ButtonSwitch as Button, ErrorSwitch, InputSwitch as Input, LabelSwitch as Label } from "@/components/crm/d4/d4-controls-switch";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import {
   rotateWebchatSecret,
@@ -30,6 +32,9 @@ function formatDate(iso: string | null): string {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("pt-BR");
 }
 
+/** O aviso é o mesmo nas duas interfaces: na clássica em linha, na nova na janela de confirmação. */
+const ROTATE_WARNING = "A chave atual deixa de valer na hora: o site precisa usar a nova.";
+
 export type WebchatSecretFieldProps = {
   channelId: string;
   kind: WebchatSecretKind;
@@ -43,6 +48,8 @@ export function WebchatSecretField({ channelId, kind, label, status, onRotated }
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
   const id = `wc-secret-${kind}`;
+  const d4 = useUiD4Active();
+  const { confirm, dialog } = useConfirm();
 
   const mutation = useMutation({
     mutationFn: () => rotateWebchatSecret(channelId, kind),
@@ -53,7 +60,22 @@ export function WebchatSecretField({ channelId, kind, label, status, onRotated }
     },
   });
 
-  const run = () => {
+  const run = async () => {
+    if (d4) {
+      if (
+        status.configured &&
+        !(await confirm({
+          title: "Gerar nova chave?",
+          description: ROTATE_WARNING,
+          confirmLabel: "Confirmar troca",
+          destructive: true,
+        }))
+      ) {
+        return;
+      }
+      mutation.mutate();
+      return;
+    }
     if (status.configured && !confirming) {
       setConfirming(true);
       return;
@@ -80,7 +102,7 @@ export function WebchatSecretField({ channelId, kind, label, status, onRotated }
           size="sm"
           className="gap-1"
           disabled={mutation.isPending}
-          onClick={run}
+          onClick={() => void run()}
         >
           {mutation.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Key className="size-3.5" />}
           {confirming ? "Confirmar troca" : status.configured ? "Gerar nova chave" : "Gerar chave"}
@@ -88,7 +110,7 @@ export function WebchatSecretField({ channelId, kind, label, status, onRotated }
       </div>
       {confirming ? (
         <ErrorSwitch className="text-xs text-[var(--color-danger-text)]" role="alert">
-          A chave atual deixa de valer na hora: o site precisa usar a nova.
+          {ROTATE_WARNING}
         </ErrorSwitch>
       ) : null}
       {mutation.isError ? (
@@ -123,6 +145,7 @@ export function WebchatSecretField({ channelId, kind, label, status, onRotated }
           </Button>
         </div>
       ) : null}
+      {d4 ? dialog : null}
     </div>
   );
 }
