@@ -11,13 +11,15 @@ import {
   IconStar,
   IconStarFilled,
 } from "@tabler/icons-react"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
+import { D4Layer } from "@/components/crm/d4/d4-layer"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { EmojiPicker } from "@/components/inbox/emoji-picker"
 import { EmojiPickerD4 } from "@/features/team-chat/emoji-picker-d4"
 import { QUICK_REACTIONS } from "./constants"
 import type { Message } from "./types"
-import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant"
+import { d4LayoutRect, d4Viewport } from "@/lib/ui-variant"
 
 /**
  * Menu de contexto estilo WhatsApp — qualquer bolha não-nota (recebidas
@@ -92,7 +94,7 @@ export function MessageActionsMenu({
       return
     }
     const trigger = triggerRef.current
-    if (!trigger) return
+    if (!trigger || d4) return
 
     const update = () => {
       const r = d4LayoutRect(trigger)
@@ -125,12 +127,12 @@ export function MessageActionsMenu({
       window.removeEventListener("resize", update)
       window.removeEventListener("scroll", update, true)
     }
-  }, [open, emojiPickerOpen])
+  }, [open, emojiPickerOpen, d4])
 
   // Click fora / Esc fecham. O contentRef está no portal (fora do DOM
   // do trigger), então checamos os dois.
   useEffect(() => {
-    if (!open) return
+    if (!open || d4) return
     function onDocClick(e: MouseEvent) {
       const t = e.target as Node
       if (triggerRef.current?.contains(t)) return
@@ -146,7 +148,7 @@ export function MessageActionsMenu({
       document.removeEventListener("mousedown", onDocClick)
       document.removeEventListener("keydown", onKey)
     }
-  }, [open])
+  }, [open, d4])
 
   const canCopy = !!(message.content && message.content.trim())
 
@@ -183,6 +185,138 @@ export function MessageActionsMenu({
     setOpen(false)
   }, [])
 
+  const body = (
+    <>
+      {/* Barra de reações rápidas — sempre visível. Se onReact
+          não estiver plugado, ainda mostramos, mas emoji clica
+          no stub (fecha menu) até o container implementar. */}
+      <div
+        {...(d4 ? { role: "group", "aria-label": "Reações rápidas" } : {})}
+        className={d4 ? "d4-msg-quick" : "flex items-center gap-0.5 border-b px-1.5 py-1"}
+        style={d4 ? undefined : { borderColor: "#e2e8f0", background: "#f8fafc" }}
+      >
+        {QUICK_REACTIONS.map((emoji) => (
+          <button
+            key={emoji}
+            type="button"
+            onClick={() => handleReact(emoji)}
+            role={d4 && !emojiPickerOpen ? "menuitem" : undefined}
+            className={d4 ? "d4-msg-emo" : "flex h-8 w-8 items-center justify-center rounded-full text-lg transition-transform hover:scale-125 hover:bg-white"}
+            aria-label={`Reagir com ${emoji}`}
+          >
+            {emoji}
+          </button>
+        ))}
+      </div>
+
+      {emojiPickerOpen && d4 ? (
+        <div className="d4-msg-emos">
+          <EmojiPickerD4 onPick={handleReact} />
+        </div>
+      ) : emojiPickerOpen ? (
+        <div className="max-h-[320px] overflow-y-auto p-1.5">
+          <EmojiPicker
+            open
+            onPick={handleReact}
+            className="border-0 shadow-none"
+          />
+        </div>
+      ) : null}
+
+      <ul role={d4 ? "none" : undefined} className={cn(d4 ? "d4-msg-list" : "py-1", emojiPickerOpen && "hidden")}>
+        <MenuItem
+          d4={d4}
+          icon={<IconArrowBackUp size={15} />}
+          label="Responder"
+          onClick={() => {
+            if (onReply) {
+              onReply(message)
+              setOpen(false)
+            } else {
+              stub("Responder")
+            }
+          }}
+        />
+        <MenuItem
+          d4={d4}
+          icon={<IconMoodPlus size={15} />}
+          label="Reagir"
+          onClick={() => {
+            if (onReact) {
+              // Abre o picker completo (não envia reação vazia).
+              setEmojiPickerOpen(true)
+            } else {
+              stub("Reagir")
+            }
+          }}
+        />
+        {/* "Encaminhar" só aparece com handler (o ChatArea provê
+            o ForwardDialog quando conhece a conversa). */}
+        {onForward ? (
+          <MenuItem
+            d4={d4}
+            icon={<IconShare2 size={15} />}
+            label="Encaminhar"
+            onClick={() => {
+              onForward(message)
+              setOpen(false)
+            }}
+          />
+        ) : null}
+        {hideUnavailableActions && !onPin ? null : (
+          <>
+          <MenuItem
+            d4={d4}
+            icon={
+              message.isPinnedMessage ? (
+                <IconPinFilled size={15} className="text-[var(--brand-primary)]" />
+              ) : (
+                <IconPin size={15} />
+              )
+            }
+            label={message.isPinnedMessage ? "Desafixar" : "Fixar"}
+            onClick={() => {
+              if (onPin) {
+                onPin(message)
+                setOpen(false)
+              } else {
+                stub("Fixar")
+              }
+            }}
+          />
+          <MenuItem
+            d4={d4}
+            icon={
+              message.isFavorited ? (
+                <IconStarFilled size={15} className="text-amber-500" />
+              ) : (
+                <IconStar size={15} />
+              )
+            }
+            label={message.isFavorited ? "Desfavoritar" : "Favoritar"}
+            onClick={() => {
+              if (onFavorite) {
+                onFavorite(message)
+                setOpen(false)
+              } else {
+                stub("Favoritar")
+              }
+            }}
+          />
+          </>
+        )}
+        {canCopy && (
+          <MenuItem
+            d4={d4}
+            icon={<IconCopy size={15} />}
+            label={copied ? "Copiado!" : "Copiar"}
+            onClick={handleCopy}
+          />
+        )}
+      </ul>
+    </>
+  )
+
   return (
     <>
       {/* Ponte de hover: o botão fica fora da bolha (`left-full` nas
@@ -196,190 +330,71 @@ export function MessageActionsMenu({
         )}
         data-message-actions-side={isOutgoing ? "left" : "right"}
       >
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            setOpen((v) => !v)
-          }}
-          aria-label="Reagir à mensagem"
-          title="Reagir"
-          aria-expanded={open}
-          aria-haspopup="menu"
-          data-open={d4 && open ? "" : undefined}
-          className={
-            d4
-              ? "d4-bub-react-btn"
-              : cn(
-                  "flex h-7 w-7 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.22)] transition-opacity",
-                  isOutgoing ? "mr-1" : "ml-1",
-                  open
-                    ? "opacity-100"
-                    : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100",
-                )
-          }
-          style={d4 ? undefined : { background: "#ffffff", color: "#334155" }}
-        >
-          <IconMoodPlus size={d4 ? 18 : 16} stroke={2.1} aria-hidden />
-        </button>
+        <D4Tip>
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setOpen((v) => !v)
+            }}
+            aria-label="Reagir à mensagem"
+            title="Reagir"
+            aria-expanded={open}
+            aria-haspopup="menu"
+            data-open={d4 && open ? "" : undefined}
+            className={
+              d4
+                ? "d4-bub-react-btn"
+                : cn(
+                    "flex h-7 w-7 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.22)] transition-opacity",
+                    isOutgoing ? "mr-1" : "ml-1",
+                    open
+                      ? "opacity-100"
+                      : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100",
+                  )
+            }
+            style={d4 ? undefined : { background: "#ffffff", color: "#334155" }}
+          >
+            <IconMoodPlus size={d4 ? 18 : 16} stroke={2.1} aria-hidden />
+          </button>
+        </D4Tip>
       </div>
 
-      {open && coords && typeof document !== "undefined"
+      {d4 ? (
+        <D4Layer
+          open={open}
+          onClose={() => setOpen(false)}
+          anchor={triggerRef}
+          align="end"
+          // Com o painel de emojis aberto há busca dentro: é janela, não menu.
+          role={emojiPickerOpen ? "dialog" : "menu"}
+          aria-label="Ações da mensagem"
+          className={cn("d4-menu d4-msg-menu", emojiPickerOpen && "d4-msg-menu-wide")}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {body}
+        </D4Layer>
+      ) : open && coords && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={contentRef}
-              // D4 com o painel de emojis aberto: há busca dentro, então é janela, não menu.
-              role={d4 && emojiPickerOpen ? "dialog" : "menu"}
+              role="menu"
               aria-label="Ações da mensagem"
-              style={
-                d4
-                  ? { ...d4PortalZoom(), position: "fixed", top: coords.top, left: coords.left }
-                  : {
-                      position: "fixed",
-                      top: coords.top,
-                      left: coords.left,
-                      background: "#ffffff",
-                      color: "#0f172a",
-                    }
-              }
-              className={
-                d4
-                  ? cn("d4-menu d4-msg-menu", emojiPickerOpen && "d4-msg-menu-wide")
-                  : cn(
-                      "z-[100] max-w-[calc(100vw-16px)] overflow-hidden rounded-[var(--radius-lg)] border border-black/5 shadow-[0_12px_32px_rgba(15,20,40,0.22)]",
-                      emojiPickerOpen ? "w-[288px]" : "w-[224px]",
-                    )
-              }
+              style={{
+                position: "fixed",
+                top: coords.top,
+                left: coords.left,
+                background: "#ffffff",
+                color: "#0f172a",
+              }}
+              className={cn(
+                "z-[100] max-w-[calc(100vw-16px)] overflow-hidden rounded-[var(--radius-lg)] border border-black/5 shadow-[0_12px_32px_rgba(15,20,40,0.22)]",
+                emojiPickerOpen ? "w-[288px]" : "w-[224px]",
+              )}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Barra de reações rápidas — sempre visível. Se onReact
-                  não estiver plugado, ainda mostramos, mas emoji clica
-                  no stub (fecha menu) até o container implementar. */}
-              <div
-                {...(d4 ? { role: "group", "aria-label": "Reações rápidas" } : {})}
-                className={d4 ? "d4-msg-quick" : "flex items-center gap-0.5 border-b px-1.5 py-1"}
-                style={d4 ? undefined : { borderColor: "#e2e8f0", background: "#f8fafc" }}
-              >
-                {QUICK_REACTIONS.map((emoji) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    onClick={() => handleReact(emoji)}
-                    role={d4 && !emojiPickerOpen ? "menuitem" : undefined}
-                    className={d4 ? "d4-msg-emo" : "flex h-8 w-8 items-center justify-center rounded-full text-lg transition-transform hover:scale-125 hover:bg-white"}
-                    aria-label={`Reagir com ${emoji}`}
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-
-              {emojiPickerOpen && d4 ? (
-                <div className="d4-msg-emos">
-                  <EmojiPickerD4 onPick={handleReact} />
-                </div>
-              ) : emojiPickerOpen ? (
-                <div className="max-h-[320px] overflow-y-auto p-1.5">
-                  <EmojiPicker
-                    open
-                    onPick={handleReact}
-                    className="border-0 shadow-none"
-                  />
-                </div>
-              ) : null}
-
-              <ul role={d4 ? "none" : undefined} className={cn(d4 ? "d4-msg-list" : "py-1", emojiPickerOpen && "hidden")}>
-                <MenuItem
-                  d4={d4}
-                  icon={<IconArrowBackUp size={15} />}
-                  label="Responder"
-                  onClick={() => {
-                    if (onReply) {
-                      onReply(message)
-                      setOpen(false)
-                    } else {
-                      stub("Responder")
-                    }
-                  }}
-                />
-                <MenuItem
-                  d4={d4}
-                  icon={<IconMoodPlus size={15} />}
-                  label="Reagir"
-                  onClick={() => {
-                    if (onReact) {
-                      // Abre o picker completo (não envia reação vazia).
-                      setEmojiPickerOpen(true)
-                    } else {
-                      stub("Reagir")
-                    }
-                  }}
-                />
-                {/* "Encaminhar" só aparece com handler (o ChatArea provê
-                    o ForwardDialog quando conhece a conversa). */}
-                {onForward ? (
-                  <MenuItem
-                    d4={d4}
-                    icon={<IconShare2 size={15} />}
-                    label="Encaminhar"
-                    onClick={() => {
-                      onForward(message)
-                      setOpen(false)
-                    }}
-                  />
-                ) : null}
-                {hideUnavailableActions && !onPin ? null : (
-                  <>
-                  <MenuItem
-                    d4={d4}
-                    icon={
-                      message.isPinnedMessage ? (
-                        <IconPinFilled size={15} className="text-[var(--brand-primary)]" />
-                      ) : (
-                        <IconPin size={15} />
-                      )
-                    }
-                    label={message.isPinnedMessage ? "Desafixar" : "Fixar"}
-                    onClick={() => {
-                      if (onPin) {
-                        onPin(message)
-                        setOpen(false)
-                      } else {
-                        stub("Fixar")
-                      }
-                    }}
-                  />
-                  <MenuItem
-                    d4={d4}
-                    icon={
-                      message.isFavorited ? (
-                        <IconStarFilled size={15} className="text-amber-500" />
-                      ) : (
-                        <IconStar size={15} />
-                      )
-                    }
-                    label={message.isFavorited ? "Desfavoritar" : "Favoritar"}
-                    onClick={() => {
-                      if (onFavorite) {
-                        onFavorite(message)
-                        setOpen(false)
-                      } else {
-                        stub("Favoritar")
-                      }
-                    }}
-                  />
-                  </>
-                )}
-                {canCopy && (
-                  <MenuItem
-                    d4={d4}
-                    icon={<IconCopy size={15} />}
-                    label={copied ? "Copiado!" : "Copiar"}
-                    onClick={handleCopy}
-                  />
-                )}
-              </ul>
+              {body}
             </div>,
             document.body,
           )

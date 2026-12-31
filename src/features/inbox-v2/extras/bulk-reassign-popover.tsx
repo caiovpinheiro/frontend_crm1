@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { IconUserPlus, IconUserOff } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4OwnerLayer, D4OwnerList, D4OwnerSearch } from "@/components/crm/d4/d4-owner-layer";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import {
   SystemPresenceIndicator,
@@ -22,6 +23,7 @@ import {
   useTeamUsers,
 } from "@/features/inbox-v2/hooks";
 import type { InboxFilters } from "@/features/inbox-v2/api";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useCan } from "@/hooks/use-my-permissions";
 import {
   computePopoverPosition,
@@ -63,6 +65,7 @@ export function BulkReassignPopover({
 }: BulkReassignPopoverProps) {
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
+  const d4 = useUiD4Active();
   const [filter, setFilter] = useState("");
   // "Transferir também o dono do negócio?" (vale para todo o lote).
   const [keepDealOwner, setKeepDealOwner] = useState(false);
@@ -148,6 +151,8 @@ export function BulkReassignPopover({
     disabled ||
     (!allInFilter && conversationIds.length === 0);
 
+  const targetCount = allInFilter ? (filterTotal ?? conversationIds.length) : conversationIds.length;
+
   return (
     <>
       <ButtonGlass
@@ -169,7 +174,25 @@ export function BulkReassignPopover({
         <span className="ml-1.5">Reatribuir</span>
       </ButtonGlass>
 
-      {open && typeof document !== "undefined"
+      {d4 ? (
+        <D4OwnerLayer
+          open={open}
+          onClose={close}
+          anchor={triggerRef}
+          title={`Atribuir ${targetCount.toLocaleString("pt-BR")} ${targetCount > 1 ? "conversas" : "conversa"} a…`}
+        >
+          <D4OwnerSearch value={filter} onChange={setFilter} />
+          <DealOwnerScopeChoice keepDealOwner={keepDealOwner} onChange={setKeepDealOwner} />
+          <D4OwnerList
+            people={filtered}
+            loading={isLoading}
+            disabled={bulkAssign.isPending}
+            onSelect={(id, name) => void handleSelect(id, name)}
+            onRemove={canUnassign ? () => void handleSelect(null, "Sem responsável") : undefined}
+            removeLabel="Sem responsável"
+          />
+        </D4OwnerLayer>
+      ) : open && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}

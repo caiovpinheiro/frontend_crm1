@@ -209,9 +209,11 @@ export function InternalTemplatePickerModal({
       setQuery("");
       return;
     }
+    // D4 no toque: o foco fica na janela, como nas outras; o teclado não abre sozinho.
+    if (d4 && window.matchMedia?.("(pointer: coarse)").matches) return;
     const t = window.setTimeout(() => inputRef.current?.focus(), 60);
     return () => window.clearTimeout(t);
-  }, [open]);
+  }, [open, d4]);
 
   React.useEffect(() => {
     // Na D4 a Janela da base já fecha no Esc.
@@ -293,6 +295,7 @@ export function InternalTemplatePickerModal({
   if (d4) {
     return (
       <RespostasRapidasD4
+        models
         open={open}
         onClose={onClose}
         query={query}

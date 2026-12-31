@@ -97,6 +97,7 @@ import {
   runsLabel,
 } from "./flow-editor-d4"
 import { FlowSimulator } from "./flow-simulator"
+import { useDeleteSelected, useFlowKeys } from "./use-flow-keys"
 
 const nodeTypes = { flowNode: FlowNode }
 const edgeTypes = { deletable: DeletableEdge }
@@ -457,32 +458,18 @@ function InnerEditor({ automationId }: { automationId: string }) {
     [setNodes],
   )
 
-  // Atalhos de teclado: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola (Del é nativo)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null
-      if (
-        t &&
-        (t.tagName === "INPUT" ||
-          t.tagName === "TEXTAREA" ||
-          t.isContentEditable)
-      ) {
-        return
-      }
-      const mod = e.ctrlKey || e.metaKey
-      if (mod && e.key.toLowerCase() === "c") {
-        const node = nodes.find((n) => n.id === selectedNodeId)
-        if (node) clipboardRef.current = node
-      } else if (mod && e.key.toLowerCase() === "v") {
-        if (clipboardRef.current) {
-          e.preventDefault()
-          pasteNode(clipboardRef.current)
-        }
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [nodes, selectedNodeId, pasteNode])
+  // Atalhos de teclado: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola; na nova interface, Backspace/Delete apaga
+  const copySelected = useCallback(() => {
+    const node = nodes.find((n) => n.id === selectedNodeId)
+    if (node) clipboardRef.current = node
+  }, [nodes, selectedNodeId])
+  const pasteCopied = useCallback(() => {
+    if (!clipboardRef.current) return false
+    pasteNode(clipboardRef.current)
+    return true
+  }, [pasteNode])
+  const deleteSelected = useDeleteSelected()
+  useFlowKeys({ onCopy: copySelected, onPaste: pasteCopied, onDelete: d4 && canEdit ? deleteSelected : undefined })
 
   // Passo atual da simulação: na nova interface o card ganha o contorno
   // verde do protótipo (d4-fx-simnode) em vez de ficar selecionado.
@@ -903,7 +890,8 @@ function InnerEditor({ automationId }: { automationId: string }) {
         }}
         onDragOver={onDragOver}
         onDrop={onDrop}
-        deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
+        // Nova interface: Backspace/Delete ficam em useFlowKeys, porque o da biblioteca age também com uma janela aberta por cima.
+        deleteKeyCode={canEdit && !d4 ? ["Backspace", "Delete"] : null}
         nodesDraggable={canEdit}
         nodesConnectable={canEdit}
         elementsSelectable

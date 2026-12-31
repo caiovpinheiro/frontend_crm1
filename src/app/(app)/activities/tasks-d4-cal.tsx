@@ -6,8 +6,7 @@
  * Mantém o que a grade atual já fazia: arrastar o bloco para remarcar e
  * clicar num horário vazio para criar.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type MouseEvent } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef, type CSSProperties, type DragEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import {
   IconAddressBook,
@@ -24,7 +23,7 @@ import {
 import type { Activity } from "@/lib/activities-data";
 import { dateKey, isTaskCompleted, taskEnd, taskMatchesSituation, taskStart } from "@/lib/tasks-data";
 import { byStart, hhmm, keyOf, longDay, shortDay, typeOf, type Item } from "./tasks-d4-meta";
-import { d4PortalZoom, d4LayoutRect, d4Viewport } from "@/lib/ui-variant";
+import { D4Layer } from "@/components/crm/d4/d4-layer";
 
 /** Faixa e escala do protótipo: 7h às 21h, 52 px por hora (estica se houver tarefa fora). */
 export const GRID_H0 = 7;
@@ -311,8 +310,7 @@ export function EventPop({
   onToggleDone: (a: Activity, done: boolean) => void;
   onDetails: (a: Activity) => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const anchorRef = useMemo(() => ({ current: anchor }), [anchor]);
   const { activity: a, task } = item;
   const done = isTaskCompleted(task);
   const late = taskMatchesSituation(task, "overdue", now);
@@ -322,64 +320,17 @@ export function EventPop({
   const mins = Math.max(0, Math.round((e.getTime() - s.getTime()) / 60000));
   const titleId = `d4-tk-pop-${a.id}`;
 
-  // Abaixo do item (ou acima, se não couber), dentro da tela — como o openPop do protótipo.
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const r = d4LayoutRect(anchor);
-    const vp = d4Viewport();
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    const left = Math.max(8, Math.min(r.left, vp.width - w - 8));
-    let top = r.bottom + 6;
-    if (top + h > vp.height - 8) top = Math.max(8, r.top - h - 6);
-    setPos({ left, top });
-  }, [anchor]);
-
-  // Foco na primeira ação ao abrir.
-  useEffect(() => {
-    if (pos) ref.current?.querySelector<HTMLElement>("button, a")?.focus();
-  }, [pos]);
-
-  useEffect(() => {
-    function onDown(ev: globalThis.MouseEvent) {
-      const t = ev.target as Node;
-      if (ref.current?.contains(t) || anchor.contains(t)) return;
-      onClose(false);
-    }
-    function onKey(ev: KeyboardEvent) {
-      if (ev.key !== "Escape" || ev.defaultPrevented) return;
-      ev.preventDefault();
-      onClose(true);
-    }
-    function onResize() {
-      onClose(false);
-    }
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [anchor, onClose]);
-
-  if (typeof document === "undefined") return null;
-  return createPortal(
-    <div
-      ref={ref}
-      className="d4-menu d4-tk-pop"
+  return (
+    <D4Layer
+      open
+      anchor={anchorRef}
+      offset={6}
+      // O Esc devolve o foco ao item; clique fora, não.
+      restoreFocus={false}
+      className="d4-tk-pop"
       role="dialog"
       aria-labelledby={titleId}
-      style={{
-        ...d4PortalZoom(),
-        position: "fixed",
-        left: pos?.left ?? 0,
-        top: pos?.top ?? 0,
-        visibility: pos ? "visible" : "hidden",
-        zIndex: "var(--z-popover)",
-      }}
+      onClose={(reason) => onClose(reason === "esc")}
     >
       <div className="d4-tk-pop-h">
         <span className="d4-tk-pop-tile" data-tc={a.kind}>
@@ -461,7 +412,6 @@ export function EventPop({
           Detalhes
         </button>
       </div>
-    </div>,
-    document.body,
+    </D4Layer>
   );
 }

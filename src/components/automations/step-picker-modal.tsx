@@ -8,6 +8,7 @@ import type { Icon as LucideIcon } from "@tabler/icons-react";
 
 import type { ActionStepType } from "@/lib/automation-workflow";
 import { stepTypeLabel } from "@/lib/automation-workflow";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { cn } from "@/lib/utils";
 import { nodeFamily } from "@/lib/flow-step-adapter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -128,12 +129,13 @@ export function StepPickerModal({
       setQuery("");
       return;
     }
+    if (d4) return; // na nova, foco e Esc são da janela
     const t = window.setTimeout(() => inputRef.current?.focus(), 60);
     return () => window.clearTimeout(t);
-  }, [open]);
+  }, [open, d4]);
 
   React.useEffect(() => {
-    if (!open) return;
+    if (!open || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -142,7 +144,7 @@ export function StepPickerModal({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, d4]);
 
   const q = normalize(query.trim());
   const filteredGroups = React.useMemo(() => {
@@ -169,6 +171,85 @@ export function StepPickerModal({
     [],
   );
 
+  const lista = filteredGroups.length === 0 ? (
+    <p className="py-12 text-center text-[13px] tracking-tight text-[var(--text-muted)]">
+      Nenhum passo encontrado para &quot;{query}&quot;.
+    </p>
+  ) : (
+    filteredGroups.map((group, idx) => {
+      const visual = visualForGroup(group.title);
+      const Icon = d4 && group.title.startsWith("Integra") ? Plug : visual.Icon;
+      return (
+        <section
+          key={group.title}
+          className={cn(idx > 0 && "mt-6")}
+          data-d4-s={d4 ? d4SectionKey(group.title) : undefined}
+        >
+          <div className={cn("mb-3 flex items-center gap-2", d4 && "d4-fxp-st")}>
+            <span
+              className={cn(
+                "inline-flex size-5 shrink-0 items-center justify-center rounded-md",
+                visual.bg, visual.fg,
+              )}
+            >
+              <Icon className="size-3" strokeWidth={2.6} />
+            </span>
+            <span
+              className={cn(
+                "text-[10px] font-semibold uppercase tracking-widest",
+                visual.fg,
+              )}
+            >
+              {group.title}
+            </span>
+          </div>
+
+          <div className={cn("grid grid-cols-1 gap-2.5 sm:grid-cols-2", d4 && "d4-fxp-grid")}>
+            {group.items.map((entry) => (
+              <StepCard
+                key={entry.label ?? entry.type}
+                type={entry.type}
+                label={entry.label}
+                description={entry.description}
+                d4={d4}
+                onClick={() => {
+                  onSelect(entry.type, entry.presetConfig);
+                  onClose();
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      );
+    })
+  );
+
+  if (d4) {
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+        title={title}
+        description={subtitle ?? "Selecione um ponto de partida ou uma ação para o seu fluxo."}
+        icon={
+          <span className="d4-fxp-tile" aria-hidden="true">
+            <Zap size={20} />
+          </span>
+        }
+        size="lg"
+        className="d4-fxp"
+        bodyClassName="d4-fxp-body"
+      >
+        <div className="d4-fxp-q">
+          <SearchInput inputRef={inputRef} value={query} onChange={setQuery} d4 />
+        </div>
+        {lista}
+      </FormDialog>
+    );
+  }
+
   if (!portalTarget) return null;
 
   return createPortal(
@@ -184,7 +265,7 @@ export function StepPickerModal({
             onClick={onClose}
             onWheel={stopWheel}
             onTouchMove={stopWheel}
-            className={cn("fixed inset-0 z-70 bg-black/30 backdrop-blur-sm", d4 && "d4-dlgbg")}
+            className="fixed inset-0 z-70 bg-black/30 backdrop-blur-sm"
             aria-hidden
           />
 
@@ -202,7 +283,6 @@ export function StepPickerModal({
               "w-[min(720px,calc(100vw-32px))] max-h-[min(80vh,720px)]",
               "flex flex-col overflow-hidden rounded-[var(--radius-2xl)] border border-[var(--glass-border)]",
               "bg-[var(--glass-bg-modal)] shadow-[var(--glass-shadow-lg)] backdrop-blur-xl",
-              d4 && "d4-fxp",
             )}
             onClick={(e) => e.stopPropagation()}
             onWheel={stopWheel}
@@ -212,7 +292,6 @@ export function StepPickerModal({
             <div
               className={cn(
                 "shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-overlay)] px-6 pt-6 pb-5 backdrop-blur-md sm:px-7",
-                d4 && "d4-fxp-hd",
               )}
             >
               <div className="flex items-start gap-4">
@@ -221,7 +300,6 @@ export function StepPickerModal({
                     "flex size-11 shrink-0 items-center justify-center rounded-2xl",
                     "bg-linear-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-white",
                     "shadow-[var(--glass-shadow)] ring-1 ring-white/40",
-                    d4 && "d4-fxp-tile",
                   )}
                 >
                   <Zap className="size-5" strokeWidth={2.4} />
@@ -231,7 +309,6 @@ export function StepPickerModal({
                   <h2
                     className={cn(
                       "text-[20px] font-bold leading-tight tracking-tighter text-[var(--text-primary)] sm:text-[22px]",
-                      d4 && "d4-dlg-title",
                     )}
                   >
                     {title}
@@ -239,93 +316,38 @@ export function StepPickerModal({
                   <p
                     className={cn(
                       "mt-0.5 text-[12px] font-medium tracking-tight text-[var(--text-muted)]",
-                      d4 && "d4-dlg-desc",
                     )}
                   >
-                    {subtitle ?? (d4 ? "Selecione um ponto de partida ou uma ação para o seu fluxo." : "Selecione um ponto de partida ou uma acao para o seu fluxo.")}
+                    {subtitle ?? "Selecione um ponto de partida ou uma acao para o seu fluxo."}
                   </p>
                 </div>
 
-                {!d4 && (
-                  <div className="hidden items-center gap-2 sm:flex">
-                    <SearchInput
-                      inputRef={inputRef}
-                      value={query}
-                      onChange={setQuery}
-                    />
-                    <CloseButton onClose={onClose} />
-                  </div>
-                )}
+                <div className="hidden items-center gap-2 sm:flex">
+                  <SearchInput
+                    inputRef={inputRef}
+                    value={query}
+                    onChange={setQuery}
+                  />
+                  <CloseButton onClose={onClose} />
+                </div>
 
-                <div className={d4 ? undefined : "sm:hidden"}>
-                  <CloseButton onClose={onClose} d4={d4} />
+                <div className="sm:hidden">
+                  <CloseButton onClose={onClose} />
                 </div>
               </div>
 
-              <div className={cn("mt-3", d4 ? "d4-fxp-q" : "sm:hidden")}>
+              <div className="mt-3 sm:hidden">
                 <SearchInput
                   inputRef={inputRef}
                   value={query}
                   onChange={setQuery}
-                  d4={d4}
                 />
               </div>
             </div>
 
             {/* Body */}
-            <div className={cn("scrollbar-thin flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6", d4 && "d4-fxp-body")}>
-              {filteredGroups.length === 0 ? (
-                <p className="py-12 text-center text-[13px] tracking-tight text-[var(--text-muted)]">
-                  Nenhum passo encontrado para &quot;{query}&quot;.
-                </p>
-              ) : (
-                filteredGroups.map((group, idx) => {
-                  const visual = visualForGroup(group.title);
-                  const Icon = d4 && group.title.startsWith("Integra") ? Plug : visual.Icon;
-                  return (
-                    <section
-                      key={group.title}
-                      className={cn(idx > 0 && "mt-6")}
-                      data-d4-s={d4 ? d4SectionKey(group.title) : undefined}
-                    >
-                      <div className={cn("mb-3 flex items-center gap-2", d4 && "d4-fxp-st")}>
-                        <span
-                          className={cn(
-                            "inline-flex size-5 shrink-0 items-center justify-center rounded-md",
-                            visual.bg, visual.fg,
-                          )}
-                        >
-                          <Icon className="size-3" strokeWidth={2.6} />
-                        </span>
-                        <span
-                          className={cn(
-                            "text-[10px] font-semibold uppercase tracking-widest",
-                            visual.fg,
-                          )}
-                        >
-                          {group.title}
-                        </span>
-                      </div>
-
-                      <div className={cn("grid grid-cols-1 gap-2.5 sm:grid-cols-2", d4 && "d4-fxp-grid")}>
-                        {group.items.map((entry) => (
-                          <StepCard
-                            key={entry.label ?? entry.type}
-                            type={entry.type}
-                            label={entry.label}
-                            description={entry.description}
-                            d4={d4}
-                            onClick={() => {
-                              onSelect(entry.type, entry.presetConfig);
-                              onClose();
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })
-              )}
+            <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+              {lista}
             </div>
           </motion.div>
         </>
@@ -375,7 +397,7 @@ function SearchInput({
   );
 }
 
-function CloseButton({ onClose, d4 }: { onClose: () => void; d4?: boolean }) {
+function CloseButton({ onClose }: { onClose: () => void }) {
   return (
     <button
       type="button"
@@ -385,7 +407,6 @@ function CloseButton({ onClose, d4 }: { onClose: () => void; d4?: boolean }) {
         "inline-flex size-9 items-center justify-center rounded-full",
         "border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] text-[var(--text-muted)]",
         "transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-primary)] active:scale-95",
-        d4 && "d4-dlg-x",
       )}
     >
       <X className="size-4" strokeWidth={2.2} />

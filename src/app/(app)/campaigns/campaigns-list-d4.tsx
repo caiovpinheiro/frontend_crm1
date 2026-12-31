@@ -8,6 +8,7 @@
  * CRM e ficam (decisões D1, D4, D7, D13, D15 do levantamento). Duplicar,
  * Arquivar e o canal e-mail do protótipo precisam do backend e ficam fora.
  */
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
@@ -29,8 +30,6 @@ import {
   IconCopy,
   IconDots,
   IconEye,
-  IconLayoutGrid,
-  IconLayoutList,
   IconLoader2,
   IconMail,
   IconMessage2,
@@ -54,7 +53,7 @@ import type { CardsTableView } from "@/components/automations/view-toggle";
 import { D4Badge, D4Kpi, D4Menu, D4State } from "@/components/crm/d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useOrganization } from "@/hooks/use-organization";
 import type { CampaignListItem, CampaignStatus } from "@/features/campaigns/types";
@@ -275,7 +274,7 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
     body = (
       <div className="d4-ag-cards d4-cpn-cards" aria-hidden>
         {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
+          <D4Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
         ))}
       </div>
     );
@@ -385,17 +384,12 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
             primary: newButton,
             menu: (
               <D4Menu
-                label={phone ? "Visualização e ordem" : "Mais ações"}
-                menuLabel={phone ? "Visualização, ordem e seção" : "Ordem e seção"}
+                label={phone ? "Ordem e seção" : "Mais ações"}
+                // No celular a lista é sempre em cartões: não há Cartões/Tabela para escolher.
+                menuLabel="Ordem e seção"
                 icon={phone ? undefined : IconDots}
                 align="end"
                 items={[
-                  ...(phone
-                    ? [
-                        { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
-                        { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
-                      ]
-                    : []),
                   ...SORT_KEYS.map((k) => ({
                     group: "Ordenar por",
                     label: SORT_LABEL[k],
@@ -576,27 +570,31 @@ function CampaignMenu({
 function CardIconActions({ campaign: c, onDelete }: { campaign: CampaignListItem; onDelete: (c: CampaignListItem) => void }) {
   return (
     <>
-      <button
-        type="button"
-        className="d4-btn"
-        data-variant="icon"
-        disabled
-        aria-label={`Duplicar ${c.name}`}
-        title="Dado pendente: ainda não dá para duplicar uma campanha."
-      >
-        <IconCopy aria-hidden />
-      </button>
-      <button
-        type="button"
-        className="d4-btn"
-        data-variant="icon"
-        disabled={!isDeletable(c)}
-        aria-label={`Excluir ${c.name}`}
-        title={isDeletable(c) ? "Excluir campanha" : "Campanha em andamento não pode ser excluída"}
-        onClick={() => onDelete(c)}
-      >
-        <IconTrash aria-hidden />
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          className="d4-btn"
+          data-variant="icon"
+          disabled
+          aria-label={`Duplicar ${c.name}`}
+          title="Dado pendente: ainda não dá para duplicar uma campanha."
+        >
+          <IconCopy aria-hidden />
+        </button>
+      </D4Tip>
+      <D4Tip>
+        <button
+          type="button"
+          className="d4-btn"
+          data-variant="icon"
+          disabled={!isDeletable(c)}
+          aria-label={`Excluir ${c.name}`}
+          title={isDeletable(c) ? "Excluir campanha" : "Campanha em andamento não pode ser excluída"}
+          onClick={() => onDelete(c)}
+        >
+          <IconTrash aria-hidden />
+        </button>
+      </D4Tip>
     </>
   );
 }

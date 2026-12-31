@@ -19,6 +19,7 @@ import { ModalPortalContext } from "@/components/ui/modal-portal-context";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { D4Layer, hasOpenLayer, placeLayer } from "./d4-layer";
+import { D4MenuLayer } from "./d4-menu";
 
 const viewport = { width: 1000, height: 600 };
 const at = (top: number, left: number) => ({ top, bottom: top + 40, left, right: left + 100 });
@@ -69,6 +70,30 @@ function Pop({ onClose = () => {} }: { onClose?: (r: string) => void }) {
 }
 
 describe("D4Layer", () => {
+  it("devolve o foco mesmo quando a dica do gatilho troca a ref no mesmo commit (responsável, Campos do card)", async () => {
+    function WithTip() {
+      const [open, setOpen] = React.useState(false);
+      const ref = React.useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          {/* ref nova a cada desenho, como a que o `asChild` do Radix compõe */}
+          <button type="button" ref={(el) => { ref.current = el; }} onClick={() => setOpen(true)}>Responsável</button>
+          <D4Layer open={open} onClose={() => setOpen(false)} anchor={ref} role="dialog" aria-label="Pessoas">
+            <button type="button">Gestor Demo</button>
+          </D4Layer>
+        </>
+      );
+    }
+    render(<WithTip />);
+    fireEvent.click(screen.getByRole("button", { name: "Responsável" }));
+    await tick();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Gestor Demo" }));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await tick();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Responsável" }));
+  });
+
   it("foca o 1º controle; Esc fecha, é consumido e devolve o foco", async () => {
     const onClose = vi.fn();
     render(<Pop onClose={onClose} />);
@@ -162,5 +187,69 @@ describe("dentro de uma janela, tudo abre na frente dela", () => {
     );
     expect(modal().contains(screen.getByRole("tooltip"))).toBe(true);
     expect(modal().contains(screen.getByRole("listbox"))).toBe(true);
+  });
+});
+
+describe("tocar no fundo da folha", () => {
+  function Folha({ menu, atras }: { menu?: boolean; atras: () => void }) {
+    const [open, setOpen] = React.useState(true);
+    const ref = React.useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <button type="button" ref={ref} onClick={() => setOpen(true)}>Abrir</button>
+        <button type="button" onClick={atras}>Atrás</button>
+        {menu ? (
+          open ? <D4MenuLayer anchor={ref} onClose={() => setOpen(false)}><button type="button" role="menuitem">Item</button></D4MenuLayer> : null
+        ) : (
+          <D4Layer open={open} onClose={() => setOpen(false)} anchor={ref}><button type="button">Item</button></D4Layer>
+        )}
+      </>
+    );
+  }
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: /max-width: 760px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+  });
+
+  it.each([["camada", false], ["menu", true]])("%s: fecha e o clique do mesmo toque não chega ao que está atrás; o toque seguinte chega", async (_, menu) => {
+    const atras = vi.fn();
+    render(<Folha menu={menu as boolean} atras={atras} />);
+    const fundo = document.querySelector("[data-sheet]")!;
+    expect(fundo).toBeTruthy();
+    fireEvent.pointerDown(fundo);
+    await tick();
+    expect(document.querySelector("[data-sheet]")).toBeNull();
+    const b = screen.getByText("Atrás");
+    fireEvent.pointerUp(b);
+    fireEvent.mouseDown(b);
+    fireEvent.mouseUp(b);
+    fireEvent.click(b);
+    expect(atras).not.toHaveBeenCalled();
+    fireEvent.pointerDown(b);
+    fireEvent.pointerUp(b);
+    fireEvent.click(b);
+    expect(atras).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("painel aberto por item de menu (âncora invisível)", () => {
+  it("Esc devolve o foco ao botão que abriu o menu", async () => {
+    function Tela() {
+      const [open, setOpen] = React.useState(true);
+      const ref = React.useRef<HTMLButtonElement>(null);
+      return (
+        <span>
+          <button type="button">Adicionar tag</button>
+          <button type="button" ref={ref} disabled data-d4-anchor="" aria-hidden tabIndex={-1} />
+          <D4Layer open={open} onClose={() => setOpen(false)} anchor={ref}><button type="button">Quente</button></D4Layer>
+        </span>
+      );
+    }
+    render(<Tela />);
+    await tick();
+    act(() => screen.getByText("Quente").focus());
+    fireEvent.keyDown(screen.getByText("Quente"), { key: "Escape" });
+    await tick();
+    expect(screen.queryByText("Quente")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByText("Adicionar tag"));
   });
 });

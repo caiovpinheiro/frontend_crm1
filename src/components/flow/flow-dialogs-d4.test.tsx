@@ -17,6 +17,8 @@ const onClose = vi.fn();
 const onSelect = vi.fn();
 
 beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
   onOpenChange.mockReset();
   onClose.mockReset();
   onSelect.mockReset();
@@ -79,8 +81,13 @@ describe("StepPickerModal — variante D4", () => {
   it("cards com família, seções com cor e busca única", async () => {
     document.documentElement.classList.add("ui-d4");
     render(<PickerHarness />);
+    // Janela da peça: abre no quadro seguinte, foco na busca, Esc fecha.
     const box = await screen.findByRole("dialog");
-    expect(box.classList.contains("d4-fxp")).toBe(true);
+    expect(box.tagName).toBe("DIALOG");
+    expect(box.querySelector(".d4-fxp[data-d4-part='dlg-panel']")).not.toBeNull();
+    expect(document.activeElement).toBe(screen.getByPlaceholderText("Pesquisar passos..."));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
 
     const brandTitles = Array.from(
       document.querySelectorAll(".d4-fxp-c[data-d4-fam='brand'] .d4-fxp-ct"),

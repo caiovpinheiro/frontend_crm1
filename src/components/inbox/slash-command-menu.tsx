@@ -54,6 +54,7 @@ import { cn } from "@/lib/utils";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useUserRole } from "@/hooks/use-user-role";
 import { D4State } from "@/components/crm/d4/d4-state";
+import { operatorVariableName } from "@/components/crm/d4/d4-template";
 import { D4QrGroup, D4QrItem, firstName, templateShortcut } from "@/features/inbox-v2/extras/internal-template-picker-d4";
 import {
   InboxPickerDialogD4,
@@ -1354,6 +1355,7 @@ export function SlashCommandMenu({
           shortcut={templateShortcut(title)}
           title={title}
           body={preview(item) || "Sem preview."}
+          nameOf={item.kind === "meta-template" ? (key) => operatorVariableName(item.operatorVariables, "body", key) : undefined}
           onPick={() => onSelectItem(item)}
           favorite={!!item.favorite}
           onToggleFavorite={

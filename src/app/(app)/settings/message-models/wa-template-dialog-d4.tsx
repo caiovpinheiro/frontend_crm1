@@ -17,28 +17,20 @@ import * as React from "react";
 import Link from "next/link";
 import {
   IconAlertCircle,
-  IconArrowForwardUp,
-  IconChecks,
   IconCopy,
-  IconExternalLink,
-  IconFileText,
-  IconForms,
   IconHourglass,
   IconInfoCircle,
   IconPaperclip,
-  IconPhone,
-  IconPhoto,
   IconPlus,
   IconSend,
   IconTrash,
-  IconVideo,
-  type Icon,
 } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Checkbox, D4Section } from "@/components/crm/d4/d4-field-controls";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4TemplatePreview, D4VarRow, D4VarText } from "@/components/crm/d4/d4-template";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
@@ -70,7 +62,6 @@ const HEADER_PT: Record<TplHeaderFormat, string> = {
   VIDEO: "Vídeo",
   DOCUMENT: "Documento",
 };
-const HEADER_ICON: Partial<Record<string, Icon>> = { IMAGE: IconPhoto, VIDEO: IconVideo, DOCUMENT: IconFileText };
 
 /** Tipos de botão do protótipo e os que só existem em templates já criados. */
 const BTN_PT: Record<string, string> = {
@@ -81,14 +72,6 @@ const BTN_PT: Record<string, string> = {
   OTP: "Copiar código",
   COPY_CODE: "Copiar código",
 };
-const BTN_ICON: Record<string, Icon> = {
-  QUICK_REPLY: IconArrowForwardUp,
-  URL: IconExternalLink,
-  PHONE_NUMBER: IconPhone,
-  FLOW: IconForms,
-  OTP: IconCopy,
-  COPY_CODE: IconCopy,
-};
 const NEW_BTN_OPTIONS = [
   { value: "QUICK_REPLY", label: BTN_PT.QUICK_REPLY },
   { value: "URL", label: BTN_PT.URL },
@@ -98,22 +81,6 @@ const NEW_BTN_OPTIONS = [
 /* ───────── Prévia ───────── */
 
 type PrevButton = { type: string; label: string };
-
-function Filled({ text, valueOf }: { text: string; valueOf: (key: string) => string }) {
-  return (
-    <>
-      {text.split(/(\{\{\s*[\w.]+\s*\}\})/g).map((part, i) => {
-        const m = part.match(/^\{\{\s*([\w.]+)\s*\}\}$/);
-        if (!m) return <React.Fragment key={i}>{part}</React.Fragment>;
-        return (
-          <span key={i} className="d4-j2-bubvar">
-            {valueOf(m[1]) || part}
-          </span>
-        );
-      })}
-    </>
-  );
-}
 
 function Preview({
   headerFormat,
@@ -130,47 +97,17 @@ function Preview({
   buttons: PrevButton[];
   valueOf: (component: "header" | "body", key: string) => string;
 }) {
-  const MediaIcon = HEADER_ICON[headerFormat];
   return (
     <aside className="d4-j2-prev" aria-label="Prévia da mensagem">
       <p className="d4-j2-prevl">Prévia</p>
-      <div className="d4-j2-chat">
-        <div className="d4-bub d4-j2-bub" data-dir="out">
-          {MediaIcon ? (
-            <span className="d4-j2-bubmedia">
-              <MediaIcon aria-hidden />
-              {HEADER_PT[headerFormat as TplHeaderFormat]}
-            </span>
-          ) : null}
-          {headerFormat === "TEXT" && headerText.trim() ? (
-            <strong className="d4-j2-bubhead">
-              <Filled text={headerText} valueOf={(k) => valueOf("header", k)} />
-            </strong>
-          ) : null}
-          {body.trim() ? (
-            <Filled text={body} valueOf={(k) => valueOf("body", k)} />
-          ) : (
-            <span className="d4-j2-ph">O texto do template aparece aqui.</span>
-          )}
-          {footer.trim() ? <span className="d4-j2-bubfoot">{footer}</span> : null}
-          <span className="d4-j2-bubtime" aria-hidden>
-            14:32 <IconChecks />
-          </span>
-        </div>
-        {buttons.length ? (
-          <div className="d4-j2-bubbtns">
-            {buttons.map((b, i) => {
-              const BtnIcon = BTN_ICON[b.type] ?? IconArrowForwardUp;
-              return (
-                <span key={i} className="d4-j2-bubbtn">
-                  <BtnIcon aria-hidden />
-                  <span>{b.label.trim() || "Botão"}</span>
-                </span>
-              );
-            })}
-          </div>
-        ) : null}
-      </div>
+      <D4TemplatePreview
+        media={headerFormat}
+        header={headerFormat === "TEXT" && headerText.trim() ? <D4VarText format text={headerText} nameOf={(k) => valueOf("header", k)} /> : null}
+        body={body.trim() ? <D4VarText format text={body} nameOf={(k) => valueOf("body", k)} /> : null}
+        placeholder="O texto do template aparece aqui."
+        footer={footer}
+        buttons={buttons.map((b) => ({ type: b.type, text: b.label.trim() || "Botão" }))}
+      />
       <p className="d4-meta">Prévia com dados de exemplo. Cada contato recebe os próprios dados.</p>
     </aside>
   );
@@ -642,11 +579,7 @@ function VariableRow({
   const where = slot.component === "header" ? `${tag} do cabeçalho` : tag;
   const known = options.some((o) => o.token === field);
   return (
-    <div className="d4-j2-varrow">
-      <span className="d4-j2-vartag">
-        <code className="d4-j2-code">{tag}</code>
-        {slot.component === "header" ? <span className="d4-meta">Cabeçalho</span> : null}
-      </span>
+    <D4VarRow code={tag} name={slot.component === "header" ? "Cabeçalho" : undefined} cols={2}>
       <D4Select
         aria-label={`O que entra em ${where}`}
         placeholder="Ex.: Nome do contato"
@@ -669,7 +602,7 @@ function VariableRow({
         value={example}
         onChange={(e) => onExample(e.target.value)}
       />
-    </div>
+    </D4VarRow>
   );
 }
 
@@ -1057,11 +990,7 @@ export function WaTemplateViewDialogD4({
                   const field = crmFieldOf(s.component, s.key);
                   const where = s.component === "header" ? `${tag} do cabeçalho` : tag;
                   return (
-                    <div key={s.id} className="d4-j2-varrow">
-                      <span className="d4-j2-vartag">
-                        <code className="d4-j2-code">{tag}</code>
-                        {s.component === "header" ? <span className="d4-meta">Cabeçalho</span> : null}
-                      </span>
+                    <D4VarRow key={s.id} code={tag} name={s.component === "header" ? "Cabeçalho" : undefined} cols={2}>
                       <D4Input
                         aria-label={`O que entra em ${where}`}
                         value={field ? (crmOptions.find((o) => o.token === field)?.label ?? field) : ""}
@@ -1070,7 +999,7 @@ export function WaTemplateViewDialogD4({
                         readOnly
                       />
                       <D4Input aria-label={`Exemplo de ${where}`} value={v.example(s.component, s.key)} placeholder="Sem exemplo" disabled readOnly />
-                    </div>
+                    </D4VarRow>
                   );
                 })}
               </div>

@@ -5,6 +5,7 @@
  * regras) com um resumo agregado das alocações por unidade e o saldo total.
  */
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconPencil, IconPlus, IconTicket, IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -244,16 +245,18 @@ export function CategoriesPage({ search, onSearch }: { search: string; onSearch?
                             Editar<span className="d4-sr"> {c.name}</span>
                           </button>
                           {c.active ? (
-                            <button
-                              type="button"
-                              className="d4-btn"
-                              data-variant="icon"
-                              aria-label={`Desativar ${c.name}`}
-                              title="Desativar"
-                              onClick={() => void askDeactivate(c)}
-                            >
-                              <IconTrash aria-hidden />
-                            </button>
+                            <D4Tip>
+                              <button
+                                type="button"
+                                className="d4-btn"
+                                data-variant="icon"
+                                aria-label={`Desativar ${c.name}`}
+                                title="Desativar"
+                                onClick={() => void askDeactivate(c)}
+                              >
+                                <IconTrash aria-hidden />
+                              </button>
+                            </D4Tip>
                           ) : null}
                         </td>
                       </tr>

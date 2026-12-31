@@ -6,9 +6,9 @@
  * depois põe, uma chamada por tag), "Cancelar" e clicar fora descartam. Criar tag grava
  * na hora e já entra marcada. Só o desenho é o da nova interface.
  */
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 
-import { D4ChoiceLayer, D4TagList, useD4Choice } from "@/components/crm/d4";
+import { D4TagPicker, useD4Choice } from "@/components/crm/d4";
 import { useAddDealTag, useDealTags, useRemoveDealTag } from "@/features/pipeline-v2/hooks";
 import type { StatusFilter } from "@/features/pipeline-v2/api";
 import type { DealTag } from "@/features/pipeline-v2/api/deal-tags";
@@ -36,15 +36,17 @@ export function DealTagsDraftD4({ trigger, ...props }: Props & { trigger: ReactN
       >
         {trigger}
       </button>
-      <D4ChoiceLayer {...choice.layer} width={260} anchor={anchor} align="start" label="Tags do negócio" title="Tags do negócio">
-        {choice.open ? <Draft key={props.dealId} {...props} onClose={choice.close} /> : null}
-      </D4ChoiceLayer>
+      {choice.open ? <Draft key={props.dealId} {...props} anchor={anchor} layer={choice.layer} onClose={choice.close} /> : null}
     </>
   );
 }
 
 /** Montado só com a lista aberta: abrir de novo recomeça das tags do negócio. */
-function Draft({ dealId, currentTags, pipelineId, statusFilter = "OPEN", onClose }: Props & { onClose: () => void }) {
+function Draft({ dealId, currentTags, pipelineId, statusFilter = "OPEN", anchor, layer, onClose }: Props & {
+  anchor: RefObject<HTMLButtonElement | null>;
+  layer: ReturnType<typeof useD4Choice>["layer"];
+  onClose: () => void;
+}) {
   const tagsQuery = useDealTags(true);
   const add = useAddDealTag(pipelineId, statusFilter);
   const remove = useRemoveDealTag(pipelineId, statusFilter);
@@ -84,33 +86,25 @@ function Draft({ dealId, currentTags, pipelineId, statusFilter = "OPEN", onClose
   }
 
   return (
-    <>
-      <D4TagList
-        searchable
-        searchPlaceholder="Buscar ou criar tag…"
-        label="Tags do negócio"
-        tags={(tagsQuery.data ?? []).map((t) => ({ ...t, disabled: busy }))}
-        value={draft}
-        onValueChange={(next) => !busy && setDraft(next)}
-        loading={tagsQuery.isLoading}
-        error={tagsQuery.isError ? "Não foi possível carregar as tags." : undefined}
-        onRetry={() => void tagsQuery.refetch()}
-        emptyText="Nenhuma tag encontrada."
-        onCreate={(name) => void create(name)}
-      />
-      <div className="d4-choice-foot">
-        <button type="button" className="d4-btn" data-variant="ghost" disabled={saving} onClick={onClose}>
-          Cancelar
-        </button>
-        <button
-          type="button"
-          className="d4-btn d4-btn-primary"
-          disabled={busy || (!toAdd.length && !toRemove.length)}
-          onClick={() => void save()}
-        >
-          {saving ? "Salvando…" : "Salvar"}
-        </button>
-      </div>
-    </>
+    <D4TagPicker
+      {...layer}
+      anchor={anchor}
+      align="start"
+      label="Tags do negócio"
+      tags={tagsQuery.data ?? []}
+      value={draft}
+      onValueChange={setDraft}
+      busy={busy}
+      loading={tagsQuery.isLoading}
+      failed={tagsQuery.isError}
+      onRetry={() => void tagsQuery.refetch()}
+      onCreate={(name) => void create(name)}
+      draft={{
+        dirty: toAdd.length > 0 || toRemove.length > 0,
+        saving,
+        onCancel: onClose,
+        onSave: () => void save(),
+      }}
+    />
   );
 }

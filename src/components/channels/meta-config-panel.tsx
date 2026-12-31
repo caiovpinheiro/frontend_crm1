@@ -6,7 +6,7 @@ import { IconCheck as Check, IconCopy as Copy, IconExternalLink as ExternalLink,
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Button } from "@/components/ui/button";
+import { ButtonSwitch as Button, ErrorSwitch, InputSwitch as Input, LabelSwitch as Label } from "@/components/crm/d4/d4-controls-switch";
 import {
   Dialog,
   DialogClose,
@@ -16,8 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { cn } from "@/lib/utils";
@@ -697,9 +695,9 @@ export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaCon
                 )}
               </div>
               {manualReconnectError && (
-                <p className="text-[11px] text-[var(--color-danger-text)]">
+                <ErrorSwitch className="text-[11px] text-[var(--color-danger-text)]">
                   {manualReconnectError}
-                </p>
+                </ErrorSwitch>
               )}
             </div>
           </div>
@@ -731,7 +729,7 @@ export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaCon
               Conectar com Meta
             </Button>
             {centralError ? (
-              <p className="text-sm text-[var(--color-danger-text)]">{centralError}</p>
+              <ErrorSwitch className="text-sm text-[var(--color-danger-text)]">{centralError}</ErrorSwitch>
             ) : null}
           </div>
         </>
@@ -905,6 +903,7 @@ export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaCon
             />
             <TooltipGlass label={revealAccessToken ? "Ocultar" : "Mostrar"} side="top">
               <Button
+                d4Icon
                 type="button"
                 variant="outline"
                 size="sm"
@@ -995,6 +994,7 @@ export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaCon
               />
               <TooltipGlass label={revealAppSecret ? "Ocultar" : "Mostrar"} side="top">
                 <Button
+                  d4Icon
                   type="button"
                   variant="outline"
                   size="sm"
@@ -1047,7 +1047,7 @@ export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaCon
               Conectar com Meta
             </Button>
             {centralError ? (
-              <p className="w-full text-xs text-[var(--color-danger-text)]">{centralError}</p>
+              <ErrorSwitch className="w-full text-xs text-[var(--color-danger-text)]">{centralError}</ErrorSwitch>
             ) : null}
           </section>
         </>
@@ -1108,11 +1108,11 @@ export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaCon
           aparece em canais legacy com app proprio). */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--glass-border)] pt-4">
         {saveMutation.isError ? (
-          <p className="text-xs text-[var(--color-danger-text)]">
+          <ErrorSwitch className="text-xs text-[var(--color-danger-text)]">
             {saveMutation.error instanceof Error
               ? saveMutation.error.message
               : "Erro ao salvar."}
-          </p>
+          </ErrorSwitch>
         ) : saveMutation.isSuccess ? (
           <p className="text-xs text-[var(--color-success)]">
             ✓ Alterações salvas

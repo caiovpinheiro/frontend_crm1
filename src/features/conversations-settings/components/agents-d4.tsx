@@ -26,6 +26,7 @@ import {
   D4State,
   D4Switch,
 } from "@/components/crm/d4";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 import type { AgentPermissions, AgentWithPermissions } from "../hooks/use-agent-permissions";
 
 function roleLabel(role: string) {
@@ -425,7 +426,7 @@ export function AgentsD4({
               <input type="search" value={search} onChange={(e) => onSearch(e.target.value)} placeholder="Buscar atendente…" aria-label="Buscar atendente" />
             </label>
             {loading ? (
-              <p className="d4-meta d4-s1-note" role="status">Carregando atendentes…</p>
+              <D4ListSkeleton rows={6} label="Carregando atendentes…" />
             ) : filtered.length === 0 ? (
               <D4State
                 kind={search ? "noresults" : "empty"}

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 
 import type { ApiChannel } from "./types";
 
-import { Button } from "@/components/ui/button";
+import { ButtonSwitch as Button, ErrorSwitch, InputSwitch as Input, LabelSwitch as Label } from "@/components/crm/d4/d4-controls-switch";
 import {
   Dialog,
   DialogClose,
@@ -20,8 +20,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useFacebookLogin } from "@/hooks/use-facebook-login";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -1182,9 +1180,9 @@ export function CreateChannelDialog({
             ) : null}
 
             {error && !d4 ? (
-              <p className="text-sm text-[var(--color-danger-text)]" role="alert">
+              <ErrorSwitch className="text-sm text-[var(--color-danger-text)]" role="alert">
                 {error}
-              </p>
+              </ErrorSwitch>
             ) : null}
         </div>
     </FormDialog>
@@ -1232,6 +1230,7 @@ export function CreateChannelDialog({
                     onFocus={(e) => e.currentTarget.select()}
                   />
                   <Button
+                    d4Icon
                     type="button"
                     variant="outline"
                     size="sm"
@@ -1260,6 +1259,7 @@ export function CreateChannelDialog({
                     onFocus={(e) => e.currentTarget.select()}
                   />
                   <Button
+                    d4Icon
                     type="button"
                     variant="outline"
                     size="sm"

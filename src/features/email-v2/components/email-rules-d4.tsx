@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconTrash } from "@tabler/icons-react";
 
 import {
@@ -12,6 +13,7 @@ import {
   D4Switch,
   D4Textarea,
 } from "@/components/crm/d4";
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
   FormDialog,
@@ -162,7 +164,7 @@ export function EmailRulesD4(p: EmailRulesD4Props) {
           </D4Field>
         ) : null}
 
-        {isOoo ? <OooFields {...p} /> : null}
+        {isOoo ? <OooFields key={p.accountId} {...p} /> : null}
 
         {isOoo ? null : (
           <>
@@ -302,16 +304,18 @@ function RuleList(p: EmailRulesD4Props) {
                 onCheckedChange={(on) => p.onToggleRule(r.id, on)}
                 aria-label={`Ativar regra ${r.name}`}
               />
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                aria-label={`Remover regra ${r.name}`}
-                title="Remover"
-                onClick={() => p.onRemoveRule(r.id)}
-              >
-                <IconTrash aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  aria-label={`Remover regra ${r.name}`}
+                  title="Remover"
+                  onClick={() => p.onRemoveRule(r.id)}
+                >
+                  <IconTrash aria-hidden />
+                </button>
+              </D4Tip>
             </li>
           ))}
         </ul>
@@ -340,14 +344,14 @@ function OooFields(p: EmailRulesD4Props) {
       </D4Field>
       <div className="d4-er-2">
         <D4Field label="Início" optional>
-          <D4Input
+          <DateInput
             type="datetime-local"
             value={p.toLocal(p.ooo.oooStartsAt)}
             onChange={(e) => p.onOoo({ oooStartsAt: p.fromLocal(e.target.value) })}
           />
         </D4Field>
         <D4Field label="Fim" optional>
-          <D4Input
+          <DateInput
             type="datetime-local"
             value={p.toLocal(p.ooo.oooEndsAt)}
             onChange={(e) => p.onOoo({ oooEndsAt: p.fromLocal(e.target.value) })}

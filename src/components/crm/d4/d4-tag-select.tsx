@@ -35,9 +35,10 @@ function useTagAnnouncer(tags: readonly D4TagChoice[], value: readonly string[])
   const announce = (next: readonly string[]) => {
     const name = (id: string) => tags.find((t) => t.id === id)?.name ?? "";
     const added = next.find((id) => !value.includes(id));
-    const removed = value.find((id) => !next.includes(id));
+    const removed = value.filter((id) => !next.includes(id));
     if (added) setMessage(`Etiqueta ${name(added)} adicionada`);
-    else if (removed) setMessage(`Etiqueta ${name(removed)} removida`);
+    else if (removed.length > 1) setMessage(`${removed.length} etiquetas removidas`);
+    else if (removed.length) setMessage(`Etiqueta ${name(removed[0])} removida`);
   };
   const live = (
     <span className="d4-sr" role="status" aria-live="polite">

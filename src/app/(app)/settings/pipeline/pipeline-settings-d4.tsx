@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowDownRight,
@@ -377,15 +378,21 @@ function StageRow({
         />
       </div>
       <div className="d4-j2-stage-act">
-        <button type="button" className="d4-btn" data-variant="icon" aria-label={`Mover ${s.name || "etapa"} para cima`} title="Mover para cima" disabled={index === 0} onClick={() => p.onMoveUp(s.id)}>
-          <IconChevronUp aria-hidden />
-        </button>
-        <button type="button" className="d4-btn" data-variant="icon" aria-label={`Mover ${s.name || "etapa"} para baixo`} title="Mover para baixo" disabled={last} onClick={() => p.onMoveDown(s.id)}>
-          <IconChevronDown aria-hidden />
-        </button>
-        <button type="button" className="d4-btn" data-variant="icon" aria-label={`Excluir etapa ${s.name}`} title="Excluir etapa" onClick={() => p.onDeleteStage(s.id)}>
-          <IconTrash aria-hidden />
-        </button>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label={`Mover ${s.name || "etapa"} para cima`} title="Mover para cima" disabled={index === 0} onClick={() => p.onMoveUp(s.id)}>
+            <IconChevronUp aria-hidden />
+          </button>
+        </D4Tip>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label={`Mover ${s.name || "etapa"} para baixo`} title="Mover para baixo" disabled={last} onClick={() => p.onMoveDown(s.id)}>
+            <IconChevronDown aria-hidden />
+          </button>
+        </D4Tip>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label={`Excluir etapa ${s.name}`} title="Excluir etapa" onClick={() => p.onDeleteStage(s.id)}>
+            <IconTrash aria-hidden />
+          </button>
+        </D4Tip>
         <D4Menu label={`Mais ações de ${s.name || "etapa"}`} menuLabel={`Ações de ${s.name || "etapa"}`} icon={IconDots} align="end" items={menu} />
       </div>
     </li>
@@ -495,9 +502,16 @@ function RequiredFieldsForm({ stage, pipelineId, onClose }: { stage: FunnelStage
       ) : fields.isError ? (
         <D4State kind="error" icon={IconListCheck} title="Não deu para carregar os campos" text="Tente de novo em instantes." headingLevel={3} />
       ) : list.length === 0 ? (
-        <p className="d4-meta">
-          Nenhum campo de negócio cadastrado. <Link href="/settings/custom-fields">Criar campo</Link>
-        </p>
+        <D4State
+          icon={IconListCheck}
+          title="Nenhum campo de negócio cadastrado"
+          headingLevel={3}
+          actions={
+            <Link className="d4-btn" href="/settings/custom-fields">
+              Criar campo
+            </Link>
+          }
+        />
       ) : (
         <div className="d4-j2-checks">
           {list.map((f) => {
@@ -591,7 +605,7 @@ function ChannelsCard({ p, channels, loading, failed }: { p: PipelineSettingsD4P
       ) : failed ? (
         <D4State kind="error" icon={IconArrowDownRight} title="Não deu para carregar os canais" headingLevel={3} />
       ) : channels.length === 0 ? (
-        <p className="d4-meta">Nenhum canal conectado ainda.</p>
+        <D4State icon={IconArrowDownRight} title="Nenhum canal conectado ainda" headingLevel={3} />
       ) : (
         <ul className="d4-j2-chl">
           {channels.map((c) => {
@@ -672,7 +686,7 @@ function TriggersCard(p: PipelineSettingsD4Props) {
       ) : p.triggersFailure ? (
         <D4LoadError {...p.triggersFailure} />
       ) : p.stages.length === 0 ? (
-        <p className="d4-meta">Nenhuma etapa neste funil.</p>
+        <D4State icon={IconBolt} title="Nenhuma etapa neste funil" headingLevel={3} />
       ) : (
         <div className="d4-j2-dpcols" tabIndex={0} role="group" aria-label="Etapas e seus gatilhos">
           {p.stages.map((s, i) => {
@@ -756,9 +770,11 @@ function TriggerItem({ auto: a, stageId, p, onCopy }: { auto: FunnelAutomationD4
         </button>
         <div className="d4-j2-tracts">
           {realId ? (
-            <Link className="d4-btn" data-variant="icon" href={`/automations/${realId}`} aria-label={`Abrir ${a.name} em Automações`} title="Abrir em Automações">
-              <IconExternalLink aria-hidden />
-            </Link>
+            <D4Tip>
+              <Link className="d4-btn" data-variant="icon" href={`/automations/${realId}`} aria-label={`Abrir ${a.name} em Automações`} title="Abrir em Automações">
+                <IconExternalLink aria-hidden />
+              </Link>
+            </D4Tip>
           ) : null}
           <D4Menu label={`Mais ações do gatilho ${a.name}`} menuLabel={`Ações do gatilho ${a.name}`} icon={IconDots} align="end" items={items} />
         </div>

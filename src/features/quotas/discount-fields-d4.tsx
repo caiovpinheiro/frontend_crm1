@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { DateInput } from "@/components/ui/date-input";
 import { D4Field, D4Input, D4MoneyInput, D4Select, D4Switch } from "@/components/crm/d4";
 import { D4O2Group } from "@/components/crm/d4/d4-config-o2";
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -109,10 +110,10 @@ export function DiscountFieldsD4({
       {scopeExtra}
       <div className="d4-s2-grid2">
         <D4Field label="Vale desde">
-          <D4Input type="date" value={validFrom} onChange={(e) => onValidFrom(e.target.value)} />
+          <DateInput type="date" value={validFrom} onChange={(e) => onValidFrom(e.target.value)} />
         </D4Field>
         <D4Field label="Vale até" optional>
-          <D4Input type="date" value={validTo} onChange={(e) => onValidTo(e.target.value)} />
+          <DateInput type="date" value={validTo} onChange={(e) => onValidTo(e.target.value)} />
         </D4Field>
       </div>
       <D4O2Group title="Quando há mais de um desconto">

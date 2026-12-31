@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Copy, Lightbulb, Star } from "lucide-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { HeaderPillToggle } from "@/components/crm/section-header";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { AppLoading } from "@/components/crm/app-loading";
@@ -54,12 +55,16 @@ function KeepPeekCard({
           <b>{note.title.trim() || "Sem título"}</b>
           <span>{keepPreviewText(note).trim() || "Nota vazia"}</span>
         </button>
-        <button type="button" className="d4-jan-icbtn" aria-label={favLabel} title={favLabel} aria-pressed={note.favorite} onClick={() => onFavorite(note)}>
-          <Star className={cn("size-4", note.favorite && "fill-current")} aria-hidden />
-        </button>
-        <button type="button" className="d4-jan-icbtn" aria-label="Copiar texto" title="Copiar texto" data-tour="keeps-peek-copy" onClick={() => void copyKeepPlainText(note)}>
-          <Copy className="size-4" aria-hidden />
-        </button>
+        <D4Tip>
+          <button type="button" className="d4-jan-icbtn" aria-label={favLabel} title={favLabel} aria-pressed={note.favorite} onClick={() => onFavorite(note)}>
+            <Star className={cn("size-4", note.favorite && "fill-current")} aria-hidden />
+          </button>
+        </D4Tip>
+        <D4Tip>
+          <button type="button" className="d4-jan-icbtn" aria-label="Copiar texto" title="Copiar texto" data-tour="keeps-peek-copy" onClick={() => void copyKeepPlainText(note)}>
+            <Copy className="size-4" aria-hidden />
+          </button>
+        </D4Tip>
       </div>
     );
   }

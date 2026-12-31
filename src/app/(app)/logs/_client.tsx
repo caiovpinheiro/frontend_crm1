@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardList } from "lucide-react";
 import {
@@ -1194,7 +1195,8 @@ export default function LogsClientPage() {
           ) : callsWidget.enabled !== true ? (
             <CallsNotEnabledState />
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-3">
+            // D4: sem encolher — o que passa da tela rola e respeita a folga da barra do celular.
+            <div className={d4 ? "flex flex-[1_0_auto] flex-col gap-3" : "flex min-h-0 flex-1 flex-col gap-3"}>
               {d4 ? <CallsKpisD4 stats={callsStats} /> : <CallsMiniDash stats={callsStats} />}
               <CallHistoryList
                 view={view}
@@ -1584,24 +1586,28 @@ function EntityCell({
         </span>
       )}
       {entityId && (
-        <button
-          type="button"
-          onClick={() => void copyId(entityId)}
-          title={`Copiar ID: ${entityId}`}
-          className="inline-flex shrink-0 items-center rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-secondary)]"
-        >
-          <IconCopy size={11} />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={() => void copyId(entityId)}
+            title={`Copiar ID: ${entityId}`}
+            className="inline-flex shrink-0 items-center rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-secondary)]"
+          >
+            <IconCopy size={11} />
+          </button>
+        </D4Tip>
       )}
       {href && (
-        <button
-          type="button"
-          onClick={() => void copyEntityLink(href)}
-          title="Copiar link"
-          className="inline-flex shrink-0 items-center rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--brand-primary)]"
-        >
-          <IconLink size={11} />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={() => void copyEntityLink(href)}
+            title="Copiar link"
+            className="inline-flex shrink-0 items-center rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--brand-primary)]"
+          >
+            <IconLink size={11} />
+          </button>
+        </D4Tip>
       )}
     </div>
   );

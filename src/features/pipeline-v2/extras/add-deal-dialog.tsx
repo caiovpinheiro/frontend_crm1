@@ -17,6 +17,7 @@ import { Briefcase } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
@@ -253,8 +254,10 @@ export function AddDealDialog({
         <D4Field key={f.id} label={f.label} required={f.required}>
           {f.options && f.options.length > 0 ? (
             <D4Select aria-label={f.label} placeholder="Selecione…" options={f.options.map((o) => ({ value: o, label: o }))} value={v} onValueChange={onChange} />
+          ) : type === "date" ? (
+            <DateInput type="date" value={v} onChange={(e) => onChange(e.target.value)} />
           ) : (
-            <D4Input type={type === "date" ? "date" : type === "number" ? "number" : "text"} value={v} onChange={(e) => onChange(e.target.value)} required={false} />
+            <D4Input type={type === "number" ? "number" : "text"} value={v} onChange={(e) => onChange(e.target.value)} required={false} />
           )}
         </D4Field>
       );
@@ -347,7 +350,7 @@ export function AddDealDialog({
               <MoneyInput as={D4Input} value={value} onValueChange={setValue} placeholder="0,00" />
             </D4Field>
             <D4Field label="Data prevista">
-              <D4Input type="date" value={expectedClose} onChange={(e) => setExpectedClose(e.target.value)} />
+              <DateInput type="date" value={expectedClose} onChange={(e) => setExpectedClose(e.target.value)} />
             </D4Field>
           </div>
           <div className="d4-cf-2">

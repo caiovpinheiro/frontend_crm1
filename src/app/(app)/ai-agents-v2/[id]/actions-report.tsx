@@ -41,6 +41,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { DateInput } from "@/components/ui/date-input";
 import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -387,7 +388,7 @@ export function ActionsReport({ agentId }: { agentId: string }) {
           />
           {period === "custom" && (
             <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <input
+              <DateInput
                 type="date"
                 value={custom.from}
                 max={custom.to}
@@ -396,7 +397,7 @@ export function ActionsReport({ agentId }: { agentId: string }) {
                 aria-label="De"
               />
               até
-              <input
+              <DateInput
                 type="date"
                 value={custom.to}
                 min={custom.from}

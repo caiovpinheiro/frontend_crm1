@@ -8,6 +8,7 @@ import { IconCalendar as CalendarDays, IconChevronLeft as ChevronLeft, IconChevr
 
 import { cn } from "@/lib/utils";
 import { FILTER_FIELD_TRIGGER_CLASS } from "@/components/crm/dropdown-glass";
+import { D4DatePicker } from "@/components/crm/d4/d4-date-picker";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { d4PortalZoom, d4LayoutRect, d4Scale, d4Viewport } from "@/lib/ui-variant";
@@ -39,7 +40,21 @@ function parseValue(value?: string | null) {
   return isValid(parsed) ? parsed : null;
 }
 
-export function DatePicker({
+/** Na nova interface o calendário é o da D4 (`D4DatePicker`); na atual, o de sempre. */
+export function DatePicker(props: DatePickerProps) {
+  const d4 = useUiD4Active();
+  if (!d4) return <DatePickerClassic {...props} />;
+  const { triggerClassName: _trigger, shape: _shape, className, ...rest } = props;
+  void _trigger;
+  void _shape;
+  return (
+    <div className={cn("relative min-w-0", className)}>
+      <D4DatePicker {...rest} />
+    </div>
+  );
+}
+
+function DatePickerClassic({
   value,
   onChange,
   placeholder = "Selecionar data",
@@ -54,7 +69,6 @@ export function DatePicker({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const portalContainer = useModalPortalContainer();
-  const d4 = useUiD4Active();
   const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(null);
   const selectedDate = React.useMemo(() => parseValue(value), [value]);
   const [visibleMonth, setVisibleMonth] = React.useState<Date>(selectedDate ?? new Date());
@@ -126,8 +140,6 @@ export function DatePicker({
     function onKey(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.stopImmediatePropagation();
-      // D4: sem isto o Esc nativo do <dialog> fecha a janela junto com o calendário.
-      if (d4) event.preventDefault();
       setOpen(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
@@ -136,7 +148,7 @@ export function DatePicker({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [open, d4]);
+  }, [open]);
 
   const monthStart = startOfMonth(visibleMonth);
   const calendarStart = startOfWeek(monthStart, { locale: ptBR });

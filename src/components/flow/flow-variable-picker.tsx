@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from "react"
 import { createPortal } from "react-dom"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import {
@@ -202,6 +203,7 @@ export function VariablePickerMenu({
   onHover?: (index: number) => void
   anchor?: HTMLElement | null
 }) {
+  const d4 = useUiD4Active()
   const [box, setBox] = useState<{ top: number; left: number; width: number } | null>(null)
 
   useLayoutEffect(() => {
@@ -226,22 +228,21 @@ export function VariablePickerMenu({
   let index = -1
   const menu = (
     <div
-      className="nodrag nopan nowheel max-h-64 overflow-auto rounded-lg border border-[#E2E8F0] py-1 shadow-[0_8px_24px_rgba(15,23,42,0.16)]"
+      className={cn("nodrag nopan nowheel max-h-64 overflow-auto", d4 ? "d4-varpop" : "rounded-lg border border-[#E2E8F0] py-1 shadow-[0_8px_24px_rgba(15,23,42,0.16)]")}
       style={{
         position: "fixed",
         top: box?.top ?? 0,
         left: box?.left ?? 0,
         width: box?.width ?? 260,
         zIndex: 10000,
-        background: "#ffffff",
-        color: "#0f172a",
+        ...(d4 ? null : { background: "#ffffff", color: "#0f172a" }),
       }}
     >
       {grouped.map((g) => (
         <div key={g.group}>
           <p
-            className="sticky top-0 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider"
-            style={{ background: "#ffffff", color: "#64748b" }}
+            className={d4 ? "d4-varpop-h" : "sticky top-0 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider"}
+            style={d4 ? undefined : { background: "#ffffff", color: "#64748b" }}
           >
             {g.group}
           </p>
@@ -253,8 +254,9 @@ export function VariablePickerMenu({
                 key={o.token}
                 type="button"
                 title={o.token}
-                className="flex w-full flex-col px-2.5 py-1.5 text-left"
-                style={{
+                data-active={(d4 && i === active) || undefined}
+                className={d4 ? "d4-varpop-o" : "flex w-full flex-col px-2.5 py-1.5 text-left"}
+                style={d4 ? undefined : {
                   background: i === active ? "#f1f5f9" : "transparent",
                   color: "#0f172a",
                 }}
@@ -264,11 +266,11 @@ export function VariablePickerMenu({
                 }}
                 onMouseEnter={() => onHover?.(i)}
               >
-                <span className="truncate text-[12px] font-medium" style={{ color: "#0f172a" }}>
+                <span className={d4 ? undefined : "truncate text-[12px] font-medium"} style={d4 ? undefined : { color: "#0f172a" }}>
                   {o.label}
                 </span>
                 {o.hint ? (
-                  <span className="truncate text-[10px]" style={{ color: "#64748b" }}>
+                  <span className={d4 ? "d4-varpop-m" : "truncate text-[10px]"} style={d4 ? undefined : { color: "#64748b" }}>
                     {o.hint}
                   </span>
                 ) : null}

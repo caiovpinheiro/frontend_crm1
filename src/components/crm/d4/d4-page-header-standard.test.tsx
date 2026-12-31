@@ -212,6 +212,27 @@ describe("falta de espaço", () => {
     expect(fit(0).pill.hasAttribute("title")).toBe(false);
   });
 
+  it("botão que ficou só com ícone mostra a dica D4, sem `title` do navegador, e guarda o nome", () => {
+    const filters = <button type="button" className="d4-btn d4-fbtn"><i /><span>Filtrar</span></button>;
+    render(<D4PageHeader title="Pipeline" standard={{ filters }} />);
+    const root = document.querySelector<HTMLElement>(".d4-std")!;
+    const b = screen.getByRole("button", { name: "Filtrar" });
+    const tip = () => document.querySelector("[data-d4-tip]")?.textContent;
+    let n = 0;
+    fitD4Header(root, { lines: 1, overflows: () => n++ < 1 });
+    expect(b.title).toBe("");
+    expect(b.getAttribute("aria-label")).toBe("Filtrar");
+    fireEvent.pointerOver(b);
+    expect(tip()).toBe("Filtrar");
+    fireEvent.pointerDown(b);
+    expect(tip()).toBeUndefined();
+    // coube de novo: volta o texto, sai a dica
+    fitD4Header(root, { lines: 1, overflows: () => false });
+    expect(b.hasAttribute("aria-label")).toBe(false);
+    fireEvent.pointerOver(b);
+    expect(tip()).toBeUndefined();
+  });
+
   it("só o primeiro item numa linha (Pipeline); em duas linhas, todos", () => {
     expect(fit(0, { leadOnly: true }).shown).toEqual([true, false, false]);
     cleanup();

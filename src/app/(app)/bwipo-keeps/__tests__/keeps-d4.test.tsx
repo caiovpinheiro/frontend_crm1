@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach } from "vitest";
 
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { KEEPS_CHIPS, KeepCardD4, KeepsToolbarD4, KeepsViewSegD4, keepChipFilter, keepWhen } from "../keeps-d4";
 import type { KeepNote } from "@/features/keeps/types";
 
@@ -101,5 +102,19 @@ describe("Keeps D4", () => {
     fireEvent.click(screen.getByRole("button", { name: "Categorias" }));
     expect(on).toHaveBeenCalledWith("categories");
     expect(KEEPS_CHIPS.map((c) => c.label)).toEqual(["Todas", "Fixadas", "Listas", "Arquivadas", "Lixeira"]);
+  });
+});
+
+describe("alvos do passeio guiado", () => {
+  afterEach(cleanup);
+  it("no celular a busca e os filtros existem: o passeio não fica esperando um alvo que não vem", () => {
+    const { container } = render(<KeepsToolbarD4 q="" onQ={() => {}} chip="all" onChip={() => {}} counts={{}} />);
+    expect(container.querySelector('[data-tour="keeps-search"] input')).toBeTruthy();
+    expect(container.querySelector('[data-tour="keeps-folders"]')?.textContent).toContain("Lixeira");
+  });
+
+  it("no computador os filtros do cabeçalho levam o alvo", () => {
+    const { container } = render(<D4HeaderChips label="Filtros" tourId="keeps-folders" options={KEEPS_CHIPS} value="all" onChange={() => {}} />);
+    expect(container.querySelector('[data-tour="keeps-folders"]')?.textContent).toContain("Arquivadas");
   });
 });

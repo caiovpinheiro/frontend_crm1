@@ -49,6 +49,10 @@ interface FilterColumnsModalProps {
   wide?: boolean
   /** Só D4: a contagem fica no subtítulo e sai do rodapé (Contatos). */
   countInSubtitle?: boolean
+  /** Só D4: folha de 420 px à direita em vez da janela central (Contatos, como no protótipo). */
+  sheet?: boolean
+  /** Só D4: a tela só filtra no botão, que diz "Aplicar" (Registros da Distribuição). */
+  needsApply?: boolean
   children: ReactNode
 }
 
@@ -59,7 +63,7 @@ interface FilterColumnsModalProps {
 export function FilterColumnsModal(props: FilterColumnsModalProps) {
   const d4 = useUiD4Active()
   if (!d4) return <FilterColumnsModalClassic {...props} />
-  const { onApply, labelledBy, description = "Cada escolha já vale na lista.", ...rest } = props
+  const { onApply, labelledBy, description = props.needsApply ? "As escolhas valem quando você aplicar." : "Cada escolha já vale na lista.", ...rest } = props
   return <D4FilterPanel {...rest} description={description} label={labelledBy} onDone={onApply} />
 }
 

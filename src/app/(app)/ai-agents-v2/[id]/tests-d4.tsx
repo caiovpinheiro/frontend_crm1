@@ -6,7 +6,7 @@ import { IconCopy, IconDeviceMobile, IconFlag, IconLoader2, IconMessages, IconRo
 
 import { D4Badge } from "@/components/crm/d4";
 import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { CardD4, FieldD4, SelectNative, Textarea } from "./form";
 import {
@@ -125,7 +125,7 @@ export function TestConversationsD4({
             </SelectNative>
           </FieldD4>
         ) : null}
-        {loading ? <Skeleton className="h-32 w-full" /> : null}
+        {loading ? <D4Skeleton height={128} /> : null}
         {error ? (
           <p className="d4-ag-err" role="alert">
             {error}

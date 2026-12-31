@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { signOutToLogin } from "@/lib/sign-out-to-login";
 import { useMemo, useRef, useState } from "react";
 import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconBuilding as Building2, IconCheck as Check, IconFlag as Flag, IconPhoto as ImageIcon, IconLayoutKanban as Kanban, IconLink as LinkIcon, IconLoader2 as Loader2, IconLogout as LogOut, IconPalette as Palette, IconRadio as Radio, IconPlayerSkipForward as SkipForward, IconTrash as Trash2, IconUpload as Upload, IconUsers as Users, IconPlus, IconX } from "@tabler/icons-react";
@@ -986,16 +987,18 @@ function StepTime(props: {
                 )}
               </div>
               {d4 ? (
-                <button
-                  type="button"
-                  className="d4-btn"
-                  data-variant="icon"
-                  onClick={() => props.removeTeamMember(i)}
-                  aria-label={`Remover membro ${i + 1}`}
-                  title="Remover"
-                >
-                  <IconX aria-hidden />
-                </button>
+                <D4Tip>
+                  <button
+                    type="button"
+                    className="d4-btn"
+                    data-variant="icon"
+                    onClick={() => props.removeTeamMember(i)}
+                    aria-label={`Remover membro ${i + 1}`}
+                    title="Remover"
+                  >
+                    <IconX aria-hidden />
+                  </button>
+                </D4Tip>
               ) : (
                 <Button
                   type="button"

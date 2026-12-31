@@ -1,0 +1,65 @@
+/* ============================================================
+ * D4 — controles comuns (botão, caixa, busca, selo "Dado pendente", erro)
+ * Só vale com .ui-d4. Aqui ficam as regras gerais das peças; a exceção de uma tela
+ * mora no arquivo da tela. Trava: d4-controles.guard.test.ts.
+ * ============================================================ */
+
+/* ── Caixa e rádio: 20 px (protótipo .check). O :where() deixa a regra fraca: o arquivo da tela ainda manda.
+      Fora: os escondidos sob um desenho próprio (.sr-only, .d4-sr, .peer, opacity-0). ── */
+.ui-d4 :where(input[type="checkbox"], input[type="radio"]):where(:not(.sr-only, .d4-sr, .peer, .opacity-0, .hidden)) { flex: none; width: 20px; height: 20px; accent-color: var(--primary); }
+.ui-d4 .d4-check { flex: none; width: 20px; height: 20px; accent-color: var(--primary); }
+
+/* ── Campo compacto (32 px): SÓ dentro de tabela (D4Input `compact`). No toque volta a 44 px. ── */
+.ui-d4 .d4-fld-ctl[data-size="sm"] { height: 32px; padding-inline: 8px; border-radius: 10px; }
+@media (max-width: 760px) { .ui-d4 .d4-fld-ctl[data-size="sm"] { height: 44px; } }
+
+/* ── Busca dentro de janela, painel ou coluna: a .d4-search na largura toda, com fundo de campo. ── */
+.ui-d4 .d4-search.d4-search-field { display: flex; flex: none; width: 100%; background: var(--d-field); box-shadow: none; }
+@media (max-width: 760px) { .ui-d4 .d4-search.d4-search-field > input { font-size: 1rem; } }
+
+/* ── Selo "Dado pendente" (D4PendingBadge): um tamanho só, o do .badge do protótipo (24 px, 12/500).
+      As classes repetidas vencem os tamanhos que cada tela dava; a margem negativa deixa o selo caber na linha
+      do rótulo sem empurrar o campo. ── */
+.ui-d4 .d4-badge.d4-pend.d4-pend.d4-pend.d4-pend { gap: 6px; height: 24px; min-height: 0; margin-block: -3px; padding: 0 10px; font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
+
+/* ── Título de coluna que ordena: o desenho não muda; a área de toque chega a 32 px. ── */
+.ui-d4 button[data-sort], .ui-d4 th[scope="col"] > button { position: relative; }
+.ui-d4 button[data-sort]::before, .ui-d4 th[scope="col"] > button::before { content: ""; position: absolute; inset: calc((100% - 32px) / 2) 0; }
+
+/* ── Erro em vermelho antigo (classes do Tailwind e --color-danger-text) nos trechos comuns às duas interfaces:
+      a mesma cor do erro do D4Field. ── */
+.ui-d4 :where(.text-destructive, .text-red-500, .text-red-600, .text-red-700, .text-\[var\(--color-danger-text\)\]) { color: var(--status-danger-fg); }
+.ui-d4 p:where(.text-destructive, .text-red-500, .text-red-600, .text-red-700, .text-\[var\(--color-danger-text\)\]) { font: var(--d-type-meta); }
+
+/* ── Editor de fluxo antigo (/automations/editor), só o que não é botão ou campo pronto ── */
+.ui-d4 .d4-fe0-on { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-btn.d4-fe0-diag { width: 100%; height: auto; min-height: 40px; justify-content: space-between; padding: 8px 14px; border-radius: 0; text-align: left; }
+.ui-d4 .d4-btn.d4-fe0-diag > span { white-space: normal; }
+.ui-d4 .d4-search.d4-fe0-search { width: auto; margin: 12px 14px 4px; }
+
+/* Botão comum de 40 px (.btn do protótipo) fora de rodapé de janela. */
+.ui-d4 .d4-btn[data-size="md"] { height: var(--d-control); gap: 8px; padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+
+/* Ação de perigo fora de janela (dentro dela a pele é do d4-overlays). */
+.ui-d4 .d4-btn[data-variant="danger"] { background: var(--status-danger-solid); box-shadow: none; color: var(--status-danger-solid-fg); }
+
+/* Botão colado a um campo na mesma linha: a altura do campo. */
+.ui-d4 .d4-fld-ctl + .d4-btn.d4-btn-field { flex: none; height: var(--d-control); padding: 0 14px; }
+
+/* Assinatura do agente: campo ao lado do interruptor de 46 × 28. */
+.ui-d4 .d4-fld-ctl.d4-sig-in { width: 160px; }
+
+/* InputGlass (peça das duas interfaces): 40 px, como o D4Input. */
+.ui-d4 :where([data-d4-part="ginput"]) { height: var(--d-control); padding-block: 0; }
+/* CheckboxGlass: 20 px. Só a caixa (que nasce com 18 px); linha de filtro com role="checkbox" fica livre para crescer com o nome. */
+.ui-d4 :where(button[role="checkbox"].h-\[18px\], button[role="checkbox"] > .h-\[18px\]) { width: 20px; height: 20px; }
+
+/* Segmentado dentro de formulário: largura do conteúdo. */
+.ui-d4 .d4-seg.d4-seg-form { align-self: flex-start; max-width: 100%; background: var(--d-field); box-shadow: none; }
+
+/* Janela do chat do site: hora e escolha da tela da prévia na largura do conteúdo. */
+.ui-d4 .d4-fld-ctl.d4-fld-time { width: 112px; }
+.ui-d4 .d4-sel.d4-wc-view { width: 168px; }
+
+/* Botão comum que precisa de 44 px no toque (a peça sozinha para em 36). */
+@media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-btn.d4-btn-touch { min-height: 44px; } }

@@ -2283,6 +2283,11 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => [],
   },
   {
+    // GET /api/tags devolve a lista pura (backend `api/tags/route.ts`).
+    test: (u, method) => method === "GET" && u.pathname === "/api/tags",
+    handler: () => TAGS,
+  },
+  {
     test: (u) => u.pathname === "/api/deal-tags" || u.pathname === "/api/tags",
     handler: () => ({ items: TAGS, total: TAGS.length }),
   },
@@ -2524,6 +2529,26 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   {
     test: (u, m) => m === "GET" && u.pathname === "/api/team-chat/colleagues",
     handler: () => ({ colleagues: TEAM_CHAT_PEOPLE }),
+  },
+  {
+    // A API devolve `{ destinations }`; o fallback `{ items }` derrubava "Enviar para o Bwipo Chat" e "Encaminhar".
+    test: (u, m) => m === "GET" && u.pathname === "/api/team-chat/destinations",
+    handler: (u) => {
+      const q = (u.searchParams.get("q") ?? "").trim().toLowerCase();
+      const rooms = TEAM_CHAT_ROOMS.map((r) => ({
+        roomId: r.id, personId: r.peer?.id ?? null, kind: r.kind, section: r.kind === "DM" ? "people" : "channels",
+        name: r.name, memberCount: r.memberCount, lastMessageAt: r.lastMessageAt,
+      }));
+      return { destinations: rooms.filter((d) => d.name.toLowerCase().includes(q)) };
+    },
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/team-chat/records/preview",
+    handler: () => ({ card: null }),
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/team-chat/share/access",
+    handler: () => ({ rooms: [] }),
   },
   {
     test: (u, m) => m === "GET" && /^\/api\/team-chat\/rooms\/[^/]+\/notes$/.test(u.pathname),

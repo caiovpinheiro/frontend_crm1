@@ -10,6 +10,7 @@
  */
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQueryClient } from "@tanstack/react-query";
 import { invalidateQueryKey } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { toast } from "sonner";
@@ -307,15 +308,17 @@ export function InlineNativeEditor({
         </button>
         {!isEmpty && <CopyValueButton text={String(display)} />}
         {d4 && d4Pencil ? (
-          <button
-            type="button"
-            className="d4-ficha-fld-edit"
-            onClick={startEdit}
-            aria-label={isEmpty ? `Adicionar valor em ${label ?? fieldKey}` : `Editar ${label ?? fieldKey}`}
-            title={isEmpty ? "Adicionar valor" : "Editar"}
-          >
-            {isEmpty ? <IconPlus aria-hidden /> : <IconPencil aria-hidden />}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-ficha-fld-edit"
+              onClick={startEdit}
+              aria-label={isEmpty ? `Adicionar valor em ${label ?? fieldKey}` : `Editar ${label ?? fieldKey}`}
+              title={isEmpty ? "Adicionar valor" : "Editar"}
+            >
+              {isEmpty ? <IconPlus aria-hidden /> : <IconPencil aria-hidden />}
+            </button>
+          </D4Tip>
         ) : (
           <IconPencil
             size={12}

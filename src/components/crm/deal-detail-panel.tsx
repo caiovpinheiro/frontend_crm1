@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { flushSync } from "react-dom"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { useQuery } from "@tanstack/react-query"
 import { apiUrl } from "@/lib/api"
 import {
@@ -2646,16 +2647,18 @@ function ExtensionOpenButton({
   if (fields.length === 0) return null
   return (
     <div className="flex justify-end px-3 pb-3">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-label={open ? "Fechar extensão" : "Abrir extensão"}
-        title={open ? "Fechar extensão" : "Abrir extensão"}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
-      >
-        <IconPlus size={14} />
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={open ? "Fechar extensão" : "Abrir extensão"}
+          title={open ? "Fechar extensão" : "Abrir extensão"}
+          className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+        >
+          <IconPlus size={14} />
+        </button>
+      </D4Tip>
     </div>
   )
 }

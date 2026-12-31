@@ -9,10 +9,7 @@
 import { IconPlus as Plus, IconX as X } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SelectNative } from "@/components/ui/select";
+import { ButtonSwitch as Button, InputSwitch as Input, LabelSwitch as Label, SelectNativeSwitch } from "@/components/crm/d4/d4-controls-switch";
 
 import { WebchatSecretField } from "./secret-field";
 import { fetchCustomFieldOptions } from "./options";
@@ -71,24 +68,19 @@ export function WebchatIdentitySection({
         <Label htmlFor="wc-match-field" className="text-xs">
           Onde fica o identificador do site no contato
         </Label>
-        <SelectNative
+        <SelectNativeSwitch
           id="wc-match-field"
+          d4Label="Onde fica o identificador do site no contato"
           value={matchValue}
-          onChange={(e) =>
+          onValueChange={(v) =>
             setIdentity({
-              matchField: e.target.value
-                ? { type: "customField", customFieldId: e.target.value }
+              matchField: v
+                ? { type: "customField", customFieldId: v }
                 : { type: "externalId" },
             })
           }
-        >
-          <option value="">ID externo do contato</option>
-          {fields.map((f) => (
-            <option key={f.id} value={f.id}>
-              Campo: {f.label}
-            </option>
-          ))}
-        </SelectNative>
+          options={[{ value: "", label: "ID externo do contato" }, ...fields.map((f) => ({ value: f.id, label: `Campo: ${f.label}` }))]}
+        />
       </div>
       <div className="space-y-1.5">
         <Label className="text-xs">Atributos do site → campos do contato</Label>
@@ -109,23 +101,18 @@ export function WebchatIdentitySection({
                 setIdentity({ attributeMap: next });
               }}
             />
-            <SelectNative
+            <SelectNativeSwitch
               aria-label={`Campo do atributo ${i + 1}`}
               value={row.customFieldId}
-              onChange={(e) => {
+              onValueChange={(v) => {
                 const next = [...identity.attributeMap];
-                next[i] = { ...row, customFieldId: e.target.value };
+                next[i] = { ...row, customFieldId: v };
                 setIdentity({ attributeMap: next });
               }}
-            >
-              <option value="">Escolha o campo</option>
-              {fields.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label}
-                </option>
-              ))}
-            </SelectNative>
+              options={[{ value: "", label: "Escolha o campo" }, ...fields.map((f) => ({ value: f.id, label: f.label }))]}
+            />
             <Button
+              d4Icon
               type="button"
               variant="ghost"
               size="sm"

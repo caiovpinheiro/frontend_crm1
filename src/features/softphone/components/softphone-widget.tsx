@@ -27,6 +27,7 @@
  */
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import {
@@ -212,15 +213,17 @@ function StatusChip({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onHide}
-          aria-label="Fechar detalhe do softphone"
-          title="Fechar"
-          className="ml-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] transition hover:bg-[var(--color-danger)]/20 dark:bg-[var(--color-danger)]/15 dark:text-[var(--color-danger)]"
-        >
-          <IconX size={16} strokeWidth={2.4} />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={onHide}
+            aria-label="Fechar detalhe do softphone"
+            title="Fechar"
+            className="ml-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] transition hover:bg-[var(--color-danger)]/20 dark:bg-[var(--color-danger)]/15 dark:text-[var(--color-danger)]"
+          >
+            <IconX size={16} strokeWidth={2.4} />
+          </button>
+        </D4Tip>
       </div>
     );
   }
@@ -253,29 +256,33 @@ function StatusChip({
             >
               {error ?? "Erro no softphone"}
             </span>
-            <button
-              type="button"
-              onClick={onReconnect}
-              aria-label="Tentar reconectar"
-              title="Tentar reconectar"
-              className="inline-flex items-center justify-center rounded-full p-1 hover:bg-black/10 dark:hover:bg-[var(--glass-bg-subtle)]"
-            >
-              <IconRefresh size={11} />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                onClick={onReconnect}
+                aria-label="Tentar reconectar"
+                title="Tentar reconectar"
+                className="inline-flex items-center justify-center rounded-full p-1 hover:bg-black/10 dark:hover:bg-[var(--glass-bg-subtle)]"
+              >
+                <IconRefresh size={11} />
+              </button>
+            </D4Tip>
           </>
         )}
       </div>
 
       {isError && (
-        <button
-          type="button"
-          onClick={onHide}
-          aria-label="Esconder até reload"
-          title="Esconder até recarregar"
-          className="inline-flex h-full items-center justify-center border-l border-current/15 px-1.5 opacity-50 transition-opacity hover:opacity-100"
-        >
-          <IconX size={11} strokeWidth={2.2} />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={onHide}
+            aria-label="Esconder até reload"
+            title="Esconder até recarregar"
+            className="inline-flex h-full items-center justify-center border-l border-current/15 px-1.5 opacity-50 transition-opacity hover:opacity-100"
+          >
+            <IconX size={11} strokeWidth={2.2} />
+          </button>
+        </D4Tip>
       )}
     </div>
   );
@@ -388,35 +395,39 @@ function CallPanel({
           </button>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={onToggleMute}
-              aria-pressed={muted}
-              className={cn(
-                "inline-flex h-10 w-10 items-center justify-center rounded-full border transition",
-                muted
-                  ? "border-[var(--color-warning)] bg-[var(--color-warning)] text-white"
-                  : "border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] text-[var(--text-secondary)] hover:bg-[var(--glass-bg-subtle)] dark:border-[var(--glass-border-subtle)] dark:bg-[var(--glass-bg-subtle)] dark:hover:bg-[var(--glass-bg-subtle)]",
-              )}
-              title={muted ? "Reativar microfone" : "Silenciar microfone"}
-            >
-              {muted ? <IconMicrophoneOff size={16} /> : <IconMicrophone size={16} />}
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                onClick={onToggleMute}
+                aria-pressed={muted}
+                className={cn(
+                  "inline-flex h-10 w-10 items-center justify-center rounded-full border transition",
+                  muted
+                    ? "border-[var(--color-warning)] bg-[var(--color-warning)] text-white"
+                    : "border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] text-[var(--text-secondary)] hover:bg-[var(--glass-bg-subtle)] dark:border-[var(--glass-border-subtle)] dark:bg-[var(--glass-bg-subtle)] dark:hover:bg-[var(--glass-bg-subtle)]",
+                )}
+                title={muted ? "Reativar microfone" : "Silenciar microfone"}
+              >
+                {muted ? <IconMicrophoneOff size={16} /> : <IconMicrophone size={16} />}
+              </button>
+            </D4Tip>
 
-            <button
-              type="button"
-              onClick={onToggleHold}
-              aria-pressed={held}
-              className={cn(
-                "inline-flex h-10 w-10 items-center justify-center rounded-full border transition",
-                held
-                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                  : "border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] text-[var(--text-secondary)] hover:bg-[var(--glass-bg-subtle)] dark:border-[var(--glass-border-subtle)] dark:bg-[var(--glass-bg-subtle)] dark:hover:bg-[var(--glass-bg-subtle)]",
-              )}
-              title={held ? "Retomar chamada" : "Colocar em espera"}
-            >
-              {held ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />}
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                onClick={onToggleHold}
+                aria-pressed={held}
+                className={cn(
+                  "inline-flex h-10 w-10 items-center justify-center rounded-full border transition",
+                  held
+                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
+                    : "border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] text-[var(--text-secondary)] hover:bg-[var(--glass-bg-subtle)] dark:border-[var(--glass-border-subtle)] dark:bg-[var(--glass-bg-subtle)] dark:hover:bg-[var(--glass-bg-subtle)]",
+                )}
+                title={held ? "Retomar chamada" : "Colocar em espera"}
+              >
+                {held ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />}
+              </button>
+            </D4Tip>
 
             <button
               type="button"

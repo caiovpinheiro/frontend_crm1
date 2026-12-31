@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Folder, ListChecks, Paperclip } from "lucide-react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconBulb, IconListCheck, IconPaperclip } from "@tabler/icons-react";
 
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
@@ -137,28 +138,32 @@ export function KeepComposer({
             <IconBulb aria-hidden />
             <span>Anotar alguma coisa…</span>
           </button>
-          <button
-            type="button"
-            className="d4-btn d4-kp-quick-tool"
-            data-variant="icon"
-            aria-label="Nova lista de tarefas"
-            title="Nova lista"
-            data-tour="keeps-composer-list"
-            onClick={() => (onOpenEditor ? onOpenEditor("list") : startList())}
-          >
-            <IconListCheck aria-hidden />
-          </button>
-          <button
-            type="button"
-            className="d4-btn d4-kp-quick-tool"
-            data-variant="icon"
-            aria-label="Nova nota com anexo"
-            title="Nota com anexo"
-            data-tour="keeps-composer-attach"
-            onClick={() => fileRef.current?.click()}
-          >
-            <IconPaperclip aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-kp-quick-tool"
+              data-variant="icon"
+              aria-label="Nova lista de tarefas"
+              title="Nova lista"
+              data-tour="keeps-composer-list"
+              onClick={() => (onOpenEditor ? onOpenEditor("list") : startList())}
+            >
+              <IconListCheck aria-hidden />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-kp-quick-tool"
+              data-variant="icon"
+              aria-label="Nova nota com anexo"
+              title="Nota com anexo"
+              data-tour="keeps-composer-attach"
+              onClick={() => fileRef.current?.click()}
+            >
+              <IconPaperclip aria-hidden />
+            </button>
+          </D4Tip>
         </>
       ) : !open ? (
         <div className="flex items-center gap-2">

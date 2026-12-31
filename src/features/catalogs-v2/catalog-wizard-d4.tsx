@@ -17,6 +17,7 @@ import {
 } from "@/components/crm/d4";
 import { D4O2Group, D4O2Row } from "@/components/crm/d4/d4-config-o2";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { D4FormSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { capabilityMeta } from "./constants";
 import { SchemaFields } from "./schema-fields";
@@ -174,9 +175,7 @@ export function CatalogWizardD4({
 
         <D4StepPanel step="capacidades" current={current} title="O que os produtos deste catálogo têm?">
           {capsLoading ? (
-            <p className="d4-fld-hint" role="status">
-              Carregando…
-            </p>
+            <D4FormSkeleton fields={3} />
           ) : capsError ? (
             <D4State
               kind="error"

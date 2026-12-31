@@ -5,7 +5,7 @@
  * abre a janela "Respostas rápidas" no lugar do menu pequeno (`QuickReplyPopover`, clássica).
  * Mesmas listas, mesmo filtro por grupo e mesma ação ao escolher: quem monta preenche o campo.
  */
-import { useMemo, useRef, useState } from "react";
+import { useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { IconBolt } from "@tabler/icons-react";
 
 import { D4Tip } from "@/components/crm/d4/d4-tip";
@@ -15,12 +15,17 @@ import { RespostasRapidasD4 } from "./internal-template-picker-d4";
 import type { QuickReplyCatalogItem } from "./quick-reply-catalog";
 import { groupOrder, quickReplyFromSettings } from "./quick-reply-popover";
 
+export type QuickReplyButtonD4Handle = { open: () => void };
+
 export function QuickReplyButtonD4({
+  ref,
   disabled,
   contactName,
   onSend,
   onOpenChange,
 }: {
+  /** Abre a janela por fora do raio (rodapé de "Templates do WhatsApp"). */
+  ref?: Ref<QuickReplyButtonD4Handle>;
   disabled?: boolean;
   contactName?: string | null;
   onSend: (item: QuickReplyCatalogItem) => void | Promise<void>;
@@ -54,6 +59,7 @@ export function QuickReplyButtonD4({
     onOpenChange?.(true);
     window.setTimeout(() => inputRef.current?.focus(), 60);
   }
+  useImperativeHandle(ref, () => ({ open: show }));
   function close() {
     setOpen(false);
     onOpenChange?.(false);

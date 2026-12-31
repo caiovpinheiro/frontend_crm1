@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { AutomationStep } from "@/lib/automation-workflow";
 import { newStepId } from "@/lib/automation-workflow";
+import { isFlowShortcutBlocked } from "./flow-shortcut-scope";
 
 const NONE = "__none__";
 const PASTE_OFFSET = { x: 40, y: 40 };
@@ -173,7 +174,7 @@ export function useFlowClipboard({
     if (!enabled) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isEditableTarget(e.target)) return;
+      if (isEditableTarget(e.target) || isFlowShortcutBlocked(e.target)) return;
 
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();

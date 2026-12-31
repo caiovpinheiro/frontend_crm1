@@ -52,6 +52,7 @@ import {
   computePopoverPosition,
   usePortalPopover,
 } from "@/features/pipeline-v2/extras/use-portal-popover";
+import { D4MenuPopup } from "@/components/crm/d4/d4-menu";
 import { d4PortalZoom } from "@/lib/ui-variant";
 
 type StatusFilter = "OPEN" | "WON" | "LOST" | "ALL";
@@ -67,9 +68,6 @@ const SORT_SHORT: Record<DealQueueSortMode, string> = {
   message_new: "Mais recentes",
   message_old: "Mais antigas",
 };
-
-/** Largura do menu "Ordenar" na nova interface (protótipo `.b-pop`: até 340px). */
-const SORT_MENU_W = 340;
 
 const SORT_HINTS: Record<DealQueueSortMode, string> = {
   message_new: "Quem falta responder fica no topo. Respondidos descem.",
@@ -116,23 +114,15 @@ export function DealQueueSortMenu({
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
   const d4 = useUiD4Active();
-  // D4: menu na largura do protótipo; a medida real evita sair da tela (o botão fica no canto direito da linha).
-  const position = d4 ? computePopoverPosition(rect, 180, SORT_MENU_W) : computePopoverPosition(rect, 300, 160);
+  const position = computePopoverPosition(rect, 300, 160);
 
   useEffect(() => {
-    if (!open) return;
-    if (d4) popoverRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    if (!open || d4) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (d4) {
-        e.preventDefault();
-        triggerRef.current?.focus();
-      }
-      close();
+      if (e.key === "Escape") close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, close, d4]);
 
   if (d4) {
@@ -155,54 +145,25 @@ export function DealQueueSortMenu({
           <span>{compact ? SORT_SHORT[sortMode] : SORT_LABELS[sortMode]}</span>
           <ChevronDown aria-hidden />
         </button>
-        {open && rect && typeof document !== "undefined"
-          ? createPortal(
-              <div
-                ref={popoverRef}
-                role="menu"
-                aria-label="Ordenar"
-                className="d4-menu"
-                style={{
-                  ...d4PortalZoom(),
-                  position: "fixed",
-                  top: position.top,
-                  left: position.left,
-                  width: SORT_MENU_W,
-                  zIndex: "var(--z-popover)",
-                }}
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <p className="d4-pop-h" role="presentation">
-                  Ordenar
-                </p>
-                {(Object.keys(SORT_LABELS) as DealQueueSortMode[]).map((mode) => {
-                  const isActive = mode === sortMode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={isActive}
-                      className="d4-menu-item"
-                      onClick={() => {
-                        onSortModeChange(mode);
-                        close();
-                        triggerRef.current?.focus();
-                      }}
-                    >
-                      <span className="d4-menu-t">
-                        <span>{SORT_LABELS[mode]}</span>
-                        <span className="d4-menu-d">{SORT_HINTS[mode]}</span>
-                      </span>
-                      {isActive ? <Check aria-hidden className="d4-flq-check" /> : null}
-                    </button>
-                  );
-                })}
-              </div>,
-              document.body,
-            )
-          : null}
+        {open ? (
+          <D4MenuPopup
+            anchor={triggerRef}
+            align="end"
+            label="Ordenar"
+            header="Ordenar"
+            items={(Object.keys(SORT_LABELS) as DealQueueSortMode[]).map((mode) => ({
+              label: SORT_LABELS[mode],
+              description: SORT_HINTS[mode],
+              checked: mode === sortMode,
+              radio: true,
+              onSelect: () => onSortModeChange(mode),
+            }))}
+            onClose={(refocus) => {
+              close();
+              if (refocus) triggerRef.current?.focus();
+            }}
+          />
+        ) : null}
       </div>
     );
   }

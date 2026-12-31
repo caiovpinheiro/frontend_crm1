@@ -4,6 +4,7 @@
 @import "../styles/d4-tokens.css";
 @import "../styles/d4-overlays.css";
 @import "../styles/d4-pieces.css";
+@import "../styles/d4-controles.css";
 @import "../styles/d4-lista.css";
 @import "../styles/d4-choices.css";
 @import "../styles/d4-filters.css";
@@ -45,6 +46,7 @@
 @import "../styles/d4-transferir.css";
 @import "../styles/d4-permissoes.css";
 @import "../styles/d4-template-painel.css";
+@import "../styles/d4-template.css";
 @import "../styles/d4-boot.css";
 /* Classes usadas só em strings em `design-tokens.ts` — precisam entrar no scan (v4: @source). */
 @source "../lib/design-tokens.ts";

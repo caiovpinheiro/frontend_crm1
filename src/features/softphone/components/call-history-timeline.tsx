@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconArrowDownLeft,
@@ -408,23 +409,25 @@ function TimelineRow({ call, isPlaying, onPlay }: TimelineRowProps) {
 
         {/* Gravação */}
         {call.recordUrl ? (
-          <button
-            type="button"
-            onClick={onPlay}
-            title={isPlaying ? "Pausar gravação" : "Ouvir gravação"}
-            className={cn(
-              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all",
-              isPlaying
-                ? "bg-[var(--brand-primary)] text-white shadow-[0_4px_12px_rgba(91,111,245,0.35)]"
-                : "bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white hover:shadow-[0_4px_12px_rgba(91,111,245,0.35)]",
-            )}
-          >
-            {isPlaying ? (
-              <IconPlayerPauseFilled size={14} />
-            ) : (
-              <IconPlayerPlayFilled size={14} />
-            )}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              onClick={onPlay}
+              title={isPlaying ? "Pausar gravação" : "Ouvir gravação"}
+              className={cn(
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all",
+                isPlaying
+                  ? "bg-[var(--brand-primary)] text-white shadow-[0_4px_12px_rgba(91,111,245,0.35)]"
+                  : "bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white hover:shadow-[0_4px_12px_rgba(91,111,245,0.35)]",
+              )}
+            >
+              {isPlaying ? (
+                <IconPlayerPauseFilled size={14} />
+              ) : (
+                <IconPlayerPlayFilled size={14} />
+              )}
+            </button>
+          </D4Tip>
         ) : (
           <span className="h-8 w-8 shrink-0" />
         )}

@@ -20,7 +20,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IconPlus } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { Chip } from "@/components/crm/chip";
+import { D4TagPicker } from "@/components/crm/d4/d4-tag-picker";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TagChipOptionsList } from "@/components/crm/tag-chip-options-list";
 import { createTag, listTags, type Tag } from "@/features/inbox-v2/api";
 import { addContactTag, removeContactTag } from "@/features/directory-v2/api";
@@ -51,6 +54,7 @@ export function ContactTagsPopover({
   const qc = useQueryClient();
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
+  const d4 = useUiD4Active();
   const [filter, setFilter] = useState("");
   useImperativeHandle(openRef, () => ({ open: () => { if (!open) toggle(); } }), [open, toggle]);
 
@@ -148,9 +152,11 @@ export function ContactTagsPopover({
         aria-label="Editar tags do contato"
       >
         {triggerVariant === "anchor" ? null : triggerVariant === "d4" ? (
-          <span className="d4-btn" data-variant="icon" title="Editar tags do contato">
-            <IconPlus aria-hidden="true" />
-          </span>
+          <D4Tip>
+            <span className="d4-btn" data-variant="icon" title="Editar tags do contato">
+              <IconPlus aria-hidden="true" />
+            </span>
+          </D4Tip>
         ) : triggerVariant === "icon" ? (
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--glass-border-subtle)] bg-[var(--glass-bg-overlay)] text-[12px] font-bold leading-none text-[var(--text-muted)] transition-colors hover:text-[var(--brand-primary)]">
             +
@@ -160,7 +166,26 @@ export function ContactTagsPopover({
         )}
       </button>
 
-      {open && typeof document !== "undefined"
+      {d4 ? (
+        <D4TagPicker
+          open={open}
+          onClose={close}
+          anchor={triggerRef}
+          label="Tags do contato"
+          tags={allTags}
+          value={[...selectedIds]}
+          onValueChange={(next) => {
+            // Marcar e desmarcar mudam uma tag; "Limpar" tira todas: uma chamada para cada diferença.
+            const after = new Set(next);
+            for (const id of new Set([...next, ...selectedIds])) if (after.has(id) !== selectedIds.has(id)) toggleTag(id);
+          }}
+          busy={setTagsMutation.isPending || createTagMutation.isPending}
+          loading={tagsQuery.isLoading}
+          failed={tagsQuery.isError}
+          onRetry={() => void tagsQuery.refetch()}
+          onCreate={(name) => createTagMutation.mutate(name)}
+        />
+      ) : open && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}

@@ -13,6 +13,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconAlertCircle,
@@ -448,16 +449,18 @@ function Editor({ id, loaded }: { id: string; loaded: FlowDefDetail }) {
                           />
                         </D4Field>
                         {draft.screens.length > 1 ? (
-                          <button
-                            type="button"
-                            className="d4-btn"
-                            data-variant="icon"
-                            aria-label={`Remover a tela ${screenName(screen, current)}`}
-                            title="Remover tela"
-                            onClick={() => (screen.fields.length ? setAsking("screen") : removeScreen())}
-                          >
-                            <IconTrash aria-hidden />
-                          </button>
+                          <D4Tip>
+                            <button
+                              type="button"
+                              className="d4-btn"
+                              data-variant="icon"
+                              aria-label={`Remover a tela ${screenName(screen, current)}`}
+                              title="Remover tela"
+                              onClick={() => (screen.fields.length ? setAsking("screen") : removeScreen())}
+                            >
+                              <IconTrash aria-hidden />
+                            </button>
+                          </D4Tip>
                         ) : null}
                       </div>
                     ) : null}
@@ -817,20 +820,22 @@ function OptionsEditor({ id, options, error, onChange }: { id: string; options: 
                 add();
               }}
             />
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="icon"
-              aria-label={`Remover a opção ${i + 1}`}
-              title="Remover opção"
-              disabled={rows.length <= 1}
-              onClick={() => {
-                onChange(rows.filter((_, j) => j !== i));
-                focusSoon(`d4-fe-opt-${id}-${Math.max(0, i - 1)}`);
-              }}
-            >
-              <IconTrash aria-hidden />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                aria-label={`Remover a opção ${i + 1}`}
+                title="Remover opção"
+                disabled={rows.length <= 1}
+                onClick={() => {
+                  onChange(rows.filter((_, j) => j !== i));
+                  focusSoon(`d4-fe-opt-${id}-${Math.max(0, i - 1)}`);
+                }}
+              >
+                <IconTrash aria-hidden />
+              </button>
+            </D4Tip>
           </div>
         ))}
         {error ? (

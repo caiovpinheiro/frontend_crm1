@@ -1397,6 +1397,28 @@ function TeamContent() {
       )}
 
       {/* ─── Dialog: excluir (bulk) ─── */}
+      {d4 ? (
+        // Nova interface: a mesma confirmação de excluir um usuário, agora para todos os marcados.
+        <ConfirmDialogD4
+          open={bulkDeleteOpen}
+          title={selected.size === 1 ? "Excluir usuário?" : `Excluir ${selected.size.toLocaleString("pt-BR")} usuários?`}
+          description={selected.size === 1 ? "Vale para o usuário selecionado." : "Vale para todos os usuários selecionados."}
+          consequences={
+            selected.size === 1
+              ? ["A pessoa perde o acesso ao CRM.", "Negócios e contatos sob responsabilidade dela ficam sem responsável."]
+              : ["Essas pessoas perdem o acesso ao CRM.", "Negócios e contatos sob responsabilidade delas ficam sem responsável."]
+          }
+          extra={<p className="d4-meta">Esta ação não pode ser desfeita.</p>}
+          destructive
+          confirmLabel={selected.size === 1 ? "Excluir usuário" : `Excluir ${selected.size.toLocaleString("pt-BR")} usuários`}
+          pendingLabel="Excluindo…"
+          pending={bulkDeleting}
+          onCancel={() => {
+            if (!bulkDeleting) setBulkDeleteOpen(false);
+          }}
+          onConfirm={() => void handleBulkDelete()}
+        />
+      ) : (
       <Dialog
         open={bulkDeleteOpen}
         onOpenChange={(open) => {
@@ -1440,6 +1462,7 @@ function TeamContent() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      )}
     </>
   );
 }

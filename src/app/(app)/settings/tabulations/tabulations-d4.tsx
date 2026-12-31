@@ -19,6 +19,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
   D4Badge,
@@ -351,17 +352,19 @@ export function TabulationsD4(p: TabulationsD4Props) {
         actions={
           dept ? (
             <>
-              <button
-                type="button"
-                className="d4-btn d4-o1-refresh"
-                data-variant="icon"
-                aria-label="Atualizar tabulações"
-                title="Atualizar"
-                disabled={p.refreshing}
-                onClick={p.onRetry}
-              >
-                <IconRefresh aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn d4-o1-refresh"
+                  data-variant="icon"
+                  aria-label="Atualizar tabulações"
+                  title="Atualizar"
+                  disabled={p.refreshing}
+                  onClick={p.onRetry}
+                >
+                  <IconRefresh aria-hidden />
+                </button>
+              </D4Tip>
               {newButton}
               <D4Menu
                 icon={IconDots}
@@ -510,17 +513,19 @@ function TreeNodeD4({
             title={node.active ? "Desativar" : "Ativar"}
             onClick={() => onToggleActive(node.id, !node.active)}
           />
-          <button
-            type="button"
-            className="d4-btn"
-            data-variant="icon"
-            data-d4-add=""
-            aria-label={`Adicionar subnível em ${node.name}`}
-            title="Adicionar subnível"
-            onClick={() => setChild("")}
-          >
-            <IconPlus aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              data-d4-add=""
+              aria-label={`Adicionar subnível em ${node.name}`}
+              title="Adicionar subnível"
+              onClick={() => setChild("")}
+            >
+              <IconPlus aria-hidden />
+            </button>
+          </D4Tip>
           <D4Menu
                 icon={IconDots}
             label={`Mais ações de ${node.name}`}
@@ -699,26 +704,30 @@ function DraftListD4({
                 autoComplete="off"
                 onChange={(e) => replace(i, { ...n, name: e.target.value })}
               />
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                aria-label={`Adicionar subnível em ${what}`}
-                title="Adicionar subnível"
-                onClick={() => replace(i, { ...n, children: [...n.children, makeNode()] })}
-              >
-                <IconPlus aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                aria-label={`Remover ${what}`}
-                title="Remover"
-                onClick={() => onNodes(nodes.filter((_, j) => j !== i))}
-              >
-                <IconTrash aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  aria-label={`Adicionar subnível em ${what}`}
+                  title="Adicionar subnível"
+                  onClick={() => replace(i, { ...n, children: [...n.children, makeNode()] })}
+                >
+                  <IconPlus aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  aria-label={`Remover ${what}`}
+                  title="Remover"
+                  onClick={() => onNodes(nodes.filter((_, j) => j !== i))}
+                >
+                  <IconTrash aria-hidden />
+                </button>
+              </D4Tip>
             </div>
             {n.children.length ? (
               <DraftListD4

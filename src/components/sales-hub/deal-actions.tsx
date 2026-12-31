@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { apiUrl } from "@/lib/api";
 /**
  * DealActions — barra compacta de ações do deal ativo (Sales Hub).
@@ -310,10 +311,38 @@ export function DealMoveStageButton({
     if (!deal && open) close();
   }, [deal, open, close]);
 
-  const d4Width = typeof window !== "undefined" ? Math.min(340, d4Viewport().width - 16) : 340;
-  const d4Left = rect && typeof window !== "undefined"
-    ? Math.max(8, Math.min(rect.left, d4Viewport().width - d4Width - 8))
-    : 8;
+  const list = deal ? (
+    <MoveToStageMenu
+      stages={stages}
+      currentStageId={deal.stageId}
+      currentPipelineId={pipelineId}
+      isPending={moveMutation.isPending}
+      variant={d4 ? "d4" : undefined}
+      stageEnteredAt={deal.stageEnteredAt}
+      header={
+        d4 ? undefined : (
+          <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Mover para
+          </div>
+        )
+      }
+      onSelect={(stageId, toPipelineId) => {
+        const vars: MovePayload = {
+          dealId: deal.id,
+          fromStageId: deal.stageId,
+          toStageId: stageId,
+          toPipelineId,
+        };
+        close();
+        const sameFunnel = !toPipelineId || toPipelineId === pipelineId;
+        if (sameFunnel && moveStages.find((s) => s.id === stageId)?.isLost) {
+          setPendingLost(vars);
+          return;
+        }
+        moveMutation.mutate(vars);
+      }}
+    />
+  ) : null;
 
   return (
     <div className="relative shrink-0">
@@ -358,60 +387,38 @@ export function DealMoveStageButton({
         </button>
       </TooltipHost>
       )}
-      {open && deal && rect && typeof document !== "undefined"
+      {d4 ? (
+        <D4Layer
+          open={open && Boolean(deal)}
+          onClose={close}
+          anchor={triggerRef}
+          role="dialog"
+          aria-label="Mover de etapa"
+          className="d4-mv-pop"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {list}
+        </D4Layer>
+      ) : null}
+      {!d4 && open && deal && rect && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}
-              role={d4 ? "dialog" : "listbox"}
-              aria-label={d4 ? "Mover de etapa" : undefined}
-              className={
-                d4
-                  ? "d4-menu d4-mv-pop"
-                  : "overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_12px_32px_rgba(15,23,42,0.18)] v2-dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
-              }
+              role="listbox"
+              className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_12px_32px_rgba(15,23,42,0.18)] v2-dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
               style={{
-                ...d4PortalZoom(),
                 position: "fixed",
                 ...(openUp
                   ? { bottom: viewportH - rect.top + 4 }
                   : { top: rect.bottom + 4 }),
-                left: d4 ? d4Left : popoverLeft,
-                width: d4 ? d4Width : 240,
+                left: popoverLeft,
+                width: 240,
                 zIndex: "var(--z-popover)",
               }}
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
             >
-              <MoveToStageMenu
-                stages={stages}
-                currentStageId={deal.stageId}
-                currentPipelineId={pipelineId}
-                isPending={moveMutation.isPending}
-                variant={d4 ? "d4" : undefined}
-                stageEnteredAt={deal.stageEnteredAt}
-                header={
-                  d4 ? undefined : (
-                    <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Mover para
-                    </div>
-                  )
-                }
-                onSelect={(stageId, toPipelineId) => {
-                  const vars: MovePayload = {
-                    dealId: deal.id,
-                    fromStageId: deal.stageId,
-                    toStageId: stageId,
-                    toPipelineId,
-                  };
-                  close();
-                  const sameFunnel = !toPipelineId || toPipelineId === pipelineId;
-                  if (sameFunnel && moveStages.find((s) => s.id === stageId)?.isLost) {
-                    setPendingLost(vars);
-                    return;
-                  }
-                  moveMutation.mutate(vars);
-                }}
-              />
+              {list}
             </div>,
             document.body,
           )

@@ -60,14 +60,12 @@
 @media (max-width: 760px) { .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr); } }
 /* Nova empresa: a coluna do campo com selo cabe o rótulo e o selo na mesma linha */
 @media (min-width: 761px) {
-  .ui-d4 .d4-cf-2.d4-cf-porte { grid-template-columns: minmax(0, 1fr) 234px; }
-  .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr) 102px 188px; gap: 16px 12px; }
+  .ui-d4 .d4-cf-2.d4-cf-porte { grid-template-columns: minmax(0, 1fr) 252px; }
+  .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr) 102px 208px; gap: 16px 12px; }
 }
 .ui-d4 .d4-pending { display: flex; flex-wrap: wrap; gap: 8px; opacity: 0.5; pointer-events: none; cursor: not-allowed; }
 .ui-d4 .d4-fp-card .d4-fld-ctl:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Selo "Dado pendente" ao lado do rótulo: 18px, a altura da linha, para não empurrar o formulário. */
-.ui-d4 .d4-cf label.d4-fld-label > .d4-badge { height: 18px; gap: 5px; padding: 0 7px; font-size: 0.6875rem; line-height: 1rem; vertical-align: top; white-space: nowrap; }
 .ui-d4 .d4-fp-card-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .ui-d4 .d4-fp-card-tl > h3 { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; }
 .ui-d4 .d4-fp-card-tl > .d4-badge { flex: none; }
@@ -175,10 +173,6 @@
 /* Cartão de empresa: avatar de 48px (protótipo .avatar-lg), não os 56px do avatar grande genérico. */
 .ui-d4 .d4-ec-top .d4-avatar { width: 48px; height: 48px; font-size: 1.125rem; }
 
-/* Menu ⋯ da ficha: "Arquivar" desligado parece desligado (texto apagado, sem realce ao passar). */
-.ui-d4 .d4-menu-item.d4-ct-off, .ui-d4 .d4-menu-item.d4-ct-off:hover { background: transparent; color: var(--muted-foreground); cursor: not-allowed; }
-.ui-d4 .d4-menu-item.d4-ct-off > svg { opacity: 0.6; }
-.ui-d4 .d4-ct-offt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 
 /* ═══ Celular: campos com 16px (abaixo disso o iPhone aproxima a tela ao tocar) ═══ */
 @media (max-width: 760px) {

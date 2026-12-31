@@ -9,9 +9,7 @@ import { IconCheck } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { InputSwitch as Input, LabelSwitch as Label, TextareaSwitch as Textarea } from "@/components/crm/d4/d4-controls-switch";
 import { useDialogFirstFocus } from "@/hooks/use-dialog-first-focus";
 import { AUTOMATION_TRIGGER_TYPES, triggerTypeLabel } from "@/lib/automation-workflow";
 

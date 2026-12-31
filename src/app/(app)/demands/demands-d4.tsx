@@ -2,7 +2,7 @@
 
 /**
  * Demandas na nova interface (D4) — protótipo d4-m3.js (`demandsPage`, `dmBoard`, `dmCard`):
- * cabeçalho, barra de busca e filtros, dica de teclado e quadro de colunas (uma por vez no
+ * cabeçalho padrão com busca e filtros, atalhos do teclado na dica do cartão e quadro de colunas (uma por vez no
  * celular, com abas). Só apresentação: dados, permissões e gravação vêm de `client-page.tsx`.
  *
  * O que a API ainda não devolve fica desligado com "dado pendente": descrição da coluna,
@@ -26,7 +26,6 @@ import {
   IconEye,
   IconFolders,
   IconInbox,
-  IconKeyboard,
   IconLayoutKanban,
   IconLayoutList,
   IconLayoutSidebarRight,
@@ -47,11 +46,12 @@ import {
 } from "@tabler/icons-react";
 
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar, D4Badge, D4Callout, D4Menu, D4MenuPopup, D4Select, D4State, toastWithUndo, type D4MenuItem, type D4Tone } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   KIND_LABEL,
@@ -63,6 +63,8 @@ import {
   type DemandStage,
 } from "@/features/demands/types";
 
+/** Atalhos com o foco no cartão (dica do título). */
+export const CARD_KEYS_TIP = "M abre “Mover para…” · Alt + ← → troca de coluna";
 export const DEMAND_ARCHIVE_PENDING = "Dado pendente: o CRM ainda não arquiva demandas.";
 export const DEMAND_PENDING = "Dado pendente: esta opção ainda não está disponível.";
 
@@ -254,9 +256,39 @@ export function DemandsD4(props: DemandsD4Props) {
       : []),
   ];
 
+  // Clicar no tipo já escolhido tira o filtro.
+  const pickKind = (k: string) => props.onKindChange(props.kind === k ? "ALL" : k);
+  const searchField = (
+    <label className="d4-search d4-dm-search">
+      <IconSearch aria-hidden />
+      <input
+        type="search"
+        value={props.search}
+        onChange={(e) => props.onSearch(e.target.value)}
+        placeholder={phone ? "Buscar demanda por título ou número" : "Buscar demanda…"}
+        aria-label="Buscar demanda por título ou número"
+        autoComplete="off"
+      />
+    </label>
+  );
+  const priority = (
+    <D4Select
+      className="d4-dm-prio"
+      aria-label="Prioridade"
+      value={props.priority}
+      onValueChange={props.onPriorityChange}
+      options={[
+        { value: "ALL", label: "Qualquer prioridade" },
+        ...PRIO_ORDER.map((p) => ({ value: p, label: `Prioridade ${PRIORITY_LABEL[p].toLowerCase()}` })),
+        { value: "NONE", label: "Sem prioridade" },
+      ]}
+    />
+  );
+
+  const about = board?.description?.trim() || "Roadmap interno, bugs e pedidos da equipe";
   const subtitle = loading
     ? "Carregando o quadro…"
-    : `${board?.description?.trim() || "Roadmap interno, bugs e pedidos da equipe"} · ${plural(props.openCount, "demanda aberta", "demandas abertas")}`;
+    : `${about} · ${plural(props.openCount, "demanda aberta", "demandas abertas")}`;
 
   let body: React.ReactNode;
   if (loading) {
@@ -364,81 +396,96 @@ export function DemandsD4(props: DemandsD4Props) {
         <D4PageHeader
           as="header"
           title="Demandas"
-          globalSearch={<D4Cmdk />}
-          subtitle={subtitle}
-          menu={menuItems.length > 0 ? <D4Menu className="d4-dm-more" label="Mais ações de demandas" menuLabel="Ações de demandas" items={menuItems} align="end" /> : undefined}
-          primary={newButton}
+          hint={about}
+          standard={{
+            phoneGap: 8,
+            phoneSubtitle: subtitle,
+            summary: board
+              ? { items: [<><strong>{props.openCount.toLocaleString("pt-BR")}</strong> {props.openCount === 1 ? "demanda aberta" : "demandas abertas"}</>] }
+              : undefined,
+            ...(phone
+              ? null
+              : {
+                  search: searchField,
+                  filters: (
+                    <>
+                      <button
+                        type="button"
+                        className="d4-btn d4-fbtn"
+                        data-on={props.mine ? "true" : undefined}
+                        aria-pressed={props.mine}
+                        disabled={!props.meId}
+                        onClick={() => props.onMineChange(!props.mine)}
+                      >
+                        <IconUser aria-hidden />
+                        <span>Minhas</span>
+                      </button>
+                      {priority}
+                      {filtering ? (
+                        <button type="button" className="d4-btn d4-fbtn" onClick={props.onClearFilters}>
+                          <IconX aria-hidden />
+                          <span>Limpar filtros</span>
+                        </button>
+                      ) : null}
+                    </>
+                  ),
+                  shortcuts: (
+                    <D4HeaderChips
+                      label="Filtrar por tipo"
+                      options={[{ id: "ALL", label: "Todos os tipos" }, ...kinds.map((k) => ({ id: k as string, label: KIND_LABEL[k], icon: KIND_META[k].icon }))]}
+                      value={props.kind}
+                      onChange={pickKind}
+                    />
+                  ),
+                  refresh: {
+                    label: "Atualizar",
+                    onRefresh: props.onRefresh,
+                    refreshing: props.refreshing,
+                    status: "Atualizando o quadro",
+                    tip: props.dataTime ? `Atualizar · dados de ${props.dataTime}` : undefined,
+                    disabled: loading,
+                  },
+                }),
+            primary: newButton,
+            menu: menuItems.length > 0 ? <D4Menu className="d4-dm-more" label="Mais ações de demandas" menuLabel="Ações de demandas" items={menuItems} align="end" /> : undefined,
+          }}
         />
-        <div className="d4-dm-tools">
-          <label className="d4-search d4-dm-search">
-            <IconSearch aria-hidden />
-            <input
-              type="search"
-              value={props.search}
-              onChange={(e) => props.onSearch(e.target.value)}
-              placeholder="Buscar demanda por título ou número"
-              aria-label="Buscar demanda por título ou número"
-              autoComplete="off"
-            />
-          </label>
-          <div className="d4-dm-cluster" role="group" aria-label="Filtrar por tipo">
-            {kinds.map((k) => {
-              const Icon = KIND_META[k].icon;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  className="d4-tchip d4-dm-chip"
-                  aria-pressed={props.kind === k}
-                  onClick={() => props.onKindChange(props.kind === k ? "ALL" : k)}
-                >
-                  <Icon aria-hidden />
-                  <span>{KIND_LABEL[k]}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              className="d4-tchip d4-dm-chip"
-              aria-pressed={props.mine}
-              disabled={!props.meId}
-              onClick={() => props.onMineChange(!props.mine)}
-            >
-              <IconUser aria-hidden />
-              <span>Minhas</span>
+        {phone ? (
+          <div className="d4-dm-tools">
+            {searchField}
+            <div className="d4-dm-cluster" role="group" aria-label="Filtrar por tipo">
+              {kinds.map((k) => {
+                const Icon = KIND_META[k].icon;
+                return (
+                  <button key={k} type="button" className="d4-tchip d4-dm-chip" aria-pressed={props.kind === k} onClick={() => pickKind(k)}>
+                    <Icon aria-hidden />
+                    <span>{KIND_LABEL[k]}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                className="d4-tchip d4-dm-chip"
+                aria-pressed={props.mine}
+                disabled={!props.meId}
+                onClick={() => props.onMineChange(!props.mine)}
+              >
+                <IconUser aria-hidden />
+                <span>Minhas</span>
+              </button>
+            </div>
+            {priority}
+            {filtering ? (
+              <button type="button" className="d4-btn d4-dm-tbtn" data-variant="ghost" onClick={props.onClearFilters}>
+                <IconX aria-hidden />
+                Limpar filtros
+              </button>
+            ) : null}
+            <button type="button" className="d4-btn d4-dm-tbtn d4-dm-refresh" onClick={props.onRefresh} disabled={props.refreshing || loading}>
+              <IconRefresh aria-hidden />
+              <span>{props.refreshing ? "Atualizando…" : "Atualizar"}</span>
             </button>
           </div>
-          <D4Select
-            className="d4-dm-prio"
-            aria-label="Prioridade"
-            value={props.priority}
-            onValueChange={props.onPriorityChange}
-            options={[
-              { value: "ALL", label: "Qualquer prioridade" },
-              ...PRIO_ORDER.map((p) => ({ value: p, label: `Prioridade ${PRIORITY_LABEL[p].toLowerCase()}` })),
-              { value: "NONE", label: "Sem prioridade" },
-            ]}
-          />
-          {filtering ? (
-            <button type="button" className="d4-btn d4-dm-tbtn" data-variant="ghost" onClick={props.onClearFilters}>
-              <IconX aria-hidden />
-              Limpar filtros
-            </button>
-          ) : null}
-          <span className="d4-dm-spacer" />
-          <button type="button" className="d4-btn d4-dm-tbtn d4-dm-refresh" onClick={props.onRefresh} disabled={props.refreshing || loading}>
-            <IconRefresh aria-hidden />
-            <span>{props.refreshing ? "Atualizando…" : "Atualizar"}</span>
-          </button>
-        </div>
-        {can.move && board && props.view === "kanban" ? (
-          <p className="d4-dm-kbd">
-            <IconKeyboard aria-hidden />
-            <span>
-              Com o foco em um cartão: <kbd className="d4-dm-key">M</kbd> abre “Mover para…” e <kbd className="d4-dm-key">Alt</kbd> +{" "}
-              <kbd className="d4-dm-key">←</kbd> <kbd className="d4-dm-key">→</kbd> troca de coluna.
-            </span>
-          </p>
         ) : null}
         <div className="d4-dm-body">{body}</div>
       </main>
@@ -452,13 +499,13 @@ function BoardSkeleton() {
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} className="d4-dm-col" data-active={i === 0 ? "" : undefined}>
           <div className="d4-dm-colhead">
-            <Skeleton className="d4-dm-sk-tile" />
-            <Skeleton className="d4-dm-sk-line" />
+            <D4Skeleton className="d4-dm-sk-tile" />
+            <D4Skeleton className="d4-dm-sk-line" />
           </div>
           <div className="d4-dm-list">
-            <Skeleton className="d4-dm-sk-card" />
-            <Skeleton className="d4-dm-sk-card" />
-            {i % 2 ? null : <Skeleton className="d4-dm-sk-card" />}
+            <D4Skeleton className="d4-dm-sk-card" />
+            <D4Skeleton className="d4-dm-sk-card" />
+            {i % 2 ? null : <D4Skeleton className="d4-dm-sk-card" />}
           </div>
         </div>
       ))}
@@ -709,16 +756,18 @@ function DemandCard({
         <DemandTypeBadge kind={item.kind} />
         <D4Menu className="d4-dm-ib d4-dm-cmenu" icon={IconDots} label={`Ações de ${item.title}`} menuLabel={`Ações de ${item.title}`} items={menu} />
       </div>
-      <button
-        type="button"
-        className="d4-dm-ctitle"
-        data-dm-card={item.id}
-        aria-keyshortcuts={can.move ? "M Alt+ArrowLeft Alt+ArrowRight" : undefined}
-        onClick={onOpen}
-        onKeyDown={onKey}
-      >
-        {item.title}
-      </button>
+      <D4Tip label={can.move ? CARD_KEYS_TIP : undefined}>
+        <button
+          type="button"
+          className="d4-dm-ctitle"
+          data-dm-card={item.id}
+          aria-keyshortcuts={can.move ? "M Alt+ArrowLeft Alt+ArrowRight" : undefined}
+          onClick={onOpen}
+          onKeyDown={onKey}
+        >
+          {item.title}
+        </button>
+      </D4Tip>
       {item.description ? <p className="d4-dm-meta d4-dm-clamp">{item.description}</p> : null}
       {prio && PrioIcon ? (
         <div className="d4-dm-cfoot">
@@ -795,7 +844,7 @@ function DemandListD4({
               </td>
               <td data-label="Coluna">{stage}</td>
               <td className="d4-dm-num" data-label="Votos">{it.votesCount}</td>
-              <td data-label="Responsável">{it.assignee?.name ?? "—"}</td>
+              <td data-label="Responsável" data-d4-void={it.assignee ? undefined : ""}>{it.assignee?.name ?? "—"}</td>
               {can.edit ? (
                 <td className="d4-stbl-act">
                   <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>

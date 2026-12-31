@@ -6,12 +6,12 @@
  * respeitar departamento, departamento para leads sem roteamento e o liga/desliga de cada
  * departamento.
  */
-import { IconLoader2 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { D4Select } from "@/components/crm/d4";
 import { useDepartments, useUpdateDepartment } from "@/features/conversations-settings/hooks/use-departments";
 import { useDistributionSettings, useUpdateDistributionSettings } from "@/features/distribution/hooks";
+import { D4FormSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 /** "Nenhum membro", "1 membro", "2 membros" (a clássica segue com "N membro(s)"). */
 export function membersText(n: number): string {
@@ -80,10 +80,7 @@ export function DistributionWidgetConfigD4() {
       </div>
 
       {deptsQuery.isLoading ? (
-        <p className="d4-k1-tel-hint d4-k1-dc-load" role="status">
-          <IconLoader2 className="animate-spin" aria-hidden />
-          Carregando departamentos…
-        </p>
+        <D4FormSkeleton fields={3} label="Carregando departamentos…" />
       ) : depts.length === 0 ? (
         <p className="d4-k1-tel-hint">Nenhum departamento cadastrado. Crie em Configurações → Equipe → Departamentos.</p>
       ) : (

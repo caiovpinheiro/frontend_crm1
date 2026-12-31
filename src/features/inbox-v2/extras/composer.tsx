@@ -54,7 +54,7 @@ import {
   isChannelMismatch,
 } from "./channel-switch-confirm";
 import { ComposerMenu } from "./composer-menu";
-import { QuickReplyButtonD4 } from "./quick-reply-button-d4";
+import { QuickReplyButtonD4, type QuickReplyButtonD4Handle } from "./quick-reply-button-d4";
 import { QuickReplyPopover } from "./quick-reply-popover";
 import type { QuickReplyCatalogItem } from "./quick-reply-catalog";
 import { ScheduledMessagesBanner } from "./scheduled-messages-banner";
@@ -312,6 +312,7 @@ export function Composer({
   // Ref para o textarea — exigido pelo useSlashMenu para movimentar o cursor
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const d4AudioRef = useRef<AudioRecorderHandle>(null);
+  const d4QuickRef = useRef<QuickReplyButtonD4Handle>(null);
   // Container do composer — usado para detectar clique-fora do slash menu.
   const rootRef = useRef<HTMLDivElement>(null);
   // Os avisos da nova interface sobem para cima do campo de mensagem.
@@ -1000,14 +1001,25 @@ export function Composer({
               insertEmoji={insertEmoji}
             />
             <QuickReplyButtonD4
+              ref={d4QuickRef}
               disabled={busy}
               contactName={templateContext?.contact?.name ?? contactName ?? null}
-              onSend={insertQuickReply}
-              onOpenChange={(next) => {
-                if (next) {
-                  setEmojiOpen(false);
-                  setNoteMode(false);
+              onSend={(item) => {
+                // Nota já escrita: a resposta entra na nota. Trocar para mensagem deixaria o texto interno pronto para ir ao cliente.
+                if (noteMode && value.trim()) {
+                  // Nota não leva anexo de modelo (`performSend` recusa): entra só o texto.
+                  if (item.attachmentUrl) toast.info("Nota interna não leva o anexo da resposta: entrou só o texto.");
+                  insertQuickReply({ ...item, attachmentUrl: null });
+                  return;
                 }
+                // Sem texto, escolher uma resposta desliga a nota; abrir e fechar a janela, não.
+                setNoteMode(false);
+                // Fora da nota vale o bloqueio do canal, que a nota ignora (`inputDisabled`).
+                if (disabled) warnOutboundBlocked();
+                else insertQuickReply(item);
+              }}
+              onOpenChange={(next) => {
+                if (next) setEmojiOpen(false);
               }}
             />
             <ComposerMenu
@@ -1041,6 +1053,7 @@ export function Composer({
               showAttachments={attachmentsEnabled}
               // Protótipo: sem microfone na barra; "Gravar áudio" fica no "+" (mesma gravação e envio).
               onRecordAudio={!noteMode && attachmentsEnabled ? () => d4AudioRef.current?.start() : undefined}
+              onOpenQuickReplies={() => d4QuickRef.current?.open()}
             />
               </>
             )}

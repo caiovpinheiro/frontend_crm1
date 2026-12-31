@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { useState } from "react";
 
@@ -81,16 +82,18 @@ export function ChannelSecretD4({
           data-form-type="other"
           spellCheck={false}
         />
-        <button
-          type="button"
-          className="d4-btn d4-cj-btn-soft"
-          data-variant="icon"
-          aria-label={shown ? `Ocultar ${what}` : `Mostrar ${what}`}
-          title={shown ? "Ocultar" : "Mostrar"}
-          onClick={() => setShown((v) => !v)}
-        >
-          {shown ? <IconEyeOff aria-hidden /> : <IconEye aria-hidden />}
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-btn d4-cj-btn-soft"
+            data-variant="icon"
+            aria-label={shown ? `Ocultar ${what}` : `Mostrar ${what}`}
+            title={shown ? "Ocultar" : "Mostrar"}
+            onClick={() => setShown((v) => !v)}
+          >
+            {shown ? <IconEyeOff aria-hidden /> : <IconEye aria-hidden />}
+          </button>
+        </D4Tip>
       </div>
     </D4Field>
   );

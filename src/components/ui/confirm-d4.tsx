@@ -74,6 +74,10 @@ export type ConfirmDialogD4Props = {
   listLabel?: string;
   /** Muda a cada confirm() novo: zera o texto digitado quando um segundo confirm() troca o conteúdo. */
   turn?: number;
+  /** Clique no fundo fecha? Padrão: só na janela não destrutiva e sem lista. */
+  dismissOnOutside?: boolean;
+  /** Com a ação em andamento, Esc e X ainda fecham (a ação segue). Padrão: não fecham. */
+  closeWhilePending?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -87,8 +91,8 @@ export function ConfirmDialogD4(props: ConfirmDialogD4Props) {
       onOpenChange={(o) => {
         if (!o) props.onCancel();
       }}
-      busy={props.pending}
-      dismissOnOutside={!strict}
+      busy={props.pending && !props.closeWhilePending}
+      dismissOnOutside={props.dismissOnOutside ?? !strict}
     >
       <DialogContent
         size={props.size ?? "sm"}

@@ -38,7 +38,7 @@ import { blockKeyForStepType } from "@/components/crm/flow-block-icon";
 import { MiniFlow } from "@/components/crm/mini-flow";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import type {
   AutomationListSummary,
   AutomationsAudit,
@@ -344,12 +344,12 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             </span>
             <div className="d4-ag-kpis" aria-hidden>
               {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="d4-ag-sk" />
+                <D4Skeleton key={i} className="d4-ag-sk" />
               ))}
             </div>
             <div className="d4-ag-cards" aria-hidden>
               {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
+                <D4Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
               ))}
             </div>
           </div>

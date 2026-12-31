@@ -230,9 +230,39 @@ export function ActivityDetailDialog({
     }
   }
 
+  // D4: a ação principal fecha o rodapé e a exclusão fica separada, à esquerda.
+  const concluir = activity && activity.status !== "concluida" && (
+      <ButtonGlass
+        type="button"
+        variant="primary"
+        className="rounded-full px-4"
+        disabled={progressMut.isPending}
+        onClick={() =>
+          runProgress(
+            { completed: true, completedAt: new Date().toISOString() },
+            "Tarefa concluída.",
+          )
+        }
+      >
+        <IconCircleCheck size={14} />
+        Concluir
+      </ButtonGlass>
+    )
+  const excluir = onDelete && activity && (
+      <ButtonGlass
+        type="button"
+        variant="danger"
+        className={d4 ? "d4-jan-start" : "rounded-full px-4"}
+        onClick={() => onDelete(activity)}
+      >
+        <IconTrash size={14} />
+        Excluir
+      </ButtonGlass>
+    )
   const footer =
     activity && (activity.status !== "concluida" || onDelete) ? (
       <>
+        {d4 ? excluir : null}
         {activity.status !== "concluida" && !activity.startedBy && (
           <ButtonGlass
             type="button"
@@ -245,23 +275,7 @@ export function ActivityDetailDialog({
             Executar
           </ButtonGlass>
         )}
-        {activity.status !== "concluida" && (
-          <ButtonGlass
-            type="button"
-            variant="primary"
-            className="rounded-full px-4"
-            disabled={progressMut.isPending}
-            onClick={() =>
-              runProgress(
-                { completed: true, completedAt: new Date().toISOString() },
-                "Tarefa concluída.",
-              )
-            }
-          >
-            <IconCircleCheck size={14} />
-            Concluir
-          </ButtonGlass>
-        )}
+        {d4 ? null : concluir}
         {onReschedule && activity.status !== "concluida" && (
           <ButtonGlass
             type="button"
@@ -286,17 +300,7 @@ export function ActivityDetailDialog({
               Cancelar
             </ButtonGlass>
           )}
-        {onDelete && (
-          <ButtonGlass
-            type="button"
-            variant="danger"
-            className="rounded-full px-4"
-            onClick={() => onDelete(activity)}
-          >
-            <IconTrash size={14} />
-            Excluir
-          </ButtonGlass>
-        )}
+        {d4 ? concluir : excluir}
       </>
     ) : undefined
 

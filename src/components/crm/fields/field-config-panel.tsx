@@ -14,6 +14,7 @@
  */
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -588,21 +589,23 @@ function EntityFieldsSection({
                           </div>
 
                           {/* Toggle de visibilidade no painel */}
-                          <button
-                            type="button"
-                            onClick={() => toggleVisibility(f)}
-                            disabled={visibilityMutation.isPending}
-                            aria-label={isVisible ? "Ocultar do painel" : "Exibir no painel"}
-                            title={isVisible ? "Visível no painel" : "Oculto do painel"}
-                            className={cn(
-                              "flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors disabled:opacity-50",
-                              isVisible
-                                ? "text-[var(--brand-primary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)]"
-                                : "text-[var(--text-muted)] hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-primary)]",
-                            )}
-                          >
-                            {isVisible ? <IconEye size={13} /> : <IconEyeOff size={13} />}
-                          </button>
+                          <D4Tip>
+                            <button
+                              type="button"
+                              onClick={() => toggleVisibility(f)}
+                              disabled={visibilityMutation.isPending}
+                              aria-label={isVisible ? "Ocultar do painel" : "Exibir no painel"}
+                              title={isVisible ? "Visível no painel" : "Oculto do painel"}
+                              className={cn(
+                                "flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors disabled:opacity-50",
+                                isVisible
+                                  ? "text-[var(--brand-primary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)]"
+                                  : "text-[var(--text-muted)] hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-primary)]",
+                              )}
+                            >
+                              {isVisible ? <IconEye size={13} /> : <IconEyeOff size={13} />}
+                            </button>
+                          </D4Tip>
 
                           {/* Ações (Editar / Excluir) */}
                           <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
@@ -1104,14 +1107,16 @@ function FieldForm({
                       className="inline-flex items-center gap-1 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] pl-2 pr-1 py-0.5 font-body text-[11.5px] text-[var(--text-primary)]"
                     >
                       {opt}
-                      <button
-                        type="button"
-                        onClick={() => removeOption(i)}
-                        className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-red-50 hover:text-red-500"
-                        title={`Remover "${opt}"`}
-                      >
-                        <IconX size={9} />
-                      </button>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          onClick={() => removeOption(i)}
+                          className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-red-50 hover:text-red-500"
+                          title={`Remover "${opt}"`}
+                        >
+                          <IconX size={9} />
+                        </button>
+                      </D4Tip>
                     </span>
                   ))}
                 </div>

@@ -11,10 +11,8 @@
 import { IconPlus as Plus, IconX as X } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SelectNative } from "@/components/ui/select";
+import { ButtonSwitch as Button, ErrorSwitch, InputSwitch as Input, LabelSwitch as Label, SelectNativeSwitch } from "@/components/crm/d4/d4-controls-switch";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { fetchCustomFieldOptions, fetchDepartmentOptions, fetchTagOptions } from "./options";
 import { WebchatSecretField } from "./secret-field";
@@ -76,6 +74,7 @@ export function WebchatS2SSection({
     ...opts,
   });
   const s2s = value.s2s;
+  const d4 = useUiD4Active();
   const setS2S = (p: Partial<typeof s2s>) => onChange({ ...value, s2s: { ...s2s, ...p } });
   const setRule = (i: number, p: Partial<WebchatRoutingRule>) => {
     const rules = [...s2s.rules];
@@ -118,35 +117,25 @@ export function WebchatS2SSection({
           <Label htmlFor="wc-s2s-tag" className="text-xs">
             Etiqueta ao abrir conversa nova
           </Label>
-          <SelectNative
+          <SelectNativeSwitch
             id="wc-s2s-tag"
+            d4Label="Etiqueta ao abrir conversa nova"
             value={s2s.queueTagId ?? ""}
-            onChange={(e) => setS2S({ queueTagId: e.target.value || null })}
-          >
-            <option value="">Nenhuma</option>
-            {tags.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </SelectNative>
+            onValueChange={(v) => setS2S({ queueTagId: v || null })}
+            options={[{ value: "", label: "Nenhuma" }, ...tags.map((t) => ({ value: t.id, label: t.label }))]}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="wc-ref-field" className="text-xs">
             Campo do negócio que recebe o ref
           </Label>
-          <SelectNative
+          <SelectNativeSwitch
             id="wc-ref-field"
+            d4Label="Campo do negócio que recebe o ref"
             value={value.refDealCustomFieldId ?? ""}
-            onChange={(e) => onChange({ ...value, refDealCustomFieldId: e.target.value || null })}
-          >
-            <option value="">Não copiar</option>
-            {dealFields.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.label}
-              </option>
-            ))}
-          </SelectNative>
+            onValueChange={(v) => onChange({ ...value, refDealCustomFieldId: v || null })}
+            options={[{ value: "", label: "Não copiar" }, ...dealFields.map((f) => ({ value: f.id, label: f.label }))]}
+          />
         </div>
       </div>
       <div className="space-y-1.5">
@@ -165,9 +154,9 @@ export function WebchatS2SSection({
           onChange={(e) => setS2S({ callbackUrl: e.target.value.trim() || null })}
         />
         {callbackError ? (
-          <p id="wc-s2s-callback-help" className="text-xs text-[var(--color-danger-text)]" role="alert">
+          <ErrorSwitch id="wc-s2s-callback-help" className="text-xs text-[var(--color-danger-text)]" role="alert">
             {callbackError}
-          </p>
+          </ErrorSwitch>
         ) : (
           <p id="wc-s2s-callback-help" className="text-xs text-[var(--text-muted)]">
             Opcional. Só https público; o CRM avisa quando a conversa é atendida e quando é
@@ -198,33 +187,22 @@ export function WebchatS2SSection({
               value={rule.priority ?? ""}
               onChange={(e) => setRule(i, { priority: e.target.value })}
             />
-            <SelectNative
+            <SelectNativeSwitch
               aria-label={`Etiqueta da regra ${i + 1}`}
               value={rule.tagId ?? ""}
-              onChange={(e) => setRule(i, { tagId: e.target.value })}
-            >
-              <option value="">Sem etiqueta</option>
-              {tags.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </SelectNative>
-            <SelectNative
+              onValueChange={(v) => setRule(i, { tagId: v })}
+              options={[{ value: "", label: "Sem etiqueta" }, ...tags.map((t) => ({ value: t.id, label: t.label }))]}
+            />
+            <SelectNativeSwitch
               aria-label={`Departamento da regra ${i + 1}`}
               value={rule.departmentId ?? ""}
-              onChange={(e) => setRule(i, { departmentId: e.target.value })}
-            >
-              <option value="">Sem departamento</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.label}
-                </option>
-              ))}
-            </SelectNative>
+              onValueChange={(v) => setRule(i, { departmentId: v })}
+              options={[{ value: "", label: "Sem departamento" }, ...departments.map((d) => ({ value: d.id, label: d.label }))]}
+            />
             <label className="flex items-center gap-2 text-xs">
               <input
                 type="checkbox"
+                className={d4 ? "d4-check" : undefined}
                 checked={rule.pinNote === true}
                 onChange={(e) => setRule(i, { pinNote: e.target.checked })}
               />
@@ -232,6 +210,7 @@ export function WebchatS2SSection({
             </label>
             <div className="flex justify-end">
               <Button
+                d4Icon
                 type="button"
                 variant="ghost"
                 size="sm"

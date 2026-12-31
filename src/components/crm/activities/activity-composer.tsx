@@ -16,6 +16,7 @@ import {
   formDialogPrimaryClass,
   formLabelClass,
 } from "@/components/ui/form-dialog"
+import { TypedSuggestionsD4 } from "@/components/crm/d4/d4-typed-suggestions"
 import { D4Field, D4Input, D4Select, D4Textarea } from "@/components/crm/d4"
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
@@ -65,6 +66,8 @@ const LOCATION_PENDING = "Dado pendente: o local da tarefa ainda não é guardad
 
 const pillOff =
   "border-border bg-card text-muted-foreground hover:bg-secondary"
+/** Nova interface: "Para quem" no segmentado da peça (`d4-seg`). */
+const ASSIGN_KINDS_D4 = [["user", "Usuário"], ["department", "Departamento"], ["all", "Todos"]] as const
 const assignPillOn = "border-primary bg-primary text-primary-foreground"
 
 const KIND_PILL_ON: Record<ActivityKind, string> = {
@@ -333,6 +336,18 @@ export function ActivityComposer({
     onOpenChange(false)
   }
 
+  const pickContact = (c: (typeof contactHits)[number]) => {
+    setContactId(c.id)
+    setContactName(c.name)
+    if (!companyId && !lockCompany && c.company) {
+      setCompanyId(c.company.id)
+      setCompanyName(c.company.name)
+    }
+    setDealId(null)
+    setDealTitle(null)
+    setContactSearch("")
+  }
+
   // Contato: na clássica divide a linha com Local; na nova interface vem antes de Negócio.
   const contactField = (
     <TaskField d4={d4} id="ac-who" label="Contato" optional={!lockContact} className="relative">
@@ -366,7 +381,23 @@ export function ActivityComposer({
             onChange={(e) => setContactSearch(e.target.value)}
             autoComplete="off"
           />
-          {contactSearch.trim().length >= 1 && (
+          {d4 && contactSearch.trim().length >= 1 && (
+            <TypedSuggestionsD4
+              label="Contatos"
+              loading={contactsQuery.isLoading}
+              emptyText="Nenhum contato encontrado. Deixe vazio para lembrete pessoal."
+              options={contactHits.map((c) => ({
+                value: c.id,
+                label: c.name,
+                description: [c.email, c.phone].filter(Boolean).join(" · ") || undefined,
+              }))}
+              onPick={(id) => {
+                const c = contactHits.find((x) => x.id === id)
+                if (c) pickContact(c)
+              }}
+            />
+          )}
+          {!d4 && contactSearch.trim().length >= 1 && (
             <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
               {contactsQuery.isLoading ? (
                 <p className="px-3 py-2 text-xs text-muted-foreground">
@@ -381,17 +412,7 @@ export function ActivityComposer({
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => {
-                      setContactId(c.id)
-                      setContactName(c.name)
-                      if (!companyId && !lockCompany && c.company) {
-                        setCompanyId(c.company.id)
-                        setCompanyName(c.company.name)
-                      }
-                      setDealId(null)
-                      setDealTitle(null)
-                      setContactSearch("")
-                    }}
+                    onClick={() => pickContact(c)}
                     className="flex w-full flex-col gap-0.5 px-3 py-2 text-left hover:bg-secondary"
                   >
                     <span className="truncate text-sm font-semibold text-foreground">
@@ -724,7 +745,27 @@ export function ActivityComposer({
               onChange={(e) => setCompanySearch(e.target.value)}
               autoComplete="off"
             />
-            {companySearch.trim().length >= 1 && (
+            {d4 && companySearch.trim().length >= 1 && (
+              <TypedSuggestionsD4
+                label="Empresas"
+                loading={companiesQuery.isLoading}
+                emptyText="Nenhuma empresa encontrada."
+                options={companyHits.map((co) => ({
+                  value: co.id,
+                  label: co.name,
+                  description:
+                    [[co.city, co.state].filter(Boolean).join("/"), co.domain].filter(Boolean).join(" · ") || undefined,
+                }))}
+                onPick={(id) => {
+                  const co = companyHits.find((x) => x.id === id)
+                  if (!co) return
+                  setCompanyId(co.id)
+                  setCompanyName(co.name)
+                  setCompanySearch("")
+                }}
+              />
+            )}
+            {!d4 && companySearch.trim().length >= 1 && (
               <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
                 {companiesQuery.isLoading ? (
                   <p className="px-3 py-2 text-xs text-muted-foreground">Buscando…</p>
@@ -765,6 +806,15 @@ export function ActivityComposer({
 
       <div className="flex flex-col gap-1.5">
         <span className={formLabelClass}>Responsável</span>
+        {d4 ? (
+          <div className="d4-seg d4-seg-form" role="group" aria-label="Responsável">
+            {ASSIGN_KINDS_D4.map(([kind, text]) => (
+              <button key={kind} type="button" className="d4-seg-item" aria-pressed={assignKind === kind} onClick={() => setAssignKind(kind)}>
+                {text}
+              </button>
+            ))}
+          </div>
+        ) : (
         <div className="flex gap-1.5">
           <button
             type="button"
@@ -797,6 +847,7 @@ export function ActivityComposer({
             Todos
           </button>
         </div>
+        )}
         {assignKind === "all" ? null : d4 ? (
           <D4Select
             aria-label={assignKind === "user" ? "Responsável" : "Departamento"}

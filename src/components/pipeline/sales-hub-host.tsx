@@ -17,6 +17,7 @@ import { RequirePermission } from "@/components/auth/require-permission";
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PipelineHeader } from "@/components/crm/pipeline-header";
+import { ExportDealsDialogD4, ImportDealsDialogD4 } from "@/features/pipeline-v2/deals-import-export-d4";
 import { SavedFiltersButtonD4 } from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PageActionsMenu, type PageActionsMenuItem } from "@/components/crm/page-toolbar";
@@ -960,6 +961,14 @@ function FlowImportExportModal({
   onDone: () => void;
   exportScope: ExportScope;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return activeTab === "import" ? (
+      <ImportDealsDialogD4 onClose={onClose} onDone={onDone} />
+    ) : (
+      <ExportDealsDialogD4 scope={exportScope} onClose={onClose} />
+    );
+  }
   return (
     <div
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/25 px-4 py-4 backdrop-blur-[2px] sm:px-6 sm:py-6"

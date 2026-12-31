@@ -16,13 +16,11 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { IconCheck, IconUserMinus } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import {
   SystemPresenceIndicator,
-  describeSystemPresence,
   sortByPresence,
 } from "@/components/crm/system-presence-indicator";
 
@@ -30,7 +28,7 @@ import { useTeamUsers, useUpdateDeal } from "@/features/pipeline-v2/hooks";
 import type { StatusFilter } from "@/features/pipeline-v2/api";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { D4Avatar } from "@/components/crm/d4";
+import { D4OwnerLayer, D4OwnerList, D4OwnerSearch } from "@/components/crm/d4/d4-owner-layer";
 
 import { computePopoverPosition, usePortalPopover } from "./use-portal-popover";
 import { d4PortalZoom } from "@/lib/ui-variant";
@@ -218,98 +216,20 @@ export function AssigneePopover({
         </button>
       </TooltipGlass>
 
-      {d4 && open && rect && typeof document !== "undefined" &&
-        createPortal(
-          // Nova interface (protótipo ownerMenu): "Responsável", pessoa com
-          // avatar e uma linha de apoio, ✓ na atual. Busca só com equipe grande.
-          <div
-            ref={popoverRef}
-            role="menu"
-            aria-label="Responsável"
-            data-assignee-popover=""
-            className="d4-menu d4-own"
-            style={{
-              ...d4PortalZoom(),
-              position: "fixed",
-              top: position.top,
-              left: position.left,
-              width: 256,
-              zIndex: "var(--z-popover)",
-            }}
-            onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="d4-pop-h">Responsável</p>
-            {users.length > 6 ? (
-              <input
-                autoFocus
-                type="search"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                placeholder="Buscar pessoa…"
-                aria-label="Buscar pessoa"
-                className="d4-own-q"
-              />
-            ) : null}
-            <div className="d4-own-list">
-              {isLoading ? <p className="d4-own-empty">Carregando…</p> : null}
-              {!isLoading && filtered.length === 0 ? (
-                <p className="d4-own-empty">Ninguém encontrado.</p>
-              ) : null}
-              {filtered.map((u) => {
-                const isActive = u.id === currentOwnerId;
-                const isAi = (u.type ?? "").toUpperCase() === "AI";
-                const name = u.name ?? u.email ?? "—";
-                return (
-                  <button
-                    key={u.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={isActive}
-                    className="d4-menu-item d4-own-item"
-                    disabled={update.isPending}
-                    {...selectHandlers(u.id)}
-                  >
-                    <D4Avatar
-                      name={name}
-                      imageUrl={u.avatarUrl ?? null}
-                      size="sm"
-                      bot={isAi}
-                      presence={u.systemOnline ? "online" : null}
-                      srLabel={false}
-                    />
-                    <span className="d4-menu-t">
-                      <span>
-                        {name}
-                        {isAi ? " (IA)" : ""}
-                      </span>
-                      <span className="d4-menu-d">
-                        {describeSystemPresence({ systemOnline: u.systemOnline, lastSeenAt: u.lastSeenAt })}
-                      </span>
-                    </span>
-                    {isActive ? <IconCheck className="d4-own-ck" aria-hidden /> : null}
-                  </button>
-                );
-              })}
-            </div>
-            {currentOwnerId ? (
-              <>
-                <div className="d4-menu-sep" role="separator" />
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="d4-menu-item"
-                  disabled={update.isPending}
-                  {...selectHandlers(null)}
-                >
-                  <IconUserMinus aria-hidden />
-                  <span>Remover responsável</span>
-                </button>
-              </>
-            ) : null}
-          </div>,
-          document.body,
-        )}
+      {d4 ? (
+        <D4OwnerLayer open={open} onClose={close} anchor={triggerRef}>
+          {/* Busca só com equipe grande, como no protótipo. */}
+          {users.length > 6 ? <D4OwnerSearch value={filter} onChange={setFilter} /> : null}
+          <D4OwnerList
+            people={filtered}
+            loading={isLoading}
+            currentId={currentOwnerId ?? null}
+            disabled={update.isPending}
+            onSelect={(id) => void handleSelect(id)}
+            onRemove={currentOwnerId ? () => void handleSelect(null) : undefined}
+          />
+        </D4OwnerLayer>
+      ) : null}
 
       {!d4 && open && rect && typeof document !== "undefined" &&
         createPortal(

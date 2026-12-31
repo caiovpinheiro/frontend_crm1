@@ -8,6 +8,7 @@ import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { TelephonyToggle } from "@/features/telephony/telephony-toggle";
 import { D4Badge, type D4Tone } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { listExtensions } from "../../api/extensions";
 import {
@@ -45,6 +46,7 @@ export function TabUsuarios() {
   const active = users.filter((u) => u.telephonyOn).length;
 
   if (usersLoading || extLoading) {
+    if (d4) return <D4ListSkeleton rows={4} label="Carregando usuários…" />;
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />

@@ -30,6 +30,8 @@ import type {
   CampaignTemplateComponentsPayload,
   TemplateRow,
 } from "@/features/campaigns/types";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4VarRow, operatorVariableName } from "@/components/crm/d4/d4-template";
 import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 type CustomFieldRow = { name: string; label?: string | null };
@@ -268,39 +270,45 @@ export function CampaignTemplateVariableMapper({
           </div>
         ) : null}
 
-        {varSlots.map((slot) => {
-          const id = `${uid}-${templateSlotId(slot).replace(/[^a-zA-Z0-9_-]/g, "_")}`;
-          const value = templateVariableValue(vars, slot);
-          return (
-            <div key={templateSlotId(slot)} className="d4-ag-field">
-              <label className="d4-flabel" htmlFor={id}>
-                {templateVariableLabel(slot)}
-              </label>
-              <SelectSwitch
-                id={id}
-                className="d4-ag-select d4-cn-sel"
-                d4ClassName="w-full"
-                classicProps={{
-                  "aria-invalid": hasErr && !value.trim() ? true : undefined,
-                  "aria-describedby": hasErr && !value.trim() ? errId : undefined,
-                }}
-                value={value}
-                onValueChange={(v) => setVars((prev) => setTemplateVariableValue(prev, slot, v))}
-                options={[
-                  { value: "", label: "Selecione o campo do CRM…" },
-                  ...(value && !fieldOptions.some((o) => o.value === value) ? [{ value, label: value }] : []),
-                  ...fieldOptions.map((o) => ({ value: o.value, label: o.label })),
-                ]}
-              />
-              {slot.component === "button" && slot.buttonUrl ? (
-                <p className="d4-ag-hint">
-                  Link enviado:{" "}
-                  {renderTemplateButtonUrl({ index: slot.buttonIndex ?? 0, url: slot.buttonUrl }, vars)}
-                </p>
-              ) : null}
-            </div>
-          );
-        })}
+        {varSlots.length > 0 ? (
+          <div className="d4-tpl-vars">
+            {varSlots.map((slot) => {
+              const button = slot.component === "button";
+              const value = templateVariableValue(vars, slot);
+              const known = button
+                ? null
+                : operatorVariableName(template.operatorVariables, slot.component === "header" ? "header" : "body", slot.key);
+              const label = templateVariableLabel(slot);
+              const link =
+                button && slot.buttonUrl
+                  ? renderTemplateButtonUrl({ index: slot.buttonIndex ?? 0, url: slot.buttonUrl }, vars)
+                  : null;
+              return (
+                <D4VarRow
+                  key={templateSlotId(slot)}
+                  code={`{{${slot.key}}}`}
+                  name={button ? (slot.buttonText?.trim() ? `Botão “${slot.buttonText.trim()}”` : "Botão") : (known ?? (slot.component === "header" ? "Cabeçalho" : null))}
+                  hint={link ? `Link enviado: ${link}` : undefined}
+                >
+                  <D4Select
+                    aria-label={known ? `${label} · ${known}` : label}
+                    aria-invalid={hasErr && !value.trim() ? true : undefined}
+                    aria-describedby={hasErr && !value.trim() ? errId : undefined}
+                    className="w-full"
+                    searchable={fieldOptions.length > 5}
+                    value={value}
+                    onValueChange={(v) => setVars((prev) => setTemplateVariableValue(prev, slot, v))}
+                    options={[
+                      { value: "", label: "Selecione o campo do CRM…" },
+                      ...(value && !fieldOptions.some((o) => o.value === value) ? [{ value, label: value }] : []),
+                      ...fieldOptions.map((o) => ({ value: o.value, label: o.label })),
+                    ]}
+                  />
+                </D4VarRow>
+              );
+            })}
+          </div>
+        ) : null}
 
         {fieldsQuery.isLoading ? <p className="d4-ag-hint">Carregando campos do negócio…</p> : null}
         {hasErr ? (

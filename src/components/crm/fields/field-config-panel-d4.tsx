@@ -7,6 +7,7 @@
  */
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DragDropContext, Droppable, Draggable, type DropResult } from "@hello-pangea/dnd";
@@ -317,17 +318,19 @@ function EntityFieldsSectionD4({ entity, panelCtx }: { entity: FieldConfigEntity
                               {f.required ? <span className="d4-cfg-req">Obrigatório</span> : null}
                             </span>
                           </div>
-                          <button
-                            type="button"
-                            className="d4-cfg-ib"
-                            data-on={isVisible ? "true" : undefined}
-                            onClick={() => toggleVisibility(f)}
-                            disabled={visibilityMutation.isPending}
-                            aria-label={isVisible ? "Ocultar do painel" : "Exibir no painel"}
-                            title={isVisible ? "Visível no painel" : "Oculto do painel"}
-                          >
-                            {isVisible ? <IconEye aria-hidden="true" /> : <IconEyeOff aria-hidden="true" />}
-                          </button>
+                          <D4Tip>
+                            <button
+                              type="button"
+                              className="d4-cfg-ib"
+                              data-on={isVisible ? "true" : undefined}
+                              onClick={() => toggleVisibility(f)}
+                              disabled={visibilityMutation.isPending}
+                              aria-label={isVisible ? "Ocultar do painel" : "Exibir no painel"}
+                              title={isVisible ? "Visível no painel" : "Oculto do painel"}
+                            >
+                              {isVisible ? <IconEye aria-hidden="true" /> : <IconEyeOff aria-hidden="true" />}
+                            </button>
+                          </D4Tip>
                           <button type="button" className="d4-cfg-ib" onClick={() => openEdit(f)} aria-label="Editar campo">
                             <IconPencil aria-hidden="true" />
                           </button>
@@ -733,9 +736,11 @@ function FieldFormD4({
                 {options.map((opt, i) => (
                   <span key={`${opt}-${i}`} className="d4-cfg-chip">
                     {opt}
-                    <button type="button" className="d4-cfg-chipx" onClick={() => removeOption(i)} aria-label={`Remover "${opt}"`} title={`Remover "${opt}"`}>
-                      <IconX aria-hidden="true" />
-                    </button>
+                    <D4Tip>
+                      <button type="button" className="d4-cfg-chipx" onClick={() => removeOption(i)} aria-label={`Remover "${opt}"`} title={`Remover "${opt}"`}>
+                        <IconX aria-hidden="true" />
+                      </button>
+                    </D4Tip>
                   </span>
                 ))}
               </div>

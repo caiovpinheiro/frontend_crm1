@@ -25,6 +25,7 @@ import {
   IconAlertTriangle,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
@@ -394,9 +395,11 @@ function MappingD4(p: ViewRest) {
             />
           </D4Field>
           {p.selectedModel ? (
-            <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p d4-ie-ghost" onClick={() => p.onDeleteModel(p.selectedModel)} aria-label="Remover modelo" title="Remover modelo">
-              <IconX aria-hidden />
-            </ButtonGlass>
+            <D4Tip>
+              <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p d4-ie-ghost" onClick={() => p.onDeleteModel(p.selectedModel)} aria-label="Remover modelo" title="Remover modelo">
+                <IconX aria-hidden />
+              </ButtonGlass>
+            </D4Tip>
           ) : null}
         </div>
         <D4Field label="Delimitador" hint={isSheet ? "Não se aplica a planilhas." : undefined}>

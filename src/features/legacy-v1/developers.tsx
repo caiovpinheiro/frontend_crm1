@@ -563,6 +563,7 @@ function MethodBadge({ method }: { method: HttpMethod }) {
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+  const d4 = useUiD4Active();
   const handleCopy = () => {
     navigator.clipboard.writeText(text).catch(() => {});
     setCopied(true);
@@ -573,11 +574,11 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="rounded p-1 text-[var(--color-ink-muted)] transition-colors hover:bg-slate-700 hover:text-white"
+      className={d4 ? "d4-k1-dv-copy" : "rounded p-1 text-[var(--color-ink-muted)] transition-colors hover:bg-slate-700 hover:text-white"}
       aria-label="Copiar"
     >
       {copied ? (
-        <span className="text-xs text-[var(--color-success)]">Copiado!</span>
+        <span className={d4 ? undefined : "text-xs text-[var(--color-success)]"}>Copiado!</span>
       ) : (
         <Copy className="size-3.5" />
       )}
@@ -587,15 +588,16 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function CodeBlock({ code, language }: { code: string; language?: string }) {
+  const d4 = useUiD4Active();
   return (
-    <div className="relative rounded-lg bg-slate-900 text-sm">
+    <div className={d4 ? "d4-k1-dv-cb" : "relative rounded-lg bg-slate-900 text-sm"}>
       {language && (
-        <div className="border-b border-slate-700 px-3 py-1 text-[10px] uppercase tracking-wider text-slate-500">
+        <div className={d4 ? "d4-k1-dv-cbl" : "border-b border-slate-700 px-3 py-1 text-[10px] uppercase tracking-wider text-slate-500"}>
           {language}
         </div>
       )}
       <CopyButton text={code} />
-      <pre className="overflow-x-auto p-3 text-xs leading-relaxed text-slate-200">
+      <pre className={d4 ? undefined : "overflow-x-auto p-3 text-xs leading-relaxed text-slate-200"}>
         <code>{code}</code>
       </pre>
     </div>
@@ -742,7 +744,7 @@ function ContentBlock({ text }: { text: string }) {
                 {row.map((cell, ci) => (
                   <td key={ci} className={d4 ? undefined : "px-3 py-2 text-muted-foreground"} data-label={d4 ? headers[ci] : undefined}>
                     {cell.startsWith("`") && cell.endsWith("`") ? (
-                      <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                      <code className={d4 ? "d4-k1-dv-code" : "rounded bg-muted px-1 py-0.5 text-xs"}>
                         {cell.slice(1, -1)}
                       </code>
                     ) : (

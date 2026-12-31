@@ -56,11 +56,6 @@
 /* Progresso de operação em massa. */
 .ui-d4 .d4-progress.d4-jan-progress { max-width: none; }
 .ui-d4 .d4-jan-eta { min-height: 16px; margin: 0; text-align: right; }
-.ui-d4 .d4-jan-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.ui-d4 .d4-jan-stats > div { display: grid; gap: 2px; padding: 12px; border-radius: 16px; background: var(--d-work); }
-.ui-d4 .d4-jan-stats > div > dt { color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-jan-stats > div > dd { margin: 0; color: var(--foreground); font: 700 1.25rem/1.75rem var(--font-sans); font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-jan-stats > div[data-tone="danger"] > dd { color: var(--status-danger-fg); }
 .ui-d4 .d4-jan-errors { padding: 12px 16px; border-radius: 16px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-jan-errors > summary { min-height: 24px; font: var(--d-type-label); cursor: pointer; }
 .ui-d4 .d4-jan-errors > ul { display: grid; gap: 6px; max-height: 160px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
@@ -79,6 +74,8 @@
 .ui-d4 .d4-jan-tplrow[data-selected="true"] { background: var(--d-selected); }
 .ui-d4 .d4-jan-tplrow > .d4-jan-row { flex: 1; align-items: flex-start; }
 .ui-d4 .d4-jan-tplrow > .d4-jan-row[aria-pressed="true"] { background: transparent; }
+.ui-d4 .d4-jan-tplrow > label.d4-jan-row { position: relative; cursor: pointer; }
+.ui-d4 .d4-jan-tplrow > label.d4-jan-row:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-jan-tplic { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--d-selected); color: var(--primary-text); }
 .ui-d4 .d4-jan-tplrow .d4-jan-row-t > b { font-family: var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
 .ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-badge { justify-self: start; margin-top: 4px; color: var(--d4-t-fg, var(--status-neutral-fg)); font-weight: 500; }
@@ -89,10 +86,6 @@
 .ui-d4 .d4-jan-icbtn[aria-pressed="true"] { color: var(--status-warning-fg); }
 .ui-d4 .d4-jan-preview { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; min-height: 240px; padding: 16px; border-radius: 16px; background: var(--d-work); }
 .ui-d4 .d4-jan-preview[data-empty="true"] { align-items: center; justify-content: center; color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
-.ui-d4 .d4-jan-bubble { overflow: hidden; border-radius: 16px; background: var(--card); color: var(--foreground); font: var(--d-type-body); box-shadow: var(--ctl-shadow); }
-.ui-d4 .d4-jan-bubble > img { display: block; width: 100%; max-height: 160px; object-fit: cover; }
-.ui-d4 .d4-jan-bubble > p { margin: 0; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ui-d4 .d4-jan-bubble > span { display: block; padding: 10px; border-top: 1px solid var(--border); color: var(--primary-text); text-align: center; }
 
 /* Tamanho e colunas do protótipo (.c2-dlg.c2-lg, .c2-tp); a lista rola dentro da janela. */
 @media (min-width: 761px) {
@@ -220,8 +213,6 @@
 .ui-d4 .d4-cf-newtag > .d4-btn { align-self: stretch; height: auto; padding: 0 18px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-cf-tags > legend.d4-fld-label { margin-bottom: 8px; }
 
-/* Selo ao lado do rótulo sem empurrar o campo para baixo do vizinho. */
-.ui-d4 .d4-jan-pend > * { height: 18px; min-height: 0; padding-block: 0; }
 .ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker:has(+ .d4-jan-unlink) { padding-right: 40px; }
 
 /* Novo negócio: Contato e Empresa lado a lado (o trilho na altura do campo) e o bloco de obrigatórios. */

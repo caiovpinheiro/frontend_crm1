@@ -52,7 +52,7 @@ const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 function Pendente({ why }: { why: string }) {
   return (
     <span className="d4-cj-pendbadge" title={why}>
-      <D4Badge tone="warning">Dado pendente</D4Badge>
+      <D4Badge tone="warning" className="d4-pend">Dado pendente</D4Badge>
       <span className="sr-only">: {why.replace(/^Dado pendente: /, "")}</span>
     </span>
   );

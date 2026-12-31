@@ -5,6 +5,8 @@ import { IconLock as Lock, IconSend as Send } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { D4Field, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4TemplatePreview } from "@/components/crm/d4/d4-template";
+import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -130,14 +132,13 @@ function ProductMessageReviewDialog({
           </div>
           <div className="d4-jan-preview">
             <p className="d4-jan-label">Prévia no WhatsApp</p>
-            <div className="d4-jan-bubble">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {preview.imageUrl ? <img src={preview.imageUrl} alt={preview.imageName ?? item.productName} /> : null}
-              <p>{trimmed || " "}</p>
-              {preview.buttons.map((b) => (
-                <span key={b.label}>{b.label}</span>
-              ))}
-            </div>
+            <D4TemplatePreview
+              compact
+              image={preview.imageUrl ? { url: preview.imageUrl, alt: preview.imageName ?? item.productName } : null}
+              body={trimmed ? formatWhatsapp(trimmed) : null}
+              placeholder="A mensagem aparece aqui."
+              buttons={preview.buttons.map((b) => ({ text: b.label }))}
+            />
           </div>
         </div>
       </FormDialog>

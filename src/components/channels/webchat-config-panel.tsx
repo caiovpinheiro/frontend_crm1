@@ -28,12 +28,8 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SelectNative } from "@/components/ui/select";
+import { ButtonSwitch as Button, ErrorSwitch, InputSwitch as Input, LabelSwitch as Label, SelectNativeSwitch, TextareaSwitch as Textarea } from "@/components/crm/d4/d4-controls-switch";
 import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
 import { D4Field, D4Textarea } from "@/components/crm/d4";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { WEBCHAT_NS, type PreviewView } from "@/features/webchat-widget/protocol";
@@ -139,6 +135,7 @@ function CopyRow({ label, value, mono = true }: { label: string; value: string; 
           onFocus={(e) => e.currentTarget.select()}
         />
         <Button
+          d4Icon
           type="button"
           variant="outline"
           size="sm"
@@ -448,9 +445,9 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
             </Button>
           </div>
           {originError ? (
-            <p className="text-xs text-[var(--color-danger-text)]" role="alert">
+            <ErrorSwitch className="text-xs text-[var(--color-danger-text)]" role="alert">
               {originError}
-            </p>
+            </ErrorSwitch>
           ) : null}
           {cfg.allowedOrigins.length ? (
             <ul className="flex flex-wrap gap-2">
@@ -552,16 +549,15 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
               <Label htmlFor="wc-position" className="text-xs">
                 Posição da bolha
               </Label>
-              <SelectNative
+              <SelectNativeSwitch
                 id="wc-position"
+                d4Label="Posição da bolha"
                 value={cfg.theme.position}
-                onChange={(e) =>
-                  patchTheme({ position: e.target.value === "left" ? "left" : "right" })
+                onValueChange={(v) =>
+                  patchTheme({ position: v === "left" ? "left" : "right" })
                 }
-              >
-                <option value="right">Canto inferior direito</option>
-                <option value="left">Canto inferior esquerdo</option>
-              </SelectNative>
+                options={[{ value: "right", label: "Canto inferior direito" }, { value: "left", label: "Canto inferior esquerdo" }]}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="wc-avatar" className="text-xs">
@@ -627,22 +623,18 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
             <Label htmlFor="wc-identification" className="text-xs">
               Pedir dados antes de conversar
             </Label>
-            <SelectNative
+            <SelectNativeSwitch
               id="wc-identification"
+              d4Label="Pedir dados antes de conversar"
               value={cfg.identification}
-              onChange={(e) =>
+              onValueChange={(v) =>
                 setCfg((c) => ({
                   ...c,
-                  identification: e.target.value as WebchatIdentification,
+                  identification: v as WebchatIdentification,
                 }))
               }
-            >
-              {IDENTIFICATION_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </SelectNative>
+              options={[...IDENTIFICATION_OPTIONS.map((o) => ({ value: o.value, label: o.label }))]}
+            />
             <p className="text-xs text-[var(--text-muted)]">
               O visitante pode informar nome, e-mail e telefone a qualquer momento;
               se já for um contato, as conversas são unificadas.
@@ -688,6 +680,7 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
                     <label className="flex w-16 items-center gap-2 text-sm">
                       <input
                         type="checkbox"
+                        className={d4 ? "d4-check" : undefined}
                         checked={Boolean(range)}
                         onChange={(e) => setDay(day, e.target.checked ? ["09:00", "18:00"] : null)}
                       />
@@ -699,6 +692,7 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
                           type="time"
                           aria-label={`${WEEKDAY_LABEL[day]} início`}
                           className="w-28"
+                          d4ClassName="d4-fld-time"
                           value={range[0]}
                           onChange={(e) => setDay(day, [e.target.value, range[1]])}
                         />
@@ -707,6 +701,7 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
                           type="time"
                           aria-label={`${WEEKDAY_LABEL[day]} fim`}
                           className="w-28"
+                          d4ClassName="d4-fld-time"
                           value={range[1]}
                           onChange={(e) => setDay(day, [range[0], e.target.value])}
                         />
@@ -749,9 +744,9 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
         )}
 
         {saveMutation.isError ? (
-          <p className="text-sm text-[var(--color-danger-text)]" role="alert">
+          <ErrorSwitch className="text-sm text-[var(--color-danger-text)]" role="alert">
             {saveMutation.error instanceof Error ? saveMutation.error.message : "Erro ao salvar."}
-          </p>
+          </ErrorSwitch>
         ) : null}
 
         <div className="flex justify-end">
@@ -770,16 +765,14 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
       <aside className="space-y-2 lg:sticky lg:top-0 lg:self-start">
         <div className="flex items-center justify-between gap-2">
           <SectionTitle>Prévia</SectionTitle>
-          <SelectNative
+          <SelectNativeSwitch
             aria-label="Tela da prévia"
             className="h-8 w-36"
+            d4ClassName="d4-wc-view"
             value={previewView}
-            onChange={(e) => setPreviewView(e.target.value as PreviewView)}
-          >
-            <option value="chat">Conversa</option>
-            <option value="prechat">Pré-chat</option>
-            <option value="offline">Fora do horário</option>
-          </SelectNative>
+            onValueChange={(v) => setPreviewView(v as PreviewView)}
+            options={[{ value: "chat", label: "Conversa" }, { value: "prechat", label: "Pré-chat" }, { value: "offline", label: "Fora do horário" }]}
+          />
         </div>
         {publicKey ? (
           <iframe

@@ -11,6 +11,7 @@
  */
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconAlertCircle,
@@ -502,9 +503,11 @@ export function ImportDealsDialogD4({
                     />
                   </D4Field>
                   {selectedModel ? (
-                    <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={removeModel} aria-label="Remover modelo" title="Remover modelo">
-                      <IconX aria-hidden />
-                    </ButtonGlass>
+                    <D4Tip>
+                      <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={removeModel} aria-label="Remover modelo" title="Remover modelo">
+                        <IconX aria-hidden />
+                      </ButtonGlass>
+                    </D4Tip>
                   ) : null}
                 </div>
                 <D4Field label="Delimitador" hint={file && isSheet(file) ? "Não se aplica a planilhas." : undefined}>
@@ -661,7 +664,8 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
   const pct = progress?.total ? Math.min(100, Math.round((progress.loaded / progress.total) * 100)) : null;
 
   return (
-    <Dialog open busy={busy} onOpenChange={(o) => { if (!o) onClose(); }}>
+    // Sem `busy`: fechar durante a exportação não cancela o download, como na produção.
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent size="md" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
           <DialogTitle>Exportar negócios</DialogTitle>
@@ -742,8 +746,8 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
           ) : null}
         </form>
         <DialogFooter className="shrink-0 px-6 pb-6 pt-4">
-          <ButtonGlass className="d4-btn-p" type="button" variant="glass" size="sm" onClick={onClose} disabled={busy}>
-            Cancelar
+          <ButtonGlass className="d4-btn-p" type="button" variant="glass" size="sm" onClick={onClose}>
+            {busy ? "Fechar" : "Cancelar"}
           </ButtonGlass>
           <ButtonGlass className="d4-btn-p" type="submit" form="d4-exp-form" variant="primary" size="sm" disabled={busy}>
             <IconDownload aria-hidden />

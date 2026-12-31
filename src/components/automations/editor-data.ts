@@ -11,6 +11,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { apiUrl } from "@/lib/api"
+import type { OperatorVariableMeta } from "@/lib/meta-whatsapp/operator-template-variables"
 import { readStepAllowedChannelIds } from "@/lib/automation-workflow"
 import {
   fetchConnectedMetaCloudWhatsAppChannels,
@@ -226,6 +227,8 @@ type RawTemplateDetail = RawTemplate & {
   footerPreview?: string
   buttons?: { type?: string; text?: string; url?: string | null }[]
   headerFormat?: string | null
+  category?: string | null
+  operatorVariables?: OperatorVariableMeta[] | null
 }
 
 /**
@@ -352,6 +355,9 @@ export type TemplateDetail = {
    * Fonte dos campos de botão URL dinâmico (`https://x/{{1}}`).
    */
   buttonDefs?: { type: string; text: string; url: string | null }[]
+  /** Só exibição: categoria da Meta e nomes das variáveis cadastrados no CRM. */
+  category?: string | null
+  operatorVariables?: OperatorVariableMeta[] | null
 }
 
 export function getTemplateDetail(
@@ -412,6 +418,8 @@ function detailFromApproved(t: RawTemplateDetail): TemplateDetail | null {
       text: (b?.text ?? "").trim(),
       url: typeof b?.url === "string" ? b.url : null,
     })),
+    ...(t.category ? { category: t.category } : {}),
+    ...(Array.isArray(t.operatorVariables) ? { operatorVariables: t.operatorVariables } : {}),
   }
 }
 

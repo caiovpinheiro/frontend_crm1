@@ -2,7 +2,7 @@
 
 /**
  * Widgets (item "Integrações" do menu) na nova interface (D4), como `#/widgets` do protótipo:
- * cabeçalho, busca + filtro em chips, grade de cartões (tile, status, nome, descrição, recursos,
+ * cabeçalho padrão com a busca e o filtro em chips, grade de cartões (tile, status, nome, descrição, recursos,
  * rodapé com categoria e ações) e o rodapé da página. Instalar, remover, ligar a distribuição e
  * "Configurar" fazem as mesmas chamadas da clássica (`client-page.tsx`).
  */
@@ -22,12 +22,14 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Badge, D4State } from "@/components/crm/d4";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useDistributionSettings, useUpdateDistributionSettings } from "@/features/distribution/hooks";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import type { WidgetDto } from "@/features/widgets/types";
 
 import { CALLS_CARD_COPY, INTERNAL_ROUTE_BY_SLUG, WidgetIcon } from "./_components/widget-card";
@@ -63,13 +65,30 @@ const FILTERS: Array<{ id: WidgetsFilter; label: string }> = [
   { id: "available", label: "Disponíveis" },
 ];
 
+const ABOUT = "Recursos extras do CRM: instale, configure ou remova";
+
 export function WidgetsD4(p: WidgetsD4Props) {
+  const phone = useMediaQuery("(max-width: 760px)");
+  const ready = !p.loading && !p.denied && !p.error;
+  const searchField = (
+    <label className="d4-search d4-k1-wd-search">
+      <IconSearch aria-hidden />
+      <input
+        type="search"
+        value={p.query}
+        onChange={(e) => p.onQuery(e.target.value)}
+        placeholder="Buscar widgets…"
+        aria-label="Buscar widgets por nome ou categoria"
+        autoComplete="off"
+      />
+    </label>
+  );
   let body: React.ReactNode;
   if (p.loading) {
     body = (
       <div className="d4-ag-cards" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="d4-k1-wd-sk" />
+          <D4Skeleton key={i} className="d4-k1-wd-sk" />
         ))}
       </div>
     );
@@ -125,27 +144,43 @@ export function WidgetsD4(p: WidgetsD4Props) {
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       {p.navRail}
       <main className="d4-tk-page d4-k1-wd-page min-w-0 overflow-auto" aria-busy={p.loading}>
-        <D4PageHeader as="header" className="d4-k1-ph" title="Widgets" subtitle="Recursos extras do CRM: instale, configure ou remova" globalSearch={<D4Cmdk />} />
-        <div className="d4-ag-tools">
-          <label className="d4-search d4-k1-wd-search">
-            <IconSearch aria-hidden />
-            <input
-              type="search"
-              value={p.query}
-              onChange={(e) => p.onQuery(e.target.value)}
-              placeholder="Buscar widgets…"
-              aria-label="Buscar widgets por nome ou categoria"
-              autoComplete="off"
-            />
-          </label>
-          <div className="d4-ag-filters" role="group" aria-label="Filtrar widgets">
-            {FILTERS.map((f) => (
-              <button key={f.id} type="button" className="d4-tchip" aria-pressed={p.filter === f.id} onClick={() => p.onFilter(f.id)}>
-                {f.label} <span className="d4-ag-n">{p.counts[f.id].toLocaleString("pt-BR")}</span>
-              </button>
-            ))}
+        <D4PageHeader
+          as="header"
+          title="Widgets"
+          hint={ABOUT}
+          standard={{
+            phoneGap: 16,
+            phoneSubtitle: ABOUT,
+            summary: ready
+              ? { items: [<><strong>{p.counts.all.toLocaleString("pt-BR")}</strong> {p.counts.all === 1 ? "widget" : "widgets"}</>] }
+              : undefined,
+            ...(phone
+              ? null
+              : {
+                  search: searchField,
+                  shortcuts: (
+                    <D4HeaderChips
+                      label="Filtrar widgets"
+                      options={FILTERS.map((f) => ({ ...f, count: p.counts[f.id] }))}
+                      value={p.filter}
+                      onChange={p.onFilter}
+                    />
+                  ),
+                }),
+          }}
+        />
+        {phone ? (
+          <div className="d4-ag-tools">
+            {searchField}
+            <div className="d4-ag-filters" role="group" aria-label="Filtrar widgets">
+              {FILTERS.map((f) => (
+                <button key={f.id} type="button" className="d4-tchip" aria-pressed={p.filter === f.id} onClick={() => p.onFilter(f.id)}>
+                  {f.label} <span className="d4-ag-n">{p.counts[f.id].toLocaleString("pt-BR")}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
         {body}
         <footer className="d4-k1-wd-pfoot">
           <p className="d4-k1-wd-meta">
@@ -201,31 +236,35 @@ function WidgetCardD4({
     acts = (
       <>
         {!disabled && canConfigure ? (
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              aria-haspopup="dialog"
+              aria-label={`Configurar ${name}`}
+              title="Configurar"
+              onClick={() => onConfigure(w.slug)}
+            >
+              <IconSettings aria-hidden />
+            </button>
+          </D4Tip>
+        ) : null}
+        <D4Tip>
           <button
             type="button"
-            className="d4-btn"
-            data-variant="icon"
-            aria-haspopup="dialog"
-            aria-label={`Configurar ${name}`}
-            title="Configurar"
-            onClick={() => onConfigure(w.slug)}
+            className="d4-btn d4-k1-wd-rm"
+            data-variant={disabled ? "ghost" : "icon"}
+            aria-label={`Remover ${name}`}
+            title="Remover"
+            aria-busy={pending || undefined}
+            disabled={!canManage || pending}
+            onClick={() => onUninstall(w.slug)}
           >
-            <IconSettings aria-hidden />
+            {pending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconTrash aria-hidden />}
+            {disabled ? <span>Remover</span> : null}
           </button>
-        ) : null}
-        <button
-          type="button"
-          className="d4-btn d4-k1-wd-rm"
-          data-variant={disabled ? "ghost" : "icon"}
-          aria-label={`Remover ${name}`}
-          title="Remover"
-          aria-busy={pending || undefined}
-          disabled={!canManage || pending}
-          onClick={() => onUninstall(w.slug)}
-        >
-          {pending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconTrash aria-hidden />}
-          {disabled ? <span>Remover</span> : null}
-        </button>
+        </D4Tip>
         {!disabled ? (
           <Link href={openHref} className="d4-btn" data-variant="ghost" aria-label={`Abrir ${name}`}>
             <span>Abrir</span>

@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /**
- * "Modelos internos" na nova interface (D4) = janela "Respostas rápidas" do
+ * "Modelos internos" na nova interface (D4) = mesma janela da "Respostas rápidas" do
  * protótipo: chip /atalho, título, texto, lápis, dicas de teclado e rodapé.
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -67,7 +67,7 @@ function setup(props: Partial<Parameters<typeof InternalTemplatePickerModal>[0]>
   return { onPick, onClose };
 }
 
-describe("Respostas rápidas (D4)", () => {
+describe("Modelos internos (D4)", () => {
   it("atalho e primeiro nome como o protótipo", () => {
     expect(templateShortcut("Pendência de documento")).toBe("/pendencia");
     expect(templateShortcut("Boas-vindas ao aluno")).toBe("/boas-vindas");
@@ -77,9 +77,9 @@ describe("Respostas rápidas (D4)", () => {
   it("título, subtítulo, busca, itens com chip/título/texto/lápis, dicas e rodapé", async () => {
     setup({ onOpenWhatsappTemplates: vi.fn() });
     expect(await screen.findByText("Tabela de preços")).toBeTruthy();
-    expect(screen.getByText("Respostas rápidas", { selector: "h2" })).toBeTruthy();
+    expect(screen.getByText("Modelos internos", { selector: "h2" })).toBeTruthy();
     expect(screen.getByText("Insira no campo de mensagem para Helena. Você ainda pode editar antes de enviar.")).toBeTruthy();
-    const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
+    const box = screen.getByRole("combobox", { name: "Buscar modelo interno", hidden: true });
     expect(box.getAttribute("placeholder")).toBe("Buscar por atalho ou texto");
     expect(screen.getByText("/tabela")).toBeTruthy();
     // texto com as variáveis já preenchidas, no grupo da categoria; sem "com anexo"
@@ -91,7 +91,7 @@ describe("Respostas rápidas (D4)", () => {
     );
     expect(screen.getByText("escolher")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Templates do WhatsApp", hidden: true })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Nova resposta", hidden: true }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Novo modelo", hidden: true }).getAttribute("href")).toBe(
       "/settings/message-models?tab=internal&new=1",
     );
   });
@@ -99,7 +99,7 @@ describe("Respostas rápidas (D4)", () => {
   it("setas movem o ativo e Enter insere", async () => {
     const { onPick, onClose } = setup();
     await screen.findByText("Tabela de preços");
-    const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
+    const box = screen.getByRole("combobox", { name: "Buscar modelo interno", hidden: true });
     const opts = () => screen.getAllByRole("row", { hidden: true });
     expect(opts()[0].getAttribute("aria-selected")).toBe("true");
     fireEvent.keyDown(box, { key: "ArrowDown" });
@@ -116,11 +116,11 @@ describe("Respostas rápidas (D4)", () => {
   it("busca por atalho com / e estado sem resultado", async () => {
     setup();
     await screen.findByText("Tabela de preços");
-    const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
+    const box = screen.getByRole("combobox", { name: "Buscar modelo interno", hidden: true });
     fireEvent.change(box, { target: { value: "/horario" } });
     expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(1);
     fireEvent.change(box, { target: { value: "zzz" } });
-    expect(screen.getByText("Nenhuma resposta para “zzz”.")).toBeTruthy();
+    expect(screen.getByText("Nenhum modelo para “zzz”.")).toBeTruthy();
   });
 
   // Produção (9d527c29, internal-template-picker-modal.tsx:241-262): grupos por categoria na ordem da
@@ -130,7 +130,7 @@ describe("Respostas rápidas (D4)", () => {
     await screen.findByText("Tabela de preços");
     const groups = () => screen.getAllByRole("rowgroup", { hidden: true }).map((g) => g.getAttribute("aria-label"));
     expect(groups()).toEqual(["Geral", "Vendas"]);
-    const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
+    const box = screen.getByRole("combobox", { name: "Buscar modelo interno", hidden: true });
     fireEvent.keyDown(box, { key: "ArrowDown" });
     expect(box.getAttribute("aria-activedescendant")).toBe("d4-qr-t3");
     fireEvent.change(box, { target: { value: "vendas" } });
@@ -141,8 +141,8 @@ describe("Respostas rápidas (D4)", () => {
   it("vazio como o protótipo; sem gestão, criar/editar ficam desabilitados", async () => {
     role.isManagerUp = false;
     setup({}, []);
-    expect(await screen.findByText("Nenhuma resposta rápida ainda")).toBeTruthy();
-    const nova = screen.getByRole("button", { name: "Nova resposta", hidden: true });
+    expect(await screen.findByText("Nenhum modelo interno ainda")).toBeTruthy();
+    const nova = screen.getByRole("button", { name: "Novo modelo", hidden: true });
     expect(nova.getAttribute("aria-disabled")).toBe("true");
     expect(screen.getByRole("button", { name: "Templates do WhatsApp", hidden: true }).getAttribute("aria-disabled")).toBe("true");
   });

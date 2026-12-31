@@ -40,6 +40,7 @@ import { D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4Var } from "@/components/crm/d4/d4-template";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
@@ -134,9 +135,9 @@ function TplBody({ text, examples }: { text: string; examples: string[] }) {
         const n = Number(m[1]);
         const ex = Number.isInteger(n) && n > 0 ? examples[n - 1] : undefined;
         return (
-          <span key={i} className="d4-j2-var" title={ex ? `Exemplo de ${part}` : undefined}>
+          <D4Var key={i} title={ex ? `Exemplo de ${part}` : undefined}>
             {ex ?? part}
-          </span>
+          </D4Var>
         );
       })}
     </>

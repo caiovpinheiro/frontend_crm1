@@ -324,11 +324,11 @@ export const MessageBubble = memo(function MessageBubble({
               menu (que fica em -right-2 nas recebidas) pra não colidir. */}
           {message.isPinnedMessage && (
             <span
-              className="absolute -left-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.18)]"
-              style={{ background: "#ffffff" }}
+              className={d4 ? "d4-bub-pin" : "absolute -left-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.18)]"}
+              style={d4 ? undefined : { background: "#ffffff" }}
               title="Mensagem fixada"
             >
-              <IconPinFilled size={10} className="text-[var(--brand-primary)]" />
+              <IconPinFilled size={10} className={d4 ? undefined : "text-[var(--brand-primary)]"} />
             </span>
           )}
           {d4By ? (

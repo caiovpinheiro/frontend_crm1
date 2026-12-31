@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { D4Section } from "@/components/crm/d4";
+import { D4TemplatePreview } from "@/components/crm/d4/d4-template";
+import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
 
@@ -21,7 +23,7 @@ export function ProductMessagePreview({ productId }: { productId: string }) {
     return (
       <D4Section title="Mensagem enviada ao cliente" summary={isLoading ? "Carregando…" : (data?.templateName ?? undefined)}>
         {data?.text ? (
-          <p className="d4-o2-prev">{data.text}</p>
+          <D4TemplatePreview body={formatWhatsapp(data.text)} />
         ) : (
           <p className="d4-fld-hint">
             {isLoading

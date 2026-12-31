@@ -38,7 +38,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4Avatar, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import type { EmailAccount, EmailCustomFolder, EmailDetail, EmailFolder, EmailListItem } from "../api/types";
 import { fullDate, shortTime, stripHtml } from "../utils/email-format";
@@ -209,19 +209,19 @@ export function EmailD4(p: EmailD4Props) {
         {/* busy "split" do protótipo (d4.html skBody): busca + 5 cartões; conversa com cabeçalho, bolhas e resposta */}
         <div className="d4-em-sk d4-em-split" role="status" aria-label="Carregando e-mails…">
           <div className="d4-em-sklist">
-            <Skeleton className="d4-em-sk-chip" />
+            <D4Skeleton className="d4-em-sk-chip" />
             {[0, 1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="d4-em-sk-card" />
+              <D4Skeleton key={i} className="d4-em-sk-card" />
             ))}
           </div>
           <div className="d4-em-skconv">
-            <Skeleton className="d4-em-sk-panel" />
+            <D4Skeleton className="d4-em-sk-panel" />
             <div className="d4-em-skbubbles">
-              <Skeleton className="d4-em-sk-bubble" />
-              <Skeleton className="d4-em-sk-bubble" />
-              <Skeleton className="d4-em-sk-bubble" />
+              <D4Skeleton className="d4-em-sk-bubble" />
+              <D4Skeleton className="d4-em-sk-bubble" />
+              <D4Skeleton className="d4-em-sk-bubble" />
             </div>
-            <Skeleton className="d4-em-sk-reply" />
+            <D4Skeleton className="d4-em-sk-reply" />
           </div>
         </div>
       </div>
@@ -247,7 +247,7 @@ export function EmailD4(p: EmailD4Props) {
   if (p.loading && !p.emails.length) {
     list = [0, 1, 2].map((i) => (
       <li key={i}>
-        <Skeleton className="d4-em-sk-card" />
+        <D4Skeleton className="d4-em-sk-card" />
       </li>
     ));
   } else if (p.error && !p.emails.length) {
@@ -410,9 +410,9 @@ function ReaderD4(p: EmailD4Props) {
         <button type="button" className="d4-btn d4-em-back" aria-label="Voltar para a lista" onClick={p.onBack}>
           <IconArrowLeft aria-hidden />
         </button>
-        <Skeleton className="d4-em-sk-line" />
-        <Skeleton className="d4-em-sk-line d4-em-sk-short" />
-        <Skeleton className="d4-em-sk-body" />
+        <D4Skeleton className="d4-em-sk-line" />
+        <D4Skeleton className="d4-em-sk-line d4-em-sk-short" />
+        <D4Skeleton className="d4-em-sk-body" />
       </article>
     );
   }

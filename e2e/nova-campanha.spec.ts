@@ -107,7 +107,7 @@ test("Nova campanha (D4): as 4 etapas com template com variável criam só o ras
   await expect(page.getByText(/Etapa 2 de 4/)).toBeVisible();
   await escolher(page, "WhatsApp Vendas");
   await escolher(page, /boas_vindas[\s\S]*Português \(Brasil\)/);
-  await expect(page.getByRole("region", { name: "Prévia da mensagem" }).first()).toContainText("{Primeiro nome do contato}");
+  await expect(page.getByRole("region", { name: "Prévia da mensagem" }).first().locator(".d4-var")).toHaveText("Primeiro nome do contato");
   await page.getByRole("button", { name: "Continuar" }).click();
 
   // Etapa 3: agendar sem data é erro; "Ao lançar" libera.

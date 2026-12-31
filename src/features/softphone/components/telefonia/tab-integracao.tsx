@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Copy, Check, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { getApi4ComIntegration, updateApi4ComIntegration } from "../../api/extensions";
 
@@ -40,6 +42,7 @@ export function TabIntegracao() {
   });
 
   if (isLoading || !data) {
+    if (d4) return <D4ListSkeleton rows={4} label="Carregando…" />;
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -77,16 +80,18 @@ export function TabIntegracao() {
                 autoComplete="off"
                 className="d4-k1-tel-mono"
               />
-              <button
-                type="button"
-                className="d4-btn d4-k1-tel-ibtn"
-                data-variant="icon"
-                onClick={() => setShowToken((v) => !v)}
-                aria-label={showToken ? "Ocultar token" : "Mostrar token"}
-                title={showToken ? "Ocultar token" : "Mostrar token"}
-              >
-                {showToken ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn d4-k1-tel-ibtn"
+                  data-variant="icon"
+                  onClick={() => setShowToken((v) => !v)}
+                  aria-label={showToken ? "Ocultar token" : "Mostrar token"}
+                  title={showToken ? "Ocultar token" : "Mostrar token"}
+                >
+                  {showToken ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
+              </D4Tip>
           </div>
         </D4Field>
         <D4Field label="Gateway">

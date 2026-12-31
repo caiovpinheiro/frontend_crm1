@@ -9,6 +9,7 @@ import {
   IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { cn } from "@/lib/utils";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useAutomations } from "@/features/automations-v2/hooks";
@@ -585,14 +586,16 @@ function ConditionsEditor({
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => remove(idx)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--color-danger-bg)] hover:text-[var(--color-danger-text)]"
-                title="Remover condição"
-              >
-                <IconTrash size={14} />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  onClick={() => remove(idx)}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--color-danger-bg)] hover:text-[var(--color-danger-text)]"
+                  title="Remover condição"
+                >
+                  <IconTrash size={14} />
+                </button>
+              </D4Tip>
             </div>
           ))}
         </div>

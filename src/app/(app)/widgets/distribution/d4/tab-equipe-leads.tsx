@@ -13,6 +13,7 @@ import { D4Avatar, D4Badge, D4State, type D4Tone } from "@/components/crm/d4";
 import { describeEligibilityBadge, EligibilityOverrideDialog } from "@/features/distribution/leads-eligibility";
 import { useLeadsParticipants, useLeadsStats } from "@/features/distribution/leads-hooks";
 import type { LeadsParticipantDto } from "@/features/distribution/leads-types";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { ObservationNoteDialog, departmentLabel, formatDateTime, participantNote, useParticipantSave } from "../leads-view";
 import { AddParticipantsDialog } from "./dlg-add-participants";
@@ -201,9 +202,7 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
   if (participantsQ.isLoading) {
     return (
       <div className="d4-ag-body d4-dist-body">
-        <p className="d4-meta" role="status">
-          Carregando os consultores…
-        </p>
+        <D4ListSkeleton rows={6} label="Carregando os consultores…" />
       </div>
     );
   }

@@ -86,7 +86,8 @@ describe("peças do editor na D4", () => {
     cleanup();
     const { container } = d4(<MultiSelectPopover label="Motivos" options={options(CHIPS_MAX + 1)} selected={[]} onChange={onChange} />);
     expect(container.querySelector(".d4-tchip")).toBeNull();
-    expect(container.querySelector(".d4-ag-multi .d4-ag-trigger")).not.toBeNull();
+    // Fora do <html class="ui-d4"> a lista é a de sempre; na nova interface, a da D4.
+    expect(container.querySelector(".d4-ag-multi button")!.textContent).toContain("Motivos");
   });
 
   it("escolha única em cartões usa botões de rádio de verdade", () => {

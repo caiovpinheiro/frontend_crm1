@@ -12,7 +12,7 @@ import {
   IconChartBar,
   IconChartLine,
   IconChartPie,
-  IconFilter,
+  IconChartFunnel,
   IconTrophy,
   IconUsers,
 } from "@tabler/icons-react";
@@ -166,13 +166,13 @@ export function FunnelD4({ pipelineId, pipelineName }: { pipelineId: string; pip
   });
   return (
     <div className="d4-rp-bento">
-      <Card cls="c12" icon={IconFilter} id="d4-k1-an-fn" title="Funil de conversão" meta={pipelineName ? `Funil ${pipelineName}` : undefined}>
+      <Card cls="c12" icon={IconChartFunnel} id="d4-k1-an-fn" title="Funil de conversão" meta={pipelineName ? `Funil ${pipelineName}` : undefined}>
         {pipelineId ? (
           <Chart q={wrap(q)} empty={(d) => d.length === 0}>
             {(rows) => <FunnelRowsD4 rows={rows} />}
           </Chart>
         ) : (
-          <D4State kind="empty" icon={IconFilter} title="Nenhum pipeline escolhido" text="Escolha um pipeline no seletor acima." headingLevel={3} />
+          <D4State kind="empty" icon={IconChartFunnel} title="Nenhum pipeline escolhido" text="Escolha um pipeline no seletor acima." headingLevel={3} />
         )}
       </Card>
     </div>

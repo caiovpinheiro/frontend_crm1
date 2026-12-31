@@ -37,6 +37,7 @@ vi.mock("@/features/inbox-v2/hooks/use-scheduled-messages", () => ({ scheduledMe
 vi.mock("../template-picker-popover", () => ({ WhatsappTemplatePickerModal: () => null }));
 vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ isManagerUp: false }) }));
 
+import { escolherData } from "@/test-utils/escolher-data";
 import { createScheduledMessage } from "@/features/inbox-v2/api";
 import { AgentAutomationPickerModal } from "../agent-automation-picker-modal";
 import { ScheduleDialog } from "../schedule-dialog";
@@ -104,12 +105,12 @@ describe("janelas do campo de mensagem — D4", () => {
     setD4(true);
     render(wrap(<ScheduleDialog open onClose={vi.fn()} conversationId="c1" initialContent=" Oi " />));
     expect(document.querySelector("dialog")).toBeTruthy();
-    const date = screen.getByLabelText(/^Data/) as HTMLInputElement;
+    const date = screen.getByLabelText(/^Data/);
     const time = screen.getByLabelText(/^Hora/) as HTMLInputElement;
     const send = screen.getByRole("button", { name: "Agendar mensagem", hidden: true }) as HTMLButtonElement;
-    expect([date.value, time.value]).toEqual(["", ""]);
+    expect([date.textContent, time.value]).toEqual(["Selecionar data", ""]);
     expect(send.disabled).toBe(true);
-    fireEvent.change(date, { target: { value: "2099-01-15" } });
+    escolherData(date, "2099-01-15");
     expect(time.value).toBe("");
     expect(send.disabled).toBe(true);
     fireEvent.change(time, { target: { value: "10:30" } });

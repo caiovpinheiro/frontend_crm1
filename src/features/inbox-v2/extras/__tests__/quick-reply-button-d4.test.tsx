@@ -1,14 +1,16 @@
 /** @vitest-environment jsdom */
 /** Raio do campo de mensagem na D4: abre a janela "Respostas rápidas" e a escolha preenche o campo, como o menu antigo. */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/inbox-v2/api", () => ({}));
+vi.mock("@/features/inbox-v2/api", () => ({ listAgentEnabledTemplates: vi.fn(async () => []) }));
 
 import { findMockResponse } from "@/lib/preview-mocks";
 
-import { QuickReplyButtonD4 } from "../quick-reply-button-d4";
+import { QuickReplyButtonD4, type QuickReplyButtonD4Handle } from "../quick-reply-button-d4";
+import { WhatsappTemplatePickerModal } from "../template-picker-popover";
 
 const ROWS = [
   { id: "q1", title: "Saudação", content: "  Olá! Como posso ajudar?  ", groupId: "g", attachmentUrl: "https://x/a.png", position: 0, group: { id: "g", name: "Vendas" } },
@@ -103,5 +105,38 @@ describe("Respostas rápidas pelo raio (D4)", () => {
     const filtros = await screen.findByRole("group", { name: "Filtrar por grupo", hidden: true });
     expect(Array.from(filtros.children).map((b) => b.textContent)).toEqual(["Todas", "Início", "Atendimento"]);
     expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(2);
+  });
+});
+
+describe("rodapé de Templates do WhatsApp (D4)", () => {
+  const picker = (props: { onOpenQuickReplies?: () => void; onClose: () => void }) =>
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <WhatsappTemplatePickerModal open conversationId="c1" onPick={vi.fn()} {...props} />
+      </QueryClientProvider>,
+    );
+
+  it("o botão fecha esta janela e abre a de respostas rápidas; sem ela, não aparece", () => {
+    document.documentElement.classList.add("ui-d4");
+    const calls: string[] = [];
+    const { unmount } = picker({ onClose: () => calls.push("fecha"), onOpenQuickReplies: () => calls.push("abre") });
+    fireEvent.click(screen.getByRole("button", { name: "Respostas rápidas", hidden: true }));
+    expect(calls).toEqual(["fecha", "abre"]);
+    unmount();
+    picker({ onClose: vi.fn() });
+    expect(screen.queryByRole("button", { name: "Respostas rápidas", hidden: true })).toBeNull();
+  });
+
+  it("a janela do raio também abre por fora", async () => {
+    document.documentElement.classList.add("ui-d4");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("[]", { status: 200 })));
+    const ref = createRef<QuickReplyButtonD4Handle>();
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <QuickReplyButtonD4 ref={ref} onSend={vi.fn()} />
+      </QueryClientProvider>,
+    );
+    act(() => ref.current?.open());
+    expect(await screen.findByRole("heading", { name: "Respostas rápidas", hidden: true })).toBeTruthy();
   });
 });

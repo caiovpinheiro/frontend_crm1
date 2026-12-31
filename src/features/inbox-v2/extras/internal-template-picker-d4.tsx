@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Janela "Respostas rápidas" da nova interface (D4) — protótipo d4-c2.js
- * `qrView()` (#/inbox, item "Modelos internos" do + / raio do composer).
+ * Janela "Respostas rápidas" da nova interface (D4) — protótipo d4-c2.js `qrView()`: raio do
+ * campo de mensagem. O item "Modelos internos" do + abre a mesma janela com o nome dele (`models`).
  * Mostra os modelos internos (`GET /api/templates`): o CRM não tem campo de
  * atalho, então o chip "/atalho" é a 1ª palavra do nome — o que se digita
  * depois de "/" no campo de mensagem para achar o modelo no menu "/".
@@ -10,9 +10,11 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconBolt, IconPencil, IconPlus, IconSearch, IconStar, IconStarFilled, IconTemplate } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4/d4-state";
+import { D4VarText, internalVariableName } from "@/components/crm/d4/d4-template";
 import { InboxPickerDialogD4, InboxPickerSearchD4, InboxPickerStateD4 } from "./inbox-picker-d4";
 
 const NEW_HREF = "/settings/message-models?tab=internal&new=1";
@@ -53,6 +55,7 @@ export function D4QrItem({
   shortcut,
   title,
   body,
+  nameOf,
   onPick,
   onMouseEnter,
   keepFocus,
@@ -68,7 +71,10 @@ export function D4QrItem({
   selected: boolean;
   shortcut: string;
   title: string;
+  /** Variáveis `{{…}}` que sobraram no texto viram etiqueta. */
   body: string;
+  /** Nome de cada variável; sem isto, vale o catálogo dos modelos internos. */
+  nameOf?: (key: string) => string | null;
   onPick: () => void;
   onMouseEnter?: () => void;
   /** O menu "/" mantém o foco no campo de mensagem ao clicar. */
@@ -99,23 +105,27 @@ export function D4QrItem({
             <span className="d4-qr-short">{shortcut}</span>
             <strong title={title}>{title}</strong>
           </span>
-          <span className="d4-qr-body">{body}</span>
+          <span className="d4-qr-body">
+            <D4VarText text={body} nameOf={nameOf ?? internalVariableName} />
+          </span>
         </button>
       </div>
       {onToggleFavorite ? (
         <div role="gridcell">
-          <button
-            type="button"
-            className="d4-qr-edit d4-qr-fav"
-            tabIndex={-1}
-            aria-pressed={Boolean(favorite)}
-            aria-label={favorite ? `Remover ${title} dos favoritos` : `Adicionar ${title} aos favoritos`}
-            title={favorite ? "Remover dos favoritos" : "Favoritar"}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={onToggleFavorite}
-          >
-            {favorite ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-qr-edit d4-qr-fav"
+              tabIndex={-1}
+              aria-pressed={Boolean(favorite)}
+              aria-label={favorite ? `Remover ${title} dos favoritos` : `Adicionar ${title} aos favoritos`}
+              title={favorite ? "Remover dos favoritos" : "Favoritar"}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={onToggleFavorite}
+            >
+              {favorite ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
+            </button>
+          </D4Tip>
         </div>
       ) : null}
       {editHref || editHint ? (
@@ -125,9 +135,11 @@ export function D4QrItem({
               <IconPencil aria-hidden />
             </Link>
           ) : (
-            <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
-              <IconPencil aria-hidden />
-            </button>
+            <D4Tip>
+              <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
+                <IconPencil aria-hidden />
+              </button>
+            </D4Tip>
           )}
         </div>
       ) : null}
@@ -179,6 +191,7 @@ export function RespostasRapidasD4<T extends Item>({
   onPick,
   onOpenWhatsappTemplates,
   insertOnly = false,
+  models = false,
   filters,
 }: {
   open: boolean;
@@ -198,6 +211,8 @@ export function RespostasRapidasD4<T extends Item>({
   onOpenWhatsappTemplates?: () => void;
   /** Só escolher e inserir (raio do campo de mensagem): sem criar, editar nem templates. */
   insertOnly?: boolean;
+  /** Aberta por "Modelos internos" (menu +): o título e os textos dizem isso. */
+  models?: boolean;
   /** Filtro entre a busca e a lista (grupos do raio). */
   filters?: React.ReactNode;
 }) {
@@ -309,9 +324,9 @@ export function RespostasRapidasD4<T extends Item>({
         <D4State
           kind="empty"
           icon={IconBolt}
-          title="Nenhuma resposta rápida ainda"
+          title={models ? "Nenhum modelo interno ainda" : "Nenhuma resposta rápida ainda"}
           text={insertOnly ? "Crie em Configurações, Respostas rápidas." : "Salve as frases que você mais repete e insira com um atalho."}
-          actions={newButton("Criar a primeira", true)}
+          actions={newButton(models ? "Criar o primeiro" : "Criar a primeira", true)}
         />
       </div>
     );
@@ -320,9 +335,9 @@ export function RespostasRapidasD4<T extends Item>({
       <div className="d4-qr-none-li">
         <p className="d4-qr-none">
           <IconSearch aria-hidden />
-          {query.trim() ? <>Nenhuma resposta para “{query}”.</> : "Nenhuma resposta neste grupo."}
+          {query.trim() ? <>{models ? "Nenhum modelo" : "Nenhuma resposta"} para “{query}”.</> : "Nenhuma resposta neste grupo."}
         </p>
-        {newButton("Criar resposta com este atalho", true)}
+        {newButton(models ? "Criar modelo com este atalho" : "Criar resposta com este atalho", true)}
       </div>
     );
   } else {
@@ -356,14 +371,14 @@ export function RespostasRapidasD4<T extends Item>({
     <InboxPickerDialogD4
       open={open}
       onClose={onClose}
-      title="Respostas rápidas"
+      title={models ? "Modelos internos" : "Respostas rápidas"}
       description={description}
       maxHeight={666}
       footer={
         insertOnly ? undefined : (
           <>
             {waButton}
-            {newButton("Nova resposta")}
+            {newButton(models ? "Novo modelo" : "Nova resposta")}
           </>
         )
       }
@@ -376,7 +391,7 @@ export function RespostasRapidasD4<T extends Item>({
             setQuery(v);
             setIdx(0);
           }}
-          label="Buscar resposta rápida"
+          label={models ? "Buscar modelo interno" : "Buscar resposta rápida"}
           placeholder="Buscar por atalho ou texto"
           listId={LIST_ID}
           popup="grid"
@@ -389,7 +404,7 @@ export function RespostasRapidasD4<T extends Item>({
           className="d4-qr-list"
           id={LIST_ID}
           role={active && !isLoading && !isError ? "grid" : undefined}
-          aria-label={active && !isLoading && !isError ? "Respostas rápidas" : undefined}
+          aria-label={active && !isLoading && !isError ? (models ? "Modelos internos" : "Respostas rápidas") : undefined}
         >
           {body}
         </div>
