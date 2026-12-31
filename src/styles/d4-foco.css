@@ -19,14 +19,8 @@
 ) :is(button, a, [role="tab"], [tabindex]):focus-visible { outline-offset: -2px; }
 .ui-d4 [aria-label^="Redimensionar"]:focus-visible { outline-offset: -2px; }
 
-/* 3) Listas de tela inteira no celular (Contatos, Logs, Configurações): a mesma folga lateral de 6 px. */
+/* 3) Telas com a moldura comum no celular (Contatos, Logs, Keeps, Configurações): os controles encostam na
+      lateral da caixa que corta, então a borda também fica por dentro. */
 @media (max-width: 767px) {
-  .ui-d4 .v2-screen > .flex.w-full.flex-col,
-  .ui-d4 .v2-screen > .flex.w-full.flex-col > .flex.w-full.flex-col {
-    width: calc(100% + 12px);
-    max-width: none;
-    margin-inline: -6px;
-    padding-inline: 6px;
-  }
-  .ui-d4 .d4-segbar .d4-chip:focus-visible { outline-offset: -2px; }
+  .ui-d4 .v2-screen .flex.w-full :is(.d4-ph, .d4-segbar, .d4-chips) :is(:focus-visible, :focus-within) { outline-offset: -2px; }
 }
