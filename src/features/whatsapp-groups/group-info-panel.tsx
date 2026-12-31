@@ -278,7 +278,7 @@ function LoadMore({ show, loading, onClick }: { show: boolean; loading: boolean;
         type="button"
         onClick={onClick}
         disabled={loading}
-        className={d4 ? "d4-btn" : "rounded-full border border-border bg-[var(--orbita-block)] px-4 py-1.5 text-[13px] font-medium text-[var(--orbita-text)] hover:bg-[var(--orbita-field)] disabled:opacity-60"}
+        className={d4 ? "d4-btn d4-btn-field" : "rounded-full border border-border bg-[var(--orbita-block)] px-4 py-1.5 text-[13px] font-medium text-[var(--orbita-text)] hover:bg-[var(--orbita-field)] disabled:opacity-60"}
       >
         {loading ? "Carregando…" : "Carregar mais"}
       </button>

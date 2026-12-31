@@ -19,7 +19,7 @@ import {
 } from "@tabler/icons-react";
 
 import { UserAvatar } from "@/components/crm/user-avatar";
-import { D4Callout, D4Kpi, D4State } from "@/components/crm/d4";
+import { D4Callout, D4Kpi, D4ListSkeleton, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { EmptyState } from "@/components/crm/empty-state";
 import { DataCell, DataPanel, DataView, DataRow } from "@/components/automations/data-view";
@@ -373,7 +373,9 @@ function UserSessionsPanel({
 
   return (
     <div className="border-t border-[var(--glass-border-subtle)] px-4 py-3">
-      {query.isLoading ? (
+      {query.isLoading && d4 ? (
+        <D4ListSkeleton rows={2} label="Carregando sessões…" />
+      ) : query.isLoading ? (
         <div className="flex items-center gap-2 py-2 font-body text-[12px] text-[var(--text-muted)]">
           <Loader2 className="h-4 w-4 animate-spin" />
           Carregando sessões…
@@ -384,7 +386,7 @@ function UserSessionsPanel({
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-primary)] px-3 py-1 font-display text-[11.5px] font-bold text-white"
+            className={d4 ? "d4-btn d4-btn-field d4-btn-touch" : "inline-flex items-center gap-1 rounded-full bg-[var(--brand-primary)] px-3 py-1 font-display text-[11.5px] font-bold text-white"}
           >
             <IconRefresh size={12} /> Tentar de novo
           </button>
@@ -432,7 +434,7 @@ function UserSessionsPanel({
               type="button"
               onClick={() => void query.fetchNextPage()}
               disabled={query.isFetchingNextPage}
-              className={d4 ? "d4-btn mt-1 self-start" : "mt-1 self-start rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-3 py-1 font-display text-[11.5px] font-bold text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-bg-strong)] disabled:opacity-50"}
+              className={d4 ? "d4-btn d4-btn-field mt-1 self-start" : "mt-1 self-start rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-3 py-1 font-display text-[11.5px] font-bold text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-bg-strong)] disabled:opacity-50"}
             >
               {query.isFetchingNextPage ? "Carregando…" : "Carregar mais"}
             </button>
