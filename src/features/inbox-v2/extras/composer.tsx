@@ -1005,7 +1005,14 @@ export function Composer({
               disabled={busy}
               contactName={templateContext?.contact?.name ?? contactName ?? null}
               onSend={(item) => {
-                // A nota só é desligada ao escolher: abrir e fechar a janela deixava o texto da nota pronto para ir ao cliente.
+                // Nota já escrita: a resposta entra na nota. Trocar para mensagem deixaria o texto interno pronto para ir ao cliente.
+                if (noteMode && value.trim()) {
+                  // Nota não leva anexo de modelo (`performSend` recusa): entra só o texto.
+                  if (item.attachmentUrl) toast.info("Nota interna não leva o anexo da resposta: entrou só o texto.");
+                  insertQuickReply({ ...item, attachmentUrl: null });
+                  return;
+                }
+                // Sem texto, escolher uma resposta desliga a nota; abrir e fechar a janela, não.
                 setNoteMode(false);
                 // Fora da nota vale o bloqueio do canal, que a nota ignora (`inputDisabled`).
                 if (disabled) warnOutboundBlocked();

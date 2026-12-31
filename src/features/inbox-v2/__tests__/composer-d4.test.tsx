@@ -94,9 +94,9 @@ describe("Respostas rápidas com a nota interna ligada (D4)", () => {
   });
 
   const noteOn = () => document.querySelector(".d4-cp-row")?.getAttribute("data-mode") === "note";
-  async function openWithNote(extra: Partial<ComponentProps<typeof Composer>> = {}) {
+  async function openWithNote(extra: Partial<ComponentProps<typeof Composer>> = {}, attachmentUrl: string | null = null) {
     document.documentElement.classList.add("ui-d4");
-    const row = { id: "q1", title: "Saudação", content: "Olá!", groupId: null, attachmentUrl: null, position: 0, group: null };
+    const row = { id: "q1", title: "Saudação", content: "Olá!", groupId: null, attachmentUrl, position: 0, group: null };
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => new Response(JSON.stringify(String(url).endsWith("/quick-replies") ? [row] : []), { status: 200 })),
@@ -120,7 +120,7 @@ describe("Respostas rápidas com a nota interna ligada (D4)", () => {
     expect(screen.getByRole("button", { name: "Salvar nota" })).toBeTruthy();
   });
 
-  it("escolher desliga a nota e preenche o campo", async () => {
+  it("sem texto, escolher desliga a nota e preenche o campo", async () => {
     const { onChange, option } = await openWithNote();
     fireEvent.click(option);
     expect(noteOn()).toBe(false);
@@ -132,5 +132,18 @@ describe("Respostas rápidas com a nota interna ligada (D4)", () => {
     fireEvent.click(option);
     expect(toast.error).toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("nota já escrita: a resposta entra na nota, sem o anexo, e o que sai é a nota", async () => {
+    const onSend = vi.fn();
+    const onSendNote = vi.fn();
+    const { onChange, option } = await openWithNote({ value: "Cliente irritado", disabled: true, onSend, onSendNote }, "https://x/a.png");
+    fireEvent.click(option);
+    expect(noteOn()).toBe(true);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("Cliente irritado\nOlá!");
+    expect(toast.info).toHaveBeenCalledWith("Nota interna não leva o anexo da resposta: entrou só o texto.");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar nota", hidden: true }));
+    expect(onSendNote).toHaveBeenCalledExactlyOnceWith("Cliente irritado");
+    expect(onSend).not.toHaveBeenCalled();
   });
 });
