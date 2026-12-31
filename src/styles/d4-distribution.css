@@ -82,7 +82,6 @@
 .ui-d4 .d4-dist-pres { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-dist-pres > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
 .ui-d4 .d4-dist-who { min-width: 220px; }
-.ui-d4 .d4-dist-table td[data-label="Expediente"] { min-width: 156px; }
 .ui-d4 .d4-dist-wh { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-dist-whon { display: flex; flex-direction: column; min-width: 0; }
 .ui-d4 .d4-dist-whon > strong { font: 600 0.9375rem/1.25rem var(--font-sans); }

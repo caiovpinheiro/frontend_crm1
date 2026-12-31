@@ -168,7 +168,7 @@ const D4_HIDE_MD = ["contactName", "ownerName", "createdAt"] as const;
  * D4: a coluna de tags (não é escolhida em "Colunas") e o piso de cada coluna
  * com ela na grade: menor que o da atual, para a tabela caber sem rolar de lado.
  */
-const D4_TAGS_TRACK = "minmax(120px, 160fr)";
+const D4_TAGS_TRACK = "minmax(98px, 160fr)";
 const D4_MIN_PX: Record<DealListColumnKey, number> = {
   dealTitle: 156,
   contactName: 136,
@@ -267,8 +267,8 @@ export function DealListTable({
     ? d4Template()
     : ["42px", ...columns.map((c) => `${getWidth(c.key, c.minPx)}px`)].join(" ");
   // Como no protótipo, colunas saem com a largura (o CSS some com as células
-  // e troca a grade): 1101–1520 px sem "Última interação"; até 1100 px sem
-  // Contato, Responsável e Criado em; 761–899 px também sem "Última interação".
+  // e troca a grade): painel até 1370 px sem "Última interação"; até 950 px
+  // sem Contato, Responsável e Criado em; até 737 px também sem "Última interação".
   const d4Style = d4
     ? ({
         "--d4-dl-cols": gridTemplate,

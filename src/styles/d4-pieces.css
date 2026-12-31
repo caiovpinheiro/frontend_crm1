@@ -1410,19 +1410,19 @@
 @media (max-width: 767px), (pointer: coarse) {
   .ui-d4 .d4-dl > .d4-stbl-r [data-d4-col] button { min-height: 44px; }
 }
-/* colunas que saem com a largura (protótipo `.b-hide-sm` / `.b-hide-md`) */
+/* colunas que saem com a largura (protótipo `.b-hide-sm` / `.b-hide-md`), medida no próprio painel: com a lateral aberta a lista não passa da borda */
 .ui-d4 .d4-dl > * { --d4-stbl-cols: var(--d4-dl-cols); }
-@media (min-width: 1101px) and (max-width: 1520px) {
+@container d4lst (min-width: 951px) and (max-width: 1370px) {
   .ui-d4 .d4-dl > * { --d4-stbl-cols: var(--d4-dl-cols-lg); }
   .ui-d4 .d4-dl [data-d4-col="lastInteractionAt"] { display: none; }
 }
-@media (min-width: 768px) and (max-width: 1100px) {
+@container d4lst (max-width: 950px) {
   .ui-d4 .d4-dl > * { --d4-stbl-cols: var(--d4-dl-cols-md); }
   .ui-d4 .d4-dl [data-d4-col="contactName"],
   .ui-d4 .d4-dl [data-d4-col="ownerName"],
   .ui-d4 .d4-dl [data-d4-col="createdAt"] { display: none; }
 }
-@media (min-width: 768px) and (max-width: 899px) {
+@container d4lst (max-width: 737px) {
   .ui-d4 .d4-dl > * { --d4-stbl-cols: var(--d4-dl-cols-sm); }
   .ui-d4 .d4-dl [data-d4-col="lastInteractionAt"] { display: none; }
 }

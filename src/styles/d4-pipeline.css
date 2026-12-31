@@ -166,7 +166,7 @@
 .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
 /* Abas dentro do painel, coladas na tabela; a linha delas vai de ponta a ponta. */
 /* o cabeçalho do Pipeline não tem respiro embaixo: o painel começa na mesma altura das outras listas */
-.ui-d4 .d4-lst-panel { flex: none; gap: 12px; margin-top: 14px; padding-top: 12px; }
+.ui-d4 .d4-lst-panel { container: d4lst / inline-size; flex: none; gap: 12px; margin-top: 14px; padding-top: 12px; }
 .ui-d4 .d4-lst-panel > .d4-lst-tabs { margin: 0; }
 /* Contato na linha: nome 14/400 (protótipo `td:nth-child(3) .b-cell-t > span`). */
 .ui-d4 .d4-dl .d4-list-contact .d4-list-title { font-weight: 400; }

@@ -115,6 +115,7 @@
   .ui-d4 .d4-stbl > thead > tr > th.d4-stbl-ck, .ui-d4 .d4-stbl-h { display: flex; align-items: center; gap: 12px; width: auto; min-height: 44px; padding: 0 14px; }
   .ui-d4 .d4-stbl > thead > tr > th.d4-stbl-ck::after { content: "Selecionar tudo"; }
   .ui-d4 .d4-stbl-h { position: static; }
+  .ui-d4 .d4-stbl-h:not(:has(.d4-stbl-ck)) { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
   .ui-d4 .d4-stbl-h > * { padding: 0; }
   .ui-d4 .d4-stbl-h > :not(.d4-stbl-ck, .d4-stbl-allt, .d4-stbl-act) { display: none; }
   .ui-d4 .d4-stbl-h > .d4-stbl-allt { display: block; margin-right: auto; }
