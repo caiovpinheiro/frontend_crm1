@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 
 import { ReportsD4, type ReportsD4Props } from "./reports-d4";
+import { winRate } from "./reports-d4-tabs";
 
 const onRetry = vi.fn();
 const onSync = vi.fn();
@@ -367,6 +368,19 @@ describe("ReportsD4 — indicadores e gráficos como no protótipo", () => {
   it("sem negócio decidido no período anterior não inventa diferença de taxa", () => {
     render(<Page sales={sales({ conversionRate: 0, wonDeals: 0, lostDeals: 0 })} />);
     expect(screen.queryByText("pontos vs. período anterior")).toBeNull();
+  });
+
+  it("ranking: conversão inteira só na tela; a conta (e o arquivo exportado) segue com as casas", () => {
+    const pessoa = (o: object) => ({ userId: "u1", userName: "Ana Lima", dealsWon: 5, dealsLost: 1, revenue: 1000, activitiesCompleted: 0, ...o });
+    const team = q([pessoa({}), pessoa({ userId: "u2", userName: "Beto Reis", dealsWon: 4, dealsLost: 3 })]);
+    const { container } = render(<Page sales={{ ...sales({}), team } as never} />);
+    const cartao = container.querySelector("#d4-rp-rank-t")!.closest("section")!;
+    expect(cartao.textContent).toContain("83%");
+    expect(cartao.textContent).toContain("57%");
+    expect(cartao.textContent).not.toMatch(/83,33|57,14/);
+    expect([...cartao.querySelectorAll('td[data-label="Conversão"]')].map((c) => c.textContent)).toEqual(["83%", "57%"]);
+    expect(winRate(5, 1)).toBe(83.33);
+    expect(winRate(4, 3)).toBe(57.14);
   });
 
   it("receita: meses em minúscula, mês em andamento marcado e legenda", () => {

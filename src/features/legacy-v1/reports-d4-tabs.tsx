@@ -311,7 +311,7 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
                         <strong>{r.userName}</strong>
                         <span className="d4-rp-meta">
                           {r.dealsWon === 1 ? "1 negócio ganho" : `${num(r.dealsWon)} negócios ganhos`} · conversão de{" "}
-                          {winRate(r.dealsWon, r.dealsLost).toLocaleString("pt-BR")}%
+                          {num(winRate(r.dealsWon, r.dealsLost))}%
                         </span>
                         <span className="d4-rp-meter">
                           <span style={{ width: `${(r.revenue / best) * 100}%` }} />
@@ -339,7 +339,7 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
                             <td data-label="Pessoa">{r.userName}</td>
                             <td data-label="Negócios ganhos" data-d4-align="right" className="d4-num">{num(r.dealsWon)}</td>
                             <td data-label="Receita" data-d4-align="right" className="d4-num">{brl0(r.revenue)}</td>
-                            <td data-label="Conversão" data-d4-align="right" className="d4-num">{winRate(r.dealsWon, r.dealsLost).toLocaleString("pt-BR")}%</td>
+                            <td data-label="Conversão" data-d4-align="right" className="d4-num">{num(winRate(r.dealsWon, r.dealsLost))}%</td>
                           </tr>
                         ))}
                       </tbody>
