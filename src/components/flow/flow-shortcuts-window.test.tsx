@@ -1,0 +1,152 @@
+/** @vitest-environment jsdom */
+/** Com uma janela aberta por cima do fluxo, as teclas são da janela: nenhum passo é apagado, colado ou duplicado atrás dela. */
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+
+import { StepPickerModal } from "@/components/automations/step-picker-modal";
+import { TemplateStepPickerD4 } from "@/components/automations/template-step-d4";
+import { useFlowClipboard } from "@/components/automations/use-flow-clipboard";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import type { AutomationStep } from "@/lib/automation-workflow";
+
+import { useFlowKeys } from "./use-flow-keys";
+
+const antigo = { onStepsChange: vi.fn(), removeSteps: vi.fn() };
+const atual = { onCopy: vi.fn(), onPaste: vi.fn(() => true), onDelete: vi.fn() };
+const STEPS = [{ id: "s1", type: "delay", config: {} }] as unknown as AutomationStep[];
+
+/** Os dois tratadores de teclas do app, com um passo selecionado. */
+function Fluxo({ children }: { children?: ReactNode }) {
+  useFlowClipboard({ getSelectedStepIds: () => ["s1"], getSteps: () => STEPS, ...antigo });
+  useFlowKeys(atual);
+  return (
+    <>
+      <div tabIndex={0} data-testid="passo" />
+      {children}
+    </>
+  );
+}
+
+const teclas = (alvo: Element) => {
+  fireEvent.keyDown(alvo, { key: "c", ctrlKey: true });
+  fireEvent.keyDown(alvo, { key: "v", ctrlKey: true });
+  fireEvent.keyDown(alvo, { key: "d", ctrlKey: true });
+  fireEvent.keyDown(alvo, { key: "Backspace" });
+  fireEvent.keyDown(alvo, { key: "Delete" });
+};
+const nadaAgiu = () => {
+  for (const f of [...Object.values(antigo), ...Object.values(atual)]) expect(f).not.toHaveBeenCalled();
+};
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  };
+});
+beforeEach(() => vi.clearAllMocks());
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("ui-d4");
+});
+
+describe("teclas do fluxo com janela aberta", () => {
+  it("sem janela, tudo segue funcionando no desenho", () => {
+    render(<Fluxo />);
+    teclas(screen.getByTestId("passo"));
+    expect(antigo.onStepsChange).toHaveBeenCalledTimes(2);
+    expect(antigo.removeSteps).toHaveBeenCalledTimes(2);
+    expect(antigo.removeSteps).toHaveBeenCalledWith(["s1"]);
+    // O tratador antigo segura a tecla que usou; o atual é provado sozinho abaixo.
+  });
+
+  it("editor atual: copia, cola e apaga; com Ctrl ou Shift não apaga; num campo não age", () => {
+    const So = () => {
+      useFlowKeys(atual);
+      return (
+        <>
+          <div tabIndex={0} data-testid="passo" />
+          <select aria-label="campo" />
+        </>
+      );
+    };
+    render(<So />);
+    teclas(screen.getByLabelText("campo"));
+    nadaAgiu();
+    const passo = screen.getByTestId("passo");
+    fireEvent.keyDown(passo, { key: "Backspace", ctrlKey: true });
+    fireEvent.keyDown(passo, { key: "Delete", shiftKey: true });
+    expect(atual.onDelete).not.toHaveBeenCalled();
+    teclas(passo);
+    expect(atual.onCopy).toHaveBeenCalledTimes(1);
+    expect(atual.onPaste).toHaveBeenCalledTimes(1);
+    expect(atual.onDelete).toHaveBeenCalledTimes(2);
+  });
+
+  it("Escolher template: foco na linha", () => {
+    document.documentElement.classList.add("ui-d4");
+    render(
+      <Fluxo>
+        <TemplateStepPickerD4
+          value=""
+          language="pt_BR"
+          loading={false}
+          options={[{ value: "boas_vindas", label: "boas_vindas" }]}
+          detailsMap={new Map()}
+          onChange={vi.fn()}
+        />
+      </Fluxo>,
+    );
+    fireEvent.click(screen.getByText("Selecione um template…"));
+    teclas(screen.getByText("boas_vindas").closest("button, label, [role=option], [role=radio]")!);
+    nadaAgiu();
+  });
+
+  it("Adicionar passo: foco no botão da lista e foco perdido na página", () => {
+    for (const d4 of [true, false]) {
+      document.documentElement.classList.toggle("ui-d4", d4);
+      const { unmount } = render(
+        <Fluxo>
+          <StepPickerModal open onClose={vi.fn()} onSelect={vi.fn()} />
+        </Fluxo>,
+      );
+      teclas(screen.getByRole("dialog").querySelector("button")!);
+      teclas(document.body);
+      nadaAgiu();
+      unmount();
+    }
+  });
+
+  it("janela comum (registros, prévia, inspeção) e painel de simulação", async () => {
+    render(
+      <Fluxo>
+        <Dialog open onOpenChange={vi.fn()}>
+          <DialogContent>
+            <DialogTitle>Registros</DialogTitle>
+            <button type="button">Linha</button>
+          </DialogContent>
+        </Dialog>
+      </Fluxo>,
+    );
+    teclas(screen.getByText("Linha"));
+    await waitFor(() => expect(document.querySelector("dialog[open]")).toBeTruthy());
+    teclas(document.body);
+    nadaAgiu();
+    cleanup();
+    render(
+      <Fluxo>
+        <section role="dialog" aria-modal={false}>
+          <button type="button">Responder</button>
+        </section>
+      </Fluxo>,
+    );
+    teclas(screen.getByText("Responder"));
+    nadaAgiu();
+    // Painel ao lado, sem travar a tela: no desenho as teclas continuam valendo.
+    fireEvent.keyDown(screen.getByTestId("passo"), { key: "Delete" });
+    expect(antigo.removeSteps).toHaveBeenCalledTimes(1);
+  });
+});

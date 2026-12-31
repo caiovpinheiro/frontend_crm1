@@ -97,6 +97,7 @@ import {
   runsLabel,
 } from "./flow-editor-d4"
 import { FlowSimulator } from "./flow-simulator"
+import { useFlowKeys } from "./use-flow-keys"
 
 const nodeTypes = { flowNode: FlowNode }
 const edgeTypes = { deletable: DeletableEdge }
@@ -188,7 +189,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
   const pendingConn = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const connectStartRef = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const shouldFrameOpenRef = useRef(false)
-  const { fitView, screenToFlowPosition, setCenter, setViewport, getNode, getNodes, getViewport } = useReactFlow()
+  const { fitView, screenToFlowPosition, setCenter, setViewport, getNode, getNodes, getEdges, getViewport, deleteElements } = useReactFlow()
   const flowStore = useStoreApi()
 
   const logsContext = useMemo(
@@ -457,32 +458,21 @@ function InnerEditor({ automationId }: { automationId: string }) {
     [setNodes],
   )
 
-  // Atalhos de teclado: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola (Del é nativo)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null
-      if (
-        t &&
-        (t.tagName === "INPUT" ||
-          t.tagName === "TEXTAREA" ||
-          t.isContentEditable)
-      ) {
-        return
-      }
-      const mod = e.ctrlKey || e.metaKey
-      if (mod && e.key.toLowerCase() === "c") {
-        const node = nodes.find((n) => n.id === selectedNodeId)
-        if (node) clipboardRef.current = node
-      } else if (mod && e.key.toLowerCase() === "v") {
-        if (clipboardRef.current) {
-          e.preventDefault()
-          pasteNode(clipboardRef.current)
-        }
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [nodes, selectedNodeId, pasteNode])
+  // Atalhos de teclado: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola, Backspace/Delete apaga
+  const copySelected = useCallback(() => {
+    const node = nodes.find((n) => n.id === selectedNodeId)
+    if (node) clipboardRef.current = node
+  }, [nodes, selectedNodeId])
+  const pasteCopied = useCallback(() => {
+    if (!clipboardRef.current) return false
+    pasteNode(clipboardRef.current)
+    return true
+  }, [pasteNode])
+  const deleteSelected = useCallback(() => {
+    const chosen = { nodes: getNodes().filter((n) => n.selected), edges: getEdges().filter((e) => e.selected) }
+    if (chosen.nodes.length || chosen.edges.length) void deleteElements(chosen)
+  }, [getNodes, getEdges, deleteElements])
+  useFlowKeys({ onCopy: copySelected, onPaste: pasteCopied, onDelete: canEdit ? deleteSelected : undefined })
 
   // Passo atual da simulação: na nova interface o card ganha o contorno
   // verde do protótipo (d4-fx-simnode) em vez de ficar selecionado.
@@ -903,7 +893,8 @@ function InnerEditor({ automationId }: { automationId: string }) {
         }}
         onDragOver={onDragOver}
         onDrop={onDrop}
-        deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
+        // Backspace/Delete ficam em useFlowKeys: o da biblioteca age também com uma janela aberta por cima.
+        deleteKeyCode={null}
         nodesDraggable={canEdit}
         nodesConnectable={canEdit}
         elementsSelectable
