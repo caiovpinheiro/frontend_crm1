@@ -1004,12 +1004,15 @@ export function Composer({
               ref={d4QuickRef}
               disabled={busy}
               contactName={templateContext?.contact?.name ?? contactName ?? null}
-              onSend={insertQuickReply}
+              onSend={(item) => {
+                // A nota só é desligada ao escolher: abrir e fechar a janela deixava o texto da nota pronto para ir ao cliente.
+                setNoteMode(false);
+                // Fora da nota vale o bloqueio do canal, que a nota ignora (`inputDisabled`).
+                if (disabled) warnOutboundBlocked();
+                else insertQuickReply(item);
+              }}
               onOpenChange={(next) => {
-                if (next) {
-                  setEmojiOpen(false);
-                  setNoteMode(false);
-                }
+                if (next) setEmojiOpen(false);
               }}
             />
             <ComposerMenu

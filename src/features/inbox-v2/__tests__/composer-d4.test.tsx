@@ -5,8 +5,9 @@
  * a linha de cima (Transferir e assinatura foram para o ⋯ do cabeçalho).
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ComponentProps } from "react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "u1", name: "Ana" } }, status: "authenticated" }),
@@ -18,10 +19,12 @@ vi.mock("@/features/inbox-v2/extras/audio-recorder-button", () => ({
   AudioRecorderButton: () => <button type="button" aria-label="Gravar áudio">microfone</button>,
 }));
 
+import { toast } from "sonner";
+
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Composer } from "@/features/inbox-v2/extras/composer";
 
-function renderComposer(variant?: "d4", value = "") {
+function renderComposer(variant?: "d4", value = "", extra: Partial<ComponentProps<typeof Composer>> = {}) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <TooltipProvider>
@@ -34,6 +37,7 @@ function renderComposer(variant?: "d4", value = "") {
           conversationId="conv-1"
           contactName="Maria Silva"
           transferSlot={<button type="button">Transferir antigo</button>}
+          {...extra}
         />
       </TooltipProvider>
     </QueryClientProvider>,
@@ -70,5 +74,61 @@ describe("Composer variant d4", () => {
     renderComposer(undefined);
     expect(document.querySelector(".d4-cp-field")).toBeNull();
     expect(screen.getByText("Transferir antigo")).toBeTruthy();
+  });
+});
+
+describe("Respostas rápidas com a nota interna ligada (D4)", () => {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    };
+    Element.prototype.scrollIntoView ??= function () {};
+  });
+  afterEach(() => {
+    cleanup();
+    document.documentElement.classList.remove("ui-d4");
+    vi.unstubAllGlobals();
+  });
+
+  const noteOn = () => document.querySelector(".d4-cp-row")?.getAttribute("data-mode") === "note";
+  async function openWithNote(extra: Partial<ComponentProps<typeof Composer>> = {}) {
+    document.documentElement.classList.add("ui-d4");
+    const row = { id: "q1", title: "Saudação", content: "Olá!", groupId: null, attachmentUrl: null, position: 0, group: null };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => new Response(JSON.stringify(String(url).endsWith("/quick-replies") ? [row] : []), { status: 200 })),
+    );
+    const onChange = vi.fn();
+    renderComposer("d4", "", { onChange, ...extra });
+    fireEvent.click(screen.getByRole("button", { name: "Nota interna" }));
+    fireEvent.click(screen.getByRole("button", { name: "Respostas rápidas" }));
+    const option = (await screen.findByText("Saudação")).closest("button")!;
+    return { onChange, option };
+  }
+
+  it("abrir e fechar mantém a nota ligada", async () => {
+    await openWithNote();
+    expect(noteOn()).toBe(true);
+    fireEvent.click(screen.getByLabelText("Fechar"));
+    await waitFor(() => expect(screen.queryByText("Saudação")).toBeNull());
+    expect(noteOn()).toBe(true);
+    expect(screen.getByRole("button", { name: "Salvar nota" })).toBeTruthy();
+  });
+
+  it("escolher desliga a nota e preenche o campo", async () => {
+    const { onChange, option } = await openWithNote();
+    fireEvent.click(option);
+    expect(noteOn()).toBe(false);
+    expect(onChange).toHaveBeenCalledWith("Olá!");
+  });
+
+  it("canal bloqueado: escolher avisa e não preenche, como antes", async () => {
+    const { onChange, option } = await openWithNote({ disabled: true });
+    fireEvent.click(option);
+    expect(toast.error).toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
