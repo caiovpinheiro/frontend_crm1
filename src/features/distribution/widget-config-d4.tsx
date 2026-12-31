@@ -6,7 +6,6 @@
  * respeitar departamento, departamento para leads sem roteamento e o liga/desliga de cada
  * departamento.
  */
-import { IconLoader2 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { D4Select } from "@/components/crm/d4";
