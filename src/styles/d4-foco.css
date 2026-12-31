@@ -1,0 +1,19 @@
+/* Borda de foco inteira (nova interface).
+   A página e as listas cortam o que passa da sua caixa. O protótipo não tem essa caixa; aqui a borda de foco
+   (2 px + 2 px de folga) sumia em cima e dos lados. */
+
+/* 1) Página: a caixa que corta ganha 6 px de folga em cima e 6 px dos lados, tirados do respiro da moldura.
+      Nada muda de lugar. */
+.ui-d4 .v2-screen > :is(.d4-tk-page, .d4-ct-page, .d4-fl-host, :has(> .d4-pipe-head), :has(> .d4-em-page)) {
+  margin: -6px -6px 0;
+  padding-top: 6px;
+  padding-inline: 6px;
+}
+.ui-d4 .v2-screen > .h-full:has(> .d4-pipe-head) { height: calc(100% + 6px); }
+
+/* 2) Abas que rolam, linhas de lista e alças: não há folga entre elas, então a borda fica por dentro. */
+.ui-d4 :is(
+  .d4-stabs, .d4-ix-tabs, .d4-lst-tabs, .d4-flr, .d4-flq-scroll, .d4-co-chips, .d4-tk-bar, .d4-em-folders,
+  .d4-em-scroll, .d4-chat-items, .d4-wg-items, .d4-fn-cols, .d4-deal-own, .d4-ph-acc, .d4-col-list
+) :is(button, a, [role="tab"], [tabindex]):focus-visible { outline-offset: -2px; }
+.ui-d4 [aria-label^="Redimensionar"]:focus-visible { outline-offset: -2px; }

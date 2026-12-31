@@ -515,6 +515,33 @@ function scheduleMissingCardHydrate(
 /** `conversation_updated` — contrato em `@/lib/realtime-contract`. */
 type ConversationUpdatedPayload = RealtimePayload<"conversation_updated">;
 
+/** Espera do GET do negócio após a troca de responsável/departamento da conversa aberta. */
+export const OPEN_DEAL_REFRESH_MS = 800;
+
+/** O evento troca o responsável ou o departamento em relação ao que a tela tem? */
+export function assignmentChangedByEvent(
+  known: Pick<ConversationListRow, "assignedToId" | "departmentId"> | null | undefined,
+  payload: ConversationUpdatedPayload,
+): boolean {
+  if (payload.assignedToId === undefined && payload.departmentId === undefined) return false;
+  if (!known) return true;
+  if (
+    payload.previousAssignedToId !== undefined &&
+    payload.assignedToId !== undefined &&
+    payload.previousAssignedToId !== payload.assignedToId
+  ) {
+    return true;
+  }
+  return (
+    (payload.assignedToId !== undefined &&
+      (payload.assignedToId ?? null) !== (known.assignedToId ?? null)) ||
+    // Linha sem o campo (backend antigo) não diz nada sobre troca de departamento.
+    (payload.departmentId !== undefined &&
+      known.departmentId !== undefined &&
+      (payload.departmentId ?? null) !== (known.departmentId ?? null))
+  );
+}
+
 /** Payload SSE quase nunca é um card completo — só `{ conversationId }`. */
 function conversationRowFromUpdatedEvent(
   raw: unknown,
@@ -1189,6 +1216,7 @@ export function useInboxRealtime(options: {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
+    let dealRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
     function refetchInboxAfterSseGap() {
       // Só a 1ª página das listas montadas — refazer todas as páginas
@@ -1291,6 +1319,20 @@ export function useInboxRealtime(options: {
     }
 
     /**
+     * Transferência da conversa aberta: o responsável do negócio (cartão da
+     * lateral) muda junto no servidor, muitas vezes só depois da resposta da
+     * ação (distribuição em segundo plano). Sem isto o cartão ficava com o
+     * dono antigo até o F5. Junta os eventos da mesma transferência num GET.
+     */
+    function scheduleOpenDealRefresh() {
+      if (dealRefreshTimer) clearTimeout(dealRefreshTimer);
+      dealRefreshTimer = setTimeout(() => {
+        dealRefreshTimer = null;
+        qc.invalidateQueries({ queryKey: ["deal-detail-v2"] });
+      }, OPEN_DEAL_REFRESH_MS);
+    }
+
+    /**
      * Mudança de uma conversa (status, responsável, departamento, não lidas,
      * prévia). Tudo local sempre que o evento basta; rede só quando não dá:
      *  - `card` (snapshot do barramento, já filtrado pela visibilidade deste
@@ -1327,6 +1369,13 @@ export function useInboxRealtime(options: {
         }
         scheduleDailyStatsRefresh();
         return;
+      }
+      // Antes do patch: depois dele o cache já tem o responsável novo.
+      if (
+        eventTouchesOpenConversation(qc, id, activeRef.current) &&
+        assignmentChangedByEvent(findCachedConversationRow(qc, id), payload)
+      ) {
+        scheduleOpenDealRefresh();
       }
       try {
         const card = conversationRowFromSsePayload(raw);
@@ -1718,6 +1767,7 @@ export function useInboxRealtime(options: {
     return () => {
       alive = false;
       unsubscribe();
+      if (dealRefreshTimer) clearTimeout(dealRefreshTimer);
       if (dailyStatsTimerRef.current) clearTimeout(dailyStatsTimerRef.current);
       dailyStatsTimerRef.current = null;
       if (cardSyncTimerRef.current) clearTimeout(cardSyncTimerRef.current);

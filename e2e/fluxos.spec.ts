@@ -221,8 +221,8 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     // Mais ações no cabeçalho da página; o cartão escuro mantém o progresso.
     const head = page.locator(".d4-dws-head");
     await expect(head.getByRole("heading", { level: 1 })).toBeVisible();
-    // K05: "#N · funil · Etapa X de Y" (o mock do detalhe numera à parte do board).
-    await expect(head.locator(".d4-dws-sub > span").first()).toHaveText(/^#\d+ · .+ · Etapa \d+ de \d+$/);
+    // K05 em bolhas: "#N", funil, "Etapa X de Y" (o mock do detalhe numera à parte do board).
+    await expect(head.locator(".d4-psum-i")).toHaveText([/^#\d+$/, /.+/, /^Etapa \d+ de \d+$/]);
     await expect(head.getByRole("button", { name: "Voltar para o Pipeline" })).toBeVisible();
     const hero = page.locator("header.d4-hero");
     await expect(hero).toBeVisible();

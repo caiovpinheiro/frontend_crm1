@@ -2903,8 +2903,8 @@ function dealCaptionD4(
 
 /**
  * Cabeçalho da página do negócio na D4 (≥ 768 px) — protótipo `.b-dws-head`
- * (cabeçalho canônico de página de detalhe): Voltar, título, legenda K05 com
- * os selos de status e "Mais ações". O cabeçalho escuro da lateral deixa de
+ * (cabeçalho canônico de página de detalhe): Voltar, título, bolha K05 (número,
+ * funil e etapa) com os selos de status e "Mais ações". O cabeçalho escuro da lateral deixa de
  * repetir Voltar e título.
  */
 function DealPageHeadD4({
@@ -2921,6 +2921,9 @@ function DealPageHeadD4({
   moreActionsSlot?: React.ReactNode
 }) {
   const status = (deal.status ?? "OPEN").toUpperCase()
+  // K05 "#N · funil · etapa": o nome do funil pode ter " · ", então só as pontas são separadas.
+  const all = caption.split(" · ")
+  const captionParts = all.length > 3 ? [all[0], all.slice(1, -1).join(" · "), all[all.length - 1]] : all
   return (
     <div className="d4-dws-head">
       <D4Tip label="Voltar para o Pipeline">
@@ -2935,16 +2938,22 @@ function DealPageHeadD4({
         </button>
       </D4Tip>
       <div className="d4-dws-head-main">
-        <h1 className="d4-dws-title">{deal.title?.trim() || deal.name}</h1>
-        <div className="d4-dws-sub">
-          <span>{caption}</span>
-          <D4DealBadges
-            status={{
-              won: status === "WON",
-              lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
-            }}
-          />
-        </div>
+        <h1 className="d4-dws-title" title={deal.title?.trim() || deal.name}>
+          {deal.title?.trim() || deal.name}
+        </h1>
+        <p className="d4-psum" title={caption}>
+          {captionParts.map((part, i) => (
+            <span key={i} className="d4-psum-i">
+              {i === 0 ? <strong>{part}</strong> : part}
+            </span>
+          ))}
+        </p>
+        <D4DealBadges
+          status={{
+            won: status === "WON",
+            lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
+          }}
+        />
       </div>
       {headerActionsSlot ? <div className="d4-dws-acts">{headerActionsSlot}</div> : null}
       {moreActionsSlot ? <div className="d4-dws-acts d4-dws-more">{moreActionsSlot}</div> : null}

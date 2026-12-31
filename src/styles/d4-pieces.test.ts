@@ -94,8 +94,12 @@ describe("d4-pieces.css", () => {
     expect(decl.filter((d) => !d.startsWith("--d4-"))).toEqual([]);
   });
 
-  it("Kanban denso: colunas dividem a largura como o protótipo (192–340px, escala 1)", () => {
-    expect(css).toMatch(/\.ui-d4 \.d4-col \{ flex: 1 1 0; width: auto; min-width: 192px; max-width: 340px;/);
+  it("Kanban: as tags do card encolhem com reticências e não passam da borda", () => {
+    expect(css).toMatch(/\.d4-deal > \.d4-tags \.d4-tag \{ display: block; flex: 0 1 auto; min-width: 0;/);
+  });
+
+  it("Kanban denso: colunas dividem a largura até 340px e não espremem o card (mínimo 264px)", () => {
+    expect(css).toMatch(/\.ui-d4 \.d4-col \{ flex: 1 1 0; width: auto; min-width: 264px; max-width: 340px;/);
     expect(css).not.toMatch(/min-width: 296px/);
   });
 
