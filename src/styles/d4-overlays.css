@@ -422,6 +422,22 @@
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-description] { color: var(--muted-foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button] { flex: none; height: 36px; margin: 0 0 0 auto; padding: 0 14px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+/* D4Notice: aviso com botão ou X, texto em uma ou duas linhas, e o aviso inteiro que abre algo */
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"]:has(> [data-button]) { padding-right: calc(8px * var(--d-scale, 1)); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"]:has(> [data-close-button]) { padding-right: calc(48px * var(--d-scale, 1)); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"][data-dismissible="false"] { cursor: default; }
+.ui-d4 .d4-toaster [data-sonner-toast] > [data-button], .ui-d4 .d4-toaster [data-sonner-toast] > [data-close-button] { z-index: 1; }
+.ui-d4 .d4-toaster [data-sonner-toast] > [data-button] { position: relative; }
+.ui-d4 .d4-toaster [data-sonner-toast] [data-button]:disabled, .ui-d4 .d4-toaster [data-sonner-toast] [data-close-button]:disabled { opacity: 0.5; cursor: default; }
+.ui-d4 .d4-notice-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ui-d4 .d4-notice-open::after { content: ""; position: absolute; inset: 0; border-radius: 24px; }
+.ui-d4 .d4-notice-open:focus-visible { outline: none; }
+.ui-d4 .d4-notice-open:focus-visible::after { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-notice-open:disabled { cursor: default; }
+.ui-d4 .d4-notice-clip { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ui-d4 .d4-notice-clip > strong { font-weight: 600; }
+.ui-d4 .d4-notice-meta { display: block; font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-toaster [data-icon] > .d4-avatar { width: 36px; height: 36px; }
 /* Fechar: sempre visível (no toque não há hover) e dentro do aviso, à direita. */
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] { top: 50%; right: 6px; left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); opacity: 1; transform: translateY(-50%); cursor: pointer; }
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] > svg { width: 18px; height: 18px; }
@@ -431,7 +447,7 @@
   .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button]:hover { background: color-mix(in oklab, var(--primary) 16%, var(--card)); }
 }
 @media (pointer: coarse), (max-width: 760px) {
-  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { padding-right: calc(60px * var(--d-scale, 1)); }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"]:has(> [data-close-button]) { padding-right: calc(56px * var(--d-scale, 1)); }
   .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button] { min-height: 44px; }
   .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] { right: 4px; width: 44px; height: 44px; }
 }

@@ -41,6 +41,7 @@ export { D4Callout, type D4CalloutTone } from "./d4-callout";
 export { D4CardSkeleton, D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "./d4-skeleton";
 export { D4_UNDO_MS, toastWithUndo } from "./d4-toast";
 export { D4Toaster } from "./d4-toaster";
+export { D4Notice, type D4NoticeProps, type D4NoticeTone } from "./d4-notice";
 export { D4SettingsCard, D4SortTh, D4Usage } from "./d4-settings";
 export { D4Kpi } from "./d4-kpi";
 export {

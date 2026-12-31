@@ -2,6 +2,8 @@
 
 import { IconAlertCircle, IconLoader2 } from "@tabler/icons-react";
 
+import { toastClearanceRef } from "@/components/crm/d4/d4-toast-clearance";
+
 /**
  * Barra "Alterações não salvas" (protótipo `.bulkbar .b-savebar`), flutuando no
  * pé da tela, com o espaço embaixo para rolar até o último item. Coloque no fim
@@ -33,6 +35,7 @@ export function D4SaveBar({
   return (
     <>
       <div
+        ref={toastClearanceRef}
         className="d4-selbar d4-savebar"
         data-placement="fixed"
         data-d4-error={error ? true : undefined}

@@ -1,6 +1,7 @@
 "use client";
 
 import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { useToastClearanceMark } from "@/components/crm/d4/d4-toast-clearance";
 import {
   useCallback,
   useEffect,
@@ -313,6 +314,8 @@ export function Composer({
   const d4AudioRef = useRef<AudioRecorderHandle>(null);
   // Container do composer — usado para detectar clique-fora do slash menu.
   const rootRef = useRef<HTMLDivElement>(null);
+  // Os avisos da nova interface sobem para cima do campo de mensagem.
+  useToastClearanceMark(rootRef, d4);
 
   // ── Assinatura do agente (estilo WhatsApp) ───────────────────────
   // Toggle + nome personalizado, persistidos em localStorage (mesmas

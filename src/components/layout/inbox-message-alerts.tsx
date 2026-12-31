@@ -24,6 +24,7 @@ import { useSession } from "next-auth/react";
 import { IconBell as Bell, IconVolume as Volume2, IconX as X } from "@tabler/icons-react";
 
 import { isEventMessageType } from "@/components/crm/chat-timeline";
+import { D4Notice } from "@/components/crm/d4/d4-notice";
 import { getConversation, type ConversationListRow } from "@/features/inbox-v2/api";
 import {
   useMessageToast,
@@ -222,10 +223,14 @@ export function InboxMessageAlerts() {
     };
   }, [ready]);
 
+  // Nova interface (D4): sem o aviso flutuante de permissão, como no protótipo (decisão do
+  // dono, 16/12/2026); ativar notificações fica em Configurações › Notificações.
+  const d4 = useUiD4Active();
   if (!ready) return null;
+  if (d4) return <InboxAudioUnlockButton d4 />;
   return (
     <div className="d4-alerts pointer-events-none fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2 max-md:bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] md:left-[calc(var(--nav-rail-w,0px)+1rem)] md:translate-x-0 md:items-start">
-      <NotificationPermissionButton />
+      <NotificationPermissionPill />
       <InboxAudioUnlockButton />
     </div>
   );
@@ -245,13 +250,6 @@ const PERMISSION_DISMISS_KEY = "inbox:notification-prompt-dismissed";
  * aparelho (mesmo fluxo de Configurações > Notificações). "×" esconde até
  * fechar a aba.
  */
-function NotificationPermissionButton() {
-  // Nova interface (D4): sem o aviso flutuante, como no protótipo (decisão do
-  // dono, 16/12/2026); ativar notificações fica em Configurações › Notificações.
-  const d4 = useUiD4Active();
-  return d4 ? null : <NotificationPermissionPill />;
-}
-
 function NotificationPermissionPill() {
   const push = usePushSubscription();
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
@@ -331,7 +329,7 @@ function NotificationPermissionPill() {
  * clique é o gesto que destrava (o listener global em
  * `NavMessageAlertsProvider` também pega qualquer outro clique).
  */
-function InboxAudioUnlockButton() {
+function InboxAudioUnlockButton({ d4 = false }: { d4?: boolean }) {
   const [muted] = useInboxSoundMuted();
   const [locked, setLocked] = useState(false);
 
@@ -348,14 +346,22 @@ function InboxAudioUnlockButton() {
 
   if (!locked || muted) return null;
 
+  const unlock = () => {
+    void resumeAudio().then(() => {
+      if (isInboxAudioRunning()) setLocked(false);
+    });
+  };
+
+  if (d4) {
+    return (
+      <D4Notice tone="info" icon={<Volume2 aria-hidden />} title="Clique para ativar o som" onOpen={unlock} />
+    );
+  }
+
   return (
     <button
       type="button"
-      onClick={() => {
-        void resumeAudio().then(() => {
-          if (isInboxAudioRunning()) setLocked(false);
-        });
-      }}
+      onClick={unlock}
       className={PILL_CLASS}
     >
       <Volume2 className="size-3.5" />

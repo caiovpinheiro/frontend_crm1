@@ -10,6 +10,12 @@ const phone = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), info: vi.fn() }));
 const fetchContacts = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast }));
+// O aviso de conexão sai no Toaster da D4; aqui (sonner trocado) basta o X dele.
+vi.mock("@/components/crm/d4/d4-notice", () => ({
+  D4Notice: ({ title, closeLabel, onClose }: { title: string; closeLabel?: string; onClose?: () => void }) => (
+    <button type="button" aria-label={closeLabel} onClick={onClose}>{title}</button>
+  ),
+}));
 vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "authenticated" }) }));
 vi.mock("@/hooks/use-idle-enabled", () => ({ useIdleEnabled: () => true }));
 vi.mock("../../hooks/use-calls-widget", () => ({ useCallsWidget: () => ({ enabled: true, isLoading: false }) }));
@@ -216,7 +222,7 @@ describe("SoftphoneWidget", () => {
     const qc = client();
     phone.value = state({ status: "error", callDirection: null, remoteNumber: null, error: "Registro SIP falhou" });
     const { container, rerender } = render(tree(qc));
-    fireEvent.click(btn("Esconder até reload"));
+    fireEvent.click(btn(d4 ? "Esconder até recarregar" : "Esconder até reload"));
     phone.value = state({ callDirection: "inbound" });
     rerender(tree(qc));
     expect(container.innerHTML).toBe("");
