@@ -2,7 +2,8 @@
 /** Com uma janela aberta por cima do fluxo, as teclas são da janela: nenhum passo é apagado, colado ou duplicado atrás dela. */
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { ReactFlow, ReactFlowProvider, useEdgesState, useNodesState } from "@xyflow/react";
 
 import { StepPickerModal } from "@/components/automations/step-picker-modal";
 import { TemplateStepPickerD4 } from "@/components/automations/template-step-d4";
@@ -10,7 +11,7 @@ import { useFlowClipboard } from "@/components/automations/use-flow-clipboard";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { AutomationStep } from "@/lib/automation-workflow";
 
-import { useFlowKeys } from "./use-flow-keys";
+import { useDeleteSelected, useFlowKeys } from "./use-flow-keys";
 
 const antigo = { onStepsChange: vi.fn(), removeSteps: vi.fn() };
 const atual = { onCopy: vi.fn(), onPaste: vi.fn(() => true), onDelete: vi.fn() };
@@ -148,5 +149,35 @@ describe("teclas do fluxo com janela aberta", () => {
     // Painel ao lado, sem travar a tela: no desenho as teclas continuam valendo.
     fireEvent.keyDown(screen.getByTestId("passo"), { key: "Delete" });
     expect(antigo.removeSteps).toHaveBeenCalledTimes(1);
+  });
+
+  it("no desenho de verdade: Delete apaga só o selecionado; com a janela aberta, nada", async () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    const Desenho = () => {
+      const [nodes, , onNodesChange] = useNodesState([
+        { id: "a", position: { x: 0, y: 0 }, data: {}, selected: true },
+        { id: "b", position: { x: 0, y: 90 }, data: {} },
+      ]);
+      const [edges, , onEdgesChange] = useEdgesState([{ id: "a-b", source: "a", target: "b" }]);
+      const [open, setOpen] = useState(true);
+      useFlowKeys({ onCopy: vi.fn(), onPaste: () => false, onDelete: useDeleteSelected() });
+      return (
+        <>
+          <output>{[...nodes, ...edges].map((x) => x.id).join(" ")}</output>
+          <button type="button" onClick={() => setOpen(false)}>fechar</button>
+          <ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} deleteKeyCode={null} />
+          {open ? <div role="dialog" aria-modal="true" /> : null}
+        </>
+      );
+    };
+    render(<ReactFlowProvider><Desenho /></ReactFlowProvider>);
+    const ids = () => document.querySelector("output")!.textContent;
+    fireEvent.keyDown(document.body, { key: "Delete" });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(ids()).toBe("a b a-b");
+    fireEvent.click(screen.getByText("fechar"));
+    fireEvent.keyDown(document.body, { key: "Delete" });
+    await waitFor(() => expect(ids()).toBe("b"));
+    vi.unstubAllGlobals();
   });
 });

@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
+import { useCallback, useEffect } from "react"
+import { useReactFlow, useStoreApi } from "@xyflow/react"
 
 import { isFlowShortcutBlocked } from "@/components/automations/flow-shortcut-scope"
 
@@ -34,4 +35,14 @@ export function useFlowKeys({
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [onCopy, onPaste, onDelete])
+}
+
+/** Apaga os passos e as ligações selecionados, como a tecla da própria biblioteca faz. */
+export function useDeleteSelected() {
+  const { getNodes, getEdges, deleteElements } = useReactFlow()
+  const store = useStoreApi()
+  return useCallback(() => {
+    void deleteElements({ nodes: getNodes().filter((n) => n.selected), edges: getEdges().filter((e) => e.selected) })
+    store.setState({ nodesSelectionActive: false })
+  }, [getNodes, getEdges, deleteElements, store])
 }

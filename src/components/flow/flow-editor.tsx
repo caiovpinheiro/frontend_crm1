@@ -97,7 +97,7 @@ import {
   runsLabel,
 } from "./flow-editor-d4"
 import { FlowSimulator } from "./flow-simulator"
-import { useFlowKeys } from "./use-flow-keys"
+import { useDeleteSelected, useFlowKeys } from "./use-flow-keys"
 
 const nodeTypes = { flowNode: FlowNode }
 const edgeTypes = { deletable: DeletableEdge }
@@ -189,7 +189,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
   const pendingConn = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const connectStartRef = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const shouldFrameOpenRef = useRef(false)
-  const { fitView, screenToFlowPosition, setCenter, setViewport, getNode, getNodes, getEdges, getViewport, deleteElements } = useReactFlow()
+  const { fitView, screenToFlowPosition, setCenter, setViewport, getNode, getNodes, getViewport } = useReactFlow()
   const flowStore = useStoreApi()
 
   const logsContext = useMemo(
@@ -468,10 +468,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
     pasteNode(clipboardRef.current)
     return true
   }, [pasteNode])
-  const deleteSelected = useCallback(() => {
-    const chosen = { nodes: getNodes().filter((n) => n.selected), edges: getEdges().filter((e) => e.selected) }
-    if (chosen.nodes.length || chosen.edges.length) void deleteElements(chosen)
-  }, [getNodes, getEdges, deleteElements])
+  const deleteSelected = useDeleteSelected()
   useFlowKeys({ onCopy: copySelected, onPaste: pasteCopied, onDelete: canEdit ? deleteSelected : undefined })
 
   // Passo atual da simulação: na nova interface o card ganha o contorno
