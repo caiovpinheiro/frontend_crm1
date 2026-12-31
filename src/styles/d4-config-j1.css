@@ -436,6 +436,7 @@
 .ui-d4 .d4-cj-qrread { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .ui-d4 .d4-cj-qrread > .d4-badge { flex: none; }
 .ui-d4 .d4-btn.d4-cj-qrbtn:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 760px) { .ui-d4 .d4-btn.d4-cj-qrbtn { min-height: 48px; } }
 .ui-d4 .d4-cj-qrsteps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cj-qrsteps > li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .ui-d4 .d4-cj-qrsteps strong { font-weight: 600; }

@@ -202,6 +202,7 @@
 
 /* ═══ Prévia de arquivo (dlg-c2-arquivo 1080) ═══ */
 .ui-d4 .d4-em-lb { width: min(1080px, calc(100vw - 32px)); max-width: 1080px; }
+@media (max-width: 760px) { .ui-d4 .d4-em-lb { width: 100%; } }
 .ui-d4 .d4-em-lbacts { display: inline-flex; gap: 8px; margin-right: 8px; }
 .ui-d4 .d4-em-lbbody { padding: 0; background: var(--d-canvas); }
 .ui-d4 .d4-em-lbstage { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 12px; min-height: 480px; padding: 16px 16px 72px; }

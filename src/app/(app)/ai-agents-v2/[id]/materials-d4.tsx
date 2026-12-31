@@ -124,11 +124,11 @@ export function MaterialRowsD4({
   );
 }
 
-/** O <dialog> põe o foco no botão de fechar; aqui ele começa no primeiro campo. */
+/** O <dialog> põe o foco no botão de fechar; aqui ele começa no primeiro campo. No toque fica na janela: o teclado não abre sozinho. */
 function useFirstField(open: boolean) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    if (!open) return;
+    if (!open || window.matchMedia?.("(pointer: coarse)").matches) return;
     const t = window.setTimeout(() => ref.current?.querySelector<HTMLElement>("input, textarea")?.focus(), 0);
     return () => window.clearTimeout(t);
   }, [open]);

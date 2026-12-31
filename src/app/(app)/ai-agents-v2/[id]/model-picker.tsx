@@ -16,7 +16,7 @@ import { IconAlertCircle, IconCheck, IconChevronDown, IconLoader2, IconPencil, I
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -542,6 +542,7 @@ function PriceDialog({ model, onClose, onSaved }: { model: CatalogModelOption; o
             {model.source === "builtin" ? " (ou à tabela do CRM)" : " (ou a “preço desconhecido”)"}.
           </DialogDescription>
         </DialogHeader>
+        {d4 ? <DialogClose /> : null}
         <form
           className="space-y-4"
           onSubmit={(e) => {
