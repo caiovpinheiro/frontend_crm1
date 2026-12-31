@@ -18,6 +18,8 @@ import { D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Section } from "@/components/crm/d4/d4-field-controls";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4TemplatePreview } from "@/components/crm/d4/d4-template";
+import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
 import { D4CfgRefresh, D4CfgSearch, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -374,11 +376,7 @@ function QuickReplyDialogD4({ reply, groups, onClose }: { reply: QuickReply | nu
         </D4Field>
         <div className="d4-j2-prev">
           <p className="d4-j2-prevl">Como o contato recebe</p>
-          <div className="d4-j2-chat">
-            <div className="d4-bub d4-j2-bub" data-dir="out">
-              {d.content.trim() ? d.content : <span className="d4-j2-ph">A mensagem aparece aqui.</span>}
-            </div>
-          </div>
+          <D4TemplatePreview body={d.content.trim() ? formatWhatsapp(d.content) : null} placeholder="A mensagem aparece aqui." />
         </div>
         <D4Section title="Mais opções" headingLevel={3}>
           <div className="d4-j2-more">

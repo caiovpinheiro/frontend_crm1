@@ -594,7 +594,7 @@ test("Configurações › Respostas rápidas e Templates do WhatsApp (D4): menu,
   await janela.getByRole("button", { name: "Criar resposta" }).click();
   await expect(janela.getByText("Dê um título, como Tabela de preços.")).toBeVisible();
   await janela.getByRole("textbox", { name: /^Mensagem/ }).fill("Olá!");
-  await expect(janela.locator(".d4-j2-bub")).toHaveText("Olá!");
+  await expect(janela.locator(".d4-tpl-bub")).toHaveText("Olá!");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // Hub antigo sem aba → Templates do WhatsApp.
