@@ -17,22 +17,13 @@ import * as React from "react";
 import Link from "next/link";
 import {
   IconAlertCircle,
-  IconArrowForwardUp,
-  IconChecks,
   IconCopy,
-  IconExternalLink,
-  IconFileText,
-  IconForms,
   IconHourglass,
   IconInfoCircle,
   IconPaperclip,
-  IconPhone,
-  IconPhoto,
   IconPlus,
   IconSend,
   IconTrash,
-  IconVideo,
-  type Icon,
 } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4/d4-callout";
@@ -71,7 +62,6 @@ const HEADER_PT: Record<TplHeaderFormat, string> = {
   VIDEO: "Vídeo",
   DOCUMENT: "Documento",
 };
-const HEADER_ICON: Partial<Record<string, Icon>> = { IMAGE: IconPhoto, VIDEO: IconVideo, DOCUMENT: IconFileText };
 
 /** Tipos de botão do protótipo e os que só existem em templates já criados. */
 const BTN_PT: Record<string, string> = {
@@ -81,14 +71,6 @@ const BTN_PT: Record<string, string> = {
   FLOW: "Abrir formulário",
   OTP: "Copiar código",
   COPY_CODE: "Copiar código",
-};
-const BTN_ICON: Record<string, Icon> = {
-  QUICK_REPLY: IconArrowForwardUp,
-  URL: IconExternalLink,
-  PHONE_NUMBER: IconPhone,
-  FLOW: IconForms,
-  OTP: IconCopy,
-  COPY_CODE: IconCopy,
 };
 const NEW_BTN_OPTIONS = [
   { value: "QUICK_REPLY", label: BTN_PT.QUICK_REPLY },

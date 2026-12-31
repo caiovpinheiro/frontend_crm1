@@ -902,10 +902,12 @@ test("Editor do agente: Comportamento, Canais e horários e Transferência", asy
     await segunda.click();
     await expect(dias.getByLabel("Seg, intervalo 2: até")).toHaveValue("18:00");
     // Outro fuso abre o campo livre.
-    await horario.getByRole("button", { name: /^Fuso horário/ }).click();
-    await expect(page.getByRole("menuitemradio", { name: "Brasília (UTC−3)" })).toBeFocused();
+    // O fuso passou a ser o seletor comum da nova interface (combobox com opções).
+    await horario.getByRole("combobox", { name: /^Fuso horário/ }).click();
+    // No seletor comum o foco fica no campo e a opção ativa é marcada (aria-activedescendant).
+    await expect(page.getByRole("option", { name: "Brasília (UTC−3)" })).toHaveAttribute("data-active", "true");
     await page.keyboard.press("Escape");
-    await expect(horario.getByRole("button", { name: /^Fuso horário/ })).toBeFocused();
+    await expect(horario.getByRole("combobox", { name: /^Fuso horário/ })).toBeFocused();
     await page.keyboard.press("Enter");
     await page.keyboard.press("End");
     await page.keyboard.press("Enter");
