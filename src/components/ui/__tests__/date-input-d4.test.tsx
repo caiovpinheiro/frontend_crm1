@@ -54,6 +54,48 @@ describe("DateInput: valor trocado por fora", () => {
   });
 });
 
+describe("Digitar a data", () => {
+  const enviado = vi.fn();
+  function Dia({ min, max }: { min?: string; max?: string }) {
+    const [v, setV] = React.useState("");
+    return <DateInput type="date" aria-label="Nascimento" min={min} max={max} value={v} onChange={(e) => { enviado(e.target.value); setV(e.target.value); }} />;
+  }
+  const abrir = (limites = {}) => {
+    enviado.mockClear();
+    render(<Dia {...limites} />);
+    fireEvent.click(screen.getByLabelText("Nascimento"));
+    return screen.getByPlaceholderText("dd/mm/aaaa") as HTMLInputElement;
+  };
+  const digitar = (campo: HTMLInputElement, tudo: string) => {
+    for (const n of tudo) fireEvent.change(campo, { target: { value: campo.value + n } });
+  };
+
+  it("17/03/1985 número a número grava uma vez, com o mesmo texto do campo nativo; Enter fecha", () => {
+    const campo = abrir();
+    digitar(campo, "17031985");
+    expect(campo.value).toBe("17/03/1985");
+    expect(enviado.mock.calls).toEqual([["1985-03-17"]]);
+    expect(document.querySelector('[data-iso="1985-03-17"]')).toBeTruthy();
+    fireEvent.keyDown(screen.getByPlaceholderText("dd/mm/aaaa"), { key: "Enter" });
+    expect(screen.queryByPlaceholderText("dd/mm/aaaa")).toBeNull();
+    expect(screen.getByLabelText("Nascimento").textContent).toBe("17/03/1985");
+    expect(enviado).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["31022026", {}, /formato dia\/mês\/ano/],
+    ["17031985", { min: "2026-01-01" }, /a partir de 01\/01\/2026/],
+    ["1703", {}, /formato dia\/mês\/ano/],
+  ])("%s não grava e diz o porquê", (texto, limites, aviso) => {
+    const campo = abrir(limites);
+    digitar(campo, texto);
+    fireEvent.keyDown(campo, { key: "Enter" });
+    expect(enviado).not.toHaveBeenCalled();
+    expect(screen.getByText(aviso)).toBeTruthy();
+    expect(campo.value).toBe(texto.replace(/^(..)(..)(.*)$/, (_, d, m, a) => (a ? `${d}/${m}/${a}` : `${d}/${m}`)));
+  });
+});
+
 it("E-mail, fora do escritório: trocar de conta não leva a data da outra", async () => {
   const conta = (id: string, ini: string | null) => ({ id, email: `${id}@a.com`, oooEnabled: true, oooMessage: "x", oooStartsAt: ini, oooEndsAt: null });
   render(

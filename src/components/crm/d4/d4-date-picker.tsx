@@ -3,10 +3,10 @@
 import * as React from "react";
 import { IconCalendar } from "@tabler/icons-react";
 
-import { useD4FieldContext } from "./d4-field";
+import { D4Field, D4Input, useD4FieldContext } from "./d4-field";
 import { D4Layer } from "./d4-layer";
 import { D4PeriodCalendar } from "./d4-period-calendar";
-import { formatBr, inBounds, isIso, todayIso } from "./d4-period-presets";
+import { formatBr, inBounds, isIso, maskBr, parseBr, todayIso } from "./d4-period-presets";
 import { D4SelectTrigger } from "./d4-select";
 
 export interface D4DatePickerProps {
@@ -30,7 +30,8 @@ export interface D4DatePickerProps {
 
 /**
  * Escolher UM dia na nova interface: gatilho com cara de campo e o mesmo mês do
- * seletor de período, na camada única (folha de baixo no celular).
+ * seletor de período, na camada única (folha de baixo no celular). No topo dá para
+ * digitar dd/mm/aaaa: a data completa e válida vale na hora, e o Enter fecha.
  */
 export function D4DatePicker({
   value,
@@ -84,7 +85,16 @@ export function D4DatePicker({
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
+        <TypedDay
+          day={valid ? day : ""}
+          min={min}
+          max={max}
+          onDay={onChange}
+          onDone={() => setOpen(false)}
+        />
         <D4PeriodCalendar
+          // Data digitada: o mês dela aparece.
+          key={valid ? day : ""}
           initialDay={valid ? day : today}
           from={valid ? day : ""}
           to={valid ? day : ""}
@@ -110,5 +120,67 @@ export function D4DatePicker({
         </div>
       </D4Layer>
     </>
+  );
+}
+
+/** "dd/mm/aaaa" digitado: só avisa a tela quando a data está completa, existe e cabe nos limites. */
+function TypedDay({
+  day,
+  min,
+  max,
+  onDay,
+  onDone,
+}: {
+  day: string;
+  min?: string;
+  max?: string;
+  onDay: (iso: string) => void;
+  onDone: () => void;
+}) {
+  /** Só enquanto se digita algo que ainda não virou o valor. */
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const problem = (text: string): string | null => {
+    const iso = parseBr(text);
+    if (!iso) return "Digite a data no formato dia/mês/ano, por exemplo 19/12/2026.";
+    if (inBounds(iso, min, max)) return null;
+    if (min && max) return `Escolha uma data entre ${formatBr(min)} e ${formatBr(max)}.`;
+    return min ? `Escolha uma data a partir de ${formatBr(min)}.` : `Escolha uma data até ${formatBr(max!)}.`;
+  };
+
+  return (
+    <D4Field label="Data" error={error} className="d4-date-type">
+      <D4Input
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder="dd/mm/aaaa"
+        maxLength={10}
+        data-d4-autofocus=""
+        value={draft ?? formatBr(day)}
+        onChange={(e) => {
+          const text = maskBr(e.target.value);
+          const complete = text.length === 10;
+          const wrong = complete ? problem(text) : null;
+          setError(wrong);
+          if (!complete || wrong) return setDraft(text);
+          setDraft(null);
+          const iso = parseBr(text)!;
+          if (iso !== day) onDay(iso);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+          // Nunca envia o formulário de trás.
+          e.preventDefault();
+          e.stopPropagation();
+          const text = (draft ?? "").trim();
+          if (!text) return onDone();
+          const wrong = problem(text);
+          if (wrong) return setError(wrong);
+          onDay(parseBr(text)!);
+          onDone();
+        }}
+      />
+    </D4Field>
   );
 }
