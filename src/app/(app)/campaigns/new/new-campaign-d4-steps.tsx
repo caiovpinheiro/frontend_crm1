@@ -10,12 +10,10 @@ import Link from "next/link";
 import {
   IconBrandWhatsapp,
   IconCalendarTime,
-  IconCheck,
   IconCircleCheck,
   IconClock,
   IconPlugConnectedX,
   IconRefresh,
-  IconTemplate,
   IconHourglass,
   IconSend,
   IconAlertCircle,
@@ -32,9 +30,7 @@ import {
   templateVariablesFromConfig,
   templateVariablesOf,
   templateVariableSlots,
-  type TemplateVariableInput,
 } from "@/components/automations/template-variables";
-import { renderTemplatePreview } from "@/lib/meta-whatsapp/build-template-components";
 import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
 import { describeFilters, LIFECYCLE_LABELS } from "@/features/campaigns/describe-filters";
 import { templateNeedsVariableMapping, useCampaignFieldOptions } from "@/features/campaigns/template-variable-mapper";
@@ -47,6 +43,7 @@ import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Badge, D4Select } from "@/components/crm/d4";
 import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
+import { D4TemplatePreview, D4Var, D4VarText, operatorVariableName } from "@/components/crm/d4/d4-template";
 
 export type StepErrors = Partial<Record<string, string>>;
 
@@ -434,9 +431,6 @@ export function fieldTokenLabel(token: string, fields: FieldOptions): string {
   return cf ? `Negócio: ${cf[1]}` : t;
 }
 
-/** O balão formata `_itálico_`, `*negrito*` etc.: num nome técnico de campo isso não vale. */
-const plain = (label: string) => label.replace(/[_*~`]+/g, " ");
-
 /** Valor de uma variável para o contato de exemplo (só os campos do contato que o CRM já tem na amostra). */
 function contactValue(token: string, contactName: string | undefined): string | null {
   const t = token.trim();
@@ -447,27 +441,53 @@ function contactValue(token: string, contactName: string | undefined): string | 
 }
 
 /**
- * Texto do template com `{{n}}` mapeado. Sem contato de exemplo, vira `{Rótulo}`; com contato, o nome do
- * contato entra preenchido e o campo que não dá para resolver aparece com o nome do campo, em negrito.
+ * Balão do template com as variáveis já mapeadas: com contato de exemplo, o nome dele entra preenchido;
+ * o que não dá para resolver aparece com o nome do campo escolhido e, sem campo, com a própria variável.
  */
-export function previewParts(
-  tpl: TemplateRow,
-  components: unknown,
-  fields: FieldOptions,
-  contactName?: string,
-): { header: string; body: string } {
-  const slots = templateVariableSlots(tpl.bodyPreview, tpl.headerPreview, tpl.buttons);
-  const vars: TemplateVariableInput[] = templateVariablesFromConfig(slots, components)
-    .filter((v) => (v.value ?? "").trim() !== "")
-    .map((v) => {
-      if (contactName === undefined) return { ...v, value: `{${plain(fieldTokenLabel(v.value, fields))}}` };
-      const filled = contactValue(v.value, contactName);
-      return { ...v, value: filled !== null ? `*${plain(filled)}*` : `*{${plain(fieldTokenLabel(v.value, fields))}}*` };
-    });
-  return {
-    header: renderTemplatePreview(tpl.headerPreview, templateVariablesOf(vars, "header")),
-    body: renderTemplatePreview(tpl.bodyPreview, templateVariablesOf(vars, "body")),
+function TemplateBubble({
+  tpl,
+  components,
+  fields,
+  contactName,
+  time,
+}: {
+  tpl: TemplateRow;
+  components: unknown;
+  fields: FieldOptions;
+  contactName?: string;
+  time?: string;
+}) {
+  const vars = templateVariablesFromConfig(
+    templateVariableSlots(tpl.bodyPreview, tpl.headerPreview, tpl.buttons),
+    components,
+  );
+  const part = (component: "header" | "body", text: string | null | undefined) => {
+    if (!text?.trim()) return null;
+    const own = templateVariablesOf(vars, component);
+    return (
+      <D4VarText
+        format
+        text={text}
+        nameOf={(key) => operatorVariableName(tpl.operatorVariables, component, key)}
+        valueFor={(key) => {
+          const token = own.find((v) => v.key === key)?.value?.trim();
+          if (!token) return null;
+          return contactValue(token, contactName) ?? <D4Var>{fieldTokenLabel(token, fields)}</D4Var>;
+        }}
+      />
+    );
   };
+  return (
+    <D4TemplatePreview
+      compact
+      name={tpl.name}
+      media={tpl.headerFormat}
+      header={part("header", tpl.headerPreview)}
+      body={part("body", tpl.bodyPreview)}
+      time={time}
+      buttons={(tpl.buttons ?? []).map((b) => ({ text: b?.text ?? "", type: b?.type }))}
+    />
+  );
 }
 
 /** Prévia da etapa 4 (protótipo `wzPreview`): "Prévia para <contato>" e o balão de saída com linha do template e hora. */
@@ -481,36 +501,15 @@ export function ReviewPreview({ p, time }: { p: NewCampaignD4Props; time: string
     bubble = <p className="d4-meta">O conteúdo vem da automação escolhida.</p>;
   } else if (p.type === "TEXT") {
     bubble = p.textContent.trim() ? (
-      <Bubble time={time}>
-        <p className="d4-cn-bub-b">{formatWhatsapp(p.textContent)}</p>
-      </Bubble>
+      <D4TemplatePreview compact body={formatWhatsapp(p.textContent)} time={time} />
     ) : (
       <p className="d4-meta">Digite a mensagem para ver a prévia.</p>
     );
   } else if (!tpl) {
     bubble = <p className="d4-meta">Escolha um template para ver a prévia da mensagem.</p>;
   } else {
-    const { header, body } = previewParts(tpl, p.templateComponents?.components, fieldOptions, contact?.name);
-    const buttons = (tpl.buttons ?? []).filter((b) => b?.text);
     bubble = (
-      <Bubble
-        time={time}
-        line={
-          <>
-            <IconTemplate aria-hidden /> Template · {tpl.name}
-          </>
-        }
-      >
-        {header ? <p className="d4-cn-bub-h">{formatWhatsapp(header)}</p> : null}
-        {body ? <p className="d4-cn-bub-b">{formatWhatsapp(body)}</p> : null}
-        {buttons.length > 0 ? (
-          <ul className="d4-cn-bub-btns">
-            {buttons.map((b, i) => (
-              <li key={`${b.text}-${i}`}>{b.text}</li>
-            ))}
-          </ul>
-        ) : null}
-      </Bubble>
+      <TemplateBubble tpl={tpl} components={p.templateComponents?.components} fields={fieldOptions} contactName={contact?.name} time={time} />
     );
   }
   return (
@@ -518,20 +517,6 @@ export function ReviewPreview({ p, time }: { p: NewCampaignD4Props; time: string
       <p className="d4-meta">{label}</p>
       {bubble}
     </section>
-  );
-}
-
-function Bubble({ line, time, children }: { line?: React.ReactNode; time: string; children: React.ReactNode }) {
-  return (
-    <div className="d4-bub-row" data-dir="out">
-      <div className="d4-bub d4-cn-bub" data-dir="out">
-        {line ? <p className="d4-cn-bub-tpl">{line}</p> : null}
-        {children}
-        <p className="d4-cn-bub-time">
-          {time} <IconCheck aria-hidden />
-        </p>
-      </div>
-    </div>
   );
 }
 
@@ -543,42 +528,14 @@ export function MessagePreview({ p }: { p: NewCampaignD4Props }) {
     inner = <p className="d4-meta">O conteúdo vem da automação escolhida.</p>;
   } else if (p.type === "TEXT") {
     inner = p.textContent.trim() ? (
-      <div className="d4-bub-row" data-dir="out">
-        <div className="d4-bub d4-cn-bub" data-dir="out">
-          {formatWhatsapp(p.textContent)}
-        </div>
-      </div>
+      <D4TemplatePreview compact body={formatWhatsapp(p.textContent)} />
     ) : (
       <p className="d4-meta">Digite a mensagem para ver a prévia.</p>
     );
   } else if (!tpl) {
     inner = <p className="d4-meta">Escolha um template para ver a prévia da mensagem.</p>;
   } else {
-    const { header, body } = previewParts(tpl, p.templateComponents?.components, fieldOptions);
-    const hf = String(tpl.headerFormat ?? "").toUpperCase();
-    const media = hf === "IMAGE" ? "imagem" : hf === "VIDEO" ? "vídeo" : hf === "DOCUMENT" ? "documento" : "";
-    const buttons = (tpl.buttons ?? []).filter((b) => b?.text);
-    inner = (
-      <div className="d4-bub-row" data-dir="out">
-        <div className="d4-bub d4-cn-bub" data-dir="out">
-          <p className="d4-bub-tplh">
-            <span className="d4-bub-pill" data-kind="tpl">
-              Template · {tpl.name}
-            </span>
-          </p>
-          {media ? <p className="d4-cn-bub-media">Cabeçalho com {media}</p> : null}
-          {header ? <p className="d4-cn-bub-h">{formatWhatsapp(header)}</p> : null}
-          {body ? <p className="d4-cn-bub-b">{formatWhatsapp(body)}</p> : null}
-          {buttons.length > 0 ? (
-            <ul className="d4-cn-bub-btns">
-              {buttons.map((b, i) => (
-                <li key={`${b.text}-${i}`}>{b.text}</li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </div>
-    );
+    inner = <TemplateBubble tpl={tpl} components={p.templateComponents?.components} fields={fieldOptions} />;
   }
   return (
     <section className="d4-cn-preview" aria-label="Prévia da mensagem">

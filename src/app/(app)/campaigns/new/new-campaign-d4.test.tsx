@@ -529,7 +529,10 @@ describe("Nova campanha D4 · mapeamento de variáveis", () => {
     next();
     fireEvent.click(radio(/Último canal conversado/));
     fireEvent.click(radio(/com_variavel/));
-    expect(screen.getAllByText("Oi {{1}}, tudo bem?").length).toBeGreaterThan(1); // opção da lista + prévia sem mapa
+    // A variável sai numa etiqueta própria: confere o texto inteiro da linha e do balão.
+    const comTexto = (texto: string) =>
+      [...document.querySelectorAll(".d4-cn-opt, .d4-jan-row, .d4-tpl-bub")].filter((el) => el.textContent?.includes(texto));
+    expect(comTexto("Oi {{1}}, tudo bem?").length).toBeGreaterThan(1); // opção da lista + prévia sem mapa
 
     // sem mapear: o aviso só aparece depois de tentar avançar
     next();
@@ -540,7 +543,7 @@ describe("Nova campanha D4 · mapeamento de variáveis", () => {
     expect(select.getAttribute("aria-invalid")).toBe("true");
     fireEvent.click(select);
     fireEvent.click(await screen.findByRole("option", { name: "Primeiro nome do contato" }));
-    await waitFor(() => expect(screen.getAllByText(/Oi \{Primeiro nome do contato\}, tudo bem\?/).length).toBeGreaterThan(0));
+    await waitFor(() => expect(comTexto("Oi Primeiro nome do contato, tudo bem?")).toHaveLength(1));
 
     next();
     expect(stepTitle().textContent).toBe("Quando enviar");
