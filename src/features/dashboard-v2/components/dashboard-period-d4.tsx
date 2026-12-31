@@ -49,6 +49,9 @@ export function DashboardPeriodD4({
     <D4Period
       className="d4-fbtn"
       presets={DASHBOARD_PRESETS}
+      // Textos do protótipo do dashboard: d4-dash.js:25 e d4-dash.js:560.
+      presetLabels={{ this_month: "Mês atual" }}
+      triggerName="Filtrar por período"
       preset={key}
       reset="today"
       required

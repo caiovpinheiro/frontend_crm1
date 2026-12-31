@@ -99,7 +99,7 @@ describe.each(CASES)("atalho antigo = atalho novo · $name", (c) => {
     freeze(c);
     const filters = { ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-05-01", endDate: "2026-05-02" } as DashboardFiltersState;
     const a = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodPanel filters={filters} onPatch={on} />, false, null, old, "option");
-    const b = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodD4 filters={filters} onPatch={on} />, true, /^Período/, old === "Mês atual" ? "Este mês" : old, "radio");
+    const b = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodD4 filters={filters} onPatch={on} />, true, /^Filtrar por período/, old, "radio");
     expect(b).toEqual(a);
   });
 
@@ -120,10 +120,10 @@ describe("regras de cada tela", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 19, 12));
     render(<DashboardPeriodD4 filters={DEFAULT_DASHBOARD_FILTERS} onPatch={onPatch} />);
-    const trigger = screen.getByRole("button", { name: "Período: Hoje" });
+    const trigger = screen.getByRole("button", { name: "Filtrar por período: Hoje" });
     expect(trigger.hasAttribute("data-on")).toBe(false);
     fireEvent.click(trigger);
-    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Hoje", "Ontem", "Últimos 7 dias", "Últimos 30 dias", "Este mês", "Mês passado"]);
+    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Hoje", "Ontem", "Últimos 7 dias", "Últimos 30 dias", "Mês atual", "Mês passado"]);
     const day = (iso: string) => document.querySelector<HTMLElement>(`[data-iso="${iso}"]`)!;
     fireEvent.click(day("2026-12-13"));
     expect(onPatch).not.toHaveBeenCalled();
@@ -131,7 +131,12 @@ describe("regras de cada tela", () => {
     expect(onPatch.mock.calls).toEqual([[{ period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }]]);
     cleanup();
     render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }} onPatch={onPatch} />);
-    expect(screen.getByRole("button", { name: "Período: 13 a 19 dez" }).getAttribute("data-on")).toBe("true");
+    cleanup();
+    render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period: "this_month" }} onPatch={onPatch} />);
+    expect(screen.getByRole("button", { name: "Filtrar por período: Mês atual" }).textContent).toBe("Mês atual");
+    cleanup();
+    render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }} onPatch={onPatch} />);
+    expect(screen.getByRole("button", { name: "Filtrar por período: 13 a 19 dez" }).getAttribute("data-on")).toBe("true");
   });
 
   // Produção (9d527c29, dashboard-period-d4.tsx:8-15): os seis atalhos gravam a chave, não as datas.
@@ -140,12 +145,12 @@ describe("regras de cada tela", () => {
     for (const [label, period] of [["Ontem", "yesterday"], ["Mês passado", "last_month"]] as const) {
       const onPatch = vi.fn();
       const { unmount } = render(<DashboardPeriodD4 filters={DEFAULT_DASHBOARD_FILTERS} onPatch={onPatch} />);
-      fireEvent.click(screen.getByRole("button", { name: /^Período/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Filtrar por período/ }));
       fireEvent.click(screen.getByRole("radio", { name: label }));
       expect(onPatch.mock.calls).toEqual([[{ period, startDate: undefined, endDate: undefined }]]);
       unmount();
       render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period }} onPatch={onPatch} />);
-      fireEvent.click(screen.getByRole("button", { name: `Período: ${label}` }));
+      fireEvent.click(screen.getByRole("button", { name: `Filtrar por período: ${label}` }));
       expect(screen.getByRole("radio", { name: label }).getAttribute("aria-checked")).toBe("true");
       cleanup();
     }
