@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -56,7 +55,7 @@ import {
   type D4StageTone,
 } from "@/components/crm/d4";
 import { D4Timeline, type D4TimelineEntry } from "@/components/crm/d4/d4-timeline";
-import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { D4MenuPopup, type D4MenuItem } from "@/components/crm/d4/d4-menu";
 import {
   useAddContactNote,
   useContact,
@@ -81,7 +80,6 @@ import { formatPhoneDisplay } from "@/lib/phone";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
 import { lifecycleLabel } from "./lifecycle";
-import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
 
 /**
  * Ficha do contato na nova interface (D4) — protótipo `contactPage`
@@ -298,54 +296,35 @@ function ContactMoreMenu({
   const [deleting, setDeleting] = useState(false);
   const deleteMutation = useDeleteContact();
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const rect = wrapRef.current ? d4LayoutRect(wrapRef.current) : null;
-    if (rect) setPos({ top: rect.bottom + 6, right: d4Viewport().width - rect.right });
-    function onDown(e: MouseEvent) {
-      const t = e.target as Node;
-      if (!wrapRef.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
-    }
-    // Esc fecha e devolve o foco ao botão.
-    function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      e.preventDefault();
-      setOpen(false);
-      triggerRef.current?.focus();
-    }
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  // O menu só existe depois de medir a posição: o foco vai ao 1º item nesse momento.
-  useEffect(() => {
-    if (open && pos) menuRef.current?.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus();
-  }, [open, pos]);
-
-  // Setas ↑/↓ andam pelos itens, como no protótipo.
-  function onMenuKey(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
-    const items = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not(:disabled)") ?? [])];
-    const i = items.indexOf(document.activeElement as HTMLButtonElement);
-    const next = e.key === "ArrowDown" ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
-    items[next]?.focus();
-  }
-
-  function askDelete() {
-    setOpen(false);
-    triggerRef.current?.focus();
-    setDeleting(true);
-  }
+  const items: D4MenuItem[] = [
+    ...(canEdit ? [{ label: "Editar contato", icon: IconPencil, onSelect: onEdit }] : []),
+    {
+      label: "Mesclar com duplicata…",
+      icon: IconUsersGroup,
+      description: "Comparar campo a campo com um registro repetido",
+      onSelect: onMerge,
+    },
+    {
+      label: "Arquivar",
+      icon: IconArchive,
+      description: "Sai da lista; dá para desfazer",
+      pending: "Ainda não dá para arquivar contatos.",
+      disabled: true,
+    },
+    ...(canDelete
+      ? [
+          {
+            label: "Excluir contato",
+            icon: IconTrash,
+            tone: "danger" as const,
+            disabled: deleteMutation.isPending,
+            onSelect: () => setDeleting(true),
+          },
+        ]
+      : []),
+  ];
 
   async function handleDelete() {
     try {
@@ -359,7 +338,7 @@ function ContactMoreMenu({
   }
 
   return (
-    <div ref={wrapRef} className="d4-ct-more">
+    <div className="d4-ct-more">
       <button
         ref={triggerRef}
         type="button"
@@ -373,74 +352,18 @@ function ContactMoreMenu({
       >
         <IconDots aria-hidden="true" />
       </button>
-      {open && pos && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              ref={menuRef}
-              className="d4-menu"
-              role="menu"
-              aria-label="Mais ações do contato"
-              onKeyDown={onMenuKey}
-              style={{ ...d4PortalZoom(), position: "fixed", top: pos.top, right: pos.right, zIndex: "var(--z-popover)" }}
-            >
-              {canEdit ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="d4-menu-item"
-                  onClick={() => {
-                    setOpen(false);
-                    onEdit();
-                  }}
-                >
-                  <IconPencil aria-hidden />
-                  <span>Editar contato</span>
-                </button>
-              ) : null}
-              <button
-                type="button"
-                role="menuitem"
-                className="d4-menu-item"
-                onClick={() => {
-                  setOpen(false);
-                  onMerge();
-                }}
-              >
-                <IconUsersGroup aria-hidden />
-                <span className="d4-menu-t">
-                  <span>Mesclar com duplicata…</span>
-                  <span className="d4-menu-d">Comparar campo a campo com um registro repetido</span>
-                </span>
-              </button>
-              <D4Tip label="Dado pendente: ainda não dá para arquivar contatos." side="left">
-                <button type="button" role="menuitem" className="d4-menu-item d4-ct-off" aria-disabled="true">
-                  <IconArchive aria-hidden />
-                  <span className="d4-menu-t">
-                    <span className="d4-ct-offt">Arquivar <D4PendingBadge title="Ainda não dá para arquivar contatos." /></span>
-                    <span className="d4-menu-d">Sai da lista; dá para desfazer</span>
-                  </span>
-                </button>
-              </D4Tip>
-              {canDelete ? (
-                <>
-                  <div className="d4-menu-sep" role="separator" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="d4-menu-item"
-                    data-tone="danger"
-                    disabled={deleteMutation.isPending}
-                    onClick={askDelete}
-                  >
-                    <IconTrash aria-hidden />
-                    <span>Excluir contato</span>
-                  </button>
-                </>
-              ) : null}
-            </div>,
-            document.body,
-          )
-        : null}
+      {open ? (
+        <D4MenuPopup
+          anchor={triggerRef}
+          align="end"
+          label="Mais ações do contato"
+          items={items}
+          onClose={(refocus) => {
+            setOpen(false);
+            if (refocus) triggerRef.current?.focus();
+          }}
+        />
+      ) : null}
       {/* A mesma janela da lista de Contatos. */}
       <ConfirmDeleteDialog
         open={deleting}

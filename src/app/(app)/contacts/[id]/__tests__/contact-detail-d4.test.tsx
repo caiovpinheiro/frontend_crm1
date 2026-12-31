@@ -260,9 +260,12 @@ describe("Ficha do contato D4", () => {
     const lines = screen.getAllByRole("menuitem").map((i) => [...i.querySelectorAll(".d4-menu-t > span")].map((s) => s.textContent));
     expect(lines).toEqual([
       ["Mesclar com duplicata…", "Comparar campo a campo com um registro repetido"],
-      ["Arquivar Dado pendente", "Sai da lista; dá para desfazer"],
+      ["Arquivar", "Sai da lista; dá para desfazer"],
     ]);
-    expect(screen.getByRole("menuitem", { name: /Arquivar/ }).getAttribute("aria-disabled")).toBe("true");
+    const arquivar = screen.getByRole("menuitem", { name: /Arquivar/ }) as HTMLButtonElement;
+    expect(arquivar.disabled).toBe(true);
+    expect(arquivar.textContent).toContain("Dado pendente");
+    expect(arquivar.title).toBe("Ainda não dá para arquivar contatos.");
   });
 
   it("estados de carregando e erro", () => {
