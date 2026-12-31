@@ -358,6 +358,7 @@ function UserSessionsPanel({
   fromISO: string;
   toISO: string;
 }) {
+  const d4 = useUiD4Active();
   const query = useInfiniteQuery({
     queryKey: ["logs-system-usage-sessions", userId, fromISO, toISO],
     queryFn: ({ pageParam }) =>
@@ -431,7 +432,7 @@ function UserSessionsPanel({
               type="button"
               onClick={() => void query.fetchNextPage()}
               disabled={query.isFetchingNextPage}
-              className="mt-1 self-start rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-3 py-1 font-display text-[11.5px] font-bold text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-bg-strong)] disabled:opacity-50"
+              className={d4 ? "d4-btn mt-1 self-start" : "mt-1 self-start rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-3 py-1 font-display text-[11.5px] font-bold text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-bg-strong)] disabled:opacity-50"}
             >
               {query.isFetchingNextPage ? "Carregando…" : "Carregar mais"}
             </button>
