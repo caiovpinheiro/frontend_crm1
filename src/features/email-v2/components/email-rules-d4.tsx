@@ -164,7 +164,7 @@ export function EmailRulesD4(p: EmailRulesD4Props) {
           </D4Field>
         ) : null}
 
-        {isOoo ? <OooFields {...p} /> : null}
+        {isOoo ? <OooFields key={p.accountId} {...p} /> : null}
 
         {isOoo ? null : (
           <>

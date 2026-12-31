@@ -33,6 +33,8 @@ export function DateInput({ as: Field = "input", d4ClassName, ...props }: DateIn
   return <DateInputD4 {...props} className={d4ClassName} />;
 }
 
+const EMPTY = { day: "", time: "" };
+
 function DateInputD4({
   type,
   value,
@@ -47,10 +49,24 @@ function DateInputD4({
   "aria-describedby": describedBy,
 }: Omit<DateInputProps, "as" | "d4ClassName">) {
   /** Só um dos dois foi escolhido: o valor da tela continua vazio, como no campo nativo. */
-  const [half, setHalf] = React.useState({ day: "", time: "" });
+  const [half, setHalf] = React.useState(EMPTY);
+  /** O último valor que este campo conhece: o da tela ou o que ele mesmo acabou de mandar. */
+  const [known, setKnown] = React.useState(value);
+  const [seen, setSeen] = React.useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    // Trocado por fora (outra conta, formulário limpo): a metade guardada era do valor antigo.
+    if (value !== known) {
+      setKnown(value);
+      setHalf(EMPTY);
+    }
+  }
   const day = value ? value.slice(0, 10) : half.day;
   const time = value ? value.slice(11) : half.time;
-  const emit = (next: string) => onChange({ target: { value: next } });
+  const emit = (next: string) => {
+    setKnown(next);
+    onChange({ target: { value: next } });
+  };
 
   const picker = (
     <D4DatePicker
