@@ -1855,7 +1855,7 @@
 /* Funil e progresso (protótipo .dz-fn*): funis à esquerda, salsicha e colunas por etapa. */
 .ui-d4 .d4-fn { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 20px; min-width: 0; }
 .ui-d4 .d4-fn-pop { display: grid; gap: 12px; width: 280px; padding: 14px; }
-.ui-d4 .d4-fn-hover { padding: 14px; border: 0; border-radius: 18px; background: var(--popover); box-shadow: var(--elev-3, var(--elev-2)); }
+.ui-d4 .d4-fn-hover { padding: 14px; border: 0; border-radius: var(--radius-popover); background: var(--popover); box-shadow: var(--elev-3, var(--elev-2)); }
 .ui-d4 .d4-fn-solo { grid-template-columns: minmax(0, 1fr); }
 .ui-d4 .d4-fn-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ui-d4 .d4-fn-eyebrow { margin: 0; font: 600 0.75rem/1rem var(--font-sans); letter-spacing: .04em; color: var(--muted-foreground); }

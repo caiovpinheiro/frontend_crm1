@@ -71,12 +71,6 @@
    "Só a interface atual: a D4 usa DistributionD4."
   ]
  },
- "src/components/automations/step-picker-modal.tsx": {
-  "popover": [
-   1,
-   "Janela de escolher passo, não é menu."
-  ]
- },
  "src/components/contacts/lead-info-panel.tsx": {
   "popover": [
    1,
@@ -333,18 +327,6 @@
   "title": [
    1,
    "Não é usado em nenhuma tela."
-  ]
- },
- "src/features/distribution/edit-responsible-dialog.tsx": {
-  "popover": [
-   1,
-   "Janela, não é menu."
-  ]
- },
- "src/features/distribution/redistribute-dialog.tsx": {
-  "popover": [
-   1,
-   "Janela, não é menu."
   ]
  },
  "src/features/email-v2/components/email-client.tsx": {

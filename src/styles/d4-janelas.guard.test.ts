@@ -37,17 +37,10 @@ const PECAS = new Set([
 const CAMADAS = new Set(["D4Layer", "DropdownMenuContent"]);
 
 const EXCECOES: Record<string, { n: number; por: string }> = {
-  "app/(app)/activities/tasks-d4-cal.tsx": { n: 1, por: "Caixa flutuante do dia no calendário, presa ao dia clicado." },
-  "app/(app)/pipeline/_v2-client.tsx": { n: 1, por: "Menu Mover de etapa do cartão, preso ao botão." },
   "components/crm/d4/d4-nav-pop.tsx": { n: 1, por: "Painel flutuante do menu lateral, preso ao item." },
   "components/crm/inbox-queue-popover-d4.tsx": { n: 1, por: "Painel flutuante da fila, preso ao menu lateral." },
-  "components/crm/message-bubble/message-actions-menu.tsx": { n: 1, por: "Menu da mensagem; vira \"dialog\" só enquanto mostra a busca de emojis." },
   "components/pipeline-progress.tsx": { n: 1, por: "Caixa flutuante da etapa, presa à barra do funil." },
-  "components/sales-hub/deal-actions.tsx": { n: 1, por: "Seletor de etapa, preso ao botão." },
-  "components/ui/date-picker.tsx": { n: 1, por: "Calendário do campo de data, preso ao campo." },
   "features/email-v2/components/email-client.tsx": { n: 1, por: "Opções de pesquisa do E-mail, presas ao campo de busca." },
-  "features/inbox-v2/extras/active-bots-button.tsx": { n: 1, por: "Caixa flutuante das automações em execução, presa ao botão." },
-  "features/inbox-v2/extras/assignee-popover.tsx": { n: 1, por: "Seletor de responsável, preso ao botão." },
   "app/(app)/inbox/_components/inbox-shell.tsx": { n: 1, por: "Ficha do contato no tablet: parte da tela da Inbox que desliza sobre a conversa." },
   "components/crm/deal-detail-panel.tsx": { n: 2, por: "Tela do negócio em tela cheia (e o carregando dela), não é janela." },
   "components/crm/app-loading.tsx": { n: 1, por: "Tela de carregamento." },
