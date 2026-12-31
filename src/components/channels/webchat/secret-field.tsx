@@ -15,9 +15,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ButtonSwitch as Button, ErrorSwitch, InputSwitch as Input, LabelSwitch as Label } from "@/components/crm/d4/d4-controls-switch";
 
 import {
   rotateWebchatSecret,
@@ -89,14 +87,14 @@ export function WebchatSecretField({ channelId, kind, label, status, onRotated }
         </Button>
       </div>
       {confirming ? (
-        <p className="text-xs text-[var(--color-danger-text)]" role="alert">
+        <ErrorSwitch className="text-xs text-[var(--color-danger-text)]" role="alert">
           A chave atual deixa de valer na hora: o site precisa usar a nova.
-        </p>
+        </ErrorSwitch>
       ) : null}
       {mutation.isError ? (
-        <p className="text-xs text-[var(--color-danger-text)]" role="alert">
+        <ErrorSwitch className="text-xs text-[var(--color-danger-text)]" role="alert">
           {mutation.error instanceof Error ? mutation.error.message : "Erro ao gerar a chave."}
-        </p>
+        </ErrorSwitch>
       ) : null}
       {revealed ? (
         <div className="space-y-1.5 rounded-[var(--radius-md)] border border-[var(--glass-border)] p-3">
@@ -104,6 +102,7 @@ export function WebchatSecretField({ channelId, kind, label, status, onRotated }
           <div className="flex gap-2">
             <Input id={id} readOnly value={revealed} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
             <Button
+              d4Icon
               type="button"
               variant="outline"
               size="sm"

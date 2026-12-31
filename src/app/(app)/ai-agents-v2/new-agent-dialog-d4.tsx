@@ -5,8 +5,7 @@ import * as React from "react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { InputSwitch as Input, LabelSwitch as Label } from "@/components/crm/d4/d4-controls-switch";
 
 export function NewAgentDialogD4({
   open,
