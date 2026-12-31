@@ -63,7 +63,7 @@ export function D4TemplateOption({
         {meta ? <span>{meta}</span> : null}
         {body ? (
           <span className="d4-jan-body">
-            <D4VarText text={body} nameOf={nameOf} />
+            <D4VarText format text={body} nameOf={nameOf} />
           </span>
         ) : null}
         {approved ? (

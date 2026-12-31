@@ -54,6 +54,10 @@ describe("linha da lista", () => {
     const b = screen.getByRole("button", { name: /boas_vindas/ });
     expect(b.getAttribute("aria-pressed")).toBe("true");
     expect(b.textContent).toBe("boas_vindasUtilidade · pt-BROi {{1}}Aprovado");
+    // Formatação do WhatsApp como no balão, sem asteriscos soltos em volta da variável.
+    rerender(<D4TemplateOption name="prova" body="Prova de *{{1}}* na sala 2" nameOf={() => "Nome do curso"} selected={false} onSelect={onSelect} />);
+    expect(document.querySelector(".d4-jan-body")!.textContent).toBe("Prova de Nome do curso na sala 2");
+    expect(document.querySelector(".d4-jan-body strong .d4-var")).toBeTruthy();
     rerender(<D4TemplateOption name="boas_vindas" selected={false} onSelect={onSelect} radio={{ name: "t" }} />);
     fireEvent.click(screen.getByRole("radio", { name: /boas_vindas/ }));
     expect(onSelect).toHaveBeenCalledTimes(1);
