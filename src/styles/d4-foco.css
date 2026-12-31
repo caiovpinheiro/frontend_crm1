@@ -26,4 +26,6 @@
       lateral da caixa que corta, então a borda também fica por dentro. */
 @media (max-width: 767px) {
   .ui-d4 .v2-screen .flex.w-full :is(.d4-ph, .d4-segbar, .d4-chips) :is(:focus-visible, :focus-within) { outline-offset: -2px; }
+  .ui-d4 .v2-screen :is(.d4-search, .d4-fld-adorn):focus-within, .ui-d4 .v2-screen .d4-fld-ctl:focus-visible { outline-offset: -2px; }
 }
+.ui-d4 .d4-bub-row .d4-bub-react-btn:focus-visible { outline-offset: -2px; }
