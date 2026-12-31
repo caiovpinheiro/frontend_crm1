@@ -65,6 +65,7 @@ import {
 } from "@/components/pipeline/kanban-filters/types";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -753,6 +754,7 @@ function ColumnsDialog({
   onToggle: (key: DealListColumnKey) => void;
   onReset: () => void;
 }) {
+  const d4 = useUiD4Active();
   const activeSet = new Set(activeKeys);
 
   return (
@@ -769,6 +771,7 @@ function ColumnsDialog({
             Escolha as colunas exibidas na lista de negócios. Suas escolhas ficam salvas neste navegador.
           </DialogDescription>
         </DialogHeader>
+        {d4 ? <DialogClose /> : null}
         <div className="flex flex-col gap-3 py-1">
           <div className="flex items-center justify-between">
             <span className="font-display text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">

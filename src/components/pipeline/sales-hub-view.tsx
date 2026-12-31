@@ -81,6 +81,7 @@ import {
 } from "@/components/crm/deal-detail-panel";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -1545,6 +1546,7 @@ export function SalesHubView({
           <DialogHeader>
             <DialogTitle>Conversas do contato</DialogTitle>
           </DialogHeader>
+          {d4 ? <DialogClose /> : null}
           <ul className="max-h-72 space-y-1 overflow-y-auto">
             {contactConversations.map((c) => (
               <li key={c.id}>

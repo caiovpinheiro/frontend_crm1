@@ -3793,9 +3793,6 @@
 .ui-d4 .d4-dlg-head { position: relative; padding: 24px 24px 8px; }
 .ui-d4 .d4-dlg-title { font-size: 1.125rem; font-weight: 600; line-height: 1.5rem; letter-spacing: normal; text-wrap: balance; color: var(--foreground); }
 .ui-d4 .d4-dlg-desc { margin-top: 4px; font-size: 0.875rem; font-weight: 400; line-height: 1.25rem; letter-spacing: normal; color: var(--muted-foreground); }
-.ui-d4 .d4-dlg-x { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius-pill); background: none; box-shadow: none; color: var(--muted-foreground); cursor: pointer; }
-.ui-d4 .d4-dlg-x:hover { background: var(--d-field); color: var(--foreground); }
-.ui-d4 .d4-dlg-x:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
 
 /* Logs do passo (.fx-log*) — conteúdo do CRM, abas e linhas do protótipo */
 /* Só o título e o resumo desviam do X; abas e busca vão até a borda. */
@@ -3878,7 +3875,6 @@
   .ui-d4 .d4-fxp .d4-fxp-grid { grid-template-columns: 1fr; }
   .ui-d4 .d4-fxp .d4-fxp-search { height: 44px; }
   .ui-d4 .d4-fx-simp { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
-  .ui-d4 .d4-dlg-x { width: 44px; height: 44px; top: 12px; right: 12px; }
   .ui-d4 .d4-fx-sim-x { width: 44px; height: 44px; }
   .ui-d4 .d4-fx-sim-skip { min-height: 44px; }
   .ui-d4 .d4-fx-sim-redo { min-height: 44px; }
