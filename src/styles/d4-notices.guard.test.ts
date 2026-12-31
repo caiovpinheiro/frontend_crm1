@@ -69,6 +69,7 @@ const CSS_FIXED: Record<string, string> = {
   "d4-overlays.css .ui-d4 .d4-layer": "Camada de menus.",
   "d4-overlays.css .ui-d4 .d4-menu-layer[data-sheet]": "Menu em folha no celular.",
   'd4-page.css .ui-d4 .d4-selbar[data-placement="fixed"]': "Barra de seleção e de salvar; os avisos sobem para cima dela.",
+  "d4-pieces.css .ui-d4 .d4-auto-tip": "Dica do botão do cabeçalho que ficou só com ícone.",
   "d4-pieces.css .ui-d4 .d4-ix-qpop": "Lista de filas do Inbox.",
   "d4-pieces.css .ui-d4 .d4-ix-qscrim": "Fundo da lista de filas.",
   "d4-pieces.css .ui-d4 .d4-mtop": "Topo do celular.",

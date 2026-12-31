@@ -1466,9 +1466,11 @@ export function SalesHubView({
                         onChangeOwner={canTransferOwner || (canEditDeal && !activeDeal.owner?.id) ? () => setOwnerMenuRequest((n) => n + 1) : undefined}
                         ariaLabel={`Mais ações do negócio ${activeDeal.title ?? ""}`.trim()}
                         trigger={
-                          <span className="d4-btn" data-variant="icon" title="Mais ações">
-                            <IconDots aria-hidden />
-                          </span>
+                          <D4Tip>
+                            <span className="d4-btn" data-variant="icon" title="Mais ações">
+                              <IconDots aria-hidden />
+                            </span>
+                          </D4Tip>
                         }
                       />
                       <button
