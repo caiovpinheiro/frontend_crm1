@@ -29,7 +29,6 @@ const FONTES: Record<string, string> = {
   "app/(app)/settings/message-models/wa-templates-list-d4.tsx": "cadastro de templates: cartões com status e ações, não é escolha",
   "features/inbox-v2/extras/composer-menu.tsx": "a escolha é CallPermissionTemplateDialog, com a lista única",
   "components/inbox/whatsapp-call-chip.tsx": "a escolha é CallPermissionTemplateDialog, com a lista única",
-  "app/(app)/campaigns/[id]/campaign-detail-d4.tsx": "só o link para a tela de templates; o detalhe da campanha não escolhe",
   "features/legacy-v1/settings/whatsapp-templates.tsx": "só na clássica; a nova usa WaTemplatesListD4 (cartões de cadastro)",
   "components/inbox/slash-command-menu.tsx": 'menu "/": mistura respostas, modelos e templates na janela Respostas rápidas (D4QrItem)',
   "components/automations/nodes.tsx": "cartão do fluxo: mostra o template já escolhido, não escolhe",
