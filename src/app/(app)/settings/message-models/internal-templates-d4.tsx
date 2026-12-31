@@ -207,7 +207,7 @@ export function InternalTemplatesD4({ canCsv, canRepair }: { canCsv: boolean; ca
           <>
             <D4CfgRefresh label="Modelos internos" onClick={() => void refetch()} busy={isFetching && !isLoading} />
             {menu.length ? (
-              <D4Menu label="Mais ações de modelos internos" menuLabel="Ações de modelos internos" icon={IconDots} align="end" items={menu} />
+              <D4Menu label="Mais ações de modelos internos" tip menuLabel="Ações de modelos internos" icon={IconDots} align="end" items={menu} />
             ) : null}
             {newBtn}
           </>

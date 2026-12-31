@@ -169,6 +169,15 @@ describe("DemandsD4", () => {
     document.documentElement.classList.remove("ui-d4");
   });
 
+  it("lista: o Excluir só com ícone mostra a dica", async () => {
+    document.documentElement.classList.add("ui-d4");
+    render(<DemandsD4 {...props({ view: "list" })} />);
+    const btn = screen.getAllByRole("button", { name: /^Excluir / })[0];
+    fireEvent.focus(btn);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(btn.getAttribute("aria-label"));
+    document.documentElement.classList.remove("ui-d4");
+  });
+
   it("celular: busca e filtros seguem embaixo do título", () => {
     phoneWidth();
     try {
