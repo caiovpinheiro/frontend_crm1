@@ -2197,7 +2197,6 @@ function FieldFormDialogD4({ open, onOpenChange, mode, initial, defaultEntity = 
         </D4Field>
         <D4Field label="Tipo">
           <D4Select
-            className="d4-j2-typesel"
             options={TYPES.map((t) => ({ value: t.value, label: D4_TYPE_LABEL[t.value] ?? t.label }))}
             value={d.type}
             onValueChange={(v) => set("type", v)}

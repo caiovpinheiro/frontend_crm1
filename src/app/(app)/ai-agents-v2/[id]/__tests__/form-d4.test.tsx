@@ -86,7 +86,7 @@ describe("peças do editor na D4", () => {
     cleanup();
     const { container } = d4(<MultiSelectPopover label="Motivos" options={options(CHIPS_MAX + 1)} selected={[]} onChange={onChange} />);
     expect(container.querySelector(".d4-tchip")).toBeNull();
-    expect(container.querySelector(".d4-ag-multi .d4-ag-trigger")).not.toBeNull();
+    expect(container.querySelector(".d4-ag-multi .d4-sel")).not.toBeNull();
   });
 
   it("escolha única em cartões usa botões de rádio de verdade", () => {

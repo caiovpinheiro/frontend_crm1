@@ -96,9 +96,6 @@
 
 /* Janela do campo: caixas soltas, como .s2-check do protótipo (sem o fundo de linha do D4Checkbox). */
 .ui-d4 .d4-j2-checks .d4-fld-rowtxt > span:first-child { font: var(--d-type-label); }
-/* Tipo: seta do protótipo (.select: dois triângulos em gradiente), sem o chevron da peça. */
-.ui-d4 button.d4-sel.d4-j2-typesel { padding-right: 38px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
-.ui-d4 .d4-j2-typesel > .d4-sel-chev { display: none; }
 /* Lista: ícones de 20px e alça de 28×44 (protótipo .s2-item-act / .s2-grip). */
 .ui-d4 .d4-j2-item-act > .d4-btn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-j2-field > .d4-sfield-grip { width: 28px; height: 44px; }

@@ -25,6 +25,7 @@ import {
   IconUsersGroup,
 } from "@tabler/icons-react";
 
+import { DateInput } from "@/components/ui/date-input";
 import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
 import {
   templateVariablesFromConfig,
@@ -393,7 +394,7 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
               <label htmlFor="d4cn-since" className="d4-flabel">
                 Criado desde
               </label>
-              <input
+              <DateInput
                 id="d4cn-since"
                 type="date"
                 className="d4-cn-input"
@@ -817,7 +818,7 @@ export function StepSchedule({
           <label htmlFor="d4cn-date" className="d4-flabel">
             Dia e hora
           </label>
-          <input
+          <DateInput
             id="d4cn-date"
             type="datetime-local"
             max="9999-12-31T23:59"

@@ -11,6 +11,7 @@ import {
   IconWebhook,
 } from "@tabler/icons-react";
 
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Badge, D4Callout, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
@@ -328,7 +329,7 @@ export function ApiTokenCreateDialogD4({
             />
           </D4Field>
           <D4Field label="Expira em" optional>
-            <D4Input type="date" min={today} value={expiry} onChange={(e) => onExpiry(e.target.value)} />
+            <DateInput type="date" min={today} value={expiry} onChange={(e) => onExpiry(e.target.value)} />
           </D4Field>
         </form>
       )}

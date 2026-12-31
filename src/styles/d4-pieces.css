@@ -1854,6 +1854,8 @@
 .ui-d4 .d4-ssave > span { margin-right: auto; color: var(--muted-foreground); }
 /* Funil e progresso (protótipo .dz-fn*): funis à esquerda, salsicha e colunas por etapa. */
 .ui-d4 .d4-fn { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 20px; min-width: 0; }
+.ui-d4 .d4-fn-pop { display: grid; gap: 12px; width: 280px; padding: 14px; }
+.ui-d4 .d4-fn-hover { padding: 14px; border: 0; border-radius: 18px; background: var(--popover); box-shadow: var(--elev-3, var(--elev-2)); }
 .ui-d4 .d4-fn-solo { grid-template-columns: minmax(0, 1fr); }
 .ui-d4 .d4-fn-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ui-d4 .d4-fn-eyebrow { margin: 0; font: 600 0.75rem/1rem var(--font-sans); letter-spacing: .04em; color: var(--muted-foreground); }
@@ -3131,25 +3133,22 @@
 /* Controles: mesmo campo cinza da D4; dentro de uma caixa cinza, o fundo do cartão, para o campo aparecer. */
 .ui-d4 .d4-ag-flow input:not([type="radio"]) { height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); box-shadow: none; backdrop-filter: none; color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-ag-flow textarea { min-height: 88px; padding: 10px 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); box-shadow: none; color: var(--foreground); font: var(--d-type-body); resize: vertical; }
-.ui-d4 .d4-ag-flow select { height: var(--d-control); padding: 0 38px 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); box-shadow: none; color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-ag-flow .d4-ag-trigger { width: 100%; min-width: 0; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); box-shadow: none; backdrop-filter: none; color: var(--foreground); font: var(--d-type-body); text-align: left; }
 .ui-d4 .d4-ag-trigger > svg { flex: none; margin-left: auto; color: inherit; opacity: 1; }
 .ui-d4 .d4-ag-trigger > span { min-width: 0; }
 .ui-d4 .d4-ag-trigger > [data-slot="select-value"] { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-ag-flow input:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-ag-flow textarea:hover { background: var(--d-field-hover); }
-.ui-d4 .d4-ag-flow select:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-ag-flow .d4-ag-trigger:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-ag-flow input::placeholder { color: var(--muted-foreground); opacity: 1; }
 .ui-d4 .d4-ag-flow textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
 .ui-d4 .d4-ag-flow input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-ag-flow textarea:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
-.ui-d4 .d4-ag-flow select:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-ag-flow .d4-ag-trigger:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-ag-flow .d4-ag-sub input:not([type="radio"]) { background: var(--card); }
 .ui-d4 .d4-ag-flow .d4-ag-sub textarea { background: var(--card); }
-.ui-d4 .d4-ag-flow .d4-ag-sub select { background: var(--card); }
 .ui-d4 .d4-ag-flow .d4-ag-sub .d4-ag-trigger { background: var(--card); }
+.ui-d4 .d4-ag-flow .d4-ag-sub .d4-sel { background: var(--card); }
 .ui-d4 .d4-ag-flow .d4-ag-sys textarea { background: var(--card); }
 .ui-d4 .d4-ag-flow .d4-ag-sys input { background: var(--card); }
 .ui-d4 .d4-ag-flow input.d4-ag-num { max-width: 8rem; }
@@ -3163,12 +3162,6 @@
 .ui-d4 .d4-ag-swrow p { margin: 0; font: var(--d-type-meta); }
 .ui-d4 .d4-ag-swrow > span > span { display: block; }
 .ui-d4 .d4-ag-swrow .text-xs { font: var(--d-type-meta); }
-/* Lista aberta (vai para o fim da página) */
-.ui-d4 .d4-ag-pop { padding: 6px; border: 0; border-radius: 16px; background: var(--popover, var(--card)); box-shadow: var(--elev-3, var(--elev-2)); }
-.ui-d4 .d4-ag-pop > button { min-height: 36px; padding: 6px 10px; border-radius: 10px; color: var(--foreground); font: var(--d-type-body); cursor: pointer; }
-.ui-d4 .d4-ag-pop > button:hover { background: var(--d-field); }
-.ui-d4 .d4-ag-pop > button:focus-visible { background: var(--d-field); outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
-.ui-d4 .d4-ag-pop > button[data-selected] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; }
 /* Escolhas */
 .ui-d4 .d4-ag-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-ag-chips > .d4-tchip { flex: 0 1 auto; min-width: 0; max-width: 100%; height: auto; min-height: var(--d-control); padding: 8px 14px; background: var(--d-field); box-shadow: none; text-align: left; overflow-wrap: anywhere; }
@@ -3251,10 +3244,8 @@
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-ag-flow input:not([type="radio"]) { height: 44px; }
-  .ui-d4 .d4-ag-flow select { height: 44px; }
   .ui-d4 .d4-ag-flow .d4-ag-trigger { height: 44px; }
   .ui-d4 .d4-ag-swrow { min-height: 44px; }
-  .ui-d4 .d4-ag-pop > button { min-height: 44px; }
   .ui-d4 .d4-ag-chips > .d4-tchip { min-width: 44px; min-height: 44px; }
   .ui-d4 .d4-ag-word { min-height: 44px; }
   .ui-d4 .d4-ag-word > button { width: 44px; height: 44px; }
@@ -3327,6 +3318,7 @@
 .ui-d4 .d4-ag-der { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
 .ui-d4 .d4-ag-part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--card); font: var(--d-type-body); }
 .ui-d4 .d4-ag-flow .d4-ag-part .d4-ag-trigger { width: auto; min-width: 120px; max-width: 100%; background: var(--d-field); }
+.ui-d4 .d4-ag-flow .d4-ag-part .d4-sel { width: auto; min-width: 120px; max-width: 100%; background: var(--d-field); }
 .ui-d4 .d4-ag-flow .d4-ag-part input:not([type="radio"]) { background: var(--d-field); }
 /* Mensagens prontas */
 .ui-d4 .d4-ag-toggles { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -3367,6 +3359,7 @@
 /* Na janela os campos já são cinza: o grupo fica com contorno. */
 .ui-d4 .d4-ag-dlg .d4-ag-sub { background: none; box-shadow: inset 0 0 0 1px var(--d-divider); }
 .ui-d4 .d4-ag-dlg .d4-ag-flow .d4-ag-sub .d4-ag-trigger { background: var(--d-field); }
+.ui-d4 .d4-ag-dlg .d4-ag-flow .d4-ag-sub .d4-sel { background: var(--d-field); }
 .ui-d4 .d4-ag-withx input { width: 100%; }
 .ui-d4 .d4-ag-flow input[type="file"] { width: 100%; padding: 8px 14px; line-height: 24px; cursor: pointer; }
 .ui-d4 .d4-ag-flow input[type="file"]::file-selector-button { margin-right: 10px; padding: 0; border: 0; background: none; color: var(--primary-text); font: var(--d-type-label); cursor: pointer; }
@@ -3395,8 +3388,8 @@
 .ui-d4 .d4-ag-rule > .d4-btn:disabled { opacity: 0.4; }
 .ui-d4 .d4-ag-flow .d4-ag-rule input:not([type="radio"]) { background: var(--card); }
 .ui-d4 .d4-ag-flow .d4-ag-rule textarea { background: var(--card); }
-.ui-d4 .d4-ag-flow .d4-ag-rule select { background: var(--card); }
 .ui-d4 .d4-ag-flow .d4-ag-rule .d4-ag-trigger { background: var(--card); }
+.ui-d4 .d4-ag-flow .d4-ag-rule .d4-sel { background: var(--card); }
 .ui-d4 .d4-ag-rule .d4-btn.d4-ag-add { background: var(--card); }
 .ui-d4 .d4-ag-rule .d4-ag-word { background: var(--card); }
 .ui-d4 .d4-ag-always { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; font: var(--d-type-body); }
@@ -3427,7 +3420,7 @@
   .ui-d4 .d4-ag-noticeh > .d4-badge { grid-column: 1; justify-self: start; }
   .ui-d4 .d4-ag-noticeh > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   /* campos com 16px no celular: abaixo disso o iPhone dá zoom ao tocar */
-  .ui-d4 .d4-ag-flow input:not([type="radio"]), .ui-d4 .d4-ag-flow textarea, .ui-d4 .d4-ag-flow select { font-size: 16px; }
+  .ui-d4 .d4-ag-flow input:not([type="radio"]), .ui-d4 .d4-ag-flow textarea { font-size: 16px; }
   .ui-d4 .d4-ag-input, .ui-d4 .d4-ag-select, .ui-d4 .d4-ag-new input { font-size: 16px; }
 }
 @media (max-width: 760px), (pointer: coarse) {

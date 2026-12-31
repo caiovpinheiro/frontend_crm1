@@ -4,6 +4,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { DateInput } from "@/components/ui/date-input";
 import { apiUrl } from "@/lib/api";
 import { listTags, type DealTag } from "@/features/pipeline-v2/api/deal-tags";
 import { Button } from "@/components/ui/button";
@@ -285,7 +286,11 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
       [dealNative, contactNative, dealCustom, contactCustom].some((r) => Object.values(r).some(Boolean));
     const native = <K extends string>(label: string, rec: Record<K, string>, set: React.Dispatch<React.SetStateAction<Record<K, string>>>, key: K, type = "text") => (
       <D4Field label={label}>
-        <D4Input type={type} value={rec[key]} onChange={(e) => set((p) => ({ ...p, [key]: e.target.value }))} placeholder="(manter)" autoComplete="off" />
+        {type === "date" ? (
+          <DateInput type="date" value={rec[key]} onChange={(e) => set((p) => ({ ...p, [key]: e.target.value }))} />
+        ) : (
+          <D4Input type={type} value={rec[key]} onChange={(e) => set((p) => ({ ...p, [key]: e.target.value }))} placeholder="(manter)" autoComplete="off" />
+        )}
       </D4Field>
     );
     const custom = (f: CustomFieldDef, value: string, onChange: (v: string) => void) => (
@@ -302,9 +307,11 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
             value={value}
             onValueChange={onChange}
           />
+        ) : f.type === "DATE" ? (
+          <DateInput type="date" value={value} onChange={(e) => onChange(e.target.value)} />
         ) : (
           <D4Input
-            type={f.type === "DATE" ? "date" : f.type === "NUMBER" ? "number" : f.type === "EMAIL" ? "email" : f.type === "URL" ? "url" : "text"}
+            type={f.type === "NUMBER" ? "number" : f.type === "EMAIL" ? "email" : f.type === "URL" ? "url" : "text"}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="(manter)"

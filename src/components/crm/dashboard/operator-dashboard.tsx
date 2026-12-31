@@ -12,6 +12,7 @@ import {
 
 import { EmptyState } from "@/components/crm/empty-state";
 import { StatCard } from "@/components/crm/stat-card";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 import { ChartCard } from "@/components/crm/chart-card";
 import { formatNumber, textMatchesQuery } from "@/features/dashboard-v2/format";
 import type { DashboardMeData, DashboardMeInboundDeal, DashboardMeItem } from "@/features/dashboard-v2/api";
@@ -166,19 +167,14 @@ function InboundByStageCard({
       subtitle="Sem resposta sua, só nos seus negócios"
       action={
         stages.length > 1 ? (
-          <select
+          <SelectSwitch
             aria-label="Filtrar etapa"
             value={selected}
-            onChange={(event) => setStageId(event.target.value)}
+            onValueChange={setStageId}
             className="h-8 max-w-[14rem] rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-2.5 font-body text-[11px] text-[var(--text-primary)]"
-          >
-            <option value="all">Todas as etapas</option>
-            {stages.map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stage.label}
-              </option>
-            ))}
-          </select>
+            d4ClassName="d4-sel-sm"
+            options={[{ value: "all", label: "Todas as etapas" }, ...stages.map((stage) => ({ value: stage.id, label: stage.label }))]}
+          />
         ) : null
       }
       bodyClassName="p-0"

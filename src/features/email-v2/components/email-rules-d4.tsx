@@ -12,6 +12,7 @@ import {
   D4Switch,
   D4Textarea,
 } from "@/components/crm/d4";
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
   FormDialog,
@@ -340,14 +341,14 @@ function OooFields(p: EmailRulesD4Props) {
       </D4Field>
       <div className="d4-er-2">
         <D4Field label="Início" optional>
-          <D4Input
+          <DateInput
             type="datetime-local"
             value={p.toLocal(p.ooo.oooStartsAt)}
             onChange={(e) => p.onOoo({ oooStartsAt: p.fromLocal(e.target.value) })}
           />
         </D4Field>
         <D4Field label="Fim" optional>
-          <D4Input
+          <DateInput
             type="datetime-local"
             value={p.toLocal(p.ooo.oooEndsAt)}
             onChange={(e) => p.onOoo({ oooEndsAt: p.fromLocal(e.target.value) })}

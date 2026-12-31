@@ -24,12 +24,14 @@ import {
   usePortalPopover,
 } from "@/features/pipeline-v2/extras/use-portal-popover";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { MultiSelectD4 } from "./multi-select-d4";
 import { matchMultiSelectOptions, type MultiSelectOption } from "./multi-select-popover.utils";
 import { d4PortalZoom } from "@/lib/ui-variant";
 export type { MultiSelectOption } from "./multi-select-popover.utils";
 export { matchMultiSelectOptions } from "./multi-select-popover.utils";
 
-interface MultiSelectPopoverProps {
+export interface MultiSelectPopoverProps {
   label: string;
   tooltip?: string;
   icon?: React.ReactNode;
@@ -53,7 +55,12 @@ interface MultiSelectPopoverProps {
   searchPlaceholder?: string;
 }
 
-export function MultiSelectPopover({
+/** Na nova interface a lista é a da D4 (`multi-select-d4.tsx`); na atual, a de sempre. */
+export function MultiSelectPopover(props: MultiSelectPopoverProps) {
+  return useUiD4Active() ? <MultiSelectD4 {...props} /> : <MultiSelectClassic {...props} />;
+}
+
+function MultiSelectClassic({
   label,
   tooltip,
   icon,

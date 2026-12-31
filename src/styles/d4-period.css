@@ -92,3 +92,10 @@
   .ui-d4 .d4-per-fields { width: 100%; }
   .ui-d4 .d4-per-fields > .d4-seg-item { flex: 1; justify-content: center; }
 }
+
+/* Campo de data (d4-date-picker.tsx e ui/date-input.tsx): o dia sai do calendário; a hora é nativa, na cara do campo. */
+.ui-d4 .d4-date { display: flex; gap: 8px; width: 100%; min-width: 0; }
+.ui-d4 .d4-date > .d4-sel { flex: 1 1 148px; min-width: 0; }
+.ui-d4 .d4-date > .d4-date-time { flex: 0 0 112px; width: 112px; min-width: 0; }
+.ui-d4 .d4-date-cal { width: 316px; padding: 12px; }
+.ui-d4 .d4-date-cal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--d-divider); }

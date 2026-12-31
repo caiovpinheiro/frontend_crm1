@@ -78,11 +78,12 @@ import {
 import { ChipInput as BaseChipInput } from "@/components/ai-agents/chip-input";
 import { Button as BaseButton } from "@/components/ui/button";
 import { Input as BaseInput, type InputProps } from "@/components/ui/input";
+import { DateInput, type DateInputProps } from "@/components/ui/date-input";
 import { Label as BaseLabel } from "@/components/ui/label";
 import { SelectContent as BaseSelectContent,
   SelectNative as BaseSelectNative,
   SelectTrigger as BaseSelectTrigger,
-  type SelectNativeProps, useSelectContext } from "@/components/ui/select";
+  type SelectNativeProps } from "@/components/ui/select";
 import { Switch as BaseSwitch, type SwitchProps } from "@/components/ui/switch";
 import { Textarea as BaseTextarea, type TextareaProps } from "@/components/ui/textarea";
 import { MultiSelectPopover as BaseMultiSelect } from "@/features/dashboard-v2/components/multi-select-popover";
@@ -289,9 +290,14 @@ function useNamed(props: { id?: string; "aria-label"?: string; "aria-describedby
   return { id: field.controlId, "aria-describedby": props["aria-describedby"] ?? field.hintId };
 }
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>((props, ref) => (
-  <BaseInput ref={ref} {...props} {...useNamed(props)} />
-));
+export const Input = React.forwardRef<HTMLInputElement, InputProps>((props, ref) => {
+  const named = useNamed(props);
+  // Data: na nova interface o dia sai do calendário do app; o valor é o mesmo do campo nativo.
+  if (useAgentFormD4() && (props.type === "date" || props.type === "datetime-local")) {
+    return <DateInput {...(props as unknown as DateInputProps)} {...named} />;
+  }
+  return <BaseInput ref={ref} {...props} {...named} />;
+});
 Input.displayName = "Input";
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>((props, ref) => (
@@ -311,61 +317,10 @@ export function SelectTrigger(props: React.ComponentProps<typeof BaseSelectTrigg
   const own = React.useId();
   if (!d4) return <BaseSelectTrigger {...props} />;
   const named = field && !props["aria-label"] ? { id: own, "aria-labelledby": `${field.labelId} ${own}` } : {};
-  return <BaseSelectTrigger aria-haspopup="true" {...props} {...named} className={cn("d4-ag-trigger", props.className)} />;
+  return <BaseSelectTrigger {...props} {...named} />;
 }
 
-/**
- * A lista abre no fim da página: sem isto o teclado não chega nela. O foco vai
- * para a opção escolhida, as setas andam, Esc fecha e devolve o foco ao campo.
- */
-function ListKeyboardD4() {
-  const { setOpen, triggerRef } = useSelectContext("SelectContent");
-  const mark = React.useRef<HTMLSpanElement>(null);
-  React.useEffect(() => {
-    mark.current?.parentElement?.querySelectorAll('[data-slot="select-item"]').forEach((el) => {
-      el.setAttribute("role", "menuitemradio");
-      el.setAttribute("aria-checked", String(el.hasAttribute("data-selected")));
-    });
-  });
-  React.useEffect(() => {
-    const list = mark.current?.parentElement;
-    const trigger = triggerRef.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]');
-    if (!list) return;
-    const items = () => [...list.querySelectorAll<HTMLElement>('[data-slot="select-item"]:not(:disabled)')];
-    (list.querySelector<HTMLElement>("[data-selected]") ?? items()[0])?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => {
-      const all = items();
-      const at = all.indexOf(document.activeElement as HTMLElement);
-      const to = { ArrowDown: at + 1, ArrowUp: at - 1 + all.length, Home: 0, End: all.length - 1 }[e.key];
-      if (to !== undefined) {
-        e.preventDefault();
-        all[to % all.length]?.focus();
-      } else if (e.key === "Escape" || e.key === "Tab") {
-        e.preventDefault();
-        e.stopPropagation();
-        setOpen(false);
-      }
-    };
-    list.addEventListener("keydown", onKey);
-    return () => {
-      list.removeEventListener("keydown", onKey);
-      // Clique fora leva o foco para onde a pessoa clicou.
-      if (document.activeElement === document.body || list.contains(document.activeElement)) trigger?.focus({ preventScroll: true });
-    };
-  }, [setOpen, triggerRef]);
-  return <span ref={mark} hidden />;
-}
-
-export function SelectContent(props: React.ComponentProps<typeof BaseSelectContent>) {
-  const d4 = useAgentFormD4();
-  if (!d4) return <BaseSelectContent {...props} />;
-  return (
-    <BaseSelectContent role="menu" {...props} className={cn("d4-ag-pop", props.className)}>
-      <ListKeyboardD4 />
-      {props.children}
-    </BaseSelectContent>
-  );
-}
+export const SelectContent = BaseSelectContent;
 
 export function Label(props: React.ComponentProps<typeof BaseLabel>) {
   const d4 = useAgentFormD4();
@@ -431,7 +386,7 @@ export function MultiSelectPopover(props: MultiSelectProps) {
   if (options.length > CHIPS_MAX) {
     return (
       <div className="d4-ag-multi">
-        <BaseMultiSelect {...props} triggerClassName="d4-ag-trigger" />
+        <BaseMultiSelect {...props} triggerClassName="w-full" />
       </div>
     );
   }

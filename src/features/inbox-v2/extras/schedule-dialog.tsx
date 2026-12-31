@@ -25,6 +25,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
@@ -291,7 +292,7 @@ function ScheduleDialogBody({
             </D4Field>
             <div className="d4-sch-2">
               <D4Field label="Data" required id={whenId}>
-                <D4Input
+                <DateInput
                   type="date"
                   value={datePart}
                   min={toDateTimeLocalValue(new Date()).slice(0, 10)}

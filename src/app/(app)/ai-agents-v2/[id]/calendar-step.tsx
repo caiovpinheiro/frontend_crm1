@@ -11,6 +11,7 @@ import * as React from "react";
 import { useMutation } from "@tanstack/react-query";
 import { IconCalendarEvent, IconCalendarPlus, IconLoader2, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react";
 
+import { DateInput } from "@/components/ui/date-input";
 import { Badge } from "@/components/ui/badge";
 import { D4Badge, type D4Tone } from "@/components/crm/d4";
 import { apiFetch, parseApiResponse } from "@/lib/api";
@@ -165,10 +166,10 @@ export function CalendarStep({
                     return (
                       <tr key={e.id}>
                         <td data-label="Início">
-                          <input type="date" value={e.start} aria-label={`Início de ${name}`} onChange={(ev) => update(e.id, { start: ev.target.value })} />
+                          <DateInput type="date" value={e.start} aria-label={`Início de ${name}`} onChange={(ev) => update(e.id, { start: ev.target.value })} />
                         </td>
                         <td data-label="Fim (se for período)">
-                          <input type="date" value={e.end ?? ""} aria-label={`Fim de ${name}`} onChange={(ev) => update(e.id, { end: ev.target.value || undefined })} />
+                          <DateInput type="date" value={e.end ?? ""} aria-label={`Fim de ${name}`} onChange={(ev) => update(e.id, { end: ev.target.value || undefined })} />
                         </td>
                         <td data-label="O que acontece">
                           <input value={e.title} placeholder="Ex.: Feriado" aria-label={`O que acontece em ${br(e.start)}`} onChange={(ev) => update(e.id, { title: ev.target.value })} />

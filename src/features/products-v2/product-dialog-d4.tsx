@@ -16,6 +16,7 @@ import {
   D4Switch,
   D4Textarea,
 } from "@/components/crm/d4";
+import { DateInput } from "@/components/ui/date-input";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4O2Remove } from "@/components/crm/d4/d4-config-o2";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -501,7 +502,7 @@ export function ProductDialogD4(p: ProductDialogD4Props) {
                         <D4Input value={c.name} onChange={(e) => setClass(i, { name: e.target.value })} />
                       </D4Field>
                       <D4Field label="Início">
-                        <D4Input
+                        <DateInput
                           type="date"
                           value={(c.startsAt ?? "").slice(0, 10)}
                           onChange={(e) => setClass(i, { startsAt: e.target.value })}

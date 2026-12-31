@@ -183,7 +183,7 @@ export function hasOpenLayer(): boolean {
 function foreignLayerOpen(): boolean {
   return Boolean(
     document.querySelector(
-      '[data-date-picker-portal], [data-slot="select-content"], [data-radix-popper-content-wrapper] [data-state="open"]:not([role="tooltip"]):not(:has([role="tooltip"]))',
+      '[data-date-picker-portal]:not([data-date-picker-portal="d4"]), [data-slot="select-content"], [data-radix-popper-content-wrapper] [data-state="open"]:not([role="tooltip"]):not(:has([role="tooltip"]))',
     ),
   );
 }

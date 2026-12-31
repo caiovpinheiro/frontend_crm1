@@ -7,6 +7,9 @@ import { IconCheck, IconChevronDown as ChevronDown } from "@tabler/icons-react";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
+import { D4OptionList, type D4Option } from "@/components/crm/d4/d4-option-list";
+import { D4ChoiceLayer, D4SelectTrigger } from "@/components/crm/d4/d4-select";
+import { nodeText, SEARCH_FROM, SelectNativeD4 } from "./select-d4";
 import { d4PortalZoom, d4LayoutRect, d4Viewport } from "@/lib/ui-variant";
 
 export interface SelectNativeProps
@@ -14,6 +17,8 @@ export interface SelectNativeProps
 
 const SelectNative = React.forwardRef<HTMLSelectElement, SelectNativeProps>(
   ({ className, children, disabled, ...props }, ref) => {
+    const d4 = useUiD4Active();
+    if (d4 && !props.multiple) return <SelectNativeD4 {...props} disabled={disabled}>{children}</SelectNativeD4>;
     return (
       <div
         className={cn(
@@ -104,6 +109,21 @@ function SelectTrigger({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { size?: "sm" | "default" }) {
   const { open, setOpen } = useSelectContext("SelectTrigger");
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <D4SelectTrigger
+        data-slot="select-trigger"
+        open={open}
+        onClick={() => setOpen(!open)}
+        onArrow={() => setOpen(true)}
+        {...props}
+        role={props["aria-label"] || props["aria-labelledby"] ? "combobox" : undefined}
+      >
+        {children}
+      </D4SelectTrigger>
+    );
+  }
   return (
     <button
       type="button"
@@ -143,17 +163,6 @@ function SelectValue({
   );
 }
 
-function getNodeText(node: React.ReactNode): string {
-  if (node == null || typeof node === "boolean") return "";
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(getNodeText).join("");
-  if (React.isValidElement(node)) {
-    const child = (node.props as { children?: React.ReactNode }).children;
-    return getNodeText(child);
-  }
-  return "";
-}
-
 function collectItemLabels(
   nodes: React.ReactNode,
   labels: Record<string, React.ReactNode>,
@@ -167,9 +176,9 @@ function collectItemLabels(
         children?: React.ReactNode;
       };
       if (itemValue == null) return;
-      const text = getNodeText(itemChildren);
+      const text = nodeText(itemChildren);
       // Só atualiza o estado se o rótulo mudou (evita re-renderizações em loop).
-      if (!text || getNodeText(labels[itemValue]) !== text) {
+      if (!text || nodeText(labels[itemValue]) !== text) {
         register(itemValue, itemChildren);
       }
     } else if (child.type === React.Fragment) {
@@ -185,7 +194,54 @@ function collectItemLabels(
 /** Altura máxima da lista (antes `max-h-60`). */
 const LIST_MAX_HEIGHT = 240;
 
-function SelectContent({
+/** Na nova interface a lista é a da D4 (camada única, folha no celular); na atual, a de sempre. */
+function SelectContent(props: React.HTMLAttributes<HTMLDivElement>) {
+  const d4 = useUiD4Active();
+  return d4 ? <SelectContentD4>{props.children}</SelectContentD4> : <SelectContentClassic {...props} />;
+}
+
+function readItems(nodes: React.ReactNode): D4Option[] {
+  const out: D4Option[] = [];
+  React.Children.forEach(nodes, (child) => {
+    if (!React.isValidElement(child)) return;
+    const p = child.props as { value: string; children?: React.ReactNode; disabled?: boolean };
+    if (child.type === SelectItem) out.push({ value: p.value, label: p.children, searchText: nodeText(p.children), disabled: p.disabled });
+    else if (child.type === React.Fragment) out.push(...readItems(p.children));
+  });
+  return out;
+}
+
+function SelectContentD4({ children }: { children?: React.ReactNode }) {
+  const { value, onValueChange, open, setOpen, triggerRef, labels, registerLabel } = useSelectContext("SelectContent");
+  const anchor = React.useRef<HTMLElement | null>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useEffect(() => {
+    collectItemLabels(children, labels, registerLabel);
+  }, [children, labels, registerLabel]);
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    anchor.current = triggerRef.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]') ?? triggerRef.current;
+    setWidth(anchor.current ? d4LayoutRect(anchor.current).width : 0);
+  }, [open, triggerRef]);
+  const options = readItems(children);
+  const label = triggerRef.current?.querySelector('[data-slot="select-trigger"]')?.getAttribute("aria-label") ?? "Opções";
+  return (
+    <D4ChoiceLayer open={open} onClose={() => setOpen(false)} anchor={anchor} label={label} width={width}>
+      <D4OptionList
+        options={options}
+        label={label}
+        searchable={options.length > SEARCH_FROM}
+        value={value}
+        onValueChange={(next) => {
+          onValueChange?.(next);
+          setOpen(false);
+        }}
+      />
+    </D4ChoiceLayer>
+  );
+}
+
+function SelectContentClassic({
   className,
   children,
   ...props
@@ -204,7 +260,6 @@ function SelectContent({
   // Dentro de um modal/painel (<dialog> no top layer) a lista porta para
   // dentro dele; no body ela ficava atrás do backdrop e sem clique.
   const portalContainer = useModalPortalContainer();
-  const d4 = useUiD4Active();
 
   React.useEffect(() => {
     collectItemLabels(children, labels, registerLabel);
@@ -241,26 +296,15 @@ function SelectContent({
         setOpen(false);
       }
     };
-    // Só D4: Esc fecha só a lista (sem isto fecharia a janela). Captura + preventDefault
-    // seguram também o `cancel` nativo do <dialog>.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-      triggerRef.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus({ preventScroll: true });
-    };
-    if (d4) document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     document.addEventListener("mousedown", onDoc);
     return () => {
-      document.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
       document.removeEventListener("mousedown", onDoc);
     };
-  }, [open, setOpen, triggerRef, d4]);
+  }, [open, setOpen, triggerRef]);
 
   if (!open || !position) {
     return null;

@@ -47,6 +47,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { bentoCardLargeClass, bentoLabelClass } from "@/lib/dashboard-tokens";
 import { cn } from "@/lib/utils";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { DateInput } from "@/components/ui/date-input";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { IconCalendarStats } from "@tabler/icons-react";
 import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
@@ -376,7 +377,8 @@ export default function AnalyticsPage() {
           <div className="mt-5 flex flex-col gap-3 border-t border-[var(--color-border-soft)] pt-4 sm:flex-row">
             <div className="flex-1 space-y-2 sm:max-w-[220px]">
               <span className={bentoLabelClass}>De</span>
-              <Input
+              <DateInput
+                as={Input}
                 id="from-date"
                 type="date"
                 value={customFrom}
@@ -386,7 +388,8 @@ export default function AnalyticsPage() {
             </div>
             <div className="flex-1 space-y-2 sm:max-w-[220px]">
               <span className={bentoLabelClass}>Até</span>
-              <Input
+              <DateInput
+                as={Input}
                 id="to-date"
                 type="date"
                 value={customTo}

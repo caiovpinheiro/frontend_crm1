@@ -131,9 +131,6 @@
 .ui-d4 .d4-cj-sig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .ui-d4 .d4-cj-sig-prev { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-cj-sig-prev .d4-cj-pending { margin: 0; }
-/* Seleção desligada ("Dado pendente"), com a seta do .select do protótipo. */
-.ui-d4 .d4-fld-ctl.d4-cj-select { appearance: none; padding-right: 38px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
-.ui-d4 .d4-fld-ctl.d4-cj-select:disabled { color: var(--muted-foreground); cursor: not-allowed; }
 @media (max-width: 767px) {
   .ui-d4 .d4-cj-sig { grid-template-columns: minmax(0, 1fr); }
 }
