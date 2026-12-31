@@ -9,20 +9,17 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
-  IconCheck,
   IconChevronDown,
-  IconSearch,
   IconSparkles,
-  IconUserMinus,
   IconUserPlus,
 } from "@tabler/icons-react";
 
 import { Chip } from "@/components/crm/chip";
 import { D4Avatar, D4Badge, firstNameD4 } from "@/components/crm/d4";
+import { D4OwnerLayer, D4OwnerList, D4OwnerSearch } from "@/components/crm/d4/d4-owner-layer";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import {
   SystemPresenceIndicator,
-  describeSystemPresence,
   sortByPresence,
 } from "@/components/crm/system-presence-indicator";
 import {
@@ -41,7 +38,7 @@ import {
   useCachedConversationDepartmentId,
   useDepartmentKeepsDealOwner,
 } from "./deal-owner-scope-choice";
-import { d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 interface AssigneePopoverProps {
   conversationId: string | null;
@@ -110,17 +107,6 @@ export function AssigneePopover({
   }
 
   const pos = computePopoverPosition(rect, 336, 256);
-  // D4: o painel muda de altura entre as abas; abre preso ao gatilho no lado
-  // com espaço e a lista rola no que couber. Janela baixa: encosta no rodapé.
-  const spaceBelow = rect ? d4Viewport().height - rect.bottom - 12 : 0;
-  const spaceAbove = rect ? rect.top - 12 : 0;
-  const d4Vertical = !rect
-    ? {}
-    : spaceBelow >= 380
-      ? { top: rect.bottom + 4, maxHeight: spaceBelow }
-      : spaceAbove >= 380
-        ? { bottom: d4Viewport().height - rect.top + 4, maxHeight: spaceAbove }
-        : { bottom: 8, maxHeight: d4Viewport().height - 16 };
   // "Fulano (IA)" vem do adapter; no D4 o nome aparece sem o sufixo.
   const cleanName = (currentAssigneeName ?? "").replace(/ \(IA\)$/, "");
   const isAiAssignee = (currentAssigneeType ?? "").toUpperCase() === "AI";
@@ -200,153 +186,60 @@ export function AssigneePopover({
             <D4Badge icon={<IconUserPlus aria-hidden />}>Sem responsável</D4Badge>
           )}
         </button>
-        {open && rect && typeof document !== "undefined"
-          ? createPortal(
-              <div
-                ref={popoverRef}
-                role="dialog"
-                aria-label="Responsável"
-                data-assignee-popover=""
-                className="d4-menu d4-own"
-                style={{
-                  ...d4PortalZoom(),
-                  position: "fixed",
-                  ...d4Vertical,
-                  left: pos.left,
-                  width: 256,
-                  zIndex: "var(--z-popover)",
-                }}
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => {
-                  // Esc fecha de qualquer ponto do diálogo e devolve o foco ao gatilho.
-                  if (e.key !== "Escape") return;
-                  e.stopPropagation();
-                  close();
-                  triggerRef.current?.focus();
-                }}
-              >
-                <p className="d4-pop-h">Responsável</p>
-                <div role="group" aria-label="Atribuir a" className="d4-seg d4-scope-seg d4-own-seg">
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-pressed={!toDepartment}
-                    onClick={() => {
-                      setTarget("people");
-                      setFilter("");
-                    }}
-                  >
-                    Pessoas
-                  </button>
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-pressed={toDepartment}
-                    onClick={() => {
-                      setTarget("departments");
-                      setFilter("");
-                    }}
-                  >
-                    Departamentos
-                  </button>
-                </div>
-                <label className="d4-search d4-own-q">
-                  <IconSearch aria-hidden />
-                  <input
-                    autoFocus
-                    type="search"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                    placeholder={toDepartment ? "Buscar departamento…" : "Buscar pessoa…"}
-                    aria-label={toDepartment ? "Buscar departamento" : "Buscar pessoa"}
-                  />
-                </label>
-                {toDepartment && conversationId ? (
-                  <AssigneeDepartmentsD4
-                    conversationId={conversationId}
-                    currentDepartmentId={departmentId}
-                    filter={filter}
-                    onDone={() => {
-                      close();
-                      setFilter("");
-                    }}
-                  />
-                ) : (
-                <>
-                <DealOwnerScopeChoice
-                  keepDealOwner={keepDealOwner}
-                  onChange={setKeepOwner}
-                />
-                {/* Busca e escopo ficam no diálogo; o menu é só a lista de pessoas
-                    (filhos válidos de `role="menu"`). */}
-                <div role="menu" aria-label="Pessoas" className="d4-own-menu">
-                <div className="d4-own-list">
-                  {isLoading ? <p className="d4-own-empty">Carregando…</p> : null}
-                  {!isLoading && filtered.length === 0 ? (
-                    <p className="d4-own-empty">Ninguém encontrado.</p>
-                  ) : null}
-                  {filtered.map((u) => {
-                    const isActive = u.id === currentAssigneeId;
-                    const isAi = (u.type ?? "").toUpperCase() === "AI";
-                    const name = u.name ?? u.email ?? "—";
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={isActive}
-                        className="d4-menu-item d4-own-item"
-                        disabled={assign.isPending}
-                        onClick={() => handleSelect(u.id)}
-                      >
-                        <D4Avatar
-                          name={name}
-                          imageUrl={u.avatarUrl ?? null}
-                          size="sm"
-                          bot={isAi}
-                          presence={u.systemOnline ? "online" : null}
-                          srLabel={false}
-                        />
-                        <span className="d4-menu-t">
-                          <span>
-                            {name}
-                            {isAi ? " (IA)" : ""}
-                          </span>
-                          <span className="d4-menu-d">
-                            {describeSystemPresence({
-                              systemOnline: u.systemOnline,
-                              lastSeenAt: u.lastSeenAt,
-                            })}
-                          </span>
-                        </span>
-                        {isActive ? <IconCheck className="d4-own-ck" aria-hidden /> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-                {currentAssigneeId ? (
-                  <>
-                    <div className="d4-menu-sep" role="separator" />
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="d4-menu-item"
-                      disabled={assign.isPending}
-                      onClick={() => handleSelect(null)}
-                    >
-                      <IconUserMinus aria-hidden />
-                      <span>Remover responsável</span>
-                    </button>
-                  </>
-                ) : null}
-                </div>
-                </>
-                )}
-              </div>,
-              document.body,
-            )
-          : null}
+        <D4OwnerLayer open={open} onClose={close} anchor={triggerRef}>
+          <div role="group" aria-label="Atribuir a" className="d4-seg d4-scope-seg d4-own-seg">
+            <button
+              type="button"
+              className="d4-seg-item"
+              aria-pressed={!toDepartment}
+              onClick={() => {
+                setTarget("people");
+                setFilter("");
+              }}
+            >
+              Pessoas
+            </button>
+            <button
+              type="button"
+              className="d4-seg-item"
+              aria-pressed={toDepartment}
+              onClick={() => {
+                setTarget("departments");
+                setFilter("");
+              }}
+            >
+              Departamentos
+            </button>
+          </div>
+          <D4OwnerSearch
+            value={filter}
+            onChange={setFilter}
+            label={toDepartment ? "Buscar departamento" : "Buscar pessoa"}
+          />
+          {toDepartment && conversationId ? (
+            <AssigneeDepartmentsD4
+              conversationId={conversationId}
+              currentDepartmentId={departmentId}
+              filter={filter}
+              onDone={() => {
+                close();
+                setFilter("");
+              }}
+            />
+          ) : (
+            <>
+              <DealOwnerScopeChoice keepDealOwner={keepDealOwner} onChange={setKeepOwner} />
+              <D4OwnerList
+                people={filtered}
+                loading={isLoading}
+                currentId={currentAssigneeId ?? null}
+                disabled={assign.isPending}
+                onSelect={(id) => handleSelect(id)}
+                onRemove={currentAssigneeId ? () => handleSelect(null) : undefined}
+              />
+            </>
+          )}
+        </D4OwnerLayer>
       </>
     );
   }

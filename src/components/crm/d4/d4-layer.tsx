@@ -269,7 +269,7 @@ export interface D4LayerProps
   offset?: number;
   /** No celular (<=760) vira folha de baixo com fundo escurecido. Padrão: sim. */
   sheet?: boolean;
-  /** Foco ao abrir: 1º controle (no toque, o painel), ou nada. */
+  /** Foco ao abrir: o controle com `data-d4-autofocus` ou o 1º (no toque, o painel), ou nada. */
   autoFocus?: boolean;
   /** Ao fechar, devolver o foco ao gatilho se ele ainda estava aqui. */
   restoreFocus?: boolean;
@@ -311,7 +311,9 @@ function LayerPanel({
     if (!ready || !autoFocus) return;
     const panel = panelRef.current;
     const touch = window.matchMedia?.("(pointer: coarse)").matches;
-    const target = touch ? panel : (panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel);
+    const target = touch
+      ? panel
+      : (panel?.querySelector<HTMLElement>("[data-d4-autofocus]") ?? panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel);
     target?.focus({ preventScroll: true });
   }, [ready, autoFocus]);
 
