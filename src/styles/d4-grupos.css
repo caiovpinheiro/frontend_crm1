@@ -88,21 +88,10 @@
 .ui-d4 .d4-wg-th-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: auto; padding: 40px 16px; text-align: center; font: var(--d-type-dense); color: var(--muted-foreground); }
 .ui-d4 .d4-wg-th-empty > p { margin: 0; }
 
-/* ═══ Composer (protótipo .composer.wg-composer: cartão r24, pd 12, gap 8; Enviar à direita) ═══ */
-.ui-d4 .d4-wg-composer { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; flex: none; min-width: 0; padding: 12px; border-radius: 24px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
-.ui-d4 .d4-wg-composer:focus-within { outline: var(--focus-ring-width) solid color-mix(in oklab, var(--focus-ring-color) 55%, transparent); outline-offset: 0; }
-.ui-d4 .d4-wg-composer > textarea { width: 100%; min-height: 44px; max-height: 160px; padding: 8px 8px 0; border: 0; background: transparent; color: var(--foreground); resize: none; font: var(--d-type-message); outline: 0; }
-.ui-d4 .d4-wg-composer > textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
-.ui-d4 .d4-wg-composer > textarea[hidden] { display: none; }
-.ui-d4 .d4-wg-cp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
-.ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool, .ui-d4 .d4-wg-cp-bar > div > span > button { display: inline-grid; place-items: center; width: 40px; height: 40px; min-width: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: var(--muted-foreground); }
-.ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool:hover, .ui-d4 .d4-wg-cp-bar > div > span > button:hover { background: var(--d-field-hover); color: var(--foreground); }
-.ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool > svg, .ui-d4 .d4-wg-cp-bar > div > span > button > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-wg-cp-bar .d4-wg-cp-rec { flex: 1; height: 40px; }
-.ui-d4 .d4-wg-cp-sig { display: flex; align-items: center; min-width: 0; }
-.ui-d4 .d4-wg-cp-bar > .d4-wg-send { position: relative; width: auto; margin-left: auto; height: var(--d-control); padding: 0 18px; gap: 8px; font: 500 14px / 20px var(--font-sans); }
-.ui-d4 .d4-wg-send > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-wg-send:disabled { opacity: 0.45; cursor: default; }
+/* ═══ Composer: a barra da Inbox (`.d4-cp` em d4-pieces.css); aqui só o lugar na coluna ═══ */
+.ui-d4 .d4-wg-cp { position: relative; z-index: 2; flex: none; }
+/* sem o cadeado de nota no começo do campo, o texto precisa do respiro da curva */
+.ui-d4 .d4-wg-cp .d4-cp-field { padding-left: 14px; }
 
 /* ═══ Esqueleto ═══ */
 .ui-d4 .d4-wg-sk-list { display: flex; flex-direction: column; gap: 8px; }
@@ -116,12 +105,7 @@
   .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync { width: auto; height: 44px; padding: 0 14px; }
   .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-ix-page > .d4-wg-ph { margin-bottom: 6px; }
-  /* como o composer da Inbox no celular: o emoji sai para sobrar espaço */
-  .ui-d4 .d4-wg-cp-bar > div:has(> span > button[aria-label="Emoji"]) { display: none; }
   .ui-d4 .d4-wg-mem-acts > .d4-btn { min-height: 36px; }
-  /* assinatura (do CRM, sem lugar no protótipo): linha própria acima das ferramentas */
-  .ui-d4 .d4-wg-cp-sig { order: -1; flex: 1 1 100%; padding: 0 8px; }
-  .ui-d4 .d4-wg-cp-bar > .d4-wg-send { height: 44px; }
   .ui-d4 .d4-wg { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-wg:not([data-open]) > .d4-wg-conv, .ui-d4 .d4-wg[data-open] > .d4-wg-list { display: none; }
   .ui-d4 .d4-wg-pane-top { display: flex; }
@@ -142,8 +126,6 @@
 @media (pointer: coarse) {
   .ui-d4 .d4-wg-mem-acts > .d4-btn { min-height: 44px; padding-inline: 16px; }
   .ui-d4 .d4-wg-mem { min-height: 52px; }
-  .ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool, .ui-d4 .d4-wg-cp-bar > div > span > button { width: 44px; height: 44px; min-width: 44px; }
-  .ui-d4 .d4-wg-cp-bar > .d4-wg-send { height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
