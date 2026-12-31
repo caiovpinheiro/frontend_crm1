@@ -63,7 +63,7 @@ const CSS_FIXED: Record<string, string> = {
   "d4-boot.css .ui-d4:has(.v2-nav-rail-fixed) > .d4-boot": "Tela de carregamento.",
   "d4-chat.css .ui-d4 .d4-chat-aside": "Painel lateral do chat.",
   "d4-chat.css .ui-d4 .d4-lb-back": "Fundo da foto ampliada.",
-  'd4-filters.css .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:not(.d4-fp-tall):not(.d4-fp-stack):not(.d4-fp-win)': "Painel de filtros.",
+  'd4-filters.css .ui-d4 .d4-fp.d4-fp-sheet.d4-fp-sheet.d4-fp-sheet[data-d4-part="dlg-panel"]': "Painel de filtros.",
   "d4-janelas-s3.css .ui-d4 .d4-jan-drop": "Área de soltar arquivo.",
   "d4-ligacoes.css .ui-d4 .d4-cl-dock": "Painel da ligação; os avisos sobem para cima dele.",
   "d4-overlays.css .ui-d4 .d4-layer": "Camada de menus.",

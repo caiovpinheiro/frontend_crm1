@@ -1301,6 +1301,7 @@ export function ContactsSearchFilterBar({
         clearDisabled={panelCount === 0}
         title="Filtros"
         countInSubtitle
+        sheet
         labelledBy="Filtros de contatos"
       >
         {d4 ? (

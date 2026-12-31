@@ -119,6 +119,21 @@ describe("painel de filtros (D4)", () => {
     expect(screen.getByRole("group", { name: "A" }).className).toBe("d4-fp-card d4-fp-plain")
   })
 
+  it("abre em janela; folha lateral só para quem pede (Contatos)", async () => {
+    const painel = () => screen.getByRole("dialog").querySelector('[data-d4-part="dlg-panel"]')!
+    const ui = (sheet?: boolean) => <FilterColumnsModal open {...fns()} count={0} sheet={sheet}><FilterCategoryColumn title="A"><p>x</p></FilterCategoryColumn></FilterColumnsModal>
+    const { rerender } = render(ui())
+    await tick()
+    expect(painel().classList.contains("d4-fp-sheet")).toBe(false)
+    rerender(ui(true))
+    expect(painel().classList.contains("d4-fp-sheet")).toBe(true)
+    const raiz = `${process.cwd()}/src`
+    const telas = (readdirSync(raiz, { recursive: true }) as string[]).filter(
+      (f) => f.endsWith(".tsx") && !f.includes(".test.") && /<FilterColumnsModal[^>]*?\n\s+sheet\n/.test(readFileSync(`${raiz}/${f}`, "utf8").replace(/=>/g, "")),
+    )
+    expect(telas).toEqual(["app/(app)/contacts/client-page.tsx"])
+  })
+
   it("tópicos viram cartões, todos à vista", async () => {
     const onClose = vi.fn()
     const g = (id: string, count: number) => ({ id, label: id, hint: "dica", icon: () => <i />, count, body: <p>corpo {id}</p> })

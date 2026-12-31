@@ -49,6 +49,8 @@ interface FilterColumnsModalProps {
   wide?: boolean
   /** Só D4: a contagem fica no subtítulo e sai do rodapé (Contatos). */
   countInSubtitle?: boolean
+  /** Só D4: folha de 420 px à direita em vez da janela central (Contatos, como no protótipo). */
+  sheet?: boolean
   children: ReactNode
 }
 
