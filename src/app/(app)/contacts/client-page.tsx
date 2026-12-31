@@ -1883,7 +1883,7 @@ function CardsView({
         `minmax(220px, ${((2.1 * nameW) / 240).toFixed(3)}fr)`,
         ...columns.map((c) => {
           const base = parseWidthClass(c.width);
-          return `minmax(0, ${(((COL_FR[c.key] ?? 1) * getWidth(c.key, base)) / base).toFixed(3)}fr)`;
+          return `minmax(${c.key === "phone" ? "172px" : "0"}, ${(((COL_FR[c.key] ?? 1) * getWidth(c.key, base)) / base).toFixed(3)}fr)`;
         }),
         "64px",
       ].join(" ")

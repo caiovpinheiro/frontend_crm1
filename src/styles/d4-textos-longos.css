@@ -12,7 +12,7 @@
 
 /* Tags do cartão escuro: uma linha; quem encolhe é a tag, e o "+N" e o "+" ficam ao lado */
 .ui-d4 .d4-hero-tagrow > .d4-ficha-tags { flex-wrap: nowrap; }
-.ui-d4 .d4-hero-tagrow > .d4-ficha-tags > .d4-tag { flex: 0 1 auto; min-width: 0; }
+.ui-d4 .d4-hero-tagrow > .d4-ficha-tags > .d4-tag { flex: 0 1 auto; min-width: 0; line-height: 24px; }
 .ui-d4 .d4-hero-tagrow > .d4-ficha-tags > :not(.d4-tag) { flex: none; }
 
 /* Etapas do Flow */
@@ -39,4 +39,13 @@
 /* Distribuição no celular: o relógio já não aparece; o ponto verde sozinho também não */
 @media (max-width: 760px) {
   .ui-d4 .d4-dist-live > .d4-dist-dot { display: none; }
+}
+
+/* Celular: indicadores de Agentes de IA, Automações e Distribuição em duas colunas compactas, como em Campanhas */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ag-kpis:not([data-cols]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi { padding: 14px; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi-tile { display: none; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi-label { min-height: 0; align-items: flex-start; gap: 8px; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi-value { font: 700 1.5rem/1.875rem var(--font-sans); }
 }

@@ -1324,7 +1324,7 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
 
 // Configurações (parte S1): na D4 cada tela abre com o seu cartão principal; a clássica não ganha cartão D4.
 for (const [tela, rota, titulo] of [
-  ["Horário de atendimento", "/settings/schedules", /^Horário de atendimento$/],
+  ["Horário de atendimento", "/settings/schedules", /^Expediente$/],
   ["Conversas", "/settings/conversations", /^Assinatura do agente$/],
   ["Suporte", "/settings/support", /^(Meus chamados|Suporte ainda não configurado)$/],
 ] as const) {

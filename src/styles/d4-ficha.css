@@ -385,7 +385,7 @@
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-hero-val strong { font: 700 18px / 24px var(--font-sans); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own button > span > span:last-child { font: 500 13px / 18px var(--font-sans); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-tag,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-ficha-tag-more { font-size: 12px; line-height: 16px; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-ficha-tag-more { font-size: 12px; line-height: 24px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-id > h2 { font: 600 18px / 24px var(--font-sans); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-id > p { font: 400 var(--d4-fx-meta); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-bar .d4-ficha-seg > button,
