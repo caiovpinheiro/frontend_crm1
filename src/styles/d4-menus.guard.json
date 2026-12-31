@@ -1,0 +1,458 @@
+{
+ "src/app/(app)/ai-agents-v2/[id]/calendar-step.tsx": {
+  "data": [
+   2,
+   "O `Input` do editor de agente (form.tsx) já vira o calendário do app na D4."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/client-page.tsx": {
+  "data": [
+   2,
+   "O `Input` do editor de agente (form.tsx) já vira o calendário do app na D4."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/notices-step.tsx": {
+  "data": [
+   4,
+   "O `Input` do editor de agente (form.tsx) já vira o calendário do app na D4."
+  ]
+ },
+ "src/app/(app)/inbox/_components/inbox-stage-dropdown.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: na D4 a etapa sai na ficha (D4StagePopover)."
+  ]
+ },
+ "src/app/(app)/job-openings/client-page.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa CreateJobDialogD4."
+  ]
+ },
+ "src/app/(app)/pipeline/_v2-client.tsx": {
+  "popover": [
+   3,
+   "Aviso de desfazer (D4Notice), card sendo arrastado e etapa do painel da interface atual."
+  ]
+ },
+ "src/app/(app)/settings/custom-fields/client-page.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: GroupCardRow; a D4 volta antes, em CustomFieldGroupsManager."
+  ]
+ },
+ "src/app/(app)/settings/pipeline/add-automation-drawer.tsx": {
+  "popover": [
+   2,
+   "Só a interface atual: a D4 usa AddTriggerDialogD4."
+  ]
+ },
+ "src/app/(app)/settings/pipeline/client-page.tsx": {
+  "popover": [
+   2,
+   "Só a interface atual: a D4 usa PipelineSettingsD4."
+  ]
+ },
+ "src/app/(app)/settings/pipeline/lost-stage-reasons.tsx": {
+  "title": [
+   1,
+   "Só a interface atual: a D4 usa LossReasonsD4."
+  ]
+ },
+ "src/app/(app)/widgets/_components/widget-card.tsx": {
+  "title": [
+   1,
+   "Só a interface atual: a D4 usa WidgetsD4."
+  ]
+ },
+ "src/app/(app)/widgets/distribution/client-page.tsx": {
+  "title": [
+   3,
+   "Só a interface atual: a D4 usa DistributionD4."
+  ]
+ },
+ "src/components/automations/step-picker-modal.tsx": {
+  "popover": [
+   1,
+   "Janela de escolher passo, não é menu."
+  ]
+ },
+ "src/components/contacts/lead-info-panel.tsx": {
+  "popover": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/components/crm/activities/activity-row.tsx": {
+  "popover": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/components/crm/app-loading.tsx": {
+  "popover": [
+   1,
+   "Tela de carregamento."
+  ]
+ },
+ "src/components/crm/conversation-column.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa InboxQueuePopoverD4 e InboxListControls."
+  ]
+ },
+ "src/components/crm/d4-active-filters.tsx": {
+  "popover": [
+   1,
+   "Linha de filtros ativos, levada para o lugar dela na página."
+  ]
+ },
+ "src/components/crm/d4/d4-command-palette.tsx": {
+  "popover": [
+   1,
+   "Busca geral: janela própria do protótipo."
+  ]
+ },
+ "src/components/crm/d4/d4-hint.tsx": {
+  "title": [
+   1,
+   "É a dica do rótulo: abre em D4Layer e o title é o resumo ao passar o mouse."
+  ]
+ },
+ "src/components/crm/d4/d4-layer.tsx": {
+  "popover": [
+   1,
+   "É a peça."
+  ]
+ },
+ "src/components/crm/d4/d4-menu.tsx": {
+  "popover": [
+   1,
+   "É a peça."
+  ]
+ },
+ "src/components/crm/d4/d4-nav-pop.tsx": {
+  "popover": [
+   1,
+   "Painéis do trilho (avisos, conta, aplicativos): peça própria da navegação."
+  ]
+ },
+ "src/components/crm/d4/d4-panel.tsx": {
+  "popover": [
+   1,
+   "Painel lateral."
+  ]
+ },
+ "src/components/crm/d4/d4-toaster.tsx": {
+  "popover": [
+   1,
+   "Avisos."
+  ]
+ },
+ "src/components/crm/date-range-picker.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa D4Period."
+  ]
+ },
+ "src/components/crm/deal-lost-reason-field.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa DealLostReasonD4."
+  ],
+  "title": [
+   1,
+   "Só a interface atual: a D4 usa DealLostReasonD4."
+  ]
+ },
+ "src/components/crm/delayed-hover-legend.tsx": {
+  "popover": [
+   1,
+   "Dica do texto cortado (tooltip), não é menu."
+  ]
+ },
+ "src/components/crm/fields/field-config-panel.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa a janela de campos própria."
+  ]
+ },
+ "src/components/crm/floating-dock.tsx": {
+  "popover": [
+   1,
+   "Nome do atalho na barra da interface atual."
+  ]
+ },
+ "src/components/crm/glass-modal.tsx": {
+  "popover": [
+   1,
+   "Janela, não é menu."
+  ]
+ },
+ "src/components/crm/inbox-queue-popover-d4.tsx": {
+  "popover": [
+   1,
+   "Lista de filas da Inbox, desenho próprio do protótipo (d4-ix-qpop)."
+  ]
+ },
+ "src/components/crm/message-bubble/bubble-meta.tsx": {
+  "popover": [
+   1,
+   "Hora e entrega no canto da bolha da interface atual, não é menu."
+  ]
+ },
+ "src/components/crm/message-bubble/bubble-parts.tsx": {
+  "popover": [
+   1,
+   "Reações já dadas, presas à bolha da interface atual, não é menu."
+  ]
+ },
+ "src/components/crm/omnisearch-results.tsx": {
+  "popover": [
+   1,
+   "Resultados da busca geral, presos ao campo de busca."
+  ]
+ },
+ "src/components/crm/tasks-view.tsx": {
+  "select": [
+   1,
+   "Só a interface atual: a D4 usa TasksD4."
+  ],
+  "data": [
+   1,
+   "Só a interface atual: a D4 usa TasksD4."
+  ]
+ },
+ "src/components/crm/variable-shortcut-input.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa o editor de WaTemplateDialogD4."
+  ]
+ },
+ "src/components/flow/flow-step-picker-modal.tsx": {
+  "popover": [
+   1,
+   "Só na vitrine interna."
+  ]
+ },
+ "src/components/flow/flow-variable-picker.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: na D4 abre em D4Layer."
+  ]
+ },
+ "src/components/pipeline/card-fields-config.tsx": {
+  "popover": [
+   1,
+   "Não é usado em nenhuma tela (só o tipo)."
+  ]
+ },
+ "src/components/pipeline/deal-detail/sidebar.tsx": {
+  "select": [
+   1,
+   "DealSidebar não é usado em nenhuma tela."
+  ],
+  "popover": [
+   2,
+   "DealSidebar não é usado em nenhuma tela."
+  ]
+ },
+ "src/components/pipeline/kanban-filters/filter-dropdown.tsx": {
+  "popover": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/components/pipeline/kanban-filters/filter-panel-body.tsx": {
+  "data": [
+   4,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/components/pipeline/kanban-filters/saved-filters-menu.tsx": {
+  "popover": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/components/pipeline/kanban-filters/v2/core.tsx": {
+  "data": [
+   2,
+   "Só a interface atual: DateRangeField."
+  ]
+ },
+ "src/components/pipeline/kanban-filters/v2/variant-drawer.tsx": {
+  "popover": [
+   1,
+   "Só na vitrine interna."
+  ]
+ },
+ "src/components/pipeline/kanban-filters/v2/variant-modal-three-col.tsx": {
+  "popover": [
+   3,
+   "Janela de filtros da interface atual; a D4 usa D4FilterPanel."
+  ]
+ },
+ "src/components/pipeline/kanban-filters/v2/variant-modal-two-col.tsx": {
+  "popover": [
+   1,
+   "Só na vitrine interna."
+  ]
+ },
+ "src/components/sales-hub/deal-actions.tsx": {
+  "popover": [
+   2,
+   "HubStageDropdown só na interface atual (a D4 usa deal-slots-d4); DealStageSelector não é usado."
+  ]
+ },
+ "src/components/ui/dialog-d4.tsx": {
+  "popover": [
+   1,
+   "Casca das janelas."
+  ]
+ },
+ "src/components/ui/select.tsx": {
+  "select": [
+   1,
+   "Só a interface atual: SelectNative; na D4 vira SelectNativeD4."
+  ]
+ },
+ "src/features/campaign-builder/campaign-builder-wizard.tsx": {
+  "data": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/features/campaigns/campaign-row.tsx": {
+  "title": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/features/distribution/edit-responsible-dialog.tsx": {
+  "popover": [
+   1,
+   "Janela, não é menu."
+  ]
+ },
+ "src/features/distribution/redistribute-dialog.tsx": {
+  "popover": [
+   1,
+   "Janela, não é menu."
+  ]
+ },
+ "src/features/email-v2/components/email-client.tsx": {
+  "popover": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/features/email-v2/components/inbox-refatorado.tsx": {
+  "select": [
+   1,
+   "Só a interface atual: a D4 usa EmailD4."
+  ]
+ },
+ "src/features/inbox-v2/context/message-toast-context.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: aviso; na D4 sai em D4Notice."
+  ]
+ },
+ "src/features/inbox-v2/extras/filter-panel.tsx": {
+  "popover": [
+   1,
+   "Janela de filtros da interface atual; a D4 usa D4FilterPanel."
+  ]
+ },
+ "src/features/keeps/keep-board.tsx": {
+  "popover": [
+   1,
+   "Nota sendo arrastada."
+  ]
+ },
+ "src/features/keeps/keep-import-tutorial.tsx": {
+  "popover": [
+   1,
+   "Janela de ajuda, não é menu."
+  ]
+ },
+ "src/features/legacy-v1/settings/custom-fields.tsx": {
+  "title": [
+   2,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/features/legacy-v1/settings/message-models/flows-id.tsx": {
+  "title": [
+   1,
+   "Só a interface atual: a D4 usa flow-editor-d4."
+  ]
+ },
+ "src/features/legacy-v1/settings/whatsapp-templates.tsx": {
+  "popover": [
+   1,
+   "Barra de rolagem da tabela, não é menu."
+  ]
+ },
+ "src/features/permissions/role-editor.tsx": {
+  "title": [
+   1,
+   "Só a interface atual: a D4 usa PermissionsD4."
+  ]
+ },
+ "src/features/pipeline-v2/extras/actions-menu.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: na D4 abre em D4Menu."
+  ]
+ },
+ "src/features/pipeline-v2/extras/deal-tags-popover.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa DealTagsD4 (D4TagPicker)."
+  ]
+ },
+ "src/features/pipeline-v2/extras/filters-popover.tsx": {
+  "popover": [
+   1,
+   "Não é usado em nenhuma tela."
+  ]
+ },
+ "src/features/pipeline-v2/extras/tags-popover.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: a D4 usa DealTagsD4 (D4TagPicker)."
+  ]
+ },
+ "src/features/softphone/components/deal-call-button.tsx": {
+  "popover": [
+   1,
+   "Botão de ligar flutuante."
+  ]
+ },
+ "src/features/team-chat/image-viewer.tsx": {
+  "popover": [
+   1,
+   "Foto ampliada."
+  ]
+ },
+ "src/features/team-chat/message-list.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: BubbleHoverActions; a D4 usa MessageRowD4 com D4Menu."
+  ]
+ },
+ "src/features/team-chat/sidebar.tsx": {
+  "popover": [
+   1,
+   "Só a interface atual: menu do cabeçalho do chat."
+  ]
+ },
+ "src/features/webchat-widget/webchat-panel.tsx": {
+  "title": [
+   2,
+   "Chat do site do cliente, fora do CRM."
+  ]
+ }
+}
