@@ -89,8 +89,7 @@
 .ui-d4 .d4-dist-fila { display: flex; align-items: center; gap: 10px; min-width: 150px; }
 .ui-d4 .d4-dist-fila > .d4-progress { flex: 1; width: 80px; }
 .ui-d4 .d4-dist-fnum { display: inline-flex; align-items: center; font: 600 0.9375rem/1.25rem var(--d-num-font, var(--font-sans)); }
-.ui-d4 .d4-dist-lim { display: inline-block; width: 36px; margin-left: -2px; }
-.ui-d4 .d4-dist-lim input { width: 36px; padding: 0 2px; font: inherit; }
+.ui-d4 .d4-dist-lim { display: inline-block; width: 56px; }
 .ui-d4 .d4-dist-alert { color: var(--status-warning-fg); }
 .ui-d4 .d4-dist-act { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .ui-d4 .d4-dist-act > .d4-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
@@ -233,7 +232,6 @@
   .ui-d4 .d4-dist-cv-r > .d4-dist-cv-track { grid-column: 1 / -1; grid-row: 2; }
   .ui-d4 .d4-dist-cv-strip { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-dist-cv-cell { font-size: 0.6875rem; }
-  .ui-d4 .d4-dist-cv-who .d4-check { width: 22px; height: 22px; }
   .ui-d4 .d4-dist-selall { min-height: 44px; }
   .ui-d4 .d4-dist-cv-bulk .d4-btn { min-height: 44px; }
 }
@@ -352,7 +350,7 @@
 .ui-d4 .d4-dist-chks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .ui-d4 .d4-dist-chks[data-col] { flex-flow: column nowrap; align-items: stretch; gap: 4px; max-height: 40vh; overflow-y: auto; }
 .ui-d4 .d4-dist-chk { display: flex; align-items: flex-start; gap: 10px; min-height: 32px; padding: 4px 0; color: var(--foreground); font: var(--d-type-body); cursor: pointer; }
-.ui-d4 .d4-dist-chk > .d4-check, .ui-d4 .d4-dist-chk > .d4-dist-radio { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--primary); }
+.ui-d4 .d4-dist-chk > .d4-check, .ui-d4 .d4-dist-chk > .d4-dist-radio { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--primary); }
 .ui-d4 .d4-dist-chk > span { display: flex; flex-direction: column; min-width: 0; }
 .ui-d4 .d4-dist-chk[data-off] { color: var(--muted-foreground); cursor: default; }
 @media (max-width: 760px) {

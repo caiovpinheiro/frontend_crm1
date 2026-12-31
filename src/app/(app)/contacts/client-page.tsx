@@ -152,6 +152,7 @@ import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 import { D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
+import { D4SearchField } from "@/components/crm/d4/d4-controls-switch";
 
 const DEFAULT_PER_PAGE = 25;
 /** Protótipo: 50 por página na nova interface. */
@@ -1334,15 +1335,19 @@ export function ContactsSearchFilterBar({
           count={tagsCount}
           onClear={handleClear}
         >
+          {d4 ? (
+            <D4SearchField value={tagQuery} onChange={(e) => setTagQuery(e.target.value)} placeholder="Localizar tags..." aria-label="Localizar tags" />
+          ) : (
           <div className="relative w-full">
             <IconSearch size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={tagQuery}
               onChange={(e) => setTagQuery(e.target.value)}
               placeholder="Localizar tags..."
-              className={cn(formControlClass, "h-9 pl-8 text-sm", d4 && "d4-fld-16")}
+              className={cn(formControlClass, "h-9 pl-8 text-sm")}
             />
           </div>
+          )}
           {visibleTags.length === 0 ? (
             <span className="px-1 py-1 text-sm text-muted-foreground">Nenhuma tag.</span>
           ) : visibleTags.map((t) => {

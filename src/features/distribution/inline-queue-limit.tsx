@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useUpdateResponsible } from "@/features/distribution/hooks";
+import { D4Input } from "@/components/crm/d4/d4-field";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export function InlineQueueLimit({
   userId,
@@ -13,6 +15,7 @@ export function InlineQueueLimit({
   value: number;
   canEdit: boolean;
 }) {
+  const d4 = useUiD4Active();
   const updateMut = useUpdateResponsible();
   const [draft, setDraft] = useState(String(value));
   const [focused, setFocused] = useState(false);
@@ -47,8 +50,10 @@ export function InlineQueueLimit({
     );
   }
 
+  const Field = d4 ? D4Input : "input";
   return (
-    <input
+    <Field
+      {...(d4 ? { compact: true } : null)}
       type="number"
       min={0}
       inputMode="numeric"
@@ -70,7 +75,7 @@ export function InlineQueueLimit({
       }}
       aria-label="Limite de fila"
       title="Editar limite de fila"
-      className="w-full min-w-0 rounded-[var(--radius-md)] border border-transparent bg-transparent px-0 py-0.5 text-left font-display text-[15px] font-bold tabular-nums text-foreground outline-none transition-colors hover:border-border hover:bg-secondary focus:border-primary focus:bg-secondary disabled:opacity-60"
+      className={d4 ? "d4-num" : "w-full min-w-0 rounded-[var(--radius-md)] border border-transparent bg-transparent px-0 py-0.5 text-left font-display text-[15px] font-bold tabular-nums text-foreground outline-none transition-colors hover:border-border hover:bg-secondary focus:border-primary focus:bg-secondary disabled:opacity-60"}
     />
   );
 }
