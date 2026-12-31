@@ -11,7 +11,7 @@ import { useUiVariant } from "@/hooks/use-ui-variant";
 
 /**
  * Liga/desliga a nova interface (D4) para o próprio usuário. Só aparece em
- * build com `NEXT_PUBLIC_UI_D4_TOGGLE=1` (hoje, só o DEV).
+ * build com `NEXT_PUBLIC_UI_D4_TOGGLE=1` (DEV e produção).
  */
 export function UiVariantCard() {
   const { ui, available, setUi, saving, ready } = useUiVariant();

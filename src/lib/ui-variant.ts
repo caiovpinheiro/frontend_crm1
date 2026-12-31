@@ -3,7 +3,7 @@
  * `GET/PATCH /api/profile/preferences/appearance` (contrato do backend).
  *
  * - `"d4"` liga a classe `ui-d4` no `<html>`; `"classic"` ou `null` = interface atual.
- * - Só vale em build com `NEXT_PUBLIC_UI_D4_TOGGLE=1` (hoje só a imagem do DEV).
+ * - Só vale em build com `NEXT_PUBLIC_UI_D4_TOGGLE=1` (DEV e produção).
  *   Sem a flag, nada muda — nem para quem tiver `ui: "d4"` salvo.
  * - `localStorage` (`crm-ui`) é só cache para o script anti-FOUC do layout raiz;
  *   a fonte de verdade é a preferência no servidor (paridade browser/APK).
@@ -50,7 +50,7 @@ export function applyUiVariant(variant: UiVariant): void {
 
 /**
  * Trecho do script anti-FOUC do layout raiz (roda antes do primeiro paint).
- * Vazio sem a flag de build, para a imagem de produção não carregar nada disso.
+ * Vazio sem a flag de build.
  */
 export function uiVariantBootScript(
   toggleEnabled: boolean = isUiD4ToggleEnabled(),

@@ -42,7 +42,7 @@ describe("effectiveUiVariant", () => {
 });
 
 describe("uiVariantBootScript", () => {
-  it("vazio sem a flag (imagem de produção)", () => {
+  it("vazio sem a flag", () => {
     expect(uiVariantBootScript(false)).toBe("");
   });
 
