@@ -112,6 +112,8 @@ describe("Respostas rápidas com a nota interna ligada (D4)", () => {
   it("abrir e fechar mantém a nota ligada", async () => {
     await openWithNote();
     expect(noteOn()).toBe(true);
+    // A janela só aceita fechar depois do primeiro toque nela (trava do clique que abriu).
+    fireEvent.pointerDown(screen.getByLabelText("Fechar"));
     fireEvent.click(screen.getByLabelText("Fechar"));
     await waitFor(() => expect(screen.queryByText("Saudação")).toBeNull());
     expect(noteOn()).toBe(true);
