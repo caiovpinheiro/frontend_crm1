@@ -1,0 +1,46 @@
+/* ═══ Template de mensagem: peças únicas (components/crm/d4/d4-template.tsx e d4-template-list.tsx).
+   Protótipo: d4-c2.css .c2-stage / .bub-tpl, d4-s2.css .s2-var / .s2-var-row.
+   Outra tela não redesenha isto: a trava é d4-template.guard.test.ts ═══ */
+
+/* Etiqueta de variável */
+.ui-d4 .d4-var { padding: 0 4px; border-radius: 6px; background: var(--d-selected); color: var(--primary-text, var(--primary)); font-weight: 500; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ui-d4 .d4-bub[data-dir="out"] .d4-var { background: color-mix(in oklab, currentColor 16%, transparent); color: inherit; }
+
+/* Balão de prévia sobre o fundo da conversa */
+.ui-d4 .d4-tpl-stage { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-tpl-stage[data-compact] { padding: 0; border-radius: 0; background: transparent; }
+.ui-d4 .d4-tpl-bub { width: fit-content; max-width: min(100%, 440px); text-align: start; }
+.ui-d4 .d4-tpl-stage[data-compact] > .d4-tpl-bub { font: var(--d-type-body); }
+.ui-d4 .d4-tpl-bub > p { margin: 0; }
+.ui-d4 .d4-tpl-bub > .d4-tpl-name { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-tpl-name > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 .d4-tpl-name > span { min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-tpl-bub > .d4-tpl-media { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 180px; min-height: 88px; margin-bottom: 6px; border-radius: 12px; background: color-mix(in oklab, currentColor 16%, transparent); font: var(--d-type-label); }
+.ui-d4 .d4-tpl-media > svg { flex: none; width: 20px; height: 20px; }
+.ui-d4 .d4-tpl-img { display: block; width: 100%; max-height: 200px; margin-bottom: 6px; border-radius: 12px; object-fit: cover; }
+.ui-d4 .d4-tpl-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-tpl-text strong { font-weight: 600; }
+.ui-d4 .d4-tpl-bub > .d4-tpl-text[data-part="header"] { margin-bottom: 4px; font-weight: 600; }
+.ui-d4 .d4-tpl-ph { opacity: 0.85; }
+.ui-d4 .d4-tpl-bub > .d4-tpl-foot { margin-top: 4px; font: var(--d-type-meta); opacity: 0.85; }
+.ui-d4 .d4-tpl-bub > .d4-tpl-time { margin-top: 2px; font: var(--d-type-meta); font-variant-numeric: tabular-nums; text-align: end; }
+.ui-d4 .d4-tpl-url { display: block; font: var(--d-type-meta); }
+
+/* Linha de variável: etiqueta à esquerda, campo à direita */
+.ui-d4 .d4-tpl-vars { container-type: inline-size; display: grid; gap: 12px; min-width: 0; }
+.ui-d4 .d4-tpl-varrow { display: grid; grid-template-columns: minmax(56px, max-content) minmax(0, 1fr); gap: 4px 12px; align-items: center; min-width: 0; }
+.ui-d4 .d4-tpl-varrow[data-cols="2"] { grid-template-columns: minmax(56px, max-content) minmax(0, 1fr) minmax(0, 1fr); }
+.ui-d4 .d4-tpl-vartag { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; max-width: 132px; margin: 0; }
+.ui-d4 .d4-tpl-vartag > .d4-var { font: 500 0.8125rem/1.25rem var(--font-mono); }
+.ui-d4 .d4-tpl-varname { color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
+.ui-d4 .d4-tpl-varrow > .d4-tpl-varhint { grid-column: 2 / -1; margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-tpl-varrow[data-cols="2"] { grid-template-columns: minmax(56px, max-content) minmax(0, 1fr); gap: 8px 12px; }
+  .ui-d4 .d4-tpl-varrow[data-cols="2"] > :nth-child(3) { grid-column: 2; }
+}
+/* Lugar estreito (cartão do fluxo): etiqueta em cima, campo embaixo. */
+@container (max-width: 330px) {
+  .ui-d4 .d4-tpl-varrow:not([data-cols="2"]) { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-tpl-varrow:not([data-cols="2"]) > .d4-tpl-vartag { flex-flow: row wrap; align-items: baseline; gap: 6px; max-width: none; }
+  .ui-d4 .d4-tpl-varrow:not([data-cols="2"]) > .d4-tpl-varhint { grid-column: 1; }
+}
