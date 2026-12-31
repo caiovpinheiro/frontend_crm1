@@ -93,7 +93,9 @@
 /* celular: lista em tela cheia; a leitura abre por cima com Voltar */
 @media (max-width: 760px) {
   .ui-d4 .d4-em-bar { flex-wrap: wrap; }
-  .ui-d4 .d4-em-folders { flex: 1 1 100%; margin: 0 -16px; padding: 2px 16px; }
+  /* Sem margem negativa: o <main> do /email não tem respiro lateral, e ela virava sobra que empurrava a página. */
+  .ui-d4 .d4-em-folders { flex: 1 1 100%; margin: 0; padding: 2px 0; }
+  .ui-d4 .d4-em-scroll { margin: 0; padding-inline: 0; }
   .ui-d4 .d4-em-chip { height: 44px; }
   .ui-d4 .d4-em-tools { flex: 1 1 100%; flex-wrap: wrap; }
   .ui-d4 .d4-em-search { flex: 1 1 0; width: auto; height: 44px; }
