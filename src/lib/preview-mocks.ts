@@ -2283,6 +2283,11 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => [],
   },
   {
+    // GET /api/tags devolve a lista pura (backend `api/tags/route.ts`).
+    test: (u, method) => method === "GET" && u.pathname === "/api/tags",
+    handler: () => TAGS,
+  },
+  {
     test: (u) => u.pathname === "/api/deal-tags" || u.pathname === "/api/tags",
     handler: () => ({ items: TAGS, total: TAGS.length }),
   },
