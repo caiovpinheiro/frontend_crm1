@@ -12,6 +12,8 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateActio
 import { toast } from "sonner"
 import { DropdownGlass, type DropdownOption } from "@/components/crm/dropdown-glass"
 import { InputGlass } from "@/components/crm/input-glass"
+import { D4VarText } from "@/components/crm/d4/d4-template"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { apiUrl } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import {
@@ -63,6 +65,7 @@ import {
   unsupportedTemplateTokens,
 } from "./template-variables"
 import { renderTemplatePreview } from "@/lib/meta-whatsapp/build-template-components"
+import { TemplateStepPickerD4, TemplateStepPreviewD4, TemplateStepVarsD4 } from "./template-step-d4"
 import { WebhookStepConfig } from "./webhook-step-config"
 import { SendProductInlineConfig } from "./send-product-config"
 import { CompanyGroupInlineConfig } from "./send-company-group-config"
@@ -721,11 +724,13 @@ function VariableInput({
   placeholder,
   onChange,
   className,
+  "aria-label": ariaLabel,
 }: {
   value: string
   placeholder?: string
   onChange: (v: string) => void
   className?: string
+  "aria-label"?: string
 }) {
   const ref = useRef<HTMLInputElement | null>(null)
   const { open, filtered, closeT, refresh, apply, setOpen } = useVariablePicker(value, onChange)
@@ -737,6 +742,7 @@ function VariableInput({
         className={cn("cfg-input nodrag", className)}
         value={value}
         placeholder={placeholder ?? "Texto ou { para variáveis"}
+        aria-label={ariaLabel}
         onChange={(e) => {
           onChange(e.target.value)
           refresh(e.target)
@@ -1314,17 +1320,31 @@ function TemplateNameSelect({
 }) {
   const catalog = useStepTemplateCatalog(config, inheritedChannelId, { bindToInbound })
   const missing = catalog.missingChannelLabels(value, str(config.languageCode))
+  const d4 = useUiD4Active()
   return (
     <>
-      <ConfigSelect
-        value={value}
-        options={catalog.options}
-        onChange={onChange}
-        placeholder="Selecione um template…"
-        loading={catalog.isLoading}
-        searchable
-        searchPlaceholder="Buscar template pelo nome…"
-      />
+      {d4 ? (
+        <div className="cfg-select-wrap nodrag nopan" onPointerDown={stopFlowPointer}>
+          <TemplateStepPickerD4
+            value={value}
+            language={str(config.languageCode)}
+            options={catalog.options}
+            detailsMap={catalog.detailsMap}
+            loading={catalog.isLoading}
+            onChange={onChange}
+          />
+        </div>
+      ) : (
+        <ConfigSelect
+          value={value}
+          options={catalog.options}
+          onChange={onChange}
+          placeholder="Selecione um template…"
+          loading={catalog.isLoading}
+          searchable
+          searchPlaceholder="Buscar template pelo nome…"
+        />
+      )}
       {catalog.isIntersect && !catalog.isLoading ? (
         <p className="cfg-hint">
           Só templates aprovados em todos os WhatsApp deste passo. Cada envio sai no número da conversa.
@@ -1553,6 +1573,12 @@ function UpdateFieldEditor({ config, onChange }: { config: Cfg; onChange: (next:
  * quick-replies do template (preservando `gotoStepId` por título) + o
  * `bodyPreview`; é isso que faz o card renderizar 1 handle por botão.
  */
+/** Só D4: campos do CRM (`{{contact.name}}`) com o nome que a lista do "{" mostra. */
+function CrmTokensText({ text }: { text: string }) {
+  const options = useMessageVariables()
+  return <D4VarText text={text} nameOf={(key) => options.find((o) => o.token === `{{${key}}}`)?.label} />
+}
+
 function TemplatePreview({
   config,
   inheritedChannelId,
@@ -1565,7 +1591,8 @@ function TemplatePreview({
   onChange: (next: Cfg) => void
 }) {
   const templateName = str(config.templateName)
-  const { detailsMap, isLoading } = useStepTemplateCatalog(config, inheritedChannelId, {
+  const d4 = useUiD4Active()
+  const { options, detailsMap, isLoading } = useStepTemplateCatalog(config, inheritedChannelId, {
     bindToInbound,
   })
   const detail = getTemplateDetail(detailsMap, templateName, str(config.languageCode))
@@ -1640,6 +1667,18 @@ function TemplatePreview({
   const headerMediaMissing = needsHeaderMedia && str(config.headerMediaUrl) === ""
   const missingVars = countMissingTemplateVariables(vars)
   const urlButtons = templateUrlButtons(detail.buttonDefs)
+  const varField = (slot: (typeof varSlots)[number], label?: string) => (
+    <VariableInput
+      value={templateVariableValue(vars, slot)}
+      placeholder={
+        slot.component === "button"
+          ? "Ex.: {{dealCustomFields.codigo_da_prova}}"
+          : "Texto ou { para variáveis"
+      }
+      aria-label={label}
+      onChange={(v) => setVar(slot, v)}
+    />
+  )
 
   return (
     <>
@@ -1662,22 +1701,18 @@ function TemplatePreview({
             A Meta só entende os placeholders do template aprovado. Escreva texto fixo ou
             digite <code>{"{"}</code> para inserir um campo do CRM.
           </p>
-          <div className="cfg-list">
-            {varSlots.map((slot) => (
-              <div className="cfg-field" key={templateSlotId(slot)}>
-                <span className="cfg-sublabel">{templateVariableLabel(slot)}</span>
-                <VariableInput
-                  value={templateVariableValue(vars, slot)}
-                  placeholder={
-                    slot.component === "button"
-                      ? "Ex.: {{dealCustomFields.codigo_da_prova}}"
-                      : "Texto ou { para variáveis"
-                  }
-                  onChange={(v) => setVar(slot, v)}
-                />
-              </div>
-            ))}
-          </div>
+          {d4 ? (
+            <TemplateStepVarsD4 slots={varSlots} detail={detail} field={varField} />
+          ) : (
+            <div className="cfg-list">
+              {varSlots.map((slot) => (
+                <div className="cfg-field" key={templateSlotId(slot)}>
+                  <span className="cfg-sublabel">{templateVariableLabel(slot)}</span>
+                  {varField(slot)}
+                </div>
+              ))}
+            </div>
+          )}
           {missingVars > 0 && (
             <p className="cfg-warning">
               {missingVars === 1
@@ -1697,18 +1732,27 @@ function TemplatePreview({
       {hasBody && (
         <div className="cfg-field">
           <span className="cfg-label">Pré-visualização</span>
-          <div className="cfg-tpl-preview nodrag nowheel">
-            <p className="cfg-tpl-body">
-              {renderTemplatePreview(detail.bodyPreview, templateVariablesOf(vars, "body"))}
-            </p>
-            {urlButtons.map((b) => (
-              <p className="cfg-tpl-url-btn" key={b.index}>
-                <strong>🔗 {b.text || `Botão ${b.index + 1}`}</strong>
-                <br />
-                <span>{renderTemplateButtonUrl(b, vars)}</span>
+          {d4 ? (
+            <TemplateStepPreviewD4
+              name={options.find((o) => o.value === templateName)?.label ?? templateName}
+              detail={detail}
+              vars={vars}
+              renderValue={(v) => (v.includes("{{") ? <CrmTokensText text={v} /> : v)}
+            />
+          ) : (
+            <div className="cfg-tpl-preview nodrag nowheel">
+              <p className="cfg-tpl-body">
+                {renderTemplatePreview(detail.bodyPreview, templateVariablesOf(vars, "body"))}
               </p>
-            ))}
-          </div>
+              {urlButtons.map((b) => (
+                <p className="cfg-tpl-url-btn" key={b.index}>
+                  <strong>🔗 {b.text || `Botão ${b.index + 1}`}</strong>
+                  <br />
+                  <span>{renderTemplateButtonUrl(b, vars)}</span>
+                </p>
+              ))}
+            </div>
+          )}
           {detail.quickReplies.length > 0 && (
             <p className="cfg-hint">
               Os botões aparecem no card — arraste cada um para o próximo passo.
