@@ -5,6 +5,7 @@ import { Microscope, Network, Code2, Copy, Check, X, CircleCheck, TriangleAlert,
 import { AttendanceLink } from "./attendance-link"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -110,7 +111,8 @@ export function SessionInspectionModal({
         panelClassName={cn("max-w-3xl max-h-[min(85vh,640px)]", d4 && "d4-dlg")}
         bodyClassName="flex min-h-0 flex-col gap-0 overflow-hidden p-0"
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-6">
+        {d4 ? <DialogClose /> : null}
+        <header className={cn("flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-6", d4 && "pe-[72px]")}>
           <div className="min-w-0">
             <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-foreground">
               <Microscope className="size-5 shrink-0 text-[var(--brand-primary)]" />
@@ -144,14 +146,16 @@ export function SessionInspectionModal({
               <StatusIcon className="size-4" />
               {meta.label}
             </span>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              aria-label="Fechar"
-            >
-              <X className="size-4" />
-            </button>
+            {d4 ? null : (
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label="Fechar"
+              >
+                <X className="size-4" />
+              </button>
+            )}
           </div>
         </header>
 
