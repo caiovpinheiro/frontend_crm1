@@ -275,7 +275,8 @@ function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
 /**
  * D4: camada única do menu (`D4MenuLayer`): posição, Esc e clique fora, portal na
  * frente da janela aberta, folha de baixo no celular, foco no 1º item e setas,
- * Home, End, Tab e digitar a letra. A pele (classes) continua a da tela.
+ * Home, End, Tab e digitar a letra. A pele é a do menu da D4 (`d4-menu`); painel com
+ * campos (`role="dialog"`) traz a sua.
  */
 const DropdownMenuContentD4 = React.forwardRef<
   HTMLDivElement,
@@ -301,7 +302,9 @@ const DropdownMenuContentD4 = React.forwardRef<
       align={align}
       aria-labelledby={contentId}
       className={cn(
-        "min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-xl outline-none",
+        props.role === "dialog"
+          ? "min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-xl outline-none"
+          : "d4-menu outline-none",
         className
       )}
       style={{ margin: 0, overflowY: "auto", ...style }}
@@ -354,8 +357,10 @@ const DropdownMenuItem = React.forwardRef<
         !disabled &&
           "hover:bg-[var(--color-primary-soft)] hover:text-[var(--brand-primary)]",
         disabled && "pointer-events-none opacity-50",
+        d4 && "d4-menu-item",
         className
       )}
+      {...(d4 && /\btext-destructive\b/.test(className ?? "") ? { "data-tone": "danger" } : null)}
       {...props}
       disabled={disabled}
       onClick={(e) => {
@@ -374,30 +379,37 @@ DropdownMenuItem.displayName = "DropdownMenuItem";
 const DropdownMenuSeparator = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    role="separator"
-    className={cn("-mx-1 my-1 h-px bg-border", className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const d4 = useUiD4Active();
+  return (
+    <div
+      ref={ref}
+      role="separator"
+      className={d4 ? "d4-menu-sep" : cn("-mx-1 my-1 h-px bg-border", className)}
+      {...props}
+    />
+  );
+});
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
 
 const DropdownMenuLabel = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }
->(({ className, inset, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "px-2 py-1.5 text-sm font-semibold text-foreground",
-      inset && "ps-8",
-      className
-    )}
-    {...props}
-  />
-));
+>(({ className, inset, ...props }, ref) => {
+  const d4 = useUiD4Active();
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "px-2 py-1.5 text-sm font-semibold text-foreground",
+        inset && "ps-8",
+        d4 && "d4-menu-label",
+        className
+      )}
+      {...props}
+    />
+  );
+});
 DropdownMenuLabel.displayName = "DropdownMenuLabel";
 
 export {
