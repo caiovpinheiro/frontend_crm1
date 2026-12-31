@@ -76,6 +76,7 @@ import {
 import { ApiError, apiFetch, parseApiResponse } from "@/lib/api";
 import { toast } from "sonner";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { OpenAiKeyField } from "@/components/agent-settings/openai-key-field";
@@ -2447,7 +2448,7 @@ function VersionHistory({
       {d4 && restoreMutation.isError && <p className="d4-ag-err" role="alert">{(restoreMutation.error as Error)?.message ?? "Erro ao restaurar."}</p>}
       {d4 && versionsQuery.isError && <p className="d4-ag-err" role="alert">{(versionsQuery.error as Error).message}</p>}
       {versionsQuery.isLoading ? (
-        <Skeleton className="h-24" />
+        d4 ? <D4ListSkeleton rows={2} label="Carregando versões…" /> : <Skeleton className="h-24" />
       ) : d4 ? (
         versionsQuery.isError ? null : (
           <VersionListD4 versions={versions} current={lastVersion} canRestoreCurrent={changed} busy={restoreMutation.isPending} onRestore={(n) => void restore(n)} />
@@ -4474,7 +4475,7 @@ function StepMaterials({
             </div>
           )}
           {docsQuery.isLoading ? (
-            <Skeleton className="h-32" />
+            <D4ListSkeleton rows={3} label="Carregando materiais…" />
           ) : docsQuery.isError ? (
             <div className="d4-ag-row" role="alert">
               <p className="d4-ag-err">Não foi possível carregar os materiais.</p>

@@ -1,0 +1,27 @@
+/* ═══ Nova interface (D4): "Sua fila", ficha da empresa e janela de duplicados ═══
+   As linhas são as da ficha do contato (`.d4-ct-row`, protótipo `.row`); aqui o texto longo quebra em vez de cortar. */
+.ui-d4 .d4-est-rows .d4-ct-row { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.ui-d4 .d4-est-rows .d4-ct-row:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-est-rows .d4-ct-row-title, .ui-d4 .d4-est-rows .d4-ct-row-meta { display: block; overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+.ui-d4 .d4-est-rows .d4-ct-row-end { flex: 0 1 auto; max-width: 45%; }
+.ui-d4 .d4-est-rows .d4-ct-row-end > .d4-meta { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+.ui-d4 .d4-est-rows .d4-ct-row-end > svg { flex: none; }
+
+/* Indicador que é link: o cartão ocupa a célula inteira da grade. */
+.ui-d4 .d4-est-kpi { display: grid; min-width: 0; border-radius: var(--radius-card); color: inherit; text-decoration: none; }
+.ui-d4 .d4-est-kpi:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+/* Grupo de possíveis duplicados dentro da janela. */
+.ui-d4 .d4-est-group { display: grid; gap: 4px; min-width: 0; padding: 12px; border-radius: var(--radius-control); background: var(--d-work); }
+.ui-d4 .d4-est-group > .d4-meta { margin: 0; }
+.ui-d4 .d4-est-group-t { margin: 0; font: var(--d-type-label); color: var(--foreground); overflow-wrap: anywhere; }
+
+/* Ficha da empresa: campos em duas colunas; no celular, Excluir fica na linha do nome enquanto não há o que salvar. */
+.ui-d4 .d4-emp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; min-width: 0; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-emp-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .ui-d4 .d4-emp-head .d4-ct-id { flex-basis: 160px; }
+  .ui-d4 .d4-emp-head .d4-ct-acts:not(:has([data-d4-cta])) { width: auto; margin-left: auto; }
+}

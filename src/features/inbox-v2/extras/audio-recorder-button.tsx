@@ -11,6 +11,8 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { useSendAttachment } from "@/features/inbox-v2/hooks";
@@ -109,6 +111,7 @@ export function AudioRecorderButton({
   const audioElRef    = useRef<HTMLAudioElement | null>(null);
 
   // ── State ─────────────────────────────────────────────────────────
+  const d4 = useUiD4Active();
   const [recState,  setRecStateRaw] = useState<AudioRecordState>("idle");
   const [seconds,   setSeconds]     = useState(0);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -334,6 +337,93 @@ export function AudioRecorderButton({
     setPreviewUrl(url);
     setSeconds(duration);
     setRecState("preview");
+  }
+
+  // ── D4: mesma gravação e prévia, no desenho da barra do chat interno
+  //    (`.d4-chat-rec`: lixeira, ponto, tempo, ondas e o botão principal). ──
+  if (d4 && recState === "recording") {
+    return (
+      <div className="d4-cp-rec" role="status">
+        <D4Tip>
+          <button type="button" data-kind="danger" onClick={discard} aria-label="Descartar gravação" title="Descartar gravação">
+            <IconTrash aria-hidden />
+          </button>
+        </D4Tip>
+        <span className="d4-chat-rec-dot" aria-hidden="true" />
+        <span className="d4-chat-rec-t">{formatTime(seconds)}</span>
+        <span className="d4-cp-rec-w" aria-hidden="true">
+          {BAR_PATTERN.map((h, i) => (
+            <span
+              key={i}
+              className="audio-wave-bar"
+              style={{
+                height: `${h}px`,
+                animationDelay: `${(i % 7) * 0.08}s`,
+                animationDuration: `${0.5 + (i % 5) * 0.1}s`,
+              }}
+            />
+          ))}
+        </span>
+        <D4Tip>
+          <button type="button" data-kind="go" onClick={stopRecording} aria-label="Parar gravação" title="Parar gravação">
+            <IconPlayerStop fill="currentColor" aria-hidden />
+          </button>
+        </D4Tip>
+      </div>
+    );
+  }
+  if (d4 && recState === "preview") {
+    return (
+      <div className="d4-cp-rec">
+        {previewUrl && (
+          <audio
+            ref={audioElRef}
+            src={previewUrl}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => { setPlaying(false); if (audioElRef.current) audioElRef.current.currentTime = 0; }}
+          />
+        )}
+        <D4Tip>
+          <button type="button" data-kind="danger" onClick={discard} aria-label="Descartar áudio" title="Descartar áudio">
+            <IconTrash aria-hidden />
+          </button>
+        </D4Tip>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={() => {
+              const a = audioElRef.current;
+              if (!a) return;
+              if (playing) { a.pause(); } else { void a.play(); }
+            }}
+            aria-label={playing ? "Pausar" : "Reproduzir"}
+            title={playing ? "Pausar" : "Reproduzir"}
+          >
+            {playing ? <IconPlayerPause aria-hidden /> : <IconPlayerPlay aria-hidden />}
+          </button>
+        </D4Tip>
+        <span className="d4-chat-rec-t">{formatTime(seconds)}</span>
+        <span className="d4-cp-rec-w" data-playing={playing ? "" : undefined} aria-hidden="true">
+          {BAR_PATTERN.map((h, i) => (
+            <span key={i} style={{ height: `${h}px` }} />
+          ))}
+        </span>
+        <D4Tip>
+          <button
+            type="button"
+            data-kind="go"
+            onClick={sendAudio}
+            disabled={sendPending}
+            aria-busy={sendPending || undefined}
+            aria-label="Enviar áudio"
+            title="Enviar áudio"
+          >
+            <IconSend aria-hidden />
+          </button>
+        </D4Tip>
+      </div>
+    );
   }
 
   // ── Recording bar (inline, flex-1) ───────────────────────────────

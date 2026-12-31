@@ -16,7 +16,7 @@ import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode"
 import { AppLoading } from "@/components/crm/app-loading"
 import { ConversationHistoryLoadRing, ConversationThreadSkeleton } from "@/components/crm/conversation-skeleton"
 import { ChatAvatar } from "@/components/inbox/chat-avatar"
-import { D4Avatar } from "@/components/crm/d4"
+import { D4Avatar, D4State } from "@/components/crm/d4"
 import { D4UnreadCount } from "@/components/crm/d4/d4-unread-count"
 import { AVATAR_SIZE, avatarInitials } from "@/lib/avatar"
 import { MessageBubble, ConnectionDivider, MessageChannelSeal, ConversationClosedMarker, TicketDivider, DaySeparator, formatChatDayLabel, StickyDayPill, useStickyDayLabel, type Message } from "./message-bubble"
@@ -1073,6 +1073,48 @@ export function ChatArea({
       {pins.length > 0 && (() => {
         const idx = Math.min(activePinIndex, pins.length - 1)
         const current = pins[idx]
+        if (d4) {
+          /* D4 (protótipo `.ix-pin`): a mesma faixa da nota fixada, em tom neutro —
+             o texto leva até a mensagem (e passa para a próxima) e o X desafixa. */
+          return (
+            <section className="d4-ix-npin d4-ix-mpin" aria-label="Mensagem fixada">
+              <IconPinned aria-hidden />
+              <button
+                type="button"
+                className="d4-ix-npin-m d4-ix-mpin-go"
+                onClick={handleBannerClick}
+                aria-label="Ir para a mensagem fixada"
+              >
+                <span className="d4-ix-npin-h">
+                  <strong>Mensagem fixada</strong>
+                  {pins.length > 1 ? (
+                    <span className="d4-ix-npin-meta tabular-nums">
+                      {idx + 1}/{pins.length}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="d4-ix-npin-t">
+                  {current.senderName ? `${current.senderName}: ` : ""}
+                  {current.content}
+                </span>
+              </button>
+              {onUnpinMessage ? (
+                <D4Tip>
+                  <button
+                    type="button"
+                    className="d4-btn"
+                    data-variant="icon"
+                    aria-label="Desafixar mensagem"
+                    title="Desafixar"
+                    onClick={() => onUnpinMessage(current.id)}
+                  >
+                    <IconX aria-hidden />
+                  </button>
+                </D4Tip>
+              ) : null}
+            </section>
+          )
+        }
         return (
           <div className="mx-4 mt-3 flex shrink-0 items-center gap-2 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/[0.06] px-3 py-2">
             <IconPinFilled size={14} className="shrink-0 text-[var(--brand-primary)]" />
@@ -1221,6 +1263,17 @@ export function ChatArea({
           // automática falhou, o convite deixa tentar de novo.
           isLoadingOlder || emptyHistoryTriedFor !== convKey ? (
             <ConversationThreadSkeleton />
+          ) : d4 ? (
+            <D4State
+              icon={IconMessageCircle}
+              title="Nenhuma mensagem neste atendimento."
+              headingLevel={3}
+              actions={
+                <button type="button" className="d4-btn" onClick={() => onLoadOlderRef.current?.()}>
+                  Carregar mensagens anteriores
+                </button>
+              }
+            />
           ) : (
             <div className="m-auto flex flex-col items-center gap-2 text-center">
               <p className="text-[13px] text-muted-foreground">
@@ -1235,6 +1288,8 @@ export function ChatArea({
               </button>
             </div>
           )
+        ) : messages.length === 0 && d4 ? (
+          <D4State icon={IconMessageCircle} title="Nenhuma mensagem nesta conversa." headingLevel={3} />
         ) : messages.length === 0 ? (
           <p className="m-auto text-center text-[13px] text-muted-foreground">
             Nenhuma mensagem nesta conversa.
@@ -1243,7 +1298,7 @@ export function ChatArea({
         <>
         {showOlderHint ? (
           <p
-            className="pointer-events-none shrink-0 pb-1 pt-8 text-center text-[11px] font-medium text-muted-foreground"
+            className={d4 ? "d4-th-hint" : "pointer-events-none shrink-0 pb-1 pt-8 text-center text-[11px] font-medium text-muted-foreground"}
             role="status"
           >
             ↑ Role para ver mensagens anteriores

@@ -17,6 +17,7 @@ import {
   IconSelector,
   IconUser,
 } from "@tabler/icons-react";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
@@ -373,7 +374,9 @@ function ConversationCallHistory({
           />
         </div>
 
-        {isLoading ? (
+        {isLoading && d4 ? (
+          <D4ListSkeleton rows={5} label="Carregando chamadas…" />
+        ) : isLoading ? (
           <div className="space-y-2 p-3">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
@@ -565,6 +568,14 @@ function StandaloneCallHistoryList({
   const page = filters.page ?? 1;
   const perPage = filters.perPage ?? 25;
   const lastPage = Math.max(1, Math.ceil(total / perPage));
+
+  if (isLoading && d4) {
+    return (
+      <div className="d4-scard">
+        <D4ListSkeleton rows={5} label="Carregando chamadas…" />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

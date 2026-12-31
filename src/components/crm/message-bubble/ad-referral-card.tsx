@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { IconExternalLink } from "@tabler/icons-react"
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { resolveMediaUrl } from "@/components/crm/message-bubble/media-helpers"
 import {
   pickAdImage,
@@ -22,6 +23,31 @@ export function AdReferralCard({ referral }: { referral: AdReferral }) {
   const secondary =
     body && body !== title ? (body.length > BODY_MAX ? `${body.slice(0, BODY_MAX)}…` : body) : ""
   const href = safeAdHref(referral.sourceUrl)
+  const d4 = useUiD4Active()
+
+  if (d4) {
+    // D4: sem par no protótipo — bloco no padrão da citação (`.bub-quote`):
+    // fundo de campo, sem borda, texto inteiro e o link com área de toque.
+    return (
+      <div data-ad-referral="" className="d4-bub-ad">
+        {imageSrc && !imageFailed ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageSrc} alt="" onError={() => setImageFailed(true)} />
+        ) : null}
+        <div className="d4-bub-ad-m">
+          {showKicker ? <span className="d4-bub-ad-k">Anúncio Meta</span> : null}
+          <strong>{title}</strong>
+          {secondary ? <span>{secondary}</span> : null}
+          {href ? (
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              Ver anúncio
+              <IconExternalLink aria-hidden />
+            </a>
+          ) : null}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div

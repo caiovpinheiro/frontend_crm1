@@ -1,9 +1,10 @@
 "use client";
 
 import { RotateCw, CircleHelp, Info } from "lucide-react";
-import { IconChartBar, IconHelpCircle, type Icon as TablerIcon } from "@tabler/icons-react";
+import { IconChartBar, IconHelpCircle, IconRefresh, type Icon as TablerIcon } from "@tabler/icons-react";
 
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
+import { D4State } from "@/components/crm/d4/d4-state";
 import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { unavailableNoticeText } from "@/features/dashboard-v2/service-availability";
@@ -184,8 +185,27 @@ export function PainelBlockError({
   message: string;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (message === "omitido") {
     return <PainelSkeleton className="min-h-[72px]" />;
+  }
+  if (d4) {
+    return (
+      <div className="d4-scard">
+        <D4State
+          kind="error"
+          title="Não foi possível atualizar"
+          text={message}
+          headingLevel={3}
+          actions={
+            <button type="button" className="d4-btn" onClick={onRetry}>
+              <IconRefresh aria-hidden />
+              Tentar de novo
+            </button>
+          }
+        />
+      </div>
+    );
   }
   return (
     <div

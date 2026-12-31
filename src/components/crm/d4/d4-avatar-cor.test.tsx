@@ -37,6 +37,8 @@ function tsxFiles(dir: string): string[] {
 /** Quem pode passar `seed`, e com qual valor. Chamada nova aqui é decisão, não descuido. */
 const PODE_PASSAR_SEED = [
   // contatos e empresas
+  "app/(app)/companies/[id]/company-detail-d4.tsx: c.id",
+  "app/(app)/companies/[id]/company-detail-d4.tsx: ct.id",
   "app/(app)/companies/_components/company-cards-d4.tsx: c.id",
   "app/(app)/companies/_components/company-mobile-list-d4.tsx: c.id",
   "app/(app)/companies/client-page.tsx: c.id",

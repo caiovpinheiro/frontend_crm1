@@ -1,6 +1,7 @@
 "use client";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
@@ -12,6 +13,7 @@ import {
   IconLayoutDashboard,
   IconLayoutGrid,
   IconPlus,
+  IconSearch,
 } from "@tabler/icons-react";
 
 import { AppLoading } from "@/components/crm/app-loading";
@@ -271,12 +273,13 @@ export default function DashboardV2ClientPage({
   }, [ready, isManagerUp]);
 
   const manager = ready ? isManagerUp : cachedManager;
+  const d4 = useUiD4Active();
 
   return (
     <>
       <DashboardWarmup canFetch={canFetch} manager={manager} />
       {manager == null ? (
-        <Shell navRail={navRail} title="Dashboard">
+        <Shell navRail={navRail} title="Dashboard" d4Head={d4 ? <D4PageHeader as="header" className="d4-ph-tight d4-dz-head" title="Dashboard" standard={{}} /> : undefined}>
           <AppLoading variant="inline" className="min-h-0 flex-1" />
         </Shell>
       ) : manager ? (
@@ -309,9 +312,11 @@ function OperatorHome({
     !canFetch || querySettled(query) || Boolean(query.error),
   );
 
+  const d4 = useUiD4Active();
+
   if (!painted) {
     return (
-      <Shell navRail={navRail} title="Sua fila">
+      <Shell navRail={navRail} title="Sua fila" d4Head={d4 ? <OperatorHeadD4 /> : undefined}>
         <AppLoading variant="inline" className="min-h-0 flex-1" />
       </Shell>
     );
@@ -321,6 +326,19 @@ function OperatorHome({
     <Shell
       navRail={navRail}
       title="Sua fila"
+      d4Head={
+        d4 ? (
+          <OperatorHeadD4
+            actions={{
+              search,
+              onSearch: setSearch,
+              organizing,
+              onOrganize: () => setOrganizing((value) => !value),
+              onAdd: () => setAddCardOpen(true),
+            }}
+          />
+        ) : undefined
+      }
       search={search}
       onSearch={setSearch}
       searchPlaceholder="Pesquisar na fila..."
@@ -344,9 +362,10 @@ function OperatorHome({
         />
       }
     >
-      <QueryState isLoading={query.isLoading} error={query.error} hasData={!!query.data}>
+      <QueryState isLoading={query.isLoading} error={query.error} hasData={!!query.data} onRetry={() => void query.refetch()}>
         {query.data ? (
           <>
+            {d4 && visibleOrder.length === 0 ? <DashboardEmptyD4 onAdd={() => setAddCardOpen(true)} /> : null}
             <SortableWidgetStack
               ids={visibleOrder}
               labels={OPERATOR_LABELS}
@@ -381,6 +400,63 @@ function OperatorHome({
         ) : null}
       </QueryState>
     </Shell>
+  );
+}
+
+/** Cabeçalho D4 de "Sua fila": as posições do Dashboard do gestor. Sem `actions` (carregando), só o título. */
+function OperatorHeadD4({
+  actions,
+}: {
+  actions?: {
+    search: string;
+    onSearch: (value: string) => void;
+    organizing: boolean;
+    onOrganize: () => void;
+    onAdd: () => void;
+  };
+}) {
+  return (
+    <D4PageHeader
+      as="header"
+      className="d4-ph-tight d4-dz-head"
+      title="Sua fila"
+      standard={
+        actions
+          ? {
+              search: (
+                <label className="d4-search">
+                  <IconSearch aria-hidden="true" />
+                  <span className="d4-sr">Pesquisar na fila</span>
+                  <input
+                    type="search"
+                    value={actions.search}
+                    onChange={(e) => actions.onSearch(e.target.value)}
+                    placeholder="Pesquisar na fila..."
+                  />
+                </label>
+              ),
+              secondary: (
+                <button
+                  type="button"
+                  className="d4-btn d4-dz-org"
+                  data-d4-sec
+                  aria-pressed={actions.organizing}
+                  onClick={actions.onOrganize}
+                >
+                  {actions.organizing ? <IconCheck aria-hidden="true" /> : <IconLayoutGrid aria-hidden="true" />}
+                  <span>{actions.organizing ? "Concluir organização" : "Organizar"}</span>
+                </button>
+              ),
+              primary: (
+                <button type="button" className="d4-btn d4-btn-primary d4-dz-add" onClick={actions.onAdd}>
+                  <IconPlus aria-hidden="true" />
+                  <span>Adicionar card</span>
+                </button>
+              ),
+            }
+          : {}
+      }
+    />
   );
 }
 
@@ -1512,15 +1588,26 @@ function QueryState({
   isLoading,
   error,
   hasData,
+  onRetry,
   children,
 }: {
   isLoading: boolean;
   error: unknown;
   hasData: boolean;
+  /** Só na nova interface: "Tentar de novo" no estado de erro. */
+  onRetry: () => void;
   children: React.ReactNode;
 }) {
+  const d4 = useUiD4Active();
   if (isLoading && !hasData) {
     return <AppLoading variant="inline" className="min-h-0 flex-1" />;
+  }
+  if (error && d4) {
+    return (
+      <section className="d4-scard">
+        <D4LoadError error={error} onRetry={onRetry} headingLevel={2} />
+      </section>
+    );
   }
   if (error) return <QueryError error={error} />;
   return <>{children}</>;

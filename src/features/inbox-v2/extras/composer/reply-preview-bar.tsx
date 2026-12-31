@@ -1,4 +1,6 @@
 import { IconCornerUpLeft, IconX } from "@tabler/icons-react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { ComposerProps } from "./types";
 
 /** Barra de preview do reply (estilo WhatsApp) — logo acima do input. */
@@ -9,6 +11,35 @@ export function ReplyPreviewBar({
   replyTo: NonNullable<ComposerProps["replyTo"]>;
   onCancelReply: ComposerProps["onCancelReply"];
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // D4: sem par no protótipo — faixa no padrão da citação (`.bub-quote`) acima do campo.
+    return (
+      <div className="d4-cp-reply">
+        <IconCornerUpLeft aria-hidden />
+        <div className="d4-cp-reply-m">
+          <strong>
+            Respondendo {replyTo.senderName?.trim() ? `a ${replyTo.senderName.trim()}` : "mensagem"}
+          </strong>
+          <span>{replyTo.preview}</span>
+        </div>
+        {onCancelReply && (
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              onClick={onCancelReply}
+              aria-label="Cancelar resposta"
+              title="Cancelar resposta"
+            >
+              <IconX aria-hidden />
+            </button>
+          </D4Tip>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="mb-2 flex items-stretch gap-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-3 py-2 shadow-[var(--glass-shadow-sm)] backdrop-blur-md">
       <div className="flex shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)]/12 p-1.5 text-[var(--brand-primary)]">

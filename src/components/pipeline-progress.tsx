@@ -21,6 +21,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Layer } from "@/components/crm/d4/d4-layer";
+import { D4State } from "@/components/crm/d4/d4-state";
 import { EmptyState } from "@/components/crm/empty-state";
 import { D4DashTable, D4TableToggle } from "@/components/crm/dashboard/d4-dash-pieces";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -969,11 +970,11 @@ export function PipelineProgress({
               </div>
             ) : null}
             {stages.length === 0 ? (
-              <EmptyState
-                icon={<IconFilter size={24} />}
+              <D4State
+                icon={IconFilter}
                 title="Sem etapas neste funil"
-                description="Selecione outro pipeline ou cadastre etapas."
-                className="py-10"
+                text="Selecione outro pipeline ou cadastre etapas."
+                headingLevel={3}
               />
             ) : (
               <div className="d4-fn-scroll">

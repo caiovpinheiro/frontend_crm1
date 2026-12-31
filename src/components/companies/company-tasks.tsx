@@ -6,6 +6,8 @@
  */
 import { useState } from "react";
 import {
+  IconAlarm,
+  IconCheck,
   IconCircle,
   IconCircleCheck,
   IconListCheck,
@@ -17,6 +19,10 @@ import { toast } from "sonner";
 import { ActivityComposer } from "@/components/crm/activities/activity-composer";
 import { ActivityDetailDialog } from "@/components/crm/activities/activity-detail-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Badge, D4State } from "@/components/crm/d4";
+import { D4LoadError } from "@/components/crm/d4/d4-error-state";
+import { D4SectionCard } from "@/components/crm/d4/d4-section-card";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 import {
   activityKindToType,
   dtoToActivity,
@@ -28,6 +34,7 @@ import {
   useCreateActivity,
   useUpdateActivity,
 } from "@/features/directory-v2/hooks";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { Activity } from "@/lib/activities-data";
 import { cn, formatDateTime } from "@/lib/utils";
 
@@ -52,9 +59,10 @@ export function CompanyTasks({
 }: {
   companyId: string;
   companyName: string;
-  /** Renderizado como cabeçalho da seção (recebe a contagem). */
+  /** Renderizado como cabeçalho da seção (recebe a contagem). Na nova interface o cartão tem o próprio título. */
   title: (count: number) => React.ReactNode;
 }) {
+  const d4 = useUiD4Active();
   const [composerOpen, setComposerOpen] = useState(false);
   const [detail, setDetail] = useState<Activity | null>(null);
 
@@ -95,6 +103,93 @@ export function CompanyTasks({
       { onError: (err) => toast.error(err.message || "Não foi possível atualizar a tarefa.") },
     );
   };
+
+  const dialogs = (
+    <>
+      <ActivityComposer
+        open={composerOpen}
+        onOpenChange={setComposerOpen}
+        defaultDate={new Date()}
+        onCreate={handleCreate}
+        presetCompanyId={companyId}
+        presetCompanyName={companyName}
+        lockCompany
+      />
+
+      <ActivityDetailDialog
+        open={Boolean(detail)}
+        onOpenChange={(next) => {
+          if (!next) setDetail(null);
+        }}
+        activityId={detail?.id ?? null}
+        activity={detail}
+      />
+    </>
+  );
+
+  if (d4) {
+    return (
+      <D4SectionCard
+        icon={IconListCheck}
+        title="Tarefas"
+        count={query.data ? query.data.total ?? items.length : undefined}
+        action={
+          <button type="button" className="d4-btn d4-ct-act" onClick={() => setComposerOpen(true)} title="Nova tarefa">
+            <IconPlus aria-hidden />
+            <span>Nova tarefa</span>
+          </button>
+        }
+      >
+        {query.isLoading ? (
+          <D4ListSkeleton rows={2} label="Carregando tarefas…" />
+        ) : query.isError && !query.data ? (
+          <D4LoadError error={query.error} onRetry={() => void query.refetch()} />
+        ) : items.length === 0 ? (
+          <D4State icon={IconListCheck} headingLevel={3} title="Nenhuma tarefa vinculada a esta empresa." />
+        ) : (
+          <ul className="d4-tk-list d4-stbl-fl">
+            {items.map((a) => (
+              <li key={a.id} className="d4-tk d4-stbl-fr" data-done={a.completed || undefined}>
+                <button
+                  type="button"
+                  className="d4-tk-check"
+                  role="checkbox"
+                  aria-checked={a.completed}
+                  aria-label={`Concluída: ${a.title}`}
+                  aria-disabled={updateMutation.isPending || undefined}
+                  onClick={() => {
+                    // aria-disabled (não disabled) para o foco ficar na linha enquanto grava.
+                    if (!updateMutation.isPending) toggle(a);
+                  }}
+                >
+                  <IconCheck aria-hidden />
+                </button>
+                <div className="d4-tk-main">
+                  <button type="button" className="d4-tk-title" aria-haspopup="dialog" onClick={() => setDetail(dtoToActivity(a))}>
+                    {a.title}
+                  </button>
+                  <span className="d4-tk-meta">
+                    <span className="d4-tk-num">{a.scheduledAt ? formatDateTime(a.scheduledAt) : "Sem data"}</span>
+                    {isLate(a) ? (
+                      <D4Badge tone="danger" icon={<IconAlarm aria-hidden />}>
+                        Atrasada
+                      </D4Badge>
+                    ) : null}
+                    <span>
+                      {[TYPE_LABEL[a.type] ?? a.type, a.contact?.name, a.department?.name ?? a.user?.name]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {dialogs}
+      </D4SectionCard>
+    );
+  }
 
   return (
     <>
@@ -172,24 +267,7 @@ export function CompanyTasks({
         </ul>
       )}
 
-      <ActivityComposer
-        open={composerOpen}
-        onOpenChange={setComposerOpen}
-        defaultDate={new Date()}
-        onCreate={handleCreate}
-        presetCompanyId={companyId}
-        presetCompanyName={companyName}
-        lockCompany
-      />
-
-      <ActivityDetailDialog
-        open={Boolean(detail)}
-        onOpenChange={(next) => {
-          if (!next) setDetail(null);
-        }}
-        activityId={detail?.id ?? null}
-        activity={detail}
-      />
+      {dialogs}
     </>
   );
 }

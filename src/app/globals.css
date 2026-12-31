@@ -48,6 +48,7 @@
 @import "../styles/d4-template-painel.css";
 @import "../styles/d4-template.css";
 @import "../styles/d4-boot.css";
+@import "../styles/d4-estados.css";
 @import "../styles/d4-foco.css";
 @import "../styles/d4-textos-longos.css";
 /* Classes usadas só em strings em `design-tokens.ts` — precisam entrar no scan (v4: @source). */

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { IconLock } from "@tabler/icons-react";
 
+import { D4State } from "@/components/crm/d4/d4-state";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /**
  * Tela exibida quando um usuário sem papel de gestão tenta acessar uma
@@ -14,10 +16,38 @@ import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 export function RestrictedScreen({
   title = "Acesso restrito",
   description = "Esta área está disponível apenas para administradores e gerentes.",
+  inShell = false,
 }: {
   title?: string;
   description?: string;
+  /** Só na nova interface: a tela já tem moldura e título; sai só o cartão. */
+  inShell?: boolean;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    const card = (
+      <section className="d4-scard d4-denied">
+        <D4State
+          kind="denied"
+          title={title}
+          text={description}
+          headingLevel={inShell ? 2 : 1}
+          actions={
+            <Link href="/dashboard" className="d4-btn d4-btn-primary">
+              Voltar ao dashboard
+            </Link>
+          }
+        />
+      </section>
+    );
+    if (inShell) return card;
+    return (
+      <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
+        <NavRailSpacer />
+        <main className="d4-tk-page min-w-0 overflow-auto">{card}</main>
+      </div>
+    );
+  }
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />

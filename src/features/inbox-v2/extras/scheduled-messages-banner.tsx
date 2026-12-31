@@ -11,6 +11,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { IconClock, IconX } from "@tabler/icons-react";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import {
   cancelScheduledMessage,
@@ -52,6 +53,7 @@ export function ScheduledMessagesBanner({
   conversationId: string | null;
   className?: string;
 }) {
+  const d4 = useUiD4Active();
   const qc = useQueryClient();
   const { data } = useScheduledMessages(conversationId);
   const items = data?.items ?? [];
@@ -68,6 +70,39 @@ export function ScheduledMessagesBanner({
   if (!conversationId || items.length === 0) return null;
 
   const rest = items.length - SCHEDULED_BANNER_MAX_ROWS;
+
+  if (d4) {
+    // D4: sem par no protótipo — linhas no padrão da faixa acima do campo
+    // (ícone, quando, resumo sem corte) e o cancelar como botão da D4.
+    return (
+      <div role="status" aria-label="Mensagens agendadas" className={cn("d4-cp-scheds", className)}>
+        {items.slice(0, SCHEDULED_BANNER_MAX_ROWS).map((sm) => {
+          const when = formatScheduledAt(sm.scheduledAt);
+          return (
+            <div key={sm.id} className="d4-cp-sched">
+              <IconClock aria-hidden />
+              <p className="d4-cp-sched-m">
+                <strong>Agendada para {when}</strong>
+                <span>{scheduledMessageSummary(sm)}</span>
+              </p>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="ghost"
+                onClick={() => cancel.mutate(sm.id)}
+                disabled={cancel.isPending}
+                aria-label={`Cancelar agendamento de ${when}`}
+              >
+                <IconX aria-hidden />
+                <span>Cancelar</span>
+              </button>
+            </div>
+          );
+        })}
+        {rest > 0 && <p className="d4-cp-sched-more">+{rest} outro(s) agendamento(s) pendente(s)</p>}
+      </div>
+    );
+  }
 
   return (
     <div
