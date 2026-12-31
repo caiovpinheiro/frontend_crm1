@@ -3,6 +3,8 @@
 import { driver, type DriveStep } from "driver.js";
 import "driver.js/dist/driver.css";
 
+import { isUiD4Now } from "@/lib/ui-variant";
+
 import { applyKeepsTourStep } from "./keeps-tour-bridge";
 import "./product-tour.css";
 import { getTour } from "./tour-registry";
@@ -16,11 +18,15 @@ const PENDING_TOUR_KEY = "product-tour:pending";
 let activeTour: DriverInstance | null = null;
 let activeTourDef: PageTour | null = null;
 
-function overlayColor(): string {
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue("--text-primary")
-    .trim();
-  return raw || "rgb(15 23 42)";
+/** Véu do passeio. A cor do texto escurece no claro; no tema escuro ela é clara, e a D4 usa o véu das janelas. */
+function tourOverlay(): { overlayColor: string; overlayOpacity: number } {
+  const root = document.documentElement;
+  if (isUiD4Now() && root.classList.contains("v2-dark")) {
+    // `--backdrop` já traz a transparência.
+    return { overlayColor: "var(--backdrop)", overlayOpacity: 1 };
+  }
+  const raw = getComputedStyle(root).getPropertyValue("--text-primary").trim();
+  return { overlayColor: raw || "rgb(15 23 42)", overlayOpacity: 0.42 };
 }
 
 function readV2Zoom(): number {
@@ -481,8 +487,7 @@ export function startPageTour(id: string): void {
     smoothScroll: false,
     allowClose: true,
     disableActiveInteraction: true,
-    overlayColor: overlayColor(),
-    overlayOpacity: 0.42,
+    ...tourOverlay(),
     stagePadding: 4,
     stageRadius: 12,
     popoverOffset: 8,
