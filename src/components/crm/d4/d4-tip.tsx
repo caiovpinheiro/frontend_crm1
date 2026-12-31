@@ -43,6 +43,7 @@ export function D4Tip({
   children: React.ReactElement<TipChild>;
 }) {
   const d4 = useUiD4Active();
+  const [open, setOpen] = React.useState(false);
   const label = given ?? children.props.title;
   if (!d4 && (given === undefined || !label)) return children;
   if (!d4) {
@@ -55,18 +56,19 @@ export function D4Tip({
     );
   }
   const { title, disabled } = children.props;
+  // Há navegador que abre a dica também no botão desligado: com ela aberta, o `title` sai (nunca duas dicas).
   // Só o `title` dava o nome (botão só com ícone): ao tirá-lo, o nome vira `aria-label`.
   const named = !title || children.props["aria-label"] || children.props["aria-labelledby"] || hasText(children.props.children);
   // Desligado não recebe o ponteiro: sem `hold`, o motivo continua no `title` do navegador.
   // A árvore é sempre a mesma, para ligar e desligar não recriar o botão (e perder o foco).
-  const native = disabled && !hold ? label : undefined;
+  const native = disabled && !hold && !open ? label : undefined;
   const child =
     title !== native || !named
       ? React.cloneElement(children, { title: native, ...(named || !label ? null : { "aria-label": label }) })
       : children;
   return (
     <RadixTooltip.Provider delayDuration={0} skipDelayDuration={0}>
-      <Tooltip>
+      <Tooltip onOpenChange={setOpen}>
         <TooltipTrigger>
           {hold ? (
             <span className={cn("d4-tip-hold", holdClassName)} tabIndex={0}>

@@ -45,4 +45,16 @@ describe("D4Tip sem label", () => {
     expect(screen.getByRole("button")).toBe(b);
     expect(b.title).toBe("");
   });
+
+  it("nova: desligado que abre a dica no navegador fica sem o title enquanto ela aparece", async () => {
+    h.d4 = true;
+    render(<D4Tip><button type="button" title="Enviar" disabled>{icone}</button></D4Tip>);
+    const b = screen.getByRole("button");
+    expect(b.title).toBe("Enviar");
+    // O navegador entrega o ponteiro pelo ícone de dentro do botão desligado.
+    fireEvent.pointerMove(b.firstElementChild!, { pointerType: "mouse" });
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Enviar");
+    expect(b.hasAttribute("title")).toBe(false);
+    expect(b.getAttribute("aria-label")).toBe("Enviar");
+  });
 });
