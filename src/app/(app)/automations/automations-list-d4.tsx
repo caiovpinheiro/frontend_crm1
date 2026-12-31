@@ -9,6 +9,7 @@
  * ações de escrita somem sem a permissão que o servidor confere em cada rota.
  */
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
@@ -326,9 +327,15 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
               : {
                   search: searchField,
                   shortcuts: (
-                    <div className="d4-ph-group" role="group" aria-label="Filtrar automações">
-                      {filterChips}
-                    </div>
+                    <D4HeaderChips
+                      label="Filtrar automações"
+                      options={filters.map((f) => ({ id: String(f.id), label: f.label, count: f.count }))}
+                      value={String(filter)}
+                      onChange={(id) => {
+                        const f = filters.find((x) => String(x.id) === id);
+                        if (f) props.onFilterChange(f.id);
+                      }}
+                    />
                   ),
                   views: <D4ViewSeg value={view} onChange={props.onViewChange} />,
                 }),

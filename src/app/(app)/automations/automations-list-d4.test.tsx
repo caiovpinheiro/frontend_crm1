@@ -249,6 +249,16 @@ describe("Automações (D4)", () => {
     await card("Boas-vindas");
   });
 
+  it("sem espaço no cabeçalho: os filtros viram um botão com a mesma lista em menu", async () => {
+    setup();
+    await card("Boas-vindas");
+    fireEvent.click(await screen.findByRole("button", { name: "Filtrar automações: Todas" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Pausadas (2)" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Boas-vindas" })).toBeNull());
+    expect(sent("GET").some((p) => p.includes("active=false"))).toBe(true);
+    expect(screen.getByRole("button", { name: "Filtrar automações: Pausadas" }).dataset.on).toBe("true");
+  });
+
   it("pausar avisa e Desfazer volta", async () => {
     setup();
     await card("Boas-vindas");
