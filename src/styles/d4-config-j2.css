@@ -425,6 +425,9 @@
 .ui-d4 .d4-j2-tplnote > svg { width: 14px; height: 14px; }
 .ui-d4 .d4-j2-tplcrm { margin: 0; }
 .ui-d4 .d4-j2-tplact { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+/* botão secundário em fundo de campo, sem sombra (protótipo .card: --ctl-bg: var(--d-field)) */
+.ui-d4 .d4-j2-tplact > .d4-btn:not(.d4-btn-primary):not([data-variant]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-tplact > .d4-btn:not(.d4-btn-primary):not([data-variant]):hover { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-tplact > .d4-j2-spacer { flex: 1 1 auto; }
 .ui-d4 .d4-j2-tplfilt { margin: 0; }
 .ui-d4 .d4-j2-link { padding: 0; border: 0; background: none; color: var(--primary-text, var(--primary)); font: inherit; text-decoration: underline; cursor: pointer; }
