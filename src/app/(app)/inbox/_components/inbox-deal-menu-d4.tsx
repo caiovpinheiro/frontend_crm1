@@ -79,7 +79,7 @@ export function InboxDealMenuD4({ deal, pipelineId, onOpenPage, onMoveStage, onC
 
   return (
     <>
-      <D4Menu label={`Mais ações de ${deal.title}`} menuLabel="Ações do negócio" icon={IconDots} align="end" items={items} onOpenChange={setOpen} />
+      <D4Menu label={`Mais ações de ${deal.title}`} tip menuLabel="Ações do negócio" icon={IconDots} align="end" items={items} onOpenChange={setOpen} />
       <LossReasonDialog
         open={lostOpen}
         onOpenChange={setLostOpen}

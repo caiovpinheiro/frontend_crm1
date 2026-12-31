@@ -946,6 +946,7 @@ export default function LogsClientPage() {
                 <span ref={d4MenuWrapRef} className="d4-k1-menuwrap">
                   <D4Menu
                     label="Mais ações de logs"
+                    tip
                     menuLabel="Ações de logs"
                     icon={IconDots}
                     align="end"
@@ -979,6 +980,7 @@ export default function LogsClientPage() {
                 // Mesmas ações do menu clássico de Chamadas, no menu D4 e com o mesmo ⋯ de Eventos.
                 <D4Menu
                   label="Mais ações de chamadas"
+                  tip
                   menuLabel="Ações de chamadas"
                   icon={IconDots}
                   align="end"

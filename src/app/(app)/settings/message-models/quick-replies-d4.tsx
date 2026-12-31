@@ -110,6 +110,7 @@ export function QuickRepliesD4() {
             <D4CfgRefresh label="Respostas rápidas" onClick={() => void refetch()} busy={isFetching && !isLoading} />
             <D4Menu
               label="Mais ações de respostas rápidas"
+              tip
               menuLabel="Ações de respostas rápidas"
               icon={IconDots}
               align="end"

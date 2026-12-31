@@ -2923,15 +2923,17 @@ function DealPageHeadD4({
   const status = (deal.status ?? "OPEN").toUpperCase()
   return (
     <div className="d4-dws-head">
-      <button
-        type="button"
-        onClick={onClose}
-        className="d4-btn d4-dws-back"
-        data-variant="icon"
-        aria-label="Voltar para o Pipeline"
-      >
-        <IconArrowLeft aria-hidden />
-      </button>
+      <D4Tip label="Voltar para o Pipeline">
+        <button
+          type="button"
+          onClick={onClose}
+          className="d4-btn d4-dws-back"
+          data-variant="icon"
+          aria-label="Voltar para o Pipeline"
+        >
+          <IconArrowLeft aria-hidden />
+        </button>
+      </D4Tip>
       <div className="d4-dws-head-main">
         <h1 className="d4-dws-title">{deal.title?.trim() || deal.name}</h1>
         <div className="d4-dws-sub">

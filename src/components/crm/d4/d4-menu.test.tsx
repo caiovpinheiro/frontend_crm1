@@ -316,3 +316,33 @@ describe("D4Menu: dentro de janela e abrindo janela", () => {
     expect(focusedAtSelect).toBe(trigger);
   });
 });
+
+describe("dica do ⋯", () => {
+  afterEach(() => document.documentElement.classList.remove("ui-d4"));
+
+  it("com `tip` mostra o nome do botão; sem ele (linha de lista) não há dica", async () => {
+    document.documentElement.classList.add("ui-d4");
+    render(
+      <>
+        <D4Menu tip label="Mais ações de tags" menuLabel="Ações" items={items()} />
+        <D4Menu label="Mais ações de VIP" menuLabel="Ações" items={items()} />
+      </>,
+    );
+    fireEvent.pointerMove(screen.getByRole("button", { name: "Mais ações de VIP" }), { pointerType: "mouse" });
+    await settle();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    const button = screen.getByRole("button", { name: "Mais ações de tags" });
+    fireEvent.pointerMove(button, { pointerType: "mouse" });
+    await settle();
+    expect(screen.getByRole("tooltip").textContent).toContain("Mais ações de tags");
+    // Abrir e fechar no toque: o foco volta ao botão e a dica não fica presa.
+    fireEvent.pointerDown(button, { pointerType: "touch" });
+    fireEvent.click(button);
+    await settle();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    act(() => button.focus());
+    await settle();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+});

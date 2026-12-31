@@ -402,9 +402,11 @@ function LoadRow({
         <StatusBadge r={r} />
       </span>
       {ctx.canManage ? (
-        <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${name}`} onClick={() => onEdit(r)}>
-          <IconPencil aria-hidden />
-        </button>
+        <D4Tip label={`Editar ${name}`}>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${name}`} onClick={() => onEdit(r)}>
+            <IconPencil aria-hidden />
+          </button>
+        </D4Tip>
       ) : null}
     </li>
   );

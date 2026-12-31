@@ -72,4 +72,52 @@ describe("D4Tip sem label", () => {
     fireEvent.focus(b);
     expect((await screen.findByRole("tooltip")).textContent).toContain("Fechar");
   });
+
+  it("nova: no toque, a volta do foco ao botão (menu fechou) não abre a dica; pelo teclado abre", async () => {
+    h.d4 = true;
+    render(<D4Tip label="Mais ações"><button type="button" aria-label="Mais ações">{icone}</button></D4Tip>);
+    const b = screen.getByRole("button");
+    fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    fireEvent.pointerUp(document.body, { pointerType: "touch" });
+    fireEvent.focus(b);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.blur(b);
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    fireEvent.focus(b);
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Mais ações");
+  });
+
+  it("nova: o foco que volta de um menu ou janela não abre a dica, nem com Esc", async () => {
+    h.d4 = true;
+    render(
+      <>
+        <D4Tip label="Mais ações"><button type="button" aria-label="Mais ações">{icone}</button></D4Tip>
+        <div role="menu"><button type="button">Item</button></div>
+      </>,
+    );
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.focus(screen.getByRole("button", { name: "Mais ações" }), { relatedTarget: screen.getByText("Item") });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("nova: com o menu do botão aberto, passar o mouse não abre a dica", async () => {
+    h.d4 = true;
+    render(<D4Tip label="Mais ações"><button type="button" aria-expanded="true">{icone}</button></D4Tip>);
+    fireEvent.pointerMove(screen.getByRole("button"), { pointerType: "mouse" });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("nova: o Esc fecha a dica e segue para a janela de baixo (não é consumido)", async () => {
+    h.d4 = true;
+    render(<D4Tip label="Fechar"><button type="button" aria-label="Fechar">{icone}</button></D4Tip>);
+    const b = screen.getByRole("button");
+    fireEvent.pointerMove(b, { pointerType: "mouse" });
+    await screen.findByRole("tooltip");
+    // `fireEvent` devolve falso quando alguém chamou `preventDefault`.
+    expect(fireEvent.keyDown(b, { key: "Escape" })).toBe(true);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
 });

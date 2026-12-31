@@ -724,7 +724,7 @@ export function Composer({
                 </button>
               </D4Tip>
               <span className="d4-chat-cp-more">
-                <D4Menu label="Mais opções do composer" menuLabel="Mais opções" icon={IconPlus} items={moreItems} />
+                <D4Menu label="Mais opções" tip menuLabel="Mais opções" icon={IconPlus} items={moreItems} />
               </span>
               <D4Tip>
                 <button

@@ -570,6 +570,7 @@ function CustomFieldsPage() {
           actions={
             <D4Menu
               label="Mais ações de grupos"
+              tip
               menuLabel="Ações de grupos"
               icon={IconDots}
               align="end"
@@ -630,6 +631,7 @@ function CustomFieldsPage() {
               <D4CfgRefresh label="Campos personalizados" onClick={() => void refetch()} busy={isFetching} />
               <D4Menu
                 label="Mais ações de campos"
+                tip
                 menuLabel="Ações de campos"
                 icon={IconDots}
                 align="end"

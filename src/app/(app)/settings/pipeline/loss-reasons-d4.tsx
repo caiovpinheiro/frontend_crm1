@@ -160,7 +160,7 @@ function LossReasonsCard({
         }}
         options={pipelines.map((p) => ({ value: p.id, label: p.name, description: p.isDefault ? "Padrão" : undefined }))}
       />
-      <D4Menu label="Mais opções dos motivos" menuLabel="Opções dos motivos" icon={IconDots} align="end" items={menu} />
+      <D4Menu label="Mais opções dos motivos" tip menuLabel="Opções dos motivos" icon={IconDots} align="end" items={menu} />
     </>
   );
 

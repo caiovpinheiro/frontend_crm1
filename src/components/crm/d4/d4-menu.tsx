@@ -15,6 +15,7 @@ import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { useSheetOpenMark } from "@/components/crm/d4/d4-sheet-open";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { cn } from "@/lib/utils";
 
 import {
@@ -530,6 +531,7 @@ export function D4Menu({
   icon: TriggerIcon = IconDots,
   align = "start",
   onOpenChange,
+  tip = false,
 }: {
   /** Nome do botão para leitor de tela. */
   label: string;
@@ -540,6 +542,8 @@ export function D4Menu({
   icon?: TablerIcon;
   /** Lado do botão em que o menu se alinha. Padrão: começo. */
   align?: "start" | "end";
+  /** Mostra o nome do botão na dica. Nos ⋯ de linha de lista fica sem dica. */
+  tip?: boolean;
   /** Avisa quando abre e quando fecha (ex.: buscar só com o menu aberto o que um item precisa saber). */
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -550,20 +554,24 @@ export function D4Menu({
     onOpenChange?.(next);
   };
 
+  const trigger = (
+    <button
+      ref={triggerRef}
+      type="button"
+      className={cn("d4-btn", className)}
+      data-variant="icon"
+      aria-haspopup="menu"
+      aria-expanded={open}
+      aria-label={label}
+      onClick={() => setOpen(!open)}
+    >
+      <TriggerIcon aria-hidden />
+    </button>
+  );
+
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={cn("d4-btn", className)}
-        data-variant="icon"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={label}
-        onClick={() => setOpen(!open)}
-      >
-        <TriggerIcon aria-hidden />
-      </button>
+      {tip ? <D4Tip label={label}>{trigger}</D4Tip> : trigger}
       {open ? (
         <D4MenuPopup
           anchor={triggerRef}

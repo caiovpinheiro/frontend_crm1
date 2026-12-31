@@ -216,6 +216,7 @@ export function TagsListD4({
           <D4CfgRefresh label="Tags" onClick={onRefresh} busy={refreshing} />
           <D4Menu
             label="Mais ações de tags"
+            tip
             menuLabel="Ações de tags"
             icon={IconDots}
             align="end"
