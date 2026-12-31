@@ -47,8 +47,15 @@ const pick = (re: RegExp) => fireEvent.click(screen.getByLabelText(re));
 beforeEach(() => {
   h.d4 = false;
   vi.clearAllMocks();
+  // Só a D4 usa `<dialog>` (abre no quadro seguinte: aqui, na hora).
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => (cb(0), 0));
 });
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("clássica: mesmo HTML do código original", () => {
   it("Editar: pessoa completa", () => {

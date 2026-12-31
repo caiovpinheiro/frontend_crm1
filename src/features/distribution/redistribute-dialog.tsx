@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconArrowsShuffle, IconLoader2, IconSearch, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
-import { useModalA11y } from "@/features/distribution/use-modal-a11y";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { UserAvatar } from "@/components/crm/user-avatar";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { cn } from "@/lib/utils";
 import { useRedistributeResponsible } from "@/features/distribution/hooks";
 import { type DistributionResponsibleDto, type RedistributeMode, type RedistributeQueueScope } from "@/features/distribution/types";
@@ -56,17 +57,17 @@ export function RedistributeDialog({
     );
   }, [candidates, recipientSearch]);
 
+  const d4 = useUiD4Active();
+  const formId = useId();
+  // Só a clássica: na nova, Esc é da janela.
   useEffect(() => {
+    if (d4) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-  const panelRef = useRef<HTMLFormElement>(null);
-  // Foco preso, devolvido e atributos de diálogo valem só na D4: a interface atual fica como era.
-  const d4 = useUiD4Active();
-  useModalA11y(panelRef, d4);
+  }, [onClose, d4]);
 
   if (typeof document === "undefined") return null;
 
@@ -137,30 +138,25 @@ export function RedistributeDialog({
   };
 
   if (d4) {
-    return createPortal(
-      // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
-      <div
-        data-d4-part="dlg"
-        role="dialog"
-        aria-modal
-        aria-labelledby="d4-redist-title"
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        onClick={onClose}
+    return (
+      <FormDialog
+        open
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+        title={`Redistribuir a fila de ${firstName(source.name, source.email)}`}
+        description={`${conversas(source.queueCount)} ${source.queueCount === 1 ? "está" : "estão"} na fila de ${displayName(source)}.`}
+        footer={
+          <D4FootButtons
+            onCancel={onClose}
+            form={formId}
+            disabled={!canSubmit}
+            icon={mut.isPending ? <IconLoader2 size={16} className="animate-spin" aria-hidden /> : null}
+            go={mut.isPending ? "Redistribuindo…" : "Redistribuir"}
+          />
+        }
       >
-        <form ref={panelRef} tabIndex={-1} data-d4-part="dlg-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit} className="d4-dist-form">
-          <div className="d4-dist-fh">
-            <div>
-              <h2 id="d4-redist-title" data-d4-part="dlg-title">
-                Redistribuir a fila de {firstName(source.name, source.email)}
-              </h2>
-              <p data-d4-part="dlg-desc">
-                {conversas(source.queueCount)} {source.queueCount === 1 ? "está" : "estão"} na fila de {displayName(source)}.
-              </p>
-            </div>
-            <button type="button" onClick={onClose} aria-label="Fechar" data-d4-part="dlg-close">
-              <IconX aria-hidden />
-            </button>
-          </div>
+        <form id={formId} onSubmit={handleSubmit}>
           <RedistributeD4
             source={source}
             onlineCount={onlineCandidates.length}
@@ -169,18 +165,8 @@ export function RedistributeDialog({
             search={recipientSearch}
             setSearch={setRecipientSearch}
           />
-          <div data-d4-part="dlg-foot" className="flex justify-end gap-2">
-            <button type="button" data-d4-role="cancel" onClick={onClose}>
-              Cancelar
-            </button>
-            <button type="submit" disabled={!canSubmit}>
-              {mut.isPending ? <IconLoader2 size={16} className="animate-spin" aria-hidden /> : null}
-              {mut.isPending ? "Redistribuindo…" : "Redistribuir"}
-            </button>
-          </div>
         </form>
-      </div>,
-      document.body,
+      </FormDialog>
     );
   }
 
@@ -208,7 +194,6 @@ export function RedistributeDialog({
       onClick={onClose}
     >
       <form
-        ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] p-6 shadow-[var(--glass-shadow)]"
