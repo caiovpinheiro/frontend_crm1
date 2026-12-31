@@ -81,9 +81,10 @@
 .ui-d4 .d4-cn-opt-b { display: grid; flex: 1; gap: 4px; min-width: 0; }
 .ui-d4 .d4-cn-opt-t { font: 600 var(--text-body)/var(--text-body-lh) var(--font-sans); overflow-wrap: anywhere; }
 .ui-d4 .d4-cn-opt-d { display: grid; gap: 2px; color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
-.ui-d4 .d4-cn-clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: pre-line; }
 .ui-d4 .d4-cn-pill { flex: none; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--card); color: var(--muted-foreground); font: 500 var(--text-caption)/var(--text-caption-lh) var(--font-sans); }
 .ui-d4 .d4-cn-scroll { display: grid; grid-auto-rows: max-content; gap: 8px; max-height: 360px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; }
+/* templates: a lista é a do seletor do CRM (d4-template-list.tsx); aqui só a altura */
+.ui-d4 .d4-cn-page .d4-jan-list { max-height: 360px; }
 
 /* Contagem do público */
 .ui-d4 .d4-cn-count { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: var(--d-band); color: var(--d-band-fg); }

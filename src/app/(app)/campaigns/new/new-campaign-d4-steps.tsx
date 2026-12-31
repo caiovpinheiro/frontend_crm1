@@ -43,6 +43,7 @@ import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Badge, D4Select } from "@/components/crm/d4";
 import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
+import { D4TemplateOption, D4TemplateOptionList, TEMPLATE_CATEGORY_PT } from "@/components/crm/d4/d4-template-list";
 import { D4TemplatePreview, D4Var, D4VarText, operatorVariableName } from "@/components/crm/d4/d4-template";
 
 export type StepErrors = Partial<Record<string, string>>;
@@ -547,12 +548,6 @@ export function MessagePreview({ p }: { p: NewCampaignD4Props }) {
 
 /* ───────────────────────── Etapa 2 · Mensagem ───────────────────────── */
 
-const CATEGORY_LABELS: Record<string, string> = {
-  MARKETING: "Marketing",
-  UTILITY: "Utilidade",
-  AUTHENTICATION: "Autenticação",
-};
-
 function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors }) {
   const [q, setQ] = React.useState("");
   const err = errors.template;
@@ -576,34 +571,22 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
   return (
     <>
       {approved.length >= SEARCH_FROM ? <SearchBox value={q} onChange={setQ} label="Buscar template" /> : null}
-      <div className="d4-cn-scroll">
+      <D4TemplateOptionList>
         {shown.map((t, i) => (
-          <Opt
+          <D4TemplateOption
             key={tplKey(t)}
-            name="d4cn-tpl"
-            inputId={i === 0 ? "d4cn-template-first" : undefined}
-            checked={p.selectedTemplateKey === tplKey(t)}
-            onChange={() => p.onTemplatePick(t)}
-            title={t.name}
-            extra={
-              <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
-                Aprovado
-              </D4Badge>
-            }
-            desc={
-              <>
-                <span className="d4-meta">
-                  {languageLabel(t.language)}
-                  {t.category ? ` · ${CATEGORY_LABELS[t.category.toUpperCase()] ?? t.category}` : ""}
-                </span>
-                {t.bodyPreview ? <span className="d4-cn-clamp">{t.bodyPreview}</span> : null}
-              </>
-            }
-            describedBy={err ? "d4cn-tpl-err" : undefined}
+            name={t.name}
+            meta={[t.category ? (TEMPLATE_CATEGORY_PT[t.category.toUpperCase()] ?? t.category) : "", languageLabel(t.language)].filter(Boolean).join(" · ")}
+            body={t.bodyPreview}
+            nameOf={(key) => operatorVariableName(t.operatorVariables, "body", key)}
+            approved
+            selected={p.selectedTemplateKey === tplKey(t)}
+            onSelect={() => p.onTemplatePick(t)}
+            radio={{ name: "d4cn-tpl", id: i === 0 ? "d4cn-template-first" : undefined, describedBy: err ? "d4cn-tpl-err" : undefined }}
           />
         ))}
         {shown.length === 0 ? <p className="d4-ag-hint">Nenhum template com esse nome.</p> : null}
-      </div>
+      </D4TemplateOptionList>
       {/* Aqui só chegam os aprovados; reprovados e em análise ficam na tela de templates. */}
       <p className="d4-ag-hint">
         Campanhas só podem usar templates aprovados pela Meta. Reprovados e em análise: <D4SeeInNav to="whatsapp-templates" newTab />
