@@ -1,20 +1,116 @@
 {
+ "src/app/(app)/activities/tasks-d4.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/app/(app)/ai-agents-v2/[id]/calendar-step.tsx": {
   "data": [
    2,
    "O `Input` do editor de agente (form.tsx) já vira o calendário do app na D4."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/app/(app)/ai-agents-v2/[id]/client-page.tsx": {
   "data": [
    2,
    "O `Input` do editor de agente (form.tsx) já vira o calendário do app na D4."
+  ],
+  "semdica": [
+   5,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/context-fields-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/form.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/model-picker.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/app/(app)/ai-agents-v2/[id]/notices-step.tsx": {
   "data": [
    4,
    "O `Input` do editor de agente (form.tsx) já vira o calendário do app na D4."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/parts-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/report-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/rules-d4.tsx": {
+  "semdica": [
+   3,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/test-chat-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/text-list-editor.tsx": {
+  "semdica": [
+   3,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/[id]/week-hours-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/ai-agents-v2/client-page.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/contacts/[id]/client-page.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/demands/demands-d4.tsx": {
+  "semdica": [
+   2,
+   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
+  ]
+ },
+ "src/app/(app)/grupos-whatsapp/grupos-whatsapp-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/app/(app)/inbox/_components/inbox-stage-dropdown.tsx": {
@@ -35,10 +131,56 @@
    "Aviso de desfazer (D4Notice), card sendo arrastado e etapa do painel da interface atual."
   ]
  },
+ "src/app/(app)/settings/_components/settings-nav-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/_components/settings-sidebar.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/_v2-shell.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/app/(app)/settings/custom-fields/client-page.tsx": {
   "popover": [
    1,
    "Só a interface atual: GroupCardRow; a D4 volta antes, em CustomFieldGroupsManager."
+  ],
+  "semdica": [
+   3,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/email-accounts/email-accounts-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/message-models/internal-templates-d4.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/message-models/quick-replies-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/message-models/wa-template-dialog-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/app/(app)/settings/pipeline/add-automation-drawer.tsx": {
@@ -53,10 +195,32 @@
    "Só a interface atual: a D4 usa PipelineSettingsD4."
   ]
  },
+ "src/app/(app)/settings/pipeline/loss-reasons-d4.tsx": {
+  "semdica": [
+   3,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/app/(app)/settings/pipeline/lost-stage-reasons.tsx": {
   "title": [
    1,
    "Só a interface atual: a D4 usa LossReasonsD4."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/tabulations/client-page.tsx": {
+  "semdica": [
+   9,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/settings/tabulations/tabulations-d4.tsx": {
+  "semdica": [
+   5,
+   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
   ]
  },
  "src/app/(app)/widgets/_components/widget-card.tsx": {
@@ -69,6 +233,52 @@
   "title": [
    3,
    "Só a interface atual: a D4 usa DistributionD4."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/app/(app)/widgets/distribution/d4/tab-equipe-leads.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/automations/deletable-edge.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/automations/flow-editor.tsx": {
+  "semdica": [
+   1,
+   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
+  ]
+ },
+ "src/components/automations/flow-node-shell.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/automations/node-palette-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/automations/trigger-config-fields.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/companies/company-tasks.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/contacts/lead-info-panel.tsx": {
@@ -77,16 +287,56 @@
    "Não é usado em nenhuma tela."
   ]
  },
+ "src/components/crm/activities/activity-calendar.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/activities/activity-composer.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/activities/activity-detail-dialog.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/components/crm/activities/activity-row.tsx": {
   "popover": [
    1,
    "Não é usado em nenhuma tela."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/app-loading.tsx": {
   "popover": [
    1,
    "Tela de carregamento."
+  ]
+ },
+ "src/components/crm/automation-card.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/chat-area.tsx": {
+  "semdica": [
+   3,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/conversation-card-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/conversation-column.tsx": {
@@ -107,10 +357,38 @@
    "É a dica dos botões do cabeçalho que ficaram só com ícone."
   ]
  },
+ "src/components/crm/d4/d4-cmdk.tsx": {
+  "semdica": [
+   1,
+   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
+  ]
+ },
  "src/components/crm/d4/d4-command-palette.tsx": {
   "popover": [
    1,
    "Busca geral: janela própria do protótipo."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/d4/d4-config-j2.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/d4/d4-config-s2.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/d4/d4-field-controls.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/d4/d4-hint.tsx": {
@@ -129,18 +407,50 @@
   "popover": [
    1,
    "É a peça."
+  ],
+  "semdica": [
+   1,
+   "É o botão da peça: a dica entra por `tip`; o ⋯ de linha de lista fica sem dica."
   ]
  },
  "src/components/crm/d4/d4-nav-pop.tsx": {
   "popover": [
    1,
    "Painéis do trilho (avisos, conta, aplicativos): peça própria da navegação."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/d4/d4-notice.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/d4/d4-panel.tsx": {
   "popover": [
    1,
    "Painel lateral."
+  ]
+ },
+ "src/components/crm/d4/d4-period-calendar.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/d4/d4-selection-bar.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/d4/d4-sheet.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/d4/d4-toaster.tsx": {
@@ -153,6 +463,10 @@
   "popover": [
    1,
    "Só a interface atual: a D4 usa D4Period."
+  ],
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/deal-lost-reason-field.tsx": {
@@ -171,10 +485,32 @@
    "Dica do texto cortado (tooltip), não é menu."
   ]
  },
+ "src/components/crm/favorites-panel.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/fields/field-config-panel-d4.tsx": {
+  "semdica": [
+   7,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/components/crm/fields/field-config-panel.tsx": {
   "popover": [
    1,
    "Só a interface atual: a D4 usa a janela de campos própria."
+  ],
+  "semdica": [
+   5,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/fields/inline-editor-d4.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/floating-dock.tsx": {
@@ -193,6 +529,16 @@
   "popover": [
    1,
    "Lista de filas da Inbox, desenho próprio do protótipo (d4-ix-qpop)."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/message-bubble/audio-player.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/message-bubble/bubble-meta.tsx": {
@@ -207,6 +553,18 @@
    "Reações já dadas, presas à bolha da interface atual, não é menu."
   ]
  },
+ "src/components/crm/mobile-more-sheet.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/mobile-shell-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/components/crm/nav-rail-d4-item.tsx": {
   "popover": [
    1,
@@ -217,6 +575,18 @@
   "popover": [
    1,
    "Resultados da busca geral, presos ao campo de busca."
+  ]
+ },
+ "src/components/crm/page-toolbar.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/crm/permissions/role-chip.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/tasks-view.tsx": {
@@ -245,6 +615,18 @@
   "popover": [
    1,
    "Só a interface atual: na D4 abre em D4Layer."
+  ]
+ },
+ "src/components/inbox/slash-command-menu.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/components/pipeline-progress.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/pipeline/card-fields-config.tsx": {
@@ -297,12 +679,22 @@
   "popover": [
    3,
    "Janela de filtros da interface atual; a D4 usa D4FilterPanel."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/pipeline/kanban-filters/v2/variant-modal-two-col.tsx": {
   "popover": [
    1,
    "Só na vitrine interna."
+  ]
+ },
+ "src/components/profile/password-card.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/sales-hub/deal-actions.tsx": {
@@ -315,6 +707,12 @@
   "popover": [
    1,
    "Casca das janelas."
+  ]
+ },
+ "src/components/ui/password-input.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/ui/select.tsx": {
@@ -335,16 +733,80 @@
    "Não é usado em nenhuma tela."
   ]
  },
+ "src/features/campaigns/campaigns-list.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/conversations-settings/components/QuickMessagesTab.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/demands/item-drawer-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/distribution/leads-department-rules-section.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/email-v2/components/compose-attachments.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/email-v2/components/compose-d4.tsx": {
+  "semdica": [
+   9,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/email-v2/components/compose-modal.tsx": {
+  "semdica": [
+   3,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/email-v2/components/compose-view.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/email-v2/components/connect-email-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/email-v2/components/email-client.tsx": {
   "popover": [
    1,
    "Não é usado em nenhuma tela."
   ]
  },
+ "src/features/email-v2/components/email-d4.tsx": {
+  "semdica": [
+   4,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/email-v2/components/inbox-refatorado.tsx": {
   "select": [
    1,
    "Só a interface atual: a D4 usa EmailD4."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/features/inbox-v2/context/message-toast-context.tsx": {
@@ -353,10 +815,88 @@
    "Só a interface atual: aviso; na D4 sai em D4Notice."
   ]
  },
+ "src/features/inbox-v2/extras/agent-automation-picker-modal.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/audio-recorder-button.tsx": {
+  "semdica": [
+   4,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/composer/emoji-button.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/composer/pending-attachments.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/composer/reply-preview-bar.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/composer/signature-control.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/inbox-v2/extras/filter-panel.tsx": {
   "popover": [
    1,
    "Janela de filtros da interface atual; a D4 usa D4FilterPanel."
+  ]
+ },
+ "src/features/inbox-v2/extras/internal-template-picker-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/internal-template-picker-modal.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/quick-reply-popover.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/template-compose-panel.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/template-picker-popover.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/transfer-dialog-d4.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/inbox-v2/extras/transfer-popover.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/features/keeps/keep-board.tsx": {
@@ -365,10 +905,22 @@
    "Nota sendo arrastada."
   ]
  },
+ "src/features/keeps/keep-editor-dialog-d4.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/keeps/keep-import-tutorial.tsx": {
   "popover": [
    1,
    "Janela de ajuda, não é menu."
+  ]
+ },
+ "src/features/legacy-v1/campaigns-segments-d4.tsx": {
+  "semdica": [
+   1,
+   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
   ]
  },
  "src/features/legacy-v1/settings/custom-fields.tsx": {
@@ -383,6 +935,12 @@
    "Só a interface atual: a D4 usa flow-editor-d4."
   ]
  },
+ "src/features/legacy-v1/settings/templates.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/legacy-v1/settings/whatsapp-templates.tsx": {
   "popover": [
    1,
@@ -393,6 +951,10 @@
   "title": [
    1,
    "Só a interface atual: a D4 usa PermissionsD4."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/features/pipeline-v2/extras/actions-menu.tsx": {
@@ -411,6 +973,10 @@
   "popover": [
    1,
    "Não é usado em nenhuma tela."
+  ],
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/features/pipeline-v2/extras/tags-popover.tsx": {
@@ -419,16 +985,56 @@
    "Só a interface atual: a D4 usa DealTagsD4 (D4TagPicker)."
   ]
  },
+ "src/features/softphone/components/call-dock-d4.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/softphone/components/call-history-list.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/softphone/components/calls-d4.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/softphone/components/deal-call-button.tsx": {
   "popover": [
    1,
    "Botão de ligar flutuante."
   ]
  },
+ "src/features/support/support-d4.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/team-chat/composer.tsx": {
+  "semdica": [
+   7,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/team-chat/details-panel.tsx": {
+  "semdica": [
+   4,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/team-chat/image-viewer.tsx": {
   "popover": [
    1,
    "Foto ampliada."
+  ],
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/features/team-chat/message-list.tsx": {
@@ -437,15 +1043,43 @@
    "Só a interface atual: BubbleHoverActions; a D4 usa MessageRowD4 com D4Menu."
   ]
  },
+ "src/features/team-chat/notes-panel.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/team-chat/sidebar.tsx": {
   "popover": [
    1,
    "Só a interface atual: menu do cabeçalho do chat."
   ]
  },
+ "src/features/team-chat/team-chat-d4.tsx": {
+  "semdica": [
+   3,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/team-chat/work-item-card.tsx": {
+  "semdica": [
+   2,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
+ "src/features/team-chat/work-item-dialogs.tsx": {
+  "semdica": [
+   1,
+   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
+  ]
+ },
  "src/features/webchat-widget/webchat-panel.tsx": {
   "title": [
    2,
+   "Chat do site do cliente, fora do CRM."
+  ],
+  "semdica": [
+   1,
    "Chat do site do cliente, fora do CRM."
   ]
  }
