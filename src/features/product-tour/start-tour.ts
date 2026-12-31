@@ -18,10 +18,15 @@ const PENDING_TOUR_KEY = "product-tour:pending";
 let activeTour: DriverInstance | null = null;
 let activeTourDef: PageTour | null = null;
 
+/** Nova interface no tema escuro: véu das janelas e contorno no recorte (`product-tour.css`). */
+function isD4Dark(): boolean {
+  return isUiD4Now() && document.documentElement.classList.contains("v2-dark");
+}
+
 /** Véu do passeio. A cor do texto escurece no claro; no tema escuro ela é clara, e a D4 usa o véu das janelas. */
 function tourOverlay(): { overlayColor: string; overlayOpacity: number } {
   const root = document.documentElement;
-  if (isUiD4Now() && root.classList.contains("v2-dark")) {
+  if (isD4Dark()) {
     // `--backdrop` já traz a transparência.
     return { overlayColor: "var(--backdrop)", overlayOpacity: 1 };
   }
@@ -73,7 +78,9 @@ function overlayHolePath(box: Box, padding: number, radius: number): string {
   const y = box.y - padding;
   const innerW = w - rad * 2;
   const innerH = h - rad * 2;
-  return `M${vw},0L0,0L0,${vh}L${vw},${vh}L${vw},0Z
+  // O contorno do recorte é o traço deste desenho: a borda de fora passa da tela para não riscar a janela.
+  const out = isD4Dark() ? 8 : 0;
+  return `M${vw + out},${-out}L${-out},${-out}L${-out},${vh + out}L${vw + out},${vh + out}L${vw + out},${-out}Z
     M${x},${y} h${innerW} a${rad},${rad} 0 0 1 ${rad},${rad} v${innerH} a${rad},${rad} 0 0 1 -${rad},${rad} h-${innerW} a${rad},${rad} 0 0 1 -${rad},-${rad} v-${innerH} a${rad},${rad} 0 0 1 ${rad},-${rad} z`;
 }
 

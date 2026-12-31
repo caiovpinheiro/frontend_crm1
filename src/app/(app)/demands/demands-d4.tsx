@@ -849,9 +849,11 @@ function DemandListD4({
               <td data-label="Responsável" data-d4-void={it.assignee ? undefined : ""}>{it.assignee?.name ?? "—"}</td>
               {can.edit ? (
                 <td className="d4-stbl-act">
-                  <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>
-                    <IconTrash aria-hidden />
-                  </button>
+                  <D4Tip label={`Excluir ${demandRef(it.number)}`}>
+                    <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>
+                      <IconTrash aria-hidden />
+                    </button>
+                  </D4Tip>
                 </td>
               ) : null}
             </tr>
