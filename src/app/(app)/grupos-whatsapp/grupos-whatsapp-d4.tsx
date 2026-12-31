@@ -238,7 +238,7 @@ function ConvSkeleton({ onBack }: { onBack?: () => void }) {
         <D4Skeleton width="40%" height={44} radius={18} className="d4-wg-sk-out" />
         <D4Skeleton width="60%" height={56} radius={18} />
       </div>
-      <D4Skeleton width="100%" height={48} radius={24} />
+      <D4Skeleton width="100%" height={96} radius={24} />
       {onBack ? <span className="d4-sr">Carregando…</span> : null}
     </div>
   );
@@ -476,7 +476,7 @@ function GroupConv({
       </div>
 
       <form
-        className="d4-cp d4-wg-cp"
+        className="d4-wg-composer"
         onSubmit={(e) => {
           e.preventDefault();
           send();
@@ -492,69 +492,64 @@ function GroupConv({
             onCancelReply={() => setReplyTo(null)}
           />
         ) : null}
-        {convFeatures.agentSignatureEnabled && !recording ? (
-          <div className="d4-cp-top">
-            <SignatureControl
-              signature={signature}
-              agentName={agentName}
-              signatureEditable={convFeatures.agentSignatureEditable}
-            />
-          </div>
-        ) : null}
-        <div className="d4-cp-row">
-          <div className="d4-cp-field">
-            <label className="d4-sr" htmlFor={`d4-wg-text-${group.id}`}>
-              Mensagem para {name}
-            </label>
-            <textarea
-              id={`d4-wg-text-${group.id}`}
-              ref={inputRef}
-              value={draft}
-              hidden={recording}
-              data-d4-cp-text=""
-              className="resize-none border-none bg-transparent outline-none"
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  send();
-                }
-              }}
-              rows={1}
-              maxLength={4096}
-              placeholder="Mensagem"
-            />
-            {!recording ? (
-              <>
-                <EmojiButton
-                  emojiWrapRef={emojiWrapRef}
-                  emojiOpen={emojiOpen}
-                  setEmojiOpen={setEmojiOpen}
-                  inputDisabled={false}
-                  busy={false}
-                  insertEmoji={insertEmoji}
-                />
-                <FilePickerButton conversationId={null} sendFile={sendFile}>
-                  <IconPaperclip aria-label="Anexar arquivo" />
-                </FilePickerButton>
-              </>
-            ) : null}
-            {/* Sem texto, o áudio fica disponível (como na clássica). */}
-            {!draft.trim() ? (
-              <AudioRecorderButton
-                conversationId={null}
-                sendFile={sendFile}
-                onStateChange={setRecState}
-                className="h-9 w-9 shrink-0"
-              />
-            ) : null}
-          </div>
+        <label className="d4-sr" htmlFor={`d4-wg-text-${group.id}`}>
+          Mensagem para {name}
+        </label>
+        <textarea
+          id={`d4-wg-text-${group.id}`}
+          ref={inputRef}
+          value={draft}
+          hidden={recording}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            }
+          }}
+          rows={1}
+          maxLength={4096}
+          placeholder="Escreva uma mensagem para o grupo…"
+        />
+        <div className="d4-wg-cp-bar">
           {!recording ? (
-            <D4Tip label="Enviar">
-              <button type="submit" className="d4-cp-send" aria-label="Enviar mensagem" disabled={!draft.trim()}>
-                <IconSend aria-hidden />
-              </button>
-            </D4Tip>
+            <>
+              <EmojiButton
+                emojiWrapRef={emojiWrapRef}
+                emojiOpen={emojiOpen}
+                setEmojiOpen={setEmojiOpen}
+                inputDisabled={false}
+                busy={false}
+                insertEmoji={insertEmoji}
+              />
+              <FilePickerButton conversationId={null} sendFile={sendFile} className="d4-wg-cp-tool">
+                <IconPaperclip aria-label="Anexar arquivo" />
+              </FilePickerButton>
+            </>
+          ) : null}
+          {/* Sem texto, o áudio fica disponível (como na clássica). */}
+          {!draft.trim() ? (
+            <AudioRecorderButton
+              conversationId={null}
+              sendFile={sendFile}
+              onStateChange={setRecState}
+              className={recording ? "d4-wg-cp-rec" : "d4-wg-cp-tool"}
+            />
+          ) : null}
+          {convFeatures.agentSignatureEnabled && !recording ? (
+            <div className="d4-wg-cp-sig">
+              <SignatureControl
+                signature={signature}
+                agentName={agentName}
+                signatureEditable={convFeatures.agentSignatureEditable}
+              />
+            </div>
+          ) : null}
+          {!recording ? (
+            <button type="submit" className="d4-btn d4-btn-primary d4-wg-send" disabled={!draft.trim()}>
+              <IconSend aria-hidden />
+              <span>Enviar</span>
+            </button>
           ) : null}
         </div>
       </form>

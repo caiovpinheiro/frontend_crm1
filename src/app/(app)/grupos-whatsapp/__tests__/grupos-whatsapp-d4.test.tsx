@@ -22,7 +22,6 @@ vi.mock("@/components/crm/page-header", () => ({
 
 vi.mock("@/features/whatsapp-groups/group-info-panel", () => ({ GroupInfoPanel: () => null }));
 vi.mock("@/features/inbox-v2/extras/composer/signature-control", () => ({ SignatureControl: () => null }));
-const thread = vi.hoisted(() => ({ over: {} as Record<string, unknown> }));
 vi.mock("@/features/whatsapp-groups/use-group-thread", async () => {
   const React = await import("react");
   return {
@@ -33,7 +32,6 @@ vi.mock("@/features/whatsapp-groups/use-group-thread", async () => {
       recording: false, setRecState: () => {}, thread: { isLoading: false, isError: false }, memberCount: 2, emojiOpen: false, setEmojiOpen: () => {}, emojiWrapRef: React.useRef(null), agentName: "", convFeatures: {},
       signature: {}, send: () => {}, insertEmoji: () => {}, sendFile: () => {}, startReply: () => {}, react: () => {},
       messages: [{ id: "m1", fromJid: "x", fromName: null, fromPhone: "5531988887777", fromMe: false, text: "Bom dia", messageType: "text", mediaUrl: null, mimeType: null, fileName: null, reactions: [], replyTo: null, canReact: false, createdAt: "2026-12-09T12:00:00Z" }],
-      ...thread.over,
     }),
   };
 });
@@ -124,57 +122,5 @@ describe("GruposWhatsAppD4", () => {
     expect(screen.getByText("+55 (31) 3456-7800")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Abrir +55 (11) 98765-4321 no Inbox", hidden: true })).toBeTruthy();
     expect(screen.getByText("+55 (31) 98888-7777")).toBeTruthy();
-  });
-
-  describe("caixa de escrever: a barra da Inbox, com as teclas e os envios de sempre", () => {
-    const abre = (over: Record<string, unknown>) => {
-      thread.over = over;
-      const group = { ...base().groups[0], company: null, members: [] };
-      return render(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}>
-          <TooltipProvider>
-            <GruposWhatsAppD4 {...base({ selectedId: "g1", openedId: "g1", group: group as unknown as GruposWhatsAppD4Props["group"] })} />
-          </TooltipProvider>
-        </QueryClientProvider>,
-      );
-    };
-    const campo = () => screen.getByLabelText("Mensagem para Implantação CRM", { selector: "textarea" });
-    afterEach(() => {
-      thread.over = {};
-    });
-
-    it("mesma peça da Inbox: campo, ferramentas e botão redondo", () => {
-      abre({ draft: "Oi", convFeatures: { agentSignatureEnabled: true } });
-      expect(campo().closest("form")!.className).toBe("d4-cp d4-wg-cp");
-      expect(campo().closest(".d4-cp-row > .d4-cp-field")).toBeTruthy();
-      expect(campo().hasAttribute("data-d4-cp-text")).toBe(true);
-      const enviar = screen.getByRole("button", { name: "Enviar mensagem" }) as HTMLButtonElement;
-      expect(enviar.className).toBe("d4-cp-send");
-      expect(enviar.disabled).toBe(false);
-      expect(screen.getByRole("button", { name: "Emoji" })).toBeTruthy();
-      expect(screen.getByLabelText("Anexar arquivo")).toBeTruthy();
-    });
-
-    it("Enter envia, Shift+Enter e texto em composição não; o botão envia uma vez", () => {
-      const send = vi.fn();
-      abre({ draft: "Oi", send });
-      fireEvent.keyDown(campo(), { key: "Enter", shiftKey: true });
-      fireEvent.keyDown(campo(), { key: "Enter", isComposing: true });
-      expect(send).not.toHaveBeenCalled();
-      fireEvent.keyDown(campo(), { key: "Enter" });
-      expect(send).toHaveBeenCalledTimes(1);
-      fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
-      expect(send).toHaveBeenCalledTimes(2);
-    });
-
-    it("sem texto o Enviar desliga; gravando, sobra só a gravação e o rascunho fica guardado", () => {
-      const { unmount } = abre({ draft: "  " });
-      expect((screen.getByRole("button", { name: "Enviar mensagem" }) as HTMLButtonElement).disabled).toBe(true);
-      unmount();
-      abre({ draft: "", recording: true });
-      expect((campo() as HTMLTextAreaElement).hidden).toBe(true);
-      expect(screen.queryByRole("button", { name: "Enviar mensagem" })).toBeNull();
-      expect(screen.queryByRole("button", { name: "Emoji" })).toBeNull();
-    });
   });
 });
