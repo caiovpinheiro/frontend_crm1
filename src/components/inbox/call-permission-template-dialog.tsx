@@ -103,6 +103,8 @@ export function CallPermissionTemplateDialog({
     : templates;
 
   if (d4) {
+    // Como na clássica: só a variável numérica ({{1}}) vira o nome do contato.
+    const valueFor = (key: string) => (/^\d+$/.test(key) ? who || null : null);
     const state = loading
       ? "Carregando templates…"
       : error
@@ -162,8 +164,8 @@ export function CallPermissionTemplateDialog({
                 <D4TemplatePreview
                   compact
                   name={current.name}
-                  header={current.headerText ? <D4VarText format text={current.headerText} valueFor={() => who || null} /> : null}
-                  body={current.bodyText ? <D4VarText format text={current.bodyText} valueFor={() => who || null} /> : null}
+                  header={current.headerText ? <D4VarText format text={current.headerText} valueFor={valueFor} /> : null}
+                  body={current.bodyText ? <D4VarText format text={current.bodyText} valueFor={valueFor} /> : null}
                   placeholder="Este modelo não tem texto."
                   footer={current.footerText}
                   buttons={current.buttons.map((text) => ({ text }))}
