@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Vagas na nova interface (D4). Sem par no protótipo: segue a tela irmã Demandas (cabeçalho,
- * filtro em segmentado e "Nova vaga") e o cartão expansível de Logs (linha com "Detalhes" que
+ * Vagas na nova interface (D4). Sem par no protótipo: segue a tela irmã Demandas (cabeçalho
+ * padrão com o filtro de status e "Nova vaga") e o cartão expansível de Logs (linha com "Detalhes" que
  * abre os candidatos). As ações (Pausar, Reabrir, Fechar), as permissões e a criação são as da
  * clássica (`client-page.tsx`, `useJobMutations`).
  */
@@ -22,12 +22,13 @@ import { toast } from "sonner";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Badge, D4Field, D4Input, D4Select, D4State, type D4Tone } from "@/components/crm/d4";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { Button } from "@/components/ui/button";
 import { FormDialog, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useCan } from "@/hooks/use-my-permissions";
 import {
   useCompaniesSearch,
@@ -69,9 +70,10 @@ export interface JobOpeningsD4Props {
 
 export function JobOpeningsD4(p: JobOpeningsD4Props) {
   const label = JOB_STATUS_FILTERS.find((f) => f.val === p.status)?.label.toLowerCase() ?? "";
-  const subtitle = p.loading
-    ? "Carregando as vagas…"
-    : `${p.jobs.length.toLocaleString("pt-BR")} ${p.jobs.length === 1 ? "vaga" : "vagas"}${p.status ? ` ${label.replace(/s$/, p.jobs.length === 1 ? "" : "s")}` : ""}`;
+  const phone = useMediaQuery("(max-width: 760px)");
+  const count = p.jobs.length.toLocaleString("pt-BR");
+  const countText = `${p.jobs.length === 1 ? "vaga" : "vagas"}${p.status ? ` ${label.replace(/s$/, p.jobs.length === 1 ? "" : "s")}` : ""}`;
+  const subtitle = p.loading ? "Carregando as vagas…" : `${count} ${countText}`;
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
@@ -80,26 +82,37 @@ export function JobOpeningsD4(p: JobOpeningsD4Props) {
           as="header"
           className="d4-k1-ph"
           title="Vagas"
-          subtitle={subtitle}
-          globalSearch={<D4Cmdk />}
-          primary={
-            p.canManage ? (
+          standard={{
+            phoneGap: 16,
+            phoneSubtitle: subtitle,
+            summary: p.loading || p.denied || p.error ? undefined : { items: [<><strong>{count}</strong> {countText}</>], filtered: p.status !== "" },
+            shortcuts: phone ? undefined : (
+              <D4HeaderChips
+                label="Status da vaga"
+                options={JOB_STATUS_FILTERS.map((f) => ({ id: f.val as string, label: f.label }))}
+                value={p.status}
+                onChange={p.onStatus}
+              />
+            ),
+            primary: p.canManage ? (
               <button type="button" className="d4-btn d4-k1-primary" data-d4-cta onClick={p.onNew}>
                 <IconPlus aria-hidden />
                 <span>Nova vaga</span>
               </button>
-            ) : undefined
-          }
+            ) : undefined,
+          }}
         />
-        <div className="d4-k1-jb-tools">
-          <div className="d4-seg d4-k1-jb-seg" role="group" aria-label="Status da vaga">
-            {JOB_STATUS_FILTERS.map((f) => (
-              <button key={f.val || "all"} type="button" className="d4-seg-item" aria-pressed={p.status === f.val} onClick={() => p.onStatus(f.val)}>
-                {f.label}
-              </button>
-            ))}
+        {phone ? (
+          <div className="d4-k1-jb-tools">
+            <div className="d4-seg d4-k1-jb-seg" role="group" aria-label="Status da vaga">
+              {JOB_STATUS_FILTERS.map((f) => (
+                <button key={f.val || "all"} type="button" className="d4-seg-item" aria-pressed={p.status === f.val} onClick={() => p.onStatus(f.val)}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
         <div className="d4-k1-jb-body">
           {p.loading ? (
             <div className="d4-k1-lg-sk" aria-hidden>
