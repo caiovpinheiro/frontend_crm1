@@ -188,7 +188,8 @@ export function SimulateDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           >
             <IconRefresh size={16} aria-hidden /> Simular de novo
           </ButtonGlass>
-          <ButtonGlass type="button" variant="primary" className={formDialogPrimaryClass} onClick={() => onOpenChange(false)}>
+          {/* "Simular de novo" desliga logo ao abrir: o foco começa aqui. */}
+          <ButtonGlass data-autofocus="" type="button" variant="primary" className={formDialogPrimaryClass} onClick={() => onOpenChange(false)}>
             Fechar
           </ButtonGlass>
         </>
