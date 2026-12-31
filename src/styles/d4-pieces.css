@@ -149,6 +149,8 @@
 .ui-d4 .d4-tag[data-d4-fg="dark"] { --d4-tc-fg: oklch(0.2 0.02 262); }
 .ui-d4 .d4-tag[data-d4-fg="light"] { --d4-tc-fg: oklch(1 0 0); }
 .ui-d4 .d4-tag { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; }
+/* só texto: em caixa flex as reticências não aparecem e a palavra saía cortada */
+.ui-d4 .d4-tag:not(:has(> *)) { display: inline-block; line-height: 24px; }
 
 /* ═══ Card do Kanban (d4-b.css .b-deal) ═══ */
 .ui-d4 .d4-deal { position: relative; display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); cursor: pointer; text-decoration: none; overflow: hidden; transition: transform var(--d-motion) var(--d-ease-spring), box-shadow var(--d-motion) var(--d-ease-spring); }
@@ -946,6 +948,16 @@
 .ui-d4 .d4-ix-who > div > .d4-badge { flex: 0 1 auto; min-width: 0; }
 .ui-d4 .d4-ix-who > div > .d4-badge > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-d4 .d4-ix-num { font-variant-numeric: tabular-nums; }
+/* A linha de baixo nunca corta no meio da palavra: conforme aperta, sai o número da conversa, depois o canal fica
+   só com o ícone, e o departamento encurta com reticências (o nome inteiro fica na dica). */
+.ui-d4 .d4-ix-who:not([data-inline]) { container: d4who / inline-size; }
+@container d4who (max-width: 370px) {
+  .ui-d4 .d4-ix-who > div:has(> .d4-badge) > .d4-ix-num { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container d4who (max-width: 230px) {
+  .ui-d4 .d4-ix-who > div:has(> .d4-badge) > .d4-channel-chip { width: 24px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix-who > div:has(> .d4-badge) > .d4-channel-chip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .ui-d4 .d4-ix-typing { flex: 0 1 auto; min-width: 0; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-meta); font-style: italic; color: var(--muted-foreground); }
 .ui-d4 .d4-ix-acts { display: flex; align-items: center; gap: 6px; flex: none; }
 .ui-d4 .d4-ix-acts .d4-ix-tool { width: 40px; height: 40px; }
@@ -978,15 +990,15 @@
 .ui-d4 .d4-cfind .d4-search-clear:disabled { opacity: 0.4; cursor: default; }
 /* Com a IA atendendo há um botão a mais: o nome do contato vem antes do texto dos botões, que ficam só com o ícone
    conforme a conversa estreita (na ordem: Assumir atendimento, Encerrar, o responsável e, por último, Negócio). */
-@container d4conv (max-width: 900px) {
+@container d4conv (max-width: 1080px) {
   .ui-d4 .d4-ix-take { width: 36px; padding: 0; }
   .ui-d4 .d4-ix-take > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@container d4conv (max-width: 740px) {
+@container d4conv (max-width: 840px) {
   .ui-d4 .d4-ix-take ~ .d4-ix-resolve { width: 36px; padding: 0; }
   .ui-d4 .d4-ix-take ~ .d4-ix-resolve > .d4-ix-resolve-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@container d4conv (max-width: 700px) {
+@container d4conv (max-width: 780px) {
   .ui-d4 .d4-ix-acts:has(> .d4-ix-take) .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container d4conv (max-width: 640px) {

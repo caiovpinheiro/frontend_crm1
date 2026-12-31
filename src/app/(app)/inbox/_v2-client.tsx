@@ -1062,7 +1062,7 @@ export default function InboxV2ClientPage({
         {activeRow.department?.name ? (
           <D4Badge icon={<IconBuilding aria-hidden />}>
             <span className="d4-sr">Departamento: </span>
-            {activeRow.department.name}
+            <span title={activeRow.department.name}>{activeRow.department.name}</span>
           </D4Badge>
         ) : null}
         {activeRow.status === "RESOLVED" ? (
