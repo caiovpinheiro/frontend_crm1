@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconPencil,
@@ -284,16 +285,18 @@ export function QuotasPage() {
                               Editar<span className="d4-sr"> {q.name}</span>
                             </button>
                             {q.active ? (
-                              <button
-                                type="button"
-                                className="d4-btn"
-                                data-variant="icon"
-                                aria-label={`Desativar ${q.name}`}
-                                title="Desativar"
-                                onClick={() => void askDeactivate(q)}
-                              >
-                                <IconTrash aria-hidden />
-                              </button>
+                              <D4Tip>
+                                <button
+                                  type="button"
+                                  className="d4-btn"
+                                  data-variant="icon"
+                                  aria-label={`Desativar ${q.name}`}
+                                  title="Desativar"
+                                  onClick={() => void askDeactivate(q)}
+                                >
+                                  <IconTrash aria-hidden />
+                                </button>
+                              </D4Tip>
                             ) : null}
                           </td>
                         </tr>

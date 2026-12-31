@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconTrash } from "@tabler/icons-react";
 
 import {
@@ -303,16 +304,18 @@ function RuleList(p: EmailRulesD4Props) {
                 onCheckedChange={(on) => p.onToggleRule(r.id, on)}
                 aria-label={`Ativar regra ${r.name}`}
               />
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                aria-label={`Remover regra ${r.name}`}
-                title="Remover"
-                onClick={() => p.onRemoveRule(r.id)}
-              >
-                <IconTrash aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  aria-label={`Remover regra ${r.name}`}
+                  title="Remover"
+                  onClick={() => p.onRemoveRule(r.id)}
+                >
+                  <IconTrash aria-hidden />
+                </button>
+              </D4Tip>
             </li>
           ))}
         </ul>

@@ -10,6 +10,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconBolt, IconPencil, IconPlus, IconSearch, IconStar, IconStarFilled, IconTemplate } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4/d4-state";
@@ -111,18 +112,20 @@ export function D4QrItem({
       </div>
       {onToggleFavorite ? (
         <div role="gridcell">
-          <button
-            type="button"
-            className="d4-qr-edit d4-qr-fav"
-            tabIndex={-1}
-            aria-pressed={Boolean(favorite)}
-            aria-label={favorite ? `Remover ${title} dos favoritos` : `Adicionar ${title} aos favoritos`}
-            title={favorite ? "Remover dos favoritos" : "Favoritar"}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={onToggleFavorite}
-          >
-            {favorite ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-qr-edit d4-qr-fav"
+              tabIndex={-1}
+              aria-pressed={Boolean(favorite)}
+              aria-label={favorite ? `Remover ${title} dos favoritos` : `Adicionar ${title} aos favoritos`}
+              title={favorite ? "Remover dos favoritos" : "Favoritar"}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={onToggleFavorite}
+            >
+              {favorite ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
+            </button>
+          </D4Tip>
         </div>
       ) : null}
       {editHref || editHint ? (
@@ -132,9 +135,11 @@ export function D4QrItem({
               <IconPencil aria-hidden />
             </Link>
           ) : (
-            <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
-              <IconPencil aria-hidden />
-            </button>
+            <D4Tip>
+              <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
+                <IconPencil aria-hidden />
+              </button>
+            </D4Tip>
           )}
         </div>
       ) : null}

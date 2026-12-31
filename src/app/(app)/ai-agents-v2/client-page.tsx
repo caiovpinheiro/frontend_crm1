@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -587,22 +588,26 @@ function AgentRow({
       </div>
 
       <div className="relative z-10 flex items-center gap-1 lg:justify-end">
-        <Link
-          href={`/ai-agents-v2/${agent.id}?tab=test`}
-          aria-label={`Testar ${agent.name}`}
-          title="Testar"
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground opacity-100 transition-colors hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-        >
-          <IconPlayerPlay size={15} stroke={2} />
-        </Link>
-        <Link
-          href={`/ai-agents-v2/${agent.id}`}
-          aria-label={`Editar ${agent.name}`}
-          title="Editar"
-          className="hidden size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:flex sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-        >
-          <IconPencil size={15} stroke={2} />
-        </Link>
+        <D4Tip>
+          <Link
+            href={`/ai-agents-v2/${agent.id}?tab=test`}
+            aria-label={`Testar ${agent.name}`}
+            title="Testar"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground opacity-100 transition-colors hover:bg-muted hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          >
+            <IconPlayerPlay size={15} stroke={2} />
+          </Link>
+        </D4Tip>
+        <D4Tip>
+          <Link
+            href={`/ai-agents-v2/${agent.id}`}
+            aria-label={`Editar ${agent.name}`}
+            title="Editar"
+            className="hidden size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:flex sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          >
+            <IconPencil size={15} stroke={2} />
+          </Link>
+        </D4Tip>
         <SwitchGlass
           checked={agent.active}
           onChange={onToggle}
@@ -611,24 +616,26 @@ function AgentRow({
           className="shrink-0"
           aria-label={`${agent.active ? "Desligar" : "Ligar"} ${agent.name}`}
         />
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            onDelete();
-          }}
-          aria-label={`Excluir ${agent.name}`}
-          title="Excluir agente"
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-lg",
-            "text-muted-foreground transition-colors",
-            "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100",
-            "hover:bg-destructive/10 hover:text-destructive",
-          )}
-        >
-          <IconTrash size={15} stroke={2} />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onDelete();
+            }}
+            aria-label={`Excluir ${agent.name}`}
+            title="Excluir agente"
+            className={cn(
+              "flex size-9 shrink-0 items-center justify-center rounded-lg",
+              "text-muted-foreground transition-colors",
+              "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100",
+              "hover:bg-destructive/10 hover:text-destructive",
+            )}
+          >
+            <IconTrash size={15} stroke={2} />
+          </button>
+        </D4Tip>
       </div>
     </DataRow>
   );

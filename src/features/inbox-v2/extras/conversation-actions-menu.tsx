@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -443,20 +444,22 @@ export function ConversationActionsMenu({
         </span>
       )}
       {d4 ? (
-        <button
-          ref={triggerRef}
-          type="button"
-          className="d4-btn d4-ix-tool"
-          data-variant="icon"
-          aria-label="Mais ações da conversa"
-          title="Mais ações"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          disabled={disabled || !conversationId}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <IconDots aria-hidden="true" />
-        </button>
+        <D4Tip>
+          <button
+            ref={triggerRef}
+            type="button"
+            className="d4-btn d4-ix-tool"
+            data-variant="icon"
+            aria-label="Mais ações da conversa"
+            title="Mais ações"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            disabled={disabled || !conversationId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <IconDots aria-hidden="true" />
+          </button>
+        </D4Tip>
       ) : (
       <ButtonGlass
         variant="glass"

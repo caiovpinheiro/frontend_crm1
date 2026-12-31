@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconChevronDown,
@@ -492,14 +493,16 @@ function ConversationCallRow({
             {duration}
           </span>
           {call.recordUrl && !isPlaying ? (
-            <button
-              type="button"
-              onClick={onPlay}
-              title="Ouvir gravação"
-              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand-primary)_14%,transparent)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
-            >
-              <IconPlayerPlayFilled size={11} />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                onClick={onPlay}
+                title="Ouvir gravação"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand-primary)_14%,transparent)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+              >
+                <IconPlayerPlayFilled size={11} />
+              </button>
+            </D4Tip>
           ) : null}
         </div>
 
@@ -863,14 +866,16 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
                 onEnded={onPlay}
               />
             ) : (
-              <button
-                type="button"
-                onClick={onPlay}
-                title="Ouvir gravação"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] text-[var(--brand-primary)] transition-all hover:bg-[var(--brand-primary)] hover:text-white hover:shadow-[0_4px_12px_rgba(91,111,245,0.35)]"
-              >
-                <IconPlayerPlayFilled size={14} />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  onClick={onPlay}
+                  title="Ouvir gravação"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] text-[var(--brand-primary)] transition-all hover:bg-[var(--brand-primary)] hover:text-white hover:shadow-[0_4px_12px_rgba(91,111,245,0.35)]"
+                >
+                  <IconPlayerPlayFilled size={14} />
+                </button>
+              </D4Tip>
             )
           ) : (
             <span className="h-8 w-8" />
@@ -977,18 +982,20 @@ function CompactAudioPlayer({
         preload="metadata"
         className="hidden"
       />
-      <button
-        type="button"
-        onClick={togglePlay}
-        title={playing ? "Pausar gravação" : "Retomar gravação"}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-white shadow-[0_2px_6px_rgba(91,111,245,0.3)] transition-transform hover:scale-105"
-      >
-        {playing ? (
-          <IconPlayerPauseFilled size={12} />
-        ) : (
-          <IconPlayerPlayFilled size={12} />
-        )}
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          onClick={togglePlay}
+          title={playing ? "Pausar gravação" : "Retomar gravação"}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-white shadow-[0_2px_6px_rgba(91,111,245,0.3)] transition-transform hover:scale-105"
+        >
+          {playing ? (
+            <IconPlayerPauseFilled size={12} />
+          ) : (
+            <IconPlayerPlayFilled size={12} />
+          )}
+        </button>
+      </D4Tip>
       <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-[var(--text-secondary)]">
         {fmtClock(currentTime)}
       </span>

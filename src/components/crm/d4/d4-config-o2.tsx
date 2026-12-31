@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconTrash } from "@tabler/icons-react";
 
 /**
@@ -62,16 +63,18 @@ export function D4O2Row({
 /** Lixeira de uma linha. */
 export function D4O2Remove({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button
-      type="button"
-      className="d4-btn d4-o2-rm"
-      data-variant="icon"
-      aria-label={label}
-      title="Remover"
-      disabled={disabled}
-      onClick={onClick}
-    >
-      <IconTrash aria-hidden />
-    </button>
+    <D4Tip>
+      <button
+        type="button"
+        className="d4-btn d4-o2-rm"
+        data-variant="icon"
+        aria-label={label}
+        title="Remover"
+        disabled={disabled}
+        onClick={onClick}
+      >
+        <IconTrash aria-hidden />
+      </button>
+    </D4Tip>
   );
 }

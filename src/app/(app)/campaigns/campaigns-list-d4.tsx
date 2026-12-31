@@ -8,6 +8,7 @@
  * CRM e ficam (decisões D1, D4, D7, D13, D15 do levantamento). Duplicar,
  * Arquivar e o canal e-mail do protótipo precisam do backend e ficam fora.
  */
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
@@ -576,27 +577,31 @@ function CampaignMenu({
 function CardIconActions({ campaign: c, onDelete }: { campaign: CampaignListItem; onDelete: (c: CampaignListItem) => void }) {
   return (
     <>
-      <button
-        type="button"
-        className="d4-btn"
-        data-variant="icon"
-        disabled
-        aria-label={`Duplicar ${c.name}`}
-        title="Dado pendente: ainda não dá para duplicar uma campanha."
-      >
-        <IconCopy aria-hidden />
-      </button>
-      <button
-        type="button"
-        className="d4-btn"
-        data-variant="icon"
-        disabled={!isDeletable(c)}
-        aria-label={`Excluir ${c.name}`}
-        title={isDeletable(c) ? "Excluir campanha" : "Campanha em andamento não pode ser excluída"}
-        onClick={() => onDelete(c)}
-      >
-        <IconTrash aria-hidden />
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          className="d4-btn"
+          data-variant="icon"
+          disabled
+          aria-label={`Duplicar ${c.name}`}
+          title="Dado pendente: ainda não dá para duplicar uma campanha."
+        >
+          <IconCopy aria-hidden />
+        </button>
+      </D4Tip>
+      <D4Tip>
+        <button
+          type="button"
+          className="d4-btn"
+          data-variant="icon"
+          disabled={!isDeletable(c)}
+          aria-label={`Excluir ${c.name}`}
+          title={isDeletable(c) ? "Excluir campanha" : "Campanha em andamento não pode ser excluída"}
+          onClick={() => onDelete(c)}
+        >
+          <IconTrash aria-hidden />
+        </button>
+      </D4Tip>
     </>
   );
 }

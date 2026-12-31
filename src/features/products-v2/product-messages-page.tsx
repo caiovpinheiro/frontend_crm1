@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconMessage, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -241,16 +242,18 @@ export function ProductMessagesPage() {
                           <IconPencil aria-hidden />
                           Editar<span className="d4-sr"> {row.name}</span>
                         </button>
-                        <button
-                          type="button"
-                          className="d4-btn"
-                          data-variant="icon"
-                          aria-label={`Excluir ${row.name}`}
-                          title="Excluir"
-                          onClick={() => askRemove(row)}
-                        >
-                          <IconTrash aria-hidden />
-                        </button>
+                        <D4Tip>
+                          <button
+                            type="button"
+                            className="d4-btn"
+                            data-variant="icon"
+                            aria-label={`Excluir ${row.name}`}
+                            title="Excluir"
+                            onClick={() => askRemove(row)}
+                          >
+                            <IconTrash aria-hidden />
+                          </button>
+                        </D4Tip>
                       </td>
                     </tr>
                   ))}

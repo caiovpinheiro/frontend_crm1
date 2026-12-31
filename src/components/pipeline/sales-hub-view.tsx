@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { apiUrl } from "@/lib/api";
 import {
   compareMessageActivity,
@@ -969,17 +970,19 @@ export function SalesHubView({
               <div className="d4-flq-tools">
                 <DealQueueSortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} fullWidth />
                 {onRefreshQueue ? (
-                  <button
-                    type="button"
-                    className="d4-btn d4-flq-ref"
-                    data-variant="ghost"
-                    aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                    title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                    onClick={onRefreshQueue}
-                    disabled={queueRefreshing}
-                  >
-                    <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
-                  </button>
+                  <D4Tip>
+                    <button
+                      type="button"
+                      className="d4-btn d4-flq-ref"
+                      data-variant="ghost"
+                      aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                      title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                      onClick={onRefreshQueue}
+                      disabled={queueRefreshing}
+                    >
+                      <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
+                    </button>
+                  </D4Tip>
                 ) : null}
               </div>
             </>
@@ -1482,16 +1485,18 @@ export function SalesHubView({
                       >
                         {asidePinned ? <PinFilled aria-hidden /> : <Pin aria-hidden />}
                       </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label="Fechar"
-                        title="Fechar"
-                        onClick={() => setDetailsOpen(false)}
-                      >
-                        <X aria-hidden />
-                      </button>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          data-variant="icon"
+                          aria-label="Fechar"
+                          title="Fechar"
+                          onClick={() => setDetailsOpen(false)}
+                        >
+                          <X aria-hidden />
+                        </button>
+                      </D4Tip>
                     </>
                   ) : (
                   <>

@@ -14,6 +14,7 @@
  * fica copiada aqui para não mexer naquele arquivo, que tem trabalho de outro lote.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -366,21 +367,23 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
         </div>
       </DialogHeader>
       {!note?.trashed ? (
-        <button
-          type="button"
-          className="d4-kn-pin"
-          aria-pressed={pinned}
-          aria-label="Fixar no topo"
-          title="Fixar no topo"
-          onClick={() => {
-            const next = !pinned;
-            setPinned(next);
-            setHint(next ? "Fixada: fica no topo dos Keeps." : "");
-            if (!isNew) p.onPin?.(next);
-          }}
-        >
-          {pinned ? <IconPinFilled aria-hidden /> : <IconPin aria-hidden />}
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-kn-pin"
+            aria-pressed={pinned}
+            aria-label="Fixar no topo"
+            title="Fixar no topo"
+            onClick={() => {
+              const next = !pinned;
+              setPinned(next);
+              setHint(next ? "Fixada: fica no topo dos Keeps." : "");
+              if (!isNew) p.onPin?.(next);
+            }}
+          >
+            {pinned ? <IconPinFilled aria-hidden /> : <IconPin aria-hidden />}
+          </button>
+        </D4Tip>
       ) : null}
       <DialogClose className="d4-kn-x">
         <IconX aria-hidden />
@@ -408,49 +411,57 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
           {FMT_TEXT.map(tb)}
           <span className="d4-kn-tb-sep" aria-hidden />
           {FMT_LIST.map(tb)}
-          <button
-            type="button"
-            className="d4-kn-tb-btn"
-            aria-label="Lista de tarefas"
-            title="Lista de tarefas"
-            aria-pressed={list ? true : editor ? editor.isActive("taskList") : false}
-            disabled={!editor && !list}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={toggleTaskMode}
-          >
-            <IconListCheck aria-hidden />
-          </button>
-          <button
-            type="button"
-            className="d4-kn-tb-btn"
-            aria-label="Inserir link"
-            title="Inserir link"
-            aria-expanded={linkOpen}
-            aria-pressed={editor && !list ? editor.isActive("link") : false}
-            disabled={!editor || !!list}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              setLinkValue((editor?.getAttributes("link").href as string | undefined) ?? "");
-              setLinkError("");
-              setLinkOpen((v) => !v);
-            }}
-          >
-            <IconLink aria-hidden />
-          </button>
-          <button type="button" className="d4-kn-tb-btn" aria-label="Mencionar alguém da equipe" title={PENDING_MENTION} disabled>
-            <IconAt aria-hidden />
-          </button>
-          <button
-            type="button"
-            className="d4-kn-tb-btn"
-            aria-label="Anexar arquivo"
-            title="Anexar arquivo"
-            aria-busy={uploading || undefined}
-            disabled={uploading}
-            onClick={() => fileRef.current?.click()}
-          >
-            <IconPaperclip aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-kn-tb-btn"
+              aria-label="Lista de tarefas"
+              title="Lista de tarefas"
+              aria-pressed={list ? true : editor ? editor.isActive("taskList") : false}
+              disabled={!editor && !list}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleTaskMode}
+            >
+              <IconListCheck aria-hidden />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-kn-tb-btn"
+              aria-label="Inserir link"
+              title="Inserir link"
+              aria-expanded={linkOpen}
+              aria-pressed={editor && !list ? editor.isActive("link") : false}
+              disabled={!editor || !!list}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setLinkValue((editor?.getAttributes("link").href as string | undefined) ?? "");
+                setLinkError("");
+                setLinkOpen((v) => !v);
+              }}
+            >
+              <IconLink aria-hidden />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button type="button" className="d4-kn-tb-btn" aria-label="Mencionar alguém da equipe" title={PENDING_MENTION} disabled>
+              <IconAt aria-hidden />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-kn-tb-btn"
+              aria-label="Anexar arquivo"
+              title="Anexar arquivo"
+              aria-busy={uploading || undefined}
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+            >
+              <IconPaperclip aria-hidden />
+            </button>
+          </D4Tip>
           <input
             ref={fileRef}
             type="file"
@@ -605,9 +616,11 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
                     )}
                     <span className="d4-kn-meta">{fileSize(a.fileSize)}</span>
                   </span>
-                  <button type="button" className="d4-kn-x-sm" aria-label={`Remover ${a.fileName}`} title={PENDING_ATT_RM} disabled>
-                    <IconX aria-hidden />
-                  </button>
+                  <D4Tip>
+                    <button type="button" className="d4-kn-x-sm" aria-label={`Remover ${a.fileName}`} title={PENDING_ATT_RM} disabled>
+                      <IconX aria-hidden />
+                    </button>
+                  </D4Tip>
                 </span>
               );
             })}
@@ -689,22 +702,23 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
               const checked = (color ?? null) === c;
               const label = KEEP_COLOR_LABELS[(c ?? "none") as keyof typeof KEEP_COLOR_LABELS];
               return (
-                <button
-                  key={c ?? "none"}
-                  type="button"
-                  role="radio"
-                  className="d4-kn-sw"
-                  data-kp-color={c ?? undefined}
-                  aria-checked={checked}
-                  aria-label={`Cor: ${label}`}
-                  title={label}
-                  onClick={() => {
-                    setColor(c);
-                    if (!isNew) p.onColor?.(c);
-                  }}
-                >
-                  <IconCheck aria-hidden />
-                </button>
+                <D4Tip key={c ?? "none"}>
+                  <button
+                    type="button"
+                    role="radio"
+                    className="d4-kn-sw"
+                    data-kp-color={c ?? undefined}
+                    aria-checked={checked}
+                    aria-label={`Cor: ${label}`}
+                    title={label}
+                    onClick={() => {
+                      setColor(c);
+                      if (!isNew) p.onColor?.(c);
+                    }}
+                  >
+                    <IconCheck aria-hidden />
+                  </button>
+                </D4Tip>
               );
             })}
           </div>
@@ -721,34 +735,38 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
         </div>
         <span className="d4-kn-gap" />
         {!isNew && (p.onRestore || p.onArchive) ? (
-          <button
-            type="button"
-            className="d4-btn"
-            data-variant="icon"
-            aria-label={p.onRestore ? "Restaurar nota" : "Arquivar nota"}
-            title={p.onRestore ? "Restaurar" : "Arquivar"}
-            onClick={() => {
-              (p.onRestore ?? p.onArchive)?.();
-              p.onOpenChange(false);
-            }}
-          >
-            {p.onRestore ? <IconArrowBackUp aria-hidden /> : <IconArchive aria-hidden />}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              aria-label={p.onRestore ? "Restaurar nota" : "Arquivar nota"}
+              title={p.onRestore ? "Restaurar" : "Arquivar"}
+              onClick={() => {
+                (p.onRestore ?? p.onArchive)?.();
+                p.onOpenChange(false);
+              }}
+            >
+              {p.onRestore ? <IconArrowBackUp aria-hidden /> : <IconArchive aria-hidden />}
+            </button>
+          </D4Tip>
         ) : null}
         {isNew || p.onTrash ? (
-          <button
-            type="button"
-            className="d4-btn"
-            data-variant="icon"
-            aria-label={isNew ? "Descartar nota" : (p.trashLabel ?? "Excluir nota")}
-            title={isNew ? "Descartar" : (p.trashLabel ?? "Excluir")}
-            onClick={() => {
-              if (!isNew) p.onTrash?.();
-              p.onOpenChange(false);
-            }}
-          >
-            <IconTrash aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              aria-label={isNew ? "Descartar nota" : (p.trashLabel ?? "Excluir nota")}
+              title={isNew ? "Descartar" : (p.trashLabel ?? "Excluir")}
+              onClick={() => {
+                if (!isNew) p.onTrash?.();
+                p.onOpenChange(false);
+              }}
+            >
+              <IconTrash aria-hidden />
+            </button>
+          </D4Tip>
         ) : null}
         <button type="button" className="d4-btn d4-btn-primary" disabled={state === "saving"} onClick={() => void finish()}>
           <IconCheck aria-hidden />

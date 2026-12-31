@@ -20,6 +20,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { cn } from "@/lib/utils";
 
 import { D4DealBadges } from "./d4-deal-pieces";
@@ -529,12 +530,16 @@ export function D4FichaTabs<T extends string>({
       </div>
       {view && onViewChange ? (
         <div className="d4-ficha-seg" role="group" aria-label="Visão dos campos">
-          <button type="button" aria-label="Visão foco" title="Visão foco" aria-pressed={view === "focus"} onClick={() => onViewChange("focus")}>
-            <IconSparkles aria-hidden />
-          </button>
-          <button type="button" aria-label="Visão compacta" title="Visão compacta" aria-pressed={view === "compact"} onClick={() => onViewChange("compact")}>
-            <IconLayoutList aria-hidden />
-          </button>
+          <D4Tip>
+            <button type="button" aria-label="Visão foco" title="Visão foco" aria-pressed={view === "focus"} onClick={() => onViewChange("focus")}>
+              <IconSparkles aria-hidden />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button type="button" aria-label="Visão compacta" title="Visão compacta" aria-pressed={view === "compact"} onClick={() => onViewChange("compact")}>
+              <IconLayoutList aria-hidden />
+            </button>
+          </D4Tip>
         </div>
       ) : null}
     </nav>

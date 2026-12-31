@@ -277,35 +277,37 @@ export function ActiveBotsButton({
   }
 
   const button = (
-    <button
-      ref={triggerRef}
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        toggle();
-      }}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      aria-label={
-        hasActive ? `${count} automação(ões) em execução` : "Automações"
-      }
-      title="Automações"
-      className={cn(
-        "flex cursor-pointer items-center justify-center rounded-full border transition-all",
-        inline
-          ? "absolute inset-0"
-          : "relative h-10 w-10 shadow-(--glass-shadow-sm) backdrop-blur-md hover:scale-[1.06]",
-        hasActive
-          ? "border-violet-500/30 bg-violet-500/15 text-violet-600 v2-dark:text-violet-300"
-          : "border-(--glass-border) bg-(--glass-bg-overlay) text-(--text-muted) hover:text-(--brand-primary)",
-      )}
-    >
-      <IconRobot
-        size={inline ? 24 : 19}
-        stroke={1.75}
-        className={inline ? "block shrink-0" : undefined}
-      />
-    </button>
+    <D4Tip>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          toggle();
+        }}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={
+          hasActive ? `${count} automação(ões) em execução` : "Automações"
+        }
+        title="Automações"
+        className={cn(
+          "flex cursor-pointer items-center justify-center rounded-full border transition-all",
+          inline
+            ? "absolute inset-0"
+            : "relative h-10 w-10 shadow-(--glass-shadow-sm) backdrop-blur-md hover:scale-[1.06]",
+          hasActive
+            ? "border-violet-500/30 bg-violet-500/15 text-violet-600 v2-dark:text-violet-300"
+            : "border-(--glass-border) bg-(--glass-bg-overlay) text-(--text-muted) hover:text-(--brand-primary)",
+        )}
+      >
+        <IconRobot
+          size={inline ? 24 : 19}
+          stroke={1.75}
+          className={inline ? "block shrink-0" : undefined}
+        />
+      </button>
+    </D4Tip>
   );
 
   const badges = hasActive ? (
@@ -525,42 +527,42 @@ function AutomationRow({
 
         <div className="flex shrink-0 items-center gap-1">
           {isLive ? (
-            <D4Tip label="Interromper automação">
-<button
-              type="button"
-              disabled={cancelPending}
-              onClick={onPause}
-              title="Interromper automação"
-              className="flex size-7 cursor-pointer items-center justify-center rounded-md bg-amber-500 text-white transition-colors hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Pause className="size-3 fill-current" aria-hidden />
-              <span className="sr-only">Interromper {row.name}</span>
-            </button>
-</D4Tip>
+            <D4Tip>
+              <button
+                type="button"
+                disabled={cancelPending}
+                onClick={onPause}
+                title="Interromper automação"
+                className="flex size-7 cursor-pointer items-center justify-center rounded-md bg-amber-500 text-white transition-colors hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Pause className="size-3 fill-current" aria-hidden />
+                <span className="sr-only">Interromper {row.name}</span>
+              </button>
+            </D4Tip>
           ) : (
-            <D4Tip label="Executar novamente">
-<button
-              type="button"
-              disabled={runningReplay}
-              onClick={onPlay}
-              title="Executar novamente"
-              className="flex size-7 cursor-pointer items-center justify-center rounded-md bg-emerald-500 text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Play className="size-3 translate-x-px fill-current" aria-hidden />
-              <span className="sr-only">Executar {row.name}</span>
-            </button>
-</D4Tip>
+            <D4Tip>
+              <button
+                type="button"
+                disabled={runningReplay}
+                onClick={onPlay}
+                title="Executar novamente"
+                className="flex size-7 cursor-pointer items-center justify-center rounded-md bg-emerald-500 text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Play className="size-3 translate-x-px fill-current" aria-hidden />
+                <span className="sr-only">Executar {row.name}</span>
+              </button>
+            </D4Tip>
           )}
-          <D4Tip label="Editar automação">
-<Link
-            href={`/automations/${row.automationId}`}
-            title="Editar automação"
-            className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-overlay)]"
-          >
-            <Pencil className="size-3.5" aria-hidden />
-            <span className="sr-only">Editar {row.name}</span>
-          </Link>
-</D4Tip>
+          <D4Tip>
+            <Link
+              href={`/automations/${row.automationId}`}
+              title="Editar automação"
+              className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-overlay)]"
+            >
+              <Pencil className="size-3.5" aria-hidden />
+              <span className="sr-only">Editar {row.name}</span>
+            </Link>
+          </D4Tip>
         </div>
       </div>
 

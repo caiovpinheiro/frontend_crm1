@@ -26,6 +26,7 @@ import {
   type Icon,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useToastClearanceMark } from "@/components/crm/d4/d4-toast-clearance";
@@ -87,16 +88,18 @@ export function CallDockD4({ state, muted, inbound = false, durationMs, number, 
       style={style}
     >
       <header className="d4-cl-dockhead">
-        <button
-          type="button"
-          className="d4-cl-grip"
-          aria-label="Mover o painel da ligação. Use as setas do teclado."
-          title="Arraste para mover"
-          disabled={inline}
-          {...grip}
-        >
-          <IconGripVertical aria-hidden />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-cl-grip"
+            aria-label="Mover o painel da ligação. Use as setas do teclado."
+            title="Arraste para mover"
+            disabled={inline}
+            {...grip}
+          >
+            <IconGripVertical aria-hidden />
+          </button>
+        </D4Tip>
         <D4Avatar size="sm" srLabel={false} />
         <div className="d4-cl-dockwho">
           <strong className="d4-cl-num">{number}</strong>

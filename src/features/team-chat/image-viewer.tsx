@@ -37,6 +37,7 @@ import {
   IconZoomOut,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar } from "@/components/crm/d4";
 import { imageDownloadName } from "@/lib/image-download-name";
 import { cn } from "@/lib/utils";
@@ -184,9 +185,11 @@ export function TeamChatImageViewer({
 
   if (variant === "d4") {
     const tool = (label: string, icon: React.ReactNode, onClick: (e: React.MouseEvent) => void, extra?: { pressed?: boolean }) => (
-      <button type="button" className="d4-btn d4-lb-tool" data-variant="icon" aria-label={label} title={label} aria-pressed={extra?.pressed} onClick={onClick}>
-        {icon}
-      </button>
+      <D4Tip>
+        <button type="button" className="d4-btn d4-lb-tool" data-variant="icon" aria-label={label} title={label} aria-pressed={extra?.pressed} onClick={onClick}>
+          {icon}
+        </button>
+      </D4Tip>
     );
     return createPortal(
       <div className="d4-lb-back" onClick={() => onOpenChange(false)}>
@@ -244,9 +247,11 @@ export function TeamChatImageViewer({
                   })
                 : null}
               {tool("Baixar", <IconDownload aria-hidden />, (e) => void handleDownload(e))}
-              <a className="d4-btn d4-lb-tool" data-variant="icon" href={current.url} target="_blank" rel="noopener noreferrer" aria-label="Abrir em nova aba" title="Abrir em nova aba">
-                <IconExternalLink aria-hidden />
-              </a>
+              <D4Tip>
+                <a className="d4-btn d4-lb-tool" data-variant="icon" href={current.url} target="_blank" rel="noopener noreferrer" aria-label="Abrir em nova aba" title="Abrir em nova aba">
+                  <IconExternalLink aria-hidden />
+                </a>
+              </D4Tip>
               {tool("Fechar", <IconX aria-hidden />, () => onOpenChange(false))}
             </div>
           </div>

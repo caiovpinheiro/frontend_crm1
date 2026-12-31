@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react"
 import { createPortal } from "react-dom"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { cn } from "@/lib/utils"
 import { createRowWindowRegistry } from "@/lib/row-window"
 import {
@@ -759,23 +760,25 @@ export function ConversationColumn({
               <IconChevronDown className="d4-ix-queue-chev" aria-hidden />
             </button>
             {selectedQueueIds.length >= 2 ? (
-              <button
-                type="button"
-                data-tour="inbox-multi-queue-view"
-                aria-pressed={ligado}
-                aria-label={`Ordem da lista: ${ORDENACAO_ROTULOS[ordenacao]}`}
-                title={ORDENACAO_ROTULOS[ordenacao]}
-                onClick={cycleOrdenacao}
-                className="d4-btn d4-ix-tool"
-              >
-                {ordenacao === 2 ? (
-                  <IconSortAscending aria-hidden />
-                ) : ordenacao === 1 ? (
-                  <IconSortDescending aria-hidden />
-                ) : (
-                  <IconListDetails aria-hidden />
-                )}
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  data-tour="inbox-multi-queue-view"
+                  aria-pressed={ligado}
+                  aria-label={`Ordem da lista: ${ORDENACAO_ROTULOS[ordenacao]}`}
+                  title={ORDENACAO_ROTULOS[ordenacao]}
+                  onClick={cycleOrdenacao}
+                  className="d4-btn d4-ix-tool"
+                >
+                  {ordenacao === 2 ? (
+                    <IconSortAscending aria-hidden />
+                  ) : ordenacao === 1 ? (
+                    <IconSortDescending aria-hidden />
+                  ) : (
+                    <IconListDetails aria-hidden />
+                  )}
+                </button>
+              </D4Tip>
             ) : null}
           </div>
           <D4ActiveFiltersSlot.Provider value={d4ChipsSlot}>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowLeft,
@@ -136,9 +137,11 @@ export function ContactDetailD4({ id }: { id: string }) {
 
 function BackLink() {
   return (
-    <Link href="/contacts" className="d4-btn d4-ct-back" data-variant="icon" aria-label="Voltar para Contatos" title="Voltar para Contatos">
-      <IconArrowLeft aria-hidden="true" />
-    </Link>
+    <D4Tip>
+      <Link href="/contacts" className="d4-btn d4-ct-back" data-variant="icon" aria-label="Voltar para Contatos" title="Voltar para Contatos">
+        <IconArrowLeft aria-hidden="true" />
+      </Link>
+    </D4Tip>
   );
 }
 
@@ -339,19 +342,21 @@ function ContactMoreMenu({
 
   return (
     <div className="d4-ct-more">
-      <button
-        ref={triggerRef}
-        type="button"
-        className="d4-btn d4-ct-act"
-        data-variant="icon"
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Mais ações do contato"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title="Mais ações"
-      >
-        <IconDots aria-hidden="true" />
-      </button>
+      <D4Tip>
+        <button
+          ref={triggerRef}
+          type="button"
+          className="d4-btn d4-ct-act"
+          data-variant="icon"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Mais ações do contato"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          title="Mais ações"
+        >
+          <IconDots aria-hidden="true" />
+        </button>
+      </D4Tip>
       {open ? (
         <D4MenuPopup
           anchor={triggerRef}
@@ -411,21 +416,23 @@ function Card({
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   return (
-    <button
-      type="button"
-      className="d4-btn d4-ct-copy"
-      data-variant="icon"
-      aria-label={`Copiar ${label.toLowerCase()}`}
-      title={`Copiar ${label.toLowerCase()}`}
-      onClick={() => {
-        void navigator.clipboard?.writeText(value).then(
-          () => toast.success(`${label} copiado`),
-          () => toast.error("Não foi possível copiar"),
-        );
-      }}
-    >
-      <IconCopy aria-hidden="true" />
-    </button>
+    <D4Tip>
+      <button
+        type="button"
+        className="d4-btn d4-ct-copy"
+        data-variant="icon"
+        aria-label={`Copiar ${label.toLowerCase()}`}
+        title={`Copiar ${label.toLowerCase()}`}
+        onClick={() => {
+          void navigator.clipboard?.writeText(value).then(
+            () => toast.success(`${label} copiado`),
+            () => toast.error("Não foi possível copiar"),
+          );
+        }}
+      >
+        <IconCopy aria-hidden="true" />
+      </button>
+    </D4Tip>
   );
 }
 

@@ -10,6 +10,7 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { cn } from "@/lib/utils";
 
 import { D4Avatar } from "./d4-avatar";
@@ -339,17 +340,19 @@ export function D4DealTags({
         </span>
       ) : null}
       {onManage ? (
-        <button
-          type="button"
-          className="d4-btn"
-          data-variant="icon"
-          onClick={onManage}
-          aria-haspopup="menu"
-          aria-label={label}
-          title={label}
-        >
-          <IconPlus aria-hidden="true" />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-btn"
+            data-variant="icon"
+            onClick={onManage}
+            aria-haspopup="menu"
+            aria-label={label}
+            title={label}
+          >
+            <IconPlus aria-hidden="true" />
+          </button>
+        </D4Tip>
       ) : null}
     </div>
   );
@@ -406,18 +409,20 @@ export function D4MoreActionsButton({
 }) {
   const label = target ? `Mais ações de ${target}` : "Mais ações";
   return (
-    <button
-      type="button"
-      className={cn("d4-btn", className)}
-      data-variant="icon"
-      onClick={onClick}
-      aria-label={label}
-      aria-haspopup="menu"
-      aria-expanded={expanded ?? false}
-      title="Mais ações"
-    >
-      <IconDots aria-hidden="true" />
-    </button>
+    <D4Tip>
+      <button
+        type="button"
+        className={cn("d4-btn", className)}
+        data-variant="icon"
+        onClick={onClick}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={expanded ?? false}
+        title="Mais ações"
+      >
+        <IconDots aria-hidden="true" />
+      </button>
+    </D4Tip>
   );
 }
 

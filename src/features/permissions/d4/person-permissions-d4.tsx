@@ -17,6 +17,7 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { friendlyCatalog } from "./catalog-text";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
@@ -260,19 +261,21 @@ function PersonRolesD4({ userId, current }: { userId: string; current: { id: str
         {current.map((r) => (
           <span key={r.id} className="d4-pm-chip">
             {roleDisplayName(r)}
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="icon"
-              disabled={remove.isPending}
-              aria-label={`Remover o papel ${roleDisplayName(r)}`}
-              title={`Remover o papel ${roleDisplayName(r)}`}
-              onClick={() =>
-                void run(() => remove.mutateAsync({ roleId: r.id, userId }), "Papel removido.", "Não foi possível remover o papel. Tente de novo.")
-              }
-            >
-              <IconX aria-hidden />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                disabled={remove.isPending}
+                aria-label={`Remover o papel ${roleDisplayName(r)}`}
+                title={`Remover o papel ${roleDisplayName(r)}`}
+                onClick={() =>
+                  void run(() => remove.mutateAsync({ roleId: r.id, userId }), "Papel removido.", "Não foi possível remover o papel. Tente de novo.")
+                }
+              >
+                <IconX aria-hidden />
+              </button>
+            </D4Tip>
           </span>
         ))}
       </span>

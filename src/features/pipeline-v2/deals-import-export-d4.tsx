@@ -11,6 +11,7 @@
  */
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconAlertCircle,
@@ -502,9 +503,11 @@ export function ImportDealsDialogD4({
                     />
                   </D4Field>
                   {selectedModel ? (
-                    <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={removeModel} aria-label="Remover modelo" title="Remover modelo">
-                      <IconX aria-hidden />
-                    </ButtonGlass>
+                    <D4Tip>
+                      <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={removeModel} aria-label="Remover modelo" title="Remover modelo">
+                        <IconX aria-hidden />
+                      </ButtonGlass>
+                    </D4Tip>
                   ) : null}
                 </div>
                 <D4Field label="Delimitador" hint={file && isSheet(file) ? "Não se aplica a planilhas." : undefined}>

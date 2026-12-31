@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconAdjustments,
@@ -445,17 +446,19 @@ function FieldsD4({
                 <input type="checkbox" className="d4-check" checked={g.canEdit} disabled={disabled} onChange={(e) => patch(i, { canEdit: e.target.checked })} />
                 <span className="d4-pm-actn">Editar</span>
               </label>
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                disabled={disabled}
-                aria-label="Remover regra deste campo"
-                title="Remover regra"
-                onClick={() => onChange(grants.filter((_, j) => j !== i))}
-              >
-                <IconTrash aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  disabled={disabled}
+                  aria-label="Remover regra deste campo"
+                  title="Remover regra"
+                  onClick={() => onChange(grants.filter((_, j) => j !== i))}
+                >
+                  <IconTrash aria-hidden />
+                </button>
+              </D4Tip>
             </li>
           ))}
         </ul>

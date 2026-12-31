@@ -13,6 +13,7 @@
  */
 import * as React from "react";
 import { useSession } from "next-auth/react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconCalendarEvent, IconCalendarPlus, IconCheck, IconClock, IconLayoutList, IconMail, IconPhone, IconAlertTriangle } from "@tabler/icons-react";
 
 import { ActivityComposer } from "@/components/crm/activities/activity-composer";
@@ -148,17 +149,19 @@ export function D4DealQuickActions({
         </>
       ) : null}
       {organize ? (
-        <button
-          type="button"
-          className="d4-btn d4-ficha-btn d4-ficha-so"
-          data-variant="icon"
-          aria-label={organize.on ? "Concluir organização das seções" : "Organizar seções desta lateral"}
-          aria-pressed={organize.on}
-          title={organize.on ? "Concluir" : "Organizar seções"}
-          onClick={organize.onToggle}
-        >
-          <IconLayoutList aria-hidden />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-btn d4-ficha-btn d4-ficha-so"
+            data-variant="icon"
+            aria-label={organize.on ? "Concluir organização das seções" : "Organizar seções desta lateral"}
+            aria-pressed={organize.on}
+            title={organize.on ? "Concluir" : "Organizar seções"}
+            onClick={organize.onToggle}
+          >
+            <IconLayoutList aria-hidden />
+          </button>
+        </D4Tip>
       ) : null}
     </div>
   );

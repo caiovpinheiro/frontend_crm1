@@ -11,6 +11,7 @@ import {
   IconStar,
   IconStarFilled,
 } from "@tabler/icons-react"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { D4Layer } from "@/components/crm/d4/d4-layer"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
@@ -329,33 +330,35 @@ export function MessageActionsMenu({
         )}
         data-message-actions-side={isOutgoing ? "left" : "right"}
       >
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            setOpen((v) => !v)
-          }}
-          aria-label="Reagir à mensagem"
-          title="Reagir"
-          aria-expanded={open}
-          aria-haspopup="menu"
-          data-open={d4 && open ? "" : undefined}
-          className={
-            d4
-              ? "d4-bub-react-btn"
-              : cn(
-                  "flex h-7 w-7 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.22)] transition-opacity",
-                  isOutgoing ? "mr-1" : "ml-1",
-                  open
-                    ? "opacity-100"
-                    : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100",
-                )
-          }
-          style={d4 ? undefined : { background: "#ffffff", color: "#334155" }}
-        >
-          <IconMoodPlus size={d4 ? 18 : 16} stroke={2.1} aria-hidden />
-        </button>
+        <D4Tip>
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setOpen((v) => !v)
+            }}
+            aria-label="Reagir à mensagem"
+            title="Reagir"
+            aria-expanded={open}
+            aria-haspopup="menu"
+            data-open={d4 && open ? "" : undefined}
+            className={
+              d4
+                ? "d4-bub-react-btn"
+                : cn(
+                    "flex h-7 w-7 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.22)] transition-opacity",
+                    isOutgoing ? "mr-1" : "ml-1",
+                    open
+                      ? "opacity-100"
+                      : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100",
+                  )
+            }
+            style={d4 ? undefined : { background: "#ffffff", color: "#334155" }}
+          >
+            <IconMoodPlus size={d4 ? 18 : 16} stroke={2.1} aria-hidden />
+          </button>
+        </D4Tip>
       </div>
 
       {d4 ? (

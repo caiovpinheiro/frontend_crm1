@@ -17,6 +17,7 @@ import {
   IconSettingsAutomation,
   IconTemplate,
 } from "@tabler/icons-react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { toast } from "sonner";
@@ -345,23 +346,25 @@ export function ComposerMenu({
           e.target.value = "";
         }}
       />
-      <ButtonGlass
-        type="button"
-        variant="icon"
-        size="icon"
-        className={className}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen((v) => !v);
-        }}
-        onMouseDown={(e) => e.stopPropagation()}
-        disabled={!conversationId}
-        title="Anexos e mais opções"
-        aria-label="Anexos e mais opções"
-        aria-expanded={open}
-      >
-        <IconPlus size={22} />
-      </ButtonGlass>
+      <D4Tip>
+        <ButtonGlass
+          type="button"
+          variant="icon"
+          size="icon"
+          className={className}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen((v) => !v);
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          disabled={!conversationId}
+          title="Anexos e mais opções"
+          aria-label="Anexos e mais opções"
+          aria-expanded={open}
+        >
+          <IconPlus size={22} />
+        </ButtonGlass>
+      </D4Tip>
 
       {open && conversationId ? (
         <div

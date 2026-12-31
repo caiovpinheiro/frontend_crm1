@@ -22,6 +22,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Badge, D4State } from "@/components/crm/d4";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
@@ -201,17 +202,19 @@ function WidgetCardD4({
     acts = (
       <>
         {!disabled && canConfigure ? (
-          <button
-            type="button"
-            className="d4-btn"
-            data-variant="icon"
-            aria-haspopup="dialog"
-            aria-label={`Configurar ${name}`}
-            title="Configurar"
-            onClick={() => onConfigure(w.slug)}
-          >
-            <IconSettings aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              aria-haspopup="dialog"
+              aria-label={`Configurar ${name}`}
+              title="Configurar"
+              onClick={() => onConfigure(w.slug)}
+            >
+              <IconSettings aria-hidden />
+            </button>
+          </D4Tip>
         ) : null}
         <button
           type="button"

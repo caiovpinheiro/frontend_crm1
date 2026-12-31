@@ -1,6 +1,7 @@
 "use client"
 
 import { memo, useState, useRef, useEffect, useLayoutEffect, useCallback } from "react"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { Handle, Position, useReactFlow, useUpdateNodeInternals, type NodeProps } from "@xyflow/react"
 import {
   MessageSquare,
@@ -463,46 +464,50 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
           {isWhatsAppPreviewable(stepType) && (
             <WhatsAppPreviewButton onClick={() => setPreviewOpen(true)} />
           )}
-          <button
-            type="button"
-            aria-label="Duplicar passo"
-            title="Duplicar"
-            onClick={(e) => {
-              e.stopPropagation()
-              duplicate()
-            }}
-            className={
-              d4
-                ? "d4-fxc-act flex items-center justify-center"
-                : `flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
-                    isMilestone
-                      ? "text-white/80 hover:bg-white/15 hover:text-white"
-                      : "text-muted-foreground hover:bg-muted hover:text-card-foreground"
-                  }`
-            }
-          >
-            <Copy className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Excluir passo"
-            title="Excluir"
-            onClick={(e) => {
-              e.stopPropagation()
-              remove()
-            }}
-            className={
-              d4
-                ? "d4-fxc-act d4-fxc-del flex items-center justify-center"
-                : `flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
-                    isMilestone
-                      ? "text-white/80 hover:bg-black/15 hover:text-white"
-                      : "text-muted-foreground hover:bg-[color-mix(in_oklch,var(--route-error)_15%,transparent)] hover:text-[var(--route-error)]"
-                  }`
-            }
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              aria-label="Duplicar passo"
+              title="Duplicar"
+              onClick={(e) => {
+                e.stopPropagation()
+                duplicate()
+              }}
+              className={
+                d4
+                  ? "d4-fxc-act flex items-center justify-center"
+                  : `flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                      isMilestone
+                        ? "text-white/80 hover:bg-white/15 hover:text-white"
+                        : "text-muted-foreground hover:bg-muted hover:text-card-foreground"
+                    }`
+              }
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button
+              type="button"
+              aria-label="Excluir passo"
+              title="Excluir"
+              onClick={(e) => {
+                e.stopPropagation()
+                remove()
+              }}
+              className={
+                d4
+                  ? "d4-fxc-act d4-fxc-del flex items-center justify-center"
+                  : `flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                      isMilestone
+                        ? "text-white/80 hover:bg-black/15 hover:text-white"
+                        : "text-muted-foreground hover:bg-[color-mix(in_oklch,var(--route-error)_15%,transparent)] hover:text-[var(--route-error)]"
+                    }`
+              }
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </D4Tip>
         </div>
         <span
           className={
@@ -737,18 +742,20 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                     />
                     )}
                     {o.kind === "response" && (
-                      <button
-                        type="button"
-                        aria-label="Remover botão"
-                        title="Remover botão"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          removeOutput(o.key)
-                        }}
-                        className="nodrag nopan shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          aria-label="Remover botão"
+                          title="Remover botão"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            removeOutput(o.key)
+                          }}
+                          className="nodrag nopan shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </D4Tip>
                     )}
                   </div>
                   <Handle

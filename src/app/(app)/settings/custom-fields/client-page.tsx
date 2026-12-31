@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -775,48 +776,56 @@ function CustomFieldsPage() {
                                   <span aria-hidden>Obrigatório</span>
                                 </label>
                                 <span className="d4-stbl-act d4-j2-item-act">
-                                  <button
-                                    type="button"
-                                    className="d4-btn"
-                                    data-variant="icon"
-                                    aria-label={`Mover ${field.label} para cima`}
-                                    title={filtering ? "Limpe a busca e os filtros para reordenar" : "Mover para cima"}
-                                    disabled={filtering || index === 0}
-                                    onClick={() => moveField(index, -1)}
-                                  >
-                                    <IconChevronUp aria-hidden />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="d4-btn"
-                                    data-variant="icon"
-                                    aria-label={`Mover ${field.label} para baixo`}
-                                    title={filtering ? "Limpe a busca e os filtros para reordenar" : "Mover para baixo"}
-                                    disabled={filtering || index === filtered.length - 1}
-                                    onClick={() => moveField(index, 1)}
-                                  >
-                                    <IconChevronDown aria-hidden />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="d4-btn"
-                                    data-variant="icon"
-                                    aria-label={`Editar campo ${field.label}`}
-                                    title="Editar"
-                                    onClick={() => setEditItem(field)}
-                                  >
-                                    <IconPencil aria-hidden />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="d4-btn"
-                                    data-variant="icon"
-                                    aria-label={`Excluir campo ${field.label}`}
-                                    title="Excluir"
-                                    onClick={() => void askDelete(field)}
-                                  >
-                                    <IconTrash aria-hidden />
-                                  </button>
+                                  <D4Tip>
+                                    <button
+                                      type="button"
+                                      className="d4-btn"
+                                      data-variant="icon"
+                                      aria-label={`Mover ${field.label} para cima`}
+                                      title={filtering ? "Limpe a busca e os filtros para reordenar" : "Mover para cima"}
+                                      disabled={filtering || index === 0}
+                                      onClick={() => moveField(index, -1)}
+                                    >
+                                      <IconChevronUp aria-hidden />
+                                    </button>
+                                  </D4Tip>
+                                  <D4Tip>
+                                    <button
+                                      type="button"
+                                      className="d4-btn"
+                                      data-variant="icon"
+                                      aria-label={`Mover ${field.label} para baixo`}
+                                      title={filtering ? "Limpe a busca e os filtros para reordenar" : "Mover para baixo"}
+                                      disabled={filtering || index === filtered.length - 1}
+                                      onClick={() => moveField(index, 1)}
+                                    >
+                                      <IconChevronDown aria-hidden />
+                                    </button>
+                                  </D4Tip>
+                                  <D4Tip>
+                                    <button
+                                      type="button"
+                                      className="d4-btn"
+                                      data-variant="icon"
+                                      aria-label={`Editar campo ${field.label}`}
+                                      title="Editar"
+                                      onClick={() => setEditItem(field)}
+                                    >
+                                      <IconPencil aria-hidden />
+                                    </button>
+                                  </D4Tip>
+                                  <D4Tip>
+                                    <button
+                                      type="button"
+                                      className="d4-btn"
+                                      data-variant="icon"
+                                      aria-label={`Excluir campo ${field.label}`}
+                                      title="Excluir"
+                                      onClick={() => void askDelete(field)}
+                                    >
+                                      <IconTrash aria-hidden />
+                                    </button>
+                                  </D4Tip>
                                 </span>
                               </li>
                             )}
@@ -1982,14 +1991,16 @@ function AlternativesEditor({
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] pl-3 pr-1.5 py-1 font-body text-[12.5px] text-[var(--text-primary)]"
             >
               {opt}
-              <button
-                type="button"
-                onClick={() => removeOption(i)}
-                className="flex h-4.5 w-4.5 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-red-50 hover:text-red-500"
-                title={`Remover "${opt}"`}
-              >
-                <IconX size={11} />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  onClick={() => removeOption(i)}
+                  className="flex h-4.5 w-4.5 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-red-50 hover:text-red-500"
+                  title={`Remover "${opt}"`}
+                >
+                  <IconX size={11} />
+                </button>
+              </D4Tip>
             </span>
           ))}
         </div>

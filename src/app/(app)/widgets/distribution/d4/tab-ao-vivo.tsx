@@ -26,6 +26,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar, D4Badge, D4ChannelChip, D4Kpi, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { inboxConversationHref } from "@/features/distribution/access";
 import { computeDistributionStats } from "@/features/distribution/derive";
@@ -95,16 +96,18 @@ export function AoVivoControls({
           {updatedAt ? clock(updatedAt) : "—"}
         </time>
       </span>
-      <button
-        type="button"
-        className="d4-btn d4-dist-pause"
-        aria-label={pauseLabel}
-        title={pauseLabel}
-        data-on={paused ? "" : undefined}
-        onClick={() => setPaused(!paused)}
-      >
-        {paused ? <IconPlayerPlay aria-hidden /> : <IconPlayerPause aria-hidden />}
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          className="d4-btn d4-dist-pause"
+          aria-label={pauseLabel}
+          title={pauseLabel}
+          data-on={paused ? "" : undefined}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <IconPlayerPlay aria-hidden /> : <IconPlayerPause aria-hidden />}
+        </button>
+      </D4Tip>
       {departments.length > 1 ? (
         <>
           <button

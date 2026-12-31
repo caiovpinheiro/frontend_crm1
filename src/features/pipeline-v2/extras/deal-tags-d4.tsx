@@ -8,6 +8,7 @@
  * desmarcar é rascunho até "Salvar", como no `TagsPopover`; na Inbox grava a cada clique.
  */
 import { useMemo, useRef, useState } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconPlus } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -126,19 +127,21 @@ export function DealTagsD4({
           +{hidden}
         </span>
       ) : null}
-      <button
-        ref={anchor}
-        type="button"
-        className="d4-ficha-tag-add"
-        disabled={!dealId}
-        aria-haspopup="listbox"
-        aria-expanded={choice.open}
-        aria-label="Editar tags do negócio"
-        title="Editar tags"
-        onClick={toggle}
-      >
-        <IconPlus aria-hidden />
-      </button>
+      <D4Tip>
+        <button
+          ref={anchor}
+          type="button"
+          className="d4-ficha-tag-add"
+          disabled={!dealId}
+          aria-haspopup="listbox"
+          aria-expanded={choice.open}
+          aria-label="Editar tags do negócio"
+          title="Editar tags"
+          onClick={toggle}
+        >
+          <IconPlus aria-hidden />
+        </button>
+      </D4Tip>
       <D4TagPicker
         {...choice.layer}
         anchor={anchor}

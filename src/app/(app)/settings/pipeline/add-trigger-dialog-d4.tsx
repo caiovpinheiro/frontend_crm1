@@ -15,6 +15,7 @@ import {
   IconWebhook,
   type Icon,
 } from "@tabler/icons-react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Checkbox, D4Input, D4Select, D4Switch } from "@/components/crm/d4";
@@ -437,9 +438,11 @@ function ConditionsD4({ conditions, onChange }: { conditions: TriggerCondition[]
                 </>
               ) : null}
             </div>
-            <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover condição ${i + 1}`} title="Remover condição" onClick={() => onChange(conditions.filter((_, j) => j !== i))}>
-              <IconTrash aria-hidden />
-            </button>
+            <D4Tip>
+              <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover condição ${i + 1}`} title="Remover condição" onClick={() => onChange(conditions.filter((_, j) => j !== i))}>
+                <IconTrash aria-hidden />
+              </button>
+            </D4Tip>
           </li>
         ))}
       </ul>

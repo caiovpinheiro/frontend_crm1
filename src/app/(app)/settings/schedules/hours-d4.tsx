@@ -11,6 +11,7 @@ import {
   IconRefresh,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { SettingsListFilterBar } from "@/components/crm/settings-filter-bar";
 import { D4Badge, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import { ExpedienteTab } from "@/features/legacy-v1/settings/schedules";
@@ -56,9 +57,11 @@ export function HoursD4() {
         }
         actions={
           <>
-            <button type="button" className="d4-btn d4-s1-hico" data-variant="icon" disabled aria-label="Atualizar Horário de atendimento" title={PENDING_HOURS}>
-              <IconRefresh aria-hidden />
-            </button>
+            <D4Tip>
+              <button type="button" className="d4-btn d4-s1-hico" data-variant="icon" disabled aria-label="Atualizar Horário de atendimento" title={PENDING_HOURS}>
+                <IconRefresh aria-hidden />
+              </button>
+            </D4Tip>
             <button type="button" className="d4-btn d4-s1-hbtn" disabled title={PENDING_HOURS}>
               <IconCopy aria-hidden />
               <span>Copiar segunda para os dias úteis</span>

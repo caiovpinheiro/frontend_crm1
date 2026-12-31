@@ -15,7 +15,14 @@ import { cn } from "@/lib/utils";
  * Sem `label`, a dica é o `title` do próprio filho: `<D4Tip><button title="Editar">…`
  * segue igual na interface atual e perde só o `title` nativo na nova.
  */
-type TipChild = { title?: string; disabled?: boolean; "aria-label"?: string; "aria-labelledby"?: string };
+/** Há texto escrito dentro (visível ou só para leitor de tela)? */
+function hasText(node: React.ReactNode): boolean {
+  if (typeof node === "string" || typeof node === "number") return String(node).trim() !== "";
+  if (Array.isArray(node)) return node.some(hasText);
+  return React.isValidElement(node) && hasText((node.props as { children?: React.ReactNode }).children);
+}
+
+type TipChild = { children?: React.ReactNode; title?: string; disabled?: boolean; "aria-label"?: string; "aria-labelledby"?: string };
 
 export function D4Tip({
   label: given,
@@ -37,7 +44,7 @@ export function D4Tip({
 }) {
   const d4 = useUiD4Active();
   const label = given ?? children.props.title;
-  if (!label || (!d4 && given === undefined)) return children;
+  if (!d4 && (given === undefined || !label)) return children;
   if (!d4) {
     return hold ? (
       <span className={holdClassName} title={label}>
@@ -47,12 +54,15 @@ export function D4Tip({
       React.cloneElement(children, { title: label })
     );
   }
+  const { title, disabled } = children.props;
+  // Só o `title` dava o nome (botão só com ícone): ao tirá-lo, o nome vira `aria-label`.
+  const named = !title || children.props["aria-label"] || children.props["aria-labelledby"] || hasText(children.props.children);
   // Desligado não recebe o ponteiro: sem `hold`, o motivo continua no `title` do navegador.
-  if (!hold && children.props.disabled) return children.props.title ? children : React.cloneElement(children, { title: label });
-  const named = children.props["aria-label"] || children.props["aria-labelledby"];
+  // A árvore é sempre a mesma, para ligar e desligar não recriar o botão (e perder o foco).
+  const native = disabled && !hold ? label : undefined;
   const child =
-    children.props.title || (!hold && !named)
-      ? React.cloneElement(children, { title: undefined, ...(hold || named ? null : { "aria-label": label }) })
+    title !== native || !named
+      ? React.cloneElement(children, { title: native, ...(named || !label ? null : { "aria-label": label }) })
       : children;
   return (
     <RadixTooltip.Provider delayDuration={0} skipDelayDuration={0}>
@@ -66,9 +76,11 @@ export function D4Tip({
             child
           )}
         </TooltipTrigger>
-        <TooltipContent side={side} sideOffset={8} arrow={false}>
-          {label}
-        </TooltipContent>
+        {label ? (
+          <TooltipContent side={side} sideOffset={8} arrow={false}>
+            {label}
+          </TooltipContent>
+        ) : null}
       </Tooltip>
     </RadixTooltip.Provider>
   );

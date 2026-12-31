@@ -14,6 +14,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Badge } from "@/components/crm/d4";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
@@ -89,22 +90,32 @@ export function MaterialRowsD4({
             <StatusBadge row={d} />
             <div className="d4-ag-acts">
               {d.status === "FAILED" ? (
-                <button type="button" className="d4-btn" data-variant="icon" aria-label={`Tentar processar ${d.title} de novo`} title="Tentar de novo" disabled={d.busy === "retry"} onClick={() => onRetry(d.id)}>
-                  <IconRefresh aria-hidden />
-                </button>
+                <D4Tip>
+                  <button type="button" className="d4-btn" data-variant="icon" aria-label={`Tentar processar ${d.title} de novo`} title="Tentar de novo" disabled={d.busy === "retry"} onClick={() => onRetry(d.id)}>
+                    <IconRefresh aria-hidden />
+                  </button>
+                </D4Tip>
               ) : null}
-              <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${d.title}`} title="Editar" onClick={() => onEdit(d.id)}>
-                <IconPencil aria-hidden />
-              </button>
-              <button type="button" className="d4-btn" data-variant="icon" aria-label={`Baixar ${d.title}`} title="Baixar" onClick={() => onDownload(d.id)}>
-                <IconDownload aria-hidden />
-              </button>
-              <button type="button" className="d4-btn" data-variant="icon" aria-label={`Trocar o conteúdo de ${d.title} por um arquivo`} title="Trocar o conteúdo por um arquivo" onClick={() => onReplace(d.id)}>
-                <IconFileImport aria-hidden />
-              </button>
-              <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover material: ${d.title}`} title="Remover" disabled={d.busy === "remove"} onClick={() => onRemove(d.id)}>
-                <IconTrash aria-hidden />
-              </button>
+              <D4Tip>
+                <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${d.title}`} title="Editar" onClick={() => onEdit(d.id)}>
+                  <IconPencil aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button type="button" className="d4-btn" data-variant="icon" aria-label={`Baixar ${d.title}`} title="Baixar" onClick={() => onDownload(d.id)}>
+                  <IconDownload aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button type="button" className="d4-btn" data-variant="icon" aria-label={`Trocar o conteúdo de ${d.title} por um arquivo`} title="Trocar o conteúdo por um arquivo" onClick={() => onReplace(d.id)}>
+                  <IconFileImport aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover material: ${d.title}`} title="Remover" disabled={d.busy === "remove"} onClick={() => onRemove(d.id)}>
+                  <IconTrash aria-hidden />
+                </button>
+              </D4Tip>
             </div>
           </li>
         );

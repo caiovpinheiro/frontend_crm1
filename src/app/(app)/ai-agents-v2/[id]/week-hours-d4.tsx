@@ -6,6 +6,7 @@
  * um intervalo (almoço), como já era possível.
  */
 import * as React from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconPlus, IconX } from "@tabler/icons-react";
 
 import { Switch } from "./form";
@@ -67,16 +68,18 @@ export function WeekHoursD4({ slots, onChange }: { slots: WeekSlot[]; onChange: 
                         onChange={(e) => edit(index, { end: e.target.value })}
                       />
                       {n === 0 ? (
-                        <button
-                          type="button"
-                          className="d4-btn"
-                          data-variant="icon"
-                          title="Adicionar intervalo"
-                          aria-label={`Adicionar intervalo em ${DAYS_LONG[day]}`}
-                          onClick={() => onChange(addSlots(slots, day, [{ day, start: "13:00", end: "18:00" }]))}
-                        >
-                          <IconPlus aria-hidden />
-                        </button>
+                        <D4Tip>
+                          <button
+                            type="button"
+                            className="d4-btn"
+                            data-variant="icon"
+                            title="Adicionar intervalo"
+                            aria-label={`Adicionar intervalo em ${DAYS_LONG[day]}`}
+                            onClick={() => onChange(addSlots(slots, day, [{ day, start: "13:00", end: "18:00" }]))}
+                          >
+                            <IconPlus aria-hidden />
+                          </button>
+                        </D4Tip>
                       ) : (
                         <button
                           type="button"

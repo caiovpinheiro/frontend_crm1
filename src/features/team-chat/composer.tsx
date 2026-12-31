@@ -40,6 +40,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
 import { useToastClearanceMark } from "@/components/crm/d4/d4-toast-clearance";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
@@ -638,15 +639,21 @@ export function Composer({
             <div className="d4-chat-cp-field">
               {hasSelection ? (
                 <div className="d4-chat-fmt" role="toolbar" aria-label="Formatar texto">
-                  <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("*"); }} aria-label="Negrito" title="Negrito (*texto*)">
-                    <IconBold aria-hidden />
-                  </button>
-                  <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("_"); }} aria-label="Itálico" title="Itálico (_texto_)">
-                    <IconItalic aria-hidden />
-                  </button>
-                  <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("=="); }} aria-label="Destacar texto" title="Destacar (==texto==)">
-                    <IconHighlight aria-hidden />
-                  </button>
+                  <D4Tip>
+                    <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("*"); }} aria-label="Negrito" title="Negrito (*texto*)">
+                      <IconBold aria-hidden />
+                    </button>
+                  </D4Tip>
+                  <D4Tip>
+                    <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("_"); }} aria-label="Itálico" title="Itálico (_texto_)">
+                      <IconItalic aria-hidden />
+                    </button>
+                  </D4Tip>
+                  <D4Tip>
+                    <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("=="); }} aria-label="Destacar texto" title="Destacar (==texto==)">
+                      <IconHighlight aria-hidden />
+                    </button>
+                  </D4Tip>
                 </div>
               ) : null}
               {mentionHits.length > 0 ? (
@@ -688,44 +695,50 @@ export function Composer({
               />
             </div>
             <div className="d4-chat-cp-bar">
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                onClick={() => fileRef.current?.click()}
-                aria-label="Anexar arquivo"
-                title="Anexar arquivo"
-              >
-                <IconPaperclip aria-hidden />
-              </button>
-              <button
-                ref={emojiRef}
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setPicker((v) => (v ? null : "emoji"))}
-                aria-label="Inserir emoji"
-                title="Emoji"
-                aria-haspopup="dialog"
-                aria-expanded={pickerOpen}
-              >
-                <IconMoodSmile aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  onClick={() => fileRef.current?.click()}
+                  aria-label="Anexar arquivo"
+                  title="Anexar arquivo"
+                >
+                  <IconPaperclip aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button
+                  ref={emojiRef}
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setPicker((v) => (v ? null : "emoji"))}
+                  aria-label="Inserir emoji"
+                  title="Emoji"
+                  aria-haspopup="dialog"
+                  aria-expanded={pickerOpen}
+                >
+                  <IconMoodSmile aria-hidden />
+                </button>
+              </D4Tip>
               <span className="d4-chat-cp-more">
                 <D4Menu label="Mais opções do composer" menuLabel="Mais opções" icon={IconPlus} items={moreItems} />
               </span>
-              <button
-                type="button"
-                className="d4-chat-send"
-                onClick={() => void submitText()}
-                disabled={busy}
-                aria-disabled={!canSend || undefined}
-                aria-label="Enviar mensagem"
-                title="Enviar"
-              >
-                <IconSend aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-chat-send"
+                  onClick={() => void submitText()}
+                  disabled={busy}
+                  aria-disabled={!canSend || undefined}
+                  aria-label="Enviar mensagem"
+                  title="Enviar"
+                >
+                  <IconSend aria-hidden />
+                </button>
+              </D4Tip>
             </div>
           </>
         ) : null}

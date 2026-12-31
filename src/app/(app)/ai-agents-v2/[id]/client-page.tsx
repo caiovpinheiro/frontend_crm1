@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useParams } from "next/navigation";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   IconBrain,
@@ -9155,16 +9156,18 @@ function StepTestPublish({
           <p className="truncate text-sm font-semibold">{agentName || "Agente"}</p>
           <p className="text-[11px] text-white/80">{testing ? "digitando…" : "online · teste"}</p>
         </div>
-        <button
-          type="button"
-          onClick={restart}
-          disabled={turns.length === 0}
-          aria-label="Recomeçar a conversa"
-          title="Recomeçar"
-          className="rounded-full p-1.5 text-white/90 hover:bg-white/10 disabled:opacity-40"
-        >
-          <IconRefresh className="size-4" />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={restart}
+            disabled={turns.length === 0}
+            aria-label="Recomeçar a conversa"
+            title="Recomeçar"
+            className="rounded-full p-1.5 text-white/90 hover:bg-white/10 disabled:opacity-40"
+          >
+            <IconRefresh className="size-4" />
+          </button>
+        </D4Tip>
       </div>
 
       <div ref={scrollRef} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto bg-[#EFEAE2] px-3 py-3">

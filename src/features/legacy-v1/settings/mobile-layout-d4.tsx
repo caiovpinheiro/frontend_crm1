@@ -20,6 +20,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { MobileModuleIcon } from "@/components/layout/mobile-module-icon";
 import { D4SaveBar, D4Badge, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import { BOTTOM_NAV_MAX, MOBILE_MODULES, type MobileModuleId } from "@/lib/mobile-layout";
@@ -130,9 +131,11 @@ export function MobileLayoutD4({
                           <IconLock aria-hidden />
                         </span>
                       ) : (
-                        <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover ${desc.label} da barra inferior`} title="Tirar da barra" onClick={() => onToggleNav(d.id)}>
-                          <IconTrash aria-hidden />
-                        </button>
+                        <D4Tip>
+                          <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover ${desc.label} da barra inferior`} title="Tirar da barra" onClick={() => onToggleNav(d.id)}>
+                            <IconTrash aria-hidden />
+                          </button>
+                        </D4Tip>
                       )}
                     </div>
                   </li>

@@ -18,6 +18,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { DataView, DataRow } from "@/components/automations/data-view";
 import type { CardsTableView } from "@/components/automations/view-toggle";
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -295,18 +296,20 @@ function ConsultantDesktopRow({
       />
       <div className={LIST_ACTIONS_CELL_CLASS}>
         {canManage && (
-          <button
-            type="button"
-            onClick={() => onEditNote(participant)}
-            className={cn(
-              "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-card transition-colors hover:bg-secondary hover:text-primary",
-              hasNote ? "text-primary" : "text-muted-foreground",
-            )}
-            title={hasNote ? "Editar observação" : "Adicionar observação"}
-            aria-label={hasNote ? "Editar observação" : "Adicionar observação"}
-          >
-            <IconNotes size={14} />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              onClick={() => onEditNote(participant)}
+              className={cn(
+                "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-card transition-colors hover:bg-secondary hover:text-primary",
+                hasNote ? "text-primary" : "text-muted-foreground",
+              )}
+              title={hasNote ? "Editar observação" : "Adicionar observação"}
+              aria-label={hasNote ? "Editar observação" : "Adicionar observação"}
+            >
+              <IconNotes size={14} />
+            </button>
+          </D4Tip>
         )}
         <StatusControl
           active={active}
@@ -365,18 +368,20 @@ function ConsultantMobileCard({
         </div>
         <div className="flex shrink-0 items-start gap-1">
           {canManage && (
-            <button
-              type="button"
-              onClick={() => onEditNote(participant)}
-              className={cn(
-                "inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-card transition-colors hover:bg-secondary hover:text-primary",
-                note ? "text-primary" : "text-muted-foreground",
-              )}
-              title={note ? "Editar observação" : "Adicionar observação"}
-              aria-label={note ? "Editar observação" : "Adicionar observação"}
-            >
-              <IconNotes size={14} />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                onClick={() => onEditNote(participant)}
+                className={cn(
+                  "inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-card transition-colors hover:bg-secondary hover:text-primary",
+                  note ? "text-primary" : "text-muted-foreground",
+                )}
+                title={note ? "Editar observação" : "Adicionar observação"}
+                aria-label={note ? "Editar observação" : "Adicionar observação"}
+              >
+                <IconNotes size={14} />
+              </button>
+            </D4Tip>
           )}
           <StatusControl
             active={active}

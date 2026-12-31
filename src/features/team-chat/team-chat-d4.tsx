@@ -35,6 +35,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar, D4ContextMenu, D4ListSkeleton, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -578,32 +579,38 @@ export function ChatHeadD4({
           {/* Chamadas internas: o CRM ainda não tem; ficam à vista, desligadas (sem toast). */}
           {phone ? null : (
             <>
-              <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
-                <IconPhone aria-hidden />
-              </button>
-              <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
-                <IconVideo aria-hidden />
-              </button>
+              <D4Tip>
+                <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
+                  <IconPhone aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
+                  <IconVideo aria-hidden />
+                </button>
+              </D4Tip>
             </>
           )}
-          <button
-            ref={searchBtn}
-            type="button"
-            className="d4-btn d4-ix-tool"
-            data-variant="icon"
-            aria-label={where}
-            title={where}
-            aria-pressed={searchOpen}
-            onClick={() => {
-              if (searchOpen) closeSearch();
-              else {
-                setSearchOpen(true);
-                requestAnimationFrame(() => inputRef.current?.focus());
-              }
-            }}
-          >
-            <IconSearch aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              ref={searchBtn}
+              type="button"
+              className="d4-btn d4-ix-tool"
+              data-variant="icon"
+              aria-label={where}
+              title={where}
+              aria-pressed={searchOpen}
+              onClick={() => {
+                if (searchOpen) closeSearch();
+                else {
+                  setSearchOpen(true);
+                  requestAnimationFrame(() => inputRef.current?.focus());
+                }
+              }}
+            >
+              <IconSearch aria-hidden />
+            </button>
+          </D4Tip>
           <button
             type="button"
             className="d4-btn d4-ix-tool d4-chat-det"

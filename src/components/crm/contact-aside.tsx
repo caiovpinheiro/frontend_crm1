@@ -8,6 +8,7 @@ import {
   Draggable,
   type DropResult,
 } from "@hello-pangea/dnd"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { d4DragStyle } from "@/lib/d4-drag-style"
@@ -564,15 +565,17 @@ function DealInline({
               da linha base e é ela quem abre o dropdown de troca de estágio.
               Com multi-deal, botão de recolher fica no canto. */}
           {onToggle && (
-            <button
-              type="button"
-              onClick={onToggle}
-              className="shrink-0 rounded-md p-0.5 text-slate-300 hover:bg-white/10 hover:text-white"
-              aria-label="Recolher negócio"
-              title="Recolher"
-            >
-              <IconChevronDown size={14} className="rotate-180" />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                onClick={onToggle}
+                className="shrink-0 rounded-md p-0.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                aria-label="Recolher negócio"
+                title="Recolher"
+              >
+                <IconChevronDown size={14} className="rotate-180" />
+              </button>
+            </D4Tip>
           )}
         </div>
 

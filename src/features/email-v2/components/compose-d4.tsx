@@ -36,6 +36,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Select, D4Switch, D4State } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -140,9 +141,11 @@ export function ComposeDialogD4({
         bodyClassName="d4-em-dbody"
         headerAccessory={
           <span className="d4-em-hbtns">
-            <button type="button" className="d4-em-hbtn" disabled aria-label="Minimizar para o canto da tela" title="Dado pendente: ainda não dá para minimizar a janela do e-mail.">
-              <IconMinus aria-hidden />
-            </button>
+            <D4Tip>
+              <button type="button" className="d4-em-hbtn" disabled aria-label="Minimizar para o canto da tela" title="Dado pendente: ainda não dá para minimizar a janela do e-mail.">
+                <IconMinus aria-hidden />
+              </button>
+            </D4Tip>
             <button type="button" className="d4-em-hbtn d4-em-wide" aria-pressed={full} aria-label="Tela cheia" onClick={() => setFull((f) => !f)}>
               {full ? <IconArrowsMinimize aria-hidden /> : <IconArrowsMaximize aria-hidden />}
             </button>

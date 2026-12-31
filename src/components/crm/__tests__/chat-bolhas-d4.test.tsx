@@ -139,6 +139,6 @@ describe("nota interna D4: fixar / editar / excluir", () => {
     expect(html).toContain('class="d4-ix-npin" aria-label="Nota fixada"');
     expect(html).toContain("Larissa Fontes · ");
     expect(html).toContain("Ver na conversa");
-    expect(html).toContain('aria-label="Desafixar nota" title="Desafixar"');
+    expect(html).toMatch(/aria-label="Desafixar nota"(?! title=)/);
   });
 });

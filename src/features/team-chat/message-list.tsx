@@ -25,6 +25,7 @@ import {
   IconTicket,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { AppLoading } from "@/components/crm/app-loading";
 import { D4Avatar, D4Badge, D4ContextMenu, D4Menu, D4State, type D4MenuItem, type D4Tone } from "@/components/crm/d4";
 import { StatusTicks, type DeliveryTickStatus } from "@/components/crm/status-ticks";
@@ -362,16 +363,18 @@ export function MessageList({
                       {" · "}
                       {m.content || "Anexo"}
                     </span>
-                    <button
-                      type="button"
-                      className="d4-btn"
-                      data-variant="icon"
-                      aria-label="Remover destaque"
-                      title="Remover destaque"
-                      onClick={() => onTogglePin(m.id)}
-                    >
-                      <IconX aria-hidden />
-                    </button>
+                    <D4Tip>
+                      <button
+                        type="button"
+                        className="d4-btn"
+                        data-variant="icon"
+                        aria-label="Remover destaque"
+                        title="Remover destaque"
+                        onClick={() => onTogglePin(m.id)}
+                      >
+                        <IconX aria-hidden />
+                      </button>
+                    </D4Tip>
                   </li>
                 ))}
               </ul>
@@ -1898,12 +1901,16 @@ function MediaChip({
           <strong>{att.name || "Arquivo"}</strong>
           {size ? <span>{size}</span> : null}
         </span>
-        <button type="button" className="d4-btn" data-variant="icon" onClick={copy} aria-label={`Copiar ${att.name || "arquivo"}`} title="Copiar">
-          <IconCopy aria-hidden />
-        </button>
-        <a className="d4-btn" data-variant="icon" href={att.url} download={att.name} aria-label={`Baixar ${att.name || "arquivo"}`} title="Baixar">
-          <IconDownload aria-hidden />
-        </a>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" onClick={copy} aria-label={`Copiar ${att.name || "arquivo"}`} title="Copiar">
+            <IconCopy aria-hidden />
+          </button>
+        </D4Tip>
+        <D4Tip>
+          <a className="d4-btn" data-variant="icon" href={att.url} download={att.name} aria-label={`Baixar ${att.name || "arquivo"}`} title="Baixar">
+            <IconDownload aria-hidden />
+          </a>
+        </D4Tip>
       </div>
     );
   }
