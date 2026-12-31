@@ -21,7 +21,10 @@ import {
 import { describeSystemPresence } from "@/components/crm/system-presence-indicator";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { D4OptionCard, D4OptionGroup } from "@/components/crm/d4/d4-field-controls";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { D4Notice, type D4NoticeTone } from "@/components/crm/d4/d4-notice";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
@@ -352,6 +355,45 @@ export function BulkActionsBar({
     ],
   );
 
+  /** Confirma o escopo escolhido em "Mover para…" (as duas interfaces mandam o mesmo corpo). */
+  const confirmMove = () => {
+    if (!pendingMove) return;
+    const lost =
+      pendingMove.lostReason != null && pendingMove.lostReason !== ""
+        ? { lostReason: pendingMove.lostReason }
+        : {};
+    if (moveScopeMode !== "selected" && scopeContext) {
+      mutation.mutate({
+        action: "move_stage",
+        stageId: pendingMove.stageId,
+        async: true,
+        scope: {
+          pipelineId: scopeContext.pipelineId,
+          status: scopeContext.status,
+          filters: scopeContext.filters,
+          ...(moveScopeMode === "stage" && scopeContext.stage
+            ? { stageId: scopeContext.stage.id }
+            : {}),
+        },
+        ...lost,
+      });
+    } else {
+      mutation.mutate({
+        dealIds,
+        action: "move_stage",
+        stageId: pendingMove.stageId,
+        ...lost,
+      });
+    }
+    setPendingMove(null);
+  };
+  const moveTotal =
+    moveScopeMode === "pipeline"
+      ? scopeContext?.pipelineTotal ?? selectedCount
+      : moveScopeMode === "stage"
+        ? scopeContext?.stage?.total ?? selectedCount
+        : selectedCount;
+
   // Mantém o componente montado enquanto:
   //  - há seleção ativa (renderiza a barra)
   //  - OU há operação async em curso (renderiza apenas o Dialog de progresso)
@@ -659,6 +701,33 @@ export function BulkActionsBar({
       />
 
       {/* Escopo do move: cards carregados vs todos que batem no filtro. */}
+      {d4 ? (
+        <FormDialog
+          open={!!pendingMove}
+          onOpenChange={(o) => {
+            if (!o) setPendingMove(null);
+          }}
+          title={`Mover para ${pendingMove?.stageName ?? "a etapa"}`}
+          description="O quadro e a lista mostram só parte dos negócios. Escolha se a mudança vale só para os marcados ou para todos que batem com o filtro atual, até 5.000 por vez."
+          footer={
+            <D4FootButtons
+              go={`Mover ${moveTotal.toLocaleString("pt-BR")}`}
+              onGo={confirmMove}
+              disabled={mutation.isPending || !pendingMove}
+            />
+          }
+        >
+          <D4OptionGroup className="d4-jan-opts" legend="Aplicar a" columns={1}>
+            <D4OptionCard name="d4-move-scope" title={`Apenas os selecionados (${selectedCount.toLocaleString("pt-BR")})`} checked={moveScopeMode === "selected"} onChange={() => setMoveScopeMode("selected")} />
+            {scopeContext?.stage ? (
+              <D4OptionCard name="d4-move-scope" title={`Todos da etapa "${scopeContext.stage.name}" (${scopeContext.stage.total.toLocaleString("pt-BR")})`} checked={moveScopeMode === "stage"} onChange={() => setMoveScopeMode("stage")} />
+            ) : null}
+            {scopeContext ? (
+              <D4OptionCard name="d4-move-scope" title={`Todos do funil no filtro atual (${scopeContext.pipelineTotal.toLocaleString("pt-BR")})`} checked={moveScopeMode === "pipeline"} onChange={() => setMoveScopeMode("pipeline")} />
+            ) : null}
+          </D4OptionGroup>
+        </FormDialog>
+      ) : (
       <AlertDialog
         open={!!pendingMove}
         onOpenChange={(o) => {
@@ -671,16 +740,10 @@ export function BulkActionsBar({
               Mover para {pendingMove?.stageName ?? "a etapa"}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {d4 ? (
-                "O quadro e a lista mostram só parte dos negócios. Escolha se a mudança vale só para os marcados ou para todos que batem com o filtro atual, até 5.000 por vez."
-              ) : (
-                <>
-                  O quadro e a lista só carregam parte dos negócios (por isso aparece
-                  200). Escolha se a movimentação vale só para os marcados ou para
-                  todos que batem no filtro atual — o servidor resolve os IDs, até
-                  5000, no worker de leads.
-                </>
-              )}
+              O quadro e a lista só carregam parte dos negócios (por isso aparece
+              200). Escolha se a movimentação vale só para os marcados ou para
+              todos que batem no filtro atual — o servidor resolve os IDs, até
+              5000, no worker de leads.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-1.5 py-1">
@@ -708,48 +771,15 @@ export function BulkActionsBar({
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               disabled={mutation.isPending || !pendingMove}
-              onClick={() => {
-                if (!pendingMove) return;
-                const lost =
-                  pendingMove.lostReason != null && pendingMove.lostReason !== ""
-                    ? { lostReason: pendingMove.lostReason }
-                    : {};
-                if (moveScopeMode !== "selected" && scopeContext) {
-                  mutation.mutate({
-                    action: "move_stage",
-                    stageId: pendingMove.stageId,
-                    async: true,
-                    scope: {
-                      pipelineId: scopeContext.pipelineId,
-                      status: scopeContext.status,
-                      filters: scopeContext.filters,
-                      ...(moveScopeMode === "stage" && scopeContext.stage
-                        ? { stageId: scopeContext.stage.id }
-                        : {}),
-                    },
-                    ...lost,
-                  });
-                } else {
-                  mutation.mutate({
-                    dealIds,
-                    action: "move_stage",
-                    stageId: pendingMove.stageId,
-                    ...lost,
-                  });
-                }
-                setPendingMove(null);
-              }}
+              onClick={confirmMove}
             >
               Mover{" "}
-              {moveScopeMode === "pipeline"
-                ? scopeContext?.pipelineTotal ?? selectedCount
-                : moveScopeMode === "stage"
-                  ? scopeContext?.stage?.total ?? selectedCount
-                  : selectedCount}
+              {moveTotal}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      )}
 
       {/* Delete confirm */}
       {d4 ? (
