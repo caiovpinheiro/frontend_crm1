@@ -1310,7 +1310,7 @@
 .ui-d4 .d4-dws-head-main { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-dws-title { margin: 0; font: 700 1.375rem/1.875rem var(--font-sans); color: var(--foreground); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Número, funil e etapa na mesma bolha do resumo do Pipeline (`.d4-psum`), ao lado do nome: uma linha. */
-.ui-d4 .d4-dws-head .d4-psum { flex: 0 1 auto; min-width: 0; }
+.ui-d4 .d4-dws-head .d4-psum { flex: none; max-width: 60%; }
 .ui-d4 .d4-dws-head .d4-psum-i { overflow: hidden; text-overflow: ellipsis; flex: none; }
 .ui-d4 .d4-dws-head .d4-psum-i:nth-child(2) { flex: 0 1 auto; min-width: 48px; }
 .ui-d4 .d4-dws-head .d4-badges { flex: none; }

@@ -1682,6 +1682,13 @@ export function useInboxRealtime(options: {
             qc.invalidateQueries({
               queryKey: ["conversation-timeline", data.conversationId],
             });
+            // Distribuição que termina depois da resposta (ou feita pela IA/automação) só avisa por aqui.
+            if (
+              (data.type === "ASSIGNEE_CHANGED" || data.type === "CONVERSATION_DEPARTMENT_CHANGED") &&
+              eventTouchesOpenConversation(qc, data.conversationId, activeRef.current)
+            ) {
+              scheduleOpenDealRefresh();
+            }
           }
         } catch {
           /* ignore */
@@ -1767,7 +1774,11 @@ export function useInboxRealtime(options: {
     return () => {
       alive = false;
       unsubscribe();
-      if (dealRefreshTimer) clearTimeout(dealRefreshTimer);
+      if (dealRefreshTimer) {
+        // Saiu da conversa antes do GET: marca como velho, para o próximo abrir não mostrar o dono antigo.
+        clearTimeout(dealRefreshTimer);
+        qc.invalidateQueries({ queryKey: ["deal-detail-v2"] });
+      }
       if (dailyStatsTimerRef.current) clearTimeout(dailyStatsTimerRef.current);
       dailyStatsTimerRef.current = null;
       if (cardSyncTimerRef.current) clearTimeout(cardSyncTimerRef.current);

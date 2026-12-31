@@ -586,7 +586,7 @@ export function SortableWidgetGrid({
           const saved = savedById.get(item.i);
           const savedPx = saved ? saved.h * (D4_GRID_CONFIG.rowHeight + D4_GRID_GAP) - D4_GRID_GAP : 0;
           const natural = naturalPx.get(item.i) ?? 0;
-          const keep = !FLOW_CONTENT_ONLY.has(item.i) && natural > 0 && savedPx > natural + FLOW_KEEP_SLACK_PX;
+          const keep = !FLOW_CONTENT_ONLY.has(item.i) && !item.i.startsWith("stage:") && natural > 0 && savedPx > natural + FLOW_KEEP_SLACK_PX;
           return (
             <div
               key={item.i}

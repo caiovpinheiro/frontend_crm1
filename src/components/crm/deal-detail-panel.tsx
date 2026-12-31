@@ -2921,9 +2921,11 @@ function DealPageHeadD4({
   moreActionsSlot?: React.ReactNode
 }) {
   const status = (deal.status ?? "OPEN").toUpperCase()
-  // K05 "#N · funil · etapa": o nome do funil pode ter " · ", então só as pontas são separadas.
-  const all = caption.split(" · ")
-  const captionParts = all.length > 3 ? [all[0], all.slice(1, -1).join(" · "), all[all.length - 1]] : all
+  // K05 "#N · funil · etapa" em bolhas. O funil sai do negócio: o nome dele pode ter " · ".
+  const funnel = deal.pipelineName?.trim() || "—"
+  const rest = caption.slice(caption.indexOf(" · ") + 3)
+  const stage = rest.startsWith(`${funnel} · `) ? rest.slice(funnel.length + 3) : null
+  const captionParts = [caption.slice(0, caption.indexOf(" · ")), funnel, ...(stage ? [stage] : [])]
   return (
     <div className="d4-dws-head">
       <D4Tip label="Voltar para o Pipeline">

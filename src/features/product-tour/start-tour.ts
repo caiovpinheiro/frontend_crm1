@@ -84,6 +84,12 @@ function overlayHolePath(box: Box, padding: number, radius: number): string {
     M${x},${y} h${innerW} a${rad},${rad} 0 0 1 ${rad},${rad} v${innerH} a${rad},${rad} 0 0 1 -${rad},${rad} h-${innerW} a${rad},${rad} 0 0 1 -${rad},-${rad} v-${innerH} a${rad},${rad} 0 0 1 ${rad},-${rad} z`;
 }
 
+/** O driver.js redesenha o recorte dele a cada resize; refaz o nosso depois. */
+function snapAfterResize(): void {
+  const snap = () => snapDriverToElement(activeTour?.getActiveElement() ?? undefined);
+  requestAnimationFrame(() => requestAnimationFrame(snap));
+}
+
 function snapDriverToElement(el: Element | undefined): void {
   if (!(el instanceof HTMLElement)) return;
   const box = visualBox(el);
@@ -529,6 +535,7 @@ export function startPageTour(id: string): void {
       void goToStepIndex((state.activeIndex ?? 1) - 1);
     },
     onDestroyed: () => {
+      window.removeEventListener("resize", snapAfterResize);
       applyKeepsTourStep({});
       removeTourFallbacks();
       for (const el of document.querySelectorAll("[data-tour-cta]")) el.remove();
@@ -536,6 +543,7 @@ export function startPageTour(id: string): void {
       activeTourDef = null;
     },
   });
+  window.addEventListener("resize", snapAfterResize);
   window.setTimeout(() => activeTour?.drive(), 80);
 }
 

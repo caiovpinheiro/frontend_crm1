@@ -4,12 +4,15 @@
 
 /* 1) Página: a caixa que corta ganha 6 px de folga em cima e 6 px dos lados, tirados do respiro da moldura.
       Nada muda de lugar. */
-.ui-d4 .v2-screen > :is(.d4-tk-page, .d4-ct-page, .d4-fl-host, :has(> .d4-pipe-head), :has(> .d4-em-page)) {
+.ui-d4 .v2-screen > :is(.d4-tk-page:not(.d4-k1-ob-main), .d4-ct-page, .d4-fl-host, :has(> .d4-pipe-head), :has(> .d4-em-page)) {
   margin: -6px -6px 0;
   padding-top: 6px;
   padding-inline: 6px;
 }
 .ui-d4 .v2-screen > .h-full:has(> .d4-pipe-head) { height: calc(100% + 6px); }
+@media (min-width: 721px) {
+  .ui-d4 .v2-screen > .d4-tk-page:is([data-view="dia"], [data-view="semana"], [data-view="mes"]) { height: calc(100% + 6px); }
+}
 
 /* 2) Abas que rolam, linhas de lista e alças: não há folga entre elas, então a borda fica por dentro. */
 .ui-d4 :is(

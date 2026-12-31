@@ -67,6 +67,15 @@ describe("useInboxRealtime — negócio da conversa transferida", () => {
     expect(fetchDeal).toHaveBeenCalledTimes(2);
   });
 
+  it("distribuição que termina depois: só vem o aviso da linha do tempo, e o negócio é buscado", async () => {
+    const fetchDeal = await setup();
+    await fire("conversation_timeline_updated", { conversationId: "c1", type: "ASSIGNEE_CHANGED" });
+    expect(fetchDeal).toHaveBeenCalledTimes(2);
+    await fire("conversation_timeline_updated", { conversationId: "c1", type: "CONVERSATION_CLOSED" });
+    await fire("conversation_timeline_updated", { conversationId: "c2", type: "ASSIGNEE_CHANGED" });
+    expect(fetchDeal).toHaveBeenCalledTimes(2);
+  });
+
   it("outra conversa, ou evento sem troca, não busca nada", async () => {
     const fetchDeal = await setup();
     await fire("conversation_updated", { conversationId: "c2", assignedToId: "u2" });

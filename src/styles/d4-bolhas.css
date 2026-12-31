@@ -174,7 +174,7 @@
 .ui-d4 .d4-aisum-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .ui-d4 .d4-aisum-title { font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-aisum-line { overflow: hidden; font: var(--d-type-label); color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-aisum-meta { flex: 0 1 auto; min-width: 0; overflow: hidden; font: var(--d-type-meta); font-variant-numeric: tabular-nums; color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-aisum-meta { flex: 0 1 auto; min-width: 0; max-width: 45%; overflow: hidden; font: var(--d-type-meta); font-variant-numeric: tabular-nums; color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-aisum-chev { flex: none; width: 18px; height: 18px; color: var(--muted-foreground); transition: transform var(--d-motion, 160ms) var(--d-ease, ease); }
 .ui-d4 .d4-aisum-head[aria-expanded="true"] > .d4-aisum-chev { transform: rotate(180deg); }
 .ui-d4 .d4-aisum-body { padding: 4px 16px 16px 60px; }
@@ -186,7 +186,7 @@
 .ui-d4 .d4-aisum-copy { margin-top: 14px; background: var(--d-field); box-shadow: none; }
 @media (max-width: 767px) {
   .ui-d4 .d4-aisum-head { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px; }
-  .ui-d4 .d4-aisum-meta { flex: 1 0 100%; order: 1; padding-left: 42px; }
+  .ui-d4 .d4-aisum-meta { flex: 1 0 100%; max-width: none; order: 1; padding-left: 42px; }
   .ui-d4 .d4-aisum-body { padding: 0 12px 12px; }
   .ui-d4 .d4-aisum-dl > div { grid-template-columns: minmax(0, 1fr); }
 }
