@@ -51,8 +51,8 @@
 
 /* InputGlass (peça das duas interfaces): 40 px, como o D4Input. */
 .ui-d4 :where([data-d4-part="ginput"]) { height: var(--d-control); padding-block: 0; }
-/* CheckboxGlass: 20 px. */
-.ui-d4 :where(button[role="checkbox"], button[role="checkbox"] > span) { width: 20px; height: 20px; }
+/* CheckboxGlass: 20 px. Só a caixa (que nasce com 18 px); linha de filtro com role="checkbox" fica livre para crescer com o nome. */
+.ui-d4 :where(button[role="checkbox"].h-\[18px\], button[role="checkbox"] > .h-\[18px\]) { width: 20px; height: 20px; }
 
 /* Segmentado dentro de formulário: largura do conteúdo. */
 .ui-d4 .d4-seg.d4-seg-form { align-self: flex-start; max-width: 100%; background: var(--d-field); box-shadow: none; }
