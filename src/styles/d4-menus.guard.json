@@ -207,6 +207,12 @@
    "Reações já dadas, presas à bolha da interface atual, não é menu."
   ]
  },
+ "src/components/crm/nav-rail-d4-item.tsx": {
+  "popover": [
+   1,
+   "Submenu do trilho: abre ao passar o mouse, com a pele do menu canônico (d4-menu)."
+  ]
+ },
  "src/components/crm/omnisearch-results.tsx": {
   "popover": [
    1,

@@ -87,6 +87,7 @@ export function scan(name: string, text: string): Record<Rule, number> {
       if (/input/i.test(tag) && tag !== "DateInput" && /"(date|datetime-local|month|week)"/.test(attr("type"))) hit("data", n);
       const cls = attr("className");
       if (/\babsolute\b/.test(cls) && /\b(top-full|bottom-full|top-\[calc\(100%|mt-1)/.test(cls) && /shadow/.test(cls)) hit("popover", n);
+      if (/^(Dropdown|Popover|Select|ContextMenu|HoverCard)Primitive\.Content$/.test(tag)) hit("popover", n);
       if (tag === "D4OptionList" && /tags?"/i.test(attr("label"))) hit("tags", n);
       if (/^(button|a|Link)$/.test(tag) && attr("title") && ts.isJsxElement(n) && n.children.length && n.children.every((c) => iconOnly(c, sf))) {
         const parent = ts.isJsxElement(n.parent) ? n.parent.openingElement.tagName.getText(sf) : "";
@@ -148,6 +149,7 @@ describe("menus, seletores, datas, tags e dicas da D4", () => {
     expect(scan("a.tsx", tela('<DateInput type="date" /><input type="time" />')).data).toBe(0);
     expect(scan("a.tsx", tela('<div className="absolute top-full shadow-lg" />')).popover).toBe(1);
     expect(scan("a.tsx", tela("{createPortal(<i />, document.body)}")).popover).toBe(1);
+    expect(scan("a.tsx", tela("<PopoverPrimitive.Content />")).popover).toBe(1);
     expect(scan("a.tsx", tela('<D4OptionList label="Tags" />')).tags).toBe(1);
     expect(scan("a.tsx", tela('<button title="Editar"><IconPencil /></button>')).title).toBe(1);
     expect(scan("a.tsx", tela('<D4Tip><button title="Editar"><IconPencil /></button></D4Tip>')).title).toBe(0);

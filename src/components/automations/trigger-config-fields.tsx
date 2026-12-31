@@ -28,6 +28,8 @@ import {
 import { newTagRouteId, readTagRoutes, type TagRoute } from "@/lib/automation-tag-routes";
 import { useFieldOptions, useProductOptions, useTagOptions } from "./editor-data";
 import { ActiveChannelMultiSelect, useConnectedStepChannels } from "./step-channel-picker";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { StepChecklistD4 } from "@/components/automations/step-checklist-d4";
 
 type Props = {
   triggerType: string;
@@ -118,6 +120,7 @@ function StageMultiSelect({
   ) => void;
   pipelinesFromValue?: string;
 }) {
+  const d4 = useUiD4Active();
   const { data: pipelines = [], isLoading } = usePipelines();
   const portalContainer = useModalPortalContainer();
   const [q, setQ] = React.useState("");
@@ -193,6 +196,19 @@ function StageMultiSelect({
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
+      {d4 ? (
+        <StepChecklistD4
+          id={id}
+          label={label}
+          summary={triggerLabel}
+          empty={values.length === 0}
+          options={visiblePipelines.flatMap((p) => p.stages.map((s) => ({ value: s.id, label: s.name, group: p.name })))}
+          value={values}
+          onToggle={toggle}
+          searchPlaceholder="Buscar estágio…"
+          action={values.length > 0 ? { label: "Limpar seleção", onClick: () => onChange([], null, []) } : null}
+        />
+      ) : (
       <DropdownPrimitive.Root
         modal={false}
         onOpenChange={(o) => {
@@ -294,6 +310,7 @@ function StageMultiSelect({
           </DropdownPrimitive.Content>
         </DropdownPrimitive.Portal>
       </DropdownPrimitive.Root>
+      )}
       {helper ? (
         <p className="text-xs text-muted-foreground">{helper}</p>
       ) : null}

@@ -37,6 +37,8 @@ import {
   formatMetaChannelLabel,
 } from "@/lib/meta-whatsapp/meta-cloud-channels";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { StepChecklistD4 } from "@/components/automations/step-checklist-d4";
 
 export type StepChannelOption = {
   id: string;
@@ -201,6 +203,7 @@ export function ActiveChannelMultiSelect({
   mockIfEmpty?: boolean;
   emptyHint?: string;
 }) {
+  const d4 = useUiD4Active();
   const wa = useConnectedStepChannels("send_whatsapp_message", {
     enabled: kinds !== "email",
     mockIfEmpty,
@@ -260,6 +263,37 @@ export function ActiveChannelMultiSelect({
 
   return (
     <div className="space-y-1.5">
+      {d4 ? (
+        <StepChecklistD4
+          id={id}
+          label="Canais"
+          summary={isLoading ? "Canais: Carregando…" : `Canais: ${triggerLabel}`}
+          options={groups.flatMap((g) =>
+            g.options.map((o) => ({
+              value: o.id,
+              label: o.label,
+              icon: <ChannelKindIcon kind={o.kind ?? g.key} />,
+              group: groups.length > 1 ? g.label : undefined,
+            })),
+          )}
+          value={checkedIds}
+          onToggle={toggle}
+          emptyText={
+            isLoading
+              ? "Carregando…"
+              : kinds === "email"
+                ? "Nenhuma conta de e-mail conectada. Conecte uma em E-mail."
+                : "Nenhum canal ativo. Conecte um WhatsApp em Canais ou uma conta em E-mail."
+          }
+          action={
+            all.length > 0
+              ? selectAll
+                ? { label: "Desmarcar tudo", onClick: setNone }
+                : { label: "Selecionar tudo", onClick: setAll }
+              : null
+          }
+        />
+      ) : (
       <DropdownPrimitive.Root modal={false}>
         <DropdownPrimitive.Trigger asChild suppressHydrationWarning>
           <button
@@ -333,6 +367,7 @@ export function ActiveChannelMultiSelect({
           </DropdownPrimitive.Content>
         </DropdownPrimitive.Portal>
       </DropdownPrimitive.Root>
+      )}
       {scope === "selected" && values.length === 0 ? (
         <p className="text-[11px] text-amber-700 dark:text-amber-400">{emptyHint}</p>
       ) : null}
