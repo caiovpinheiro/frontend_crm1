@@ -65,6 +65,8 @@ const LOCATION_PENDING = "Dado pendente: o local da tarefa ainda não é guardad
 
 const pillOff =
   "border-border bg-card text-muted-foreground hover:bg-secondary"
+/** Nova interface: "Para quem" no segmentado da peça (`d4-seg`). */
+const ASSIGN_KINDS_D4 = [["user", "Usuário"], ["department", "Departamento"], ["all", "Todos"]] as const
 const assignPillOn = "border-primary bg-primary text-primary-foreground"
 
 const KIND_PILL_ON: Record<ActivityKind, string> = {
@@ -765,6 +767,15 @@ export function ActivityComposer({
 
       <div className="flex flex-col gap-1.5">
         <span className={formLabelClass}>Responsável</span>
+        {d4 ? (
+          <div className="d4-seg d4-seg-form" role="group" aria-label="Responsável">
+            {ASSIGN_KINDS_D4.map(([kind, text]) => (
+              <button key={kind} type="button" className="d4-seg-item" aria-pressed={assignKind === kind} onClick={() => setAssignKind(kind)}>
+                {text}
+              </button>
+            ))}
+          </div>
+        ) : (
         <div className="flex gap-1.5">
           <button
             type="button"
@@ -797,6 +808,7 @@ export function ActivityComposer({
             Todos
           </button>
         </div>
+        )}
         {assignKind === "all" ? null : d4 ? (
           <D4Select
             aria-label={assignKind === "user" ? "Responsável" : "Departamento"}

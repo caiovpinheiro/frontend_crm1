@@ -270,6 +270,7 @@ function EmptyTab({ text }: { text: string }) {
 }
 
 function LoadMore({ show, loading, onClick }: { show: boolean; loading: boolean; onClick: () => void }) {
+  const d4 = useUiD4Active();
   if (!show) return null;
   return (
     <div className="flex justify-center pt-3">
@@ -277,7 +278,7 @@ function LoadMore({ show, loading, onClick }: { show: boolean; loading: boolean;
         type="button"
         onClick={onClick}
         disabled={loading}
-        className="rounded-full border border-border bg-[var(--orbita-block)] px-4 py-1.5 text-[13px] font-medium text-[var(--orbita-text)] hover:bg-[var(--orbita-field)] disabled:opacity-60"
+        className={d4 ? "d4-btn" : "rounded-full border border-border bg-[var(--orbita-block)] px-4 py-1.5 text-[13px] font-medium text-[var(--orbita-text)] hover:bg-[var(--orbita-field)] disabled:opacity-60"}
       >
         {loading ? "Carregando…" : "Carregar mais"}
       </button>

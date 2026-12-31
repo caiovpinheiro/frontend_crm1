@@ -24,7 +24,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+import { ButtonSwitch as Button } from "@/components/crm/d4/d4-controls-switch"
 import { cn } from "@/lib/utils"
 import { InputGlass } from "@/components/crm/input-glass"
 import { blockKeyForStepType, getBlockMeta } from "@/components/crm/flow-block-icon"

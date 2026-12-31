@@ -43,7 +43,7 @@
 /* ⋯ da linha (Fixar, Arquivar, Silenciar): aparece no passar do mouse e no foco, sobre o contador */
 .ui-d4 .d4-ch-more { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); opacity: 0; transition: opacity var(--d-motion, 160ms) var(--d-ease, ease); }
 .ui-d4 .d4-chat-li:hover > .d4-ch-more, .ui-d4 .d4-chat-li:focus-within > .d4-ch-more, .ui-d4 .d4-ch-more:has([aria-expanded="true"]) { opacity: 1; }
-.ui-d4 .d4-ch-more > .d4-btn { width: 36px; height: 36px; background: var(--d-card-bg); box-shadow: var(--elev-1); color: var(--muted-foreground); }
+.ui-d4 .d4-ch-more > .d4-btn { width: 32px; height: 32px; background: var(--d-card-bg); box-shadow: var(--elev-1); color: var(--muted-foreground); }
 .ui-d4 .d4-ch-more > .d4-btn:hover { color: var(--foreground); }
 .ui-d4 .d4-ch-more > .d4-btn > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-chat-arch { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }

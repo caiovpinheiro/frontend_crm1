@@ -244,7 +244,7 @@ export function InboxPickerStateD4({
       <div className="py-10 text-center" role="alert">
         <p className="text-sm text-destructive">{error}</p>
         {onRetry ? (
-          <button type="button" onClick={onRetry} className="mt-2 min-h-11 text-sm font-semibold text-primary hover:underline">
+          <button type="button" onClick={onRetry} className="d4-btn d4-btn-field mt-2">
             Tentar de novo
           </button>
         ) : null}
