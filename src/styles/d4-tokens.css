@@ -554,3 +554,7 @@
     :root.ui-d4 { --d-scale: 1; }
   }
 }
+
+/* Menu aberto de dentro da folha do celular (z 110) ou do painel da barra lateral (z 90): sai na frente deles
+   (o menu mora no <body>; com o z-index comum ele abria atrás, e "Alterar status" não respondia). */
+:root.ui-d4:has(.d4-sheet-wrap), :root.ui-d4:has(.d4-navpop) { --z-popover: 111; }
