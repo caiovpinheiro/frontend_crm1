@@ -28,7 +28,7 @@ const noop = () => {};
 function Pending({ title }: { title: string }) {
   return (
     <span title={title}>
-      <D4Badge tone="warning">Dado pendente</D4Badge>
+      <D4Badge tone="warning" className="d4-pend">Dado pendente</D4Badge>
     </span>
   );
 }

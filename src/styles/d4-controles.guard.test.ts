@@ -159,6 +159,11 @@ describe("botões e campos da D4: uma peça só", () => {
     expect(soltos, "O tamanho do selo mora em d4-controles.css.").toEqual([]);
   });
 
+  it("todo selo Dado pendente tem a classe do tamanho único", () => {
+    const fora = TELAS.filter((f) => [...f.texto.matchAll(/<(?:D4Badge|span)\b([^<]*)>\s*(?:<span>)?Dado pendente\s*</g)].some((m) => !/d4-pend|d4-cj-navpend/.test(m[1]))).map((f) => f.nome);
+    expect(fora, "Use D4PendingBadge (ou acrescente a classe d4-pend).").toEqual([]);
+  });
+
   it("a varredura pega os casos", () => {
     const v = varre("x.tsx", '<><button><IconDotsVertical /></button><input type="checkbox" /><button role="switch" className="d4-btn" /><button className="d4-btn bg-card" /><D4Input compact /></>');
     expect(v).toEqual({ pontos: 1, caixas: 1, interruptores: 1, botoes: 2, compactos: 1 });

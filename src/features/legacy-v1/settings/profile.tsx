@@ -178,7 +178,7 @@ export function BiometricLockField({ d4 = false, layout }: { d4?: boolean; layou
             <label htmlFor="d4-bio-lock">
               Bloquear o app depois de{" "}
               <span className="d4-cj-pendbadge" title={BIO_LOCK_PENDENTE}>
-                <D4Badge tone="warning">Dado pendente</D4Badge>
+                <D4Badge tone="warning" className="d4-pend">Dado pendente</D4Badge>
                 <span className="sr-only">: {BIO_LOCK_PENDENTE.replace(/^Dado pendente: /, "")}</span>
               </span>
             </label>
@@ -550,7 +550,7 @@ const PENDING_LOCALE = "o CRM ainda não guarda idioma, fuso horário e formato 
 
 function PendingBadge({ why }: { why: string }) {
   return (
-    <span className="d4-badge" data-d4-tone="warning" title={`Dado pendente: ${why}`}>
+    <span className="d4-badge d4-pend" data-d4-tone="warning" title={`Dado pendente: ${why}`}>
       <span>Dado pendente</span>
     </span>
   );

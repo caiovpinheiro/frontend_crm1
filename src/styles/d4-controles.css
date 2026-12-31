@@ -43,6 +43,9 @@
 /* Ação de perigo fora de janela (dentro dela a pele é do d4-overlays). */
 .ui-d4 .d4-btn[data-variant="danger"] { background: var(--status-danger-solid); box-shadow: none; color: var(--status-danger-solid-fg); }
 
+/* Botão colado a um campo na mesma linha: a altura do campo. */
+.ui-d4 .d4-fld-ctl + .d4-btn.d4-btn-field { flex: none; height: var(--d-control); padding: 0 14px; }
+
 /* Assinatura do agente: campo ao lado do interruptor de 46 × 28. */
 .ui-d4 .d4-fld-ctl.d4-sig-in { width: 160px; }
 

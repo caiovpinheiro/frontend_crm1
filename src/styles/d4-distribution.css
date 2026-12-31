@@ -89,7 +89,8 @@
 .ui-d4 .d4-dist-fila { display: flex; align-items: center; gap: 10px; min-width: 150px; }
 .ui-d4 .d4-dist-fila > .d4-progress { flex: 1; width: 80px; }
 .ui-d4 .d4-dist-fnum { display: inline-flex; align-items: center; font: 600 0.9375rem/1.25rem var(--d-num-font, var(--font-sans)); }
-.ui-d4 .d4-dist-lim { display: inline-block; width: 56px; }
+.ui-d4 .d4-dist-lim { display: inline-block; width: 56px; margin-left: 4px; }
+.ui-d4 .d4-dist-lim .d4-fld-ctl { display: block; }
 .ui-d4 .d4-dist-alert { color: var(--status-warning-fg); }
 .ui-d4 .d4-dist-act { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .ui-d4 .d4-dist-act > .d4-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }

@@ -410,14 +410,14 @@
 /* Menu: item desligado apagado, com o selo "Dado pendente" legível. */
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] { opacity: 1; }
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-ic, .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-t { opacity: 0.5; }
-.ui-d4 .d4-setnav-a > .d4-cj-navpend { flex: none; }
+.ui-d4 .d4-setnav-a > .d4-cj-navpend { flex: none; margin-left: -4px; }
 .ui-d4 .d4-cj-navpend-s { display: none; }
 /* Na coluna de 264px o selo inteiro não cabe ao lado do nome: vira "Pendente", na mesma linha. A dica diz tudo. */
 @media (min-width: 1024px) {
   /* Nome comprido ao lado do selo "Novo": quebra a linha em vez de cortar. */
   .ui-d4 .d4-setnav:not([data-d4-variant]) .d4-setnav-t { overflow: visible; white-space: normal; }
   .ui-d4 .d4-setnav:not([data-d4-variant]) .d4-setnav-a > .d4-badge { flex: none; }
-  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { gap: 12px 6px; padding-right: 6px; }
+  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { gap: 12px 6px; padding-right: 0; }
   .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) > .d4-setnav-ic { margin-right: 6px; }
   .ui-d4 .d4-cj-navpend-l { display: none; }
   .ui-d4 .d4-cj-navpend-s { display: inline; }
@@ -467,6 +467,8 @@
 .ui-d4 .d4-cj-secret > .d4-btn { flex: none; width: var(--d-control); height: var(--d-control); }
 .ui-d4 .d4-cj-cfgsec details, .ui-d4 .d4-cj-chcfg details { min-width: 0; padding: 12px 14px; border-radius: 12px; background: var(--d-field); }
 .ui-d4 .d4-cj-cfgsec summary, .ui-d4 .d4-cj-chcfg summary { color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
+/* Campo dentro do cartão cinza: fundo de cartão, senão ele some. */
+.ui-d4 .d4-cj-chcfg details :is(.d4-fld-ctl, .d4-sel) { background: var(--card); }
 .ui-d4 .d4-cj-cfgsec details > p { margin: 8px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 /* Saudação automática: a caixa do protótipo, sem fundo de linha. */
 .ui-d4 .d4-cj-greet.d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; box-shadow: none; }
