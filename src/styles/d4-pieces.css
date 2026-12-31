@@ -1572,7 +1572,7 @@
 .ui-d4 .d4-scard-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--d-divider); color: var(--muted-foreground); font: var(--d-type-meta); }
 
 /* tabela e lista de linhas: d4-lista.css */
-.ui-d4 .d4-scard .d4-check { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
+.ui-d4 .d4-scard .d4-check { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
 .ui-d4 .d4-num { font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-stag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
 .ui-d4 .d4-suse { display: grid; gap: 6px; min-width: 120px; }
