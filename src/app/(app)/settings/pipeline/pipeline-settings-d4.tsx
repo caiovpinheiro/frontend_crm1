@@ -215,7 +215,7 @@ function PipelineMenu(p: PipelineSettingsD4Props) {
       onSelect: p.onArchive,
     });
   }
-  return <D4Menu label="Mais ações do funil" menuLabel="Ações do funil" icon={IconDots} align="end" items={items} />;
+  return <D4Menu label="Mais ações do funil" tip menuLabel="Ações do funil" icon={IconDots} align="end" items={items} />;
 }
 
 /* ───────────── aba Etapas ───────────── */

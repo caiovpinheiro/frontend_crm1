@@ -385,6 +385,7 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
             menu: (
               <D4Menu
                 label={phone ? "Ordem e seção" : "Mais ações"}
+                tip
                 // No celular a lista é sempre em cartões: não há Cartões/Tabela para escolher.
                 menuLabel="Ordem e seção"
                 icon={phone ? undefined : IconDots}

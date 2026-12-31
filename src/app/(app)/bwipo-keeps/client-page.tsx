@@ -590,6 +590,7 @@ export default function BwipoKeepsClientPage() {
                       <span className="d4-kp-hmenu" data-tour="keeps-actions">
                         <D4Menu
                           label="Mais ações de Keeps"
+                          tip
                           menuLabel="Keeps"
                           icon={IconDots}
                           align="end"

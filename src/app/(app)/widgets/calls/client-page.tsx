@@ -198,6 +198,7 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
                 <span ref={menuWrapRef} className="d4-cl-menuwrap">
                   <D4Menu
                     label="Mais ações de ligações"
+                    tip
                     menuLabel="Ações de ligações"
                     icon={phone ? undefined : IconDots}
                     align="end"

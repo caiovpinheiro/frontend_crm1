@@ -138,7 +138,7 @@ export function D4PageHeader(props: D4PageHeaderProps) {
 
 /** Voltar: seta com o nome da página ou só a seta. */
 function BackLink({ back }: { back: NonNullable<D4PageHeaderProps["back"]> }) {
-  return (
+  const link = (
     <Link
       href={back.href}
       className={cn("d4-btn d4-ph-back", back.className)}
@@ -150,6 +150,7 @@ function BackLink({ back }: { back: NonNullable<D4PageHeaderProps["back"]> }) {
       {back.text ? <span>{back.label}</span> : null}
     </Link>
   );
+  return back.text ? link : <D4Tip label={`Voltar para ${back.label}`}>{link}</D4Tip>;
 }
 
 /** Mede e aperta o cabeçalho padrão (d4-page-header-layout.ts). No celular não age: lá quem arruma é o CSS. */

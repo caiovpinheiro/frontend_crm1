@@ -448,7 +448,7 @@ export function DemandsD4(props: DemandsD4Props) {
                   },
                 }),
             primary: newButton,
-            menu: menuItems.length > 0 ? <D4Menu className="d4-dm-more" label="Mais ações de demandas" menuLabel="Ações de demandas" items={menuItems} align="end" /> : undefined,
+            menu: menuItems.length > 0 ? <D4Menu className="d4-dm-more" label="Mais ações de demandas" tip menuLabel="Ações de demandas" items={menuItems} align="end" /> : undefined,
           }}
         />
         {phone ? (
@@ -655,9 +655,11 @@ function Board(props: BoardProps) {
                   {STAGE_HINT[s.key?.toLowerCase()] ? <p className="d4-dm-colhint">{STAGE_HINT[s.key.toLowerCase()]}</p> : null}
                 </div>
                 {can.create ? (
-                  <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Nova demanda em ${s.name}`} onClick={() => props.onNew(s.id)}>
-                    <IconPlus aria-hidden />
-                  </button>
+                  <D4Tip label={`Nova demanda em ${s.name}`}>
+                    <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Nova demanda em ${s.name}`} onClick={() => props.onNew(s.id)}>
+                      <IconPlus aria-hidden />
+                    </button>
+                  </D4Tip>
                 ) : null}
               </header>
               {s.items.length ? (

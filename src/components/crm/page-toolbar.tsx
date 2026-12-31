@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowLeft, Menu, Plus, Search } from "lucide-react";
 
 import { D4MenuPopup, type D4MenuItem } from "@/components/crm/d4/d4-menu";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
@@ -420,29 +421,22 @@ function PageActionsMenuD4({
     tone: it.danger ? "danger" : undefined,
     tourId: it.tourId,
   }));
-  const trigger = (
-    <button
-      ref={triggerRef}
-      type="button"
-      onClick={() => setOpen((o) => !o)}
-      aria-label={ariaLabel}
-      aria-haspopup="menu"
-      aria-expanded={open}
-      className="d4-btn"
-      data-variant="icon"
-    >
-      <IconDots aria-hidden />
-    </button>
-  );
   return (
     <div className={cn("relative shrink-0", className)}>
-      {tooltip ? (
-        <TooltipGlass label={tooltip} side="bottom">
-          {trigger}
-        </TooltipGlass>
-      ) : (
-        trigger
-      )}
+      <D4Tip label={tooltip ?? ariaLabel} side={tooltip ? "bottom" : "top"}>
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-label={ariaLabel}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          className="d4-btn"
+          data-variant="icon"
+        >
+          <IconDots aria-hidden />
+        </button>
+      </D4Tip>
       {open ? (
         <D4MenuPopup
           anchor={triggerRef}

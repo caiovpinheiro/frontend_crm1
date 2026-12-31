@@ -103,7 +103,7 @@
  },
  "src/app/(app)/demands/demands-d4.tsx": {
   "semdica": [
-   2,
+   1,
    "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
   ]
  },
@@ -251,12 +251,6 @@
    "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
- "src/components/automations/flow-editor.tsx": {
-  "semdica": [
-   1,
-   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
-  ]
- },
  "src/components/automations/flow-node-shell.tsx": {
   "semdica": [
    1,
@@ -355,12 +349,6 @@
   "popover": [
    1,
    "É a dica dos botões do cabeçalho que ficaram só com ícone."
-  ]
- },
- "src/components/crm/d4/d4-cmdk.tsx": {
-  "semdica": [
-   1,
-   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
   ]
  },
  "src/components/crm/d4/d4-command-palette.tsx": {
@@ -575,12 +563,6 @@
   "popover": [
    1,
    "Resultados da busca geral, presos ao campo de busca."
-  ]
- },
- "src/components/crm/page-toolbar.tsx": {
-  "semdica": [
-   1,
-   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
  "src/components/crm/permissions/role-chip.tsx": {
@@ -915,12 +897,6 @@
   "popover": [
    1,
    "Janela de ajuda, não é menu."
-  ]
- },
- "src/features/legacy-v1/campaigns-segments-d4.tsx": {
-  "semdica": [
-   1,
-   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
   ]
  },
  "src/features/legacy-v1/settings/custom-fields.tsx": {

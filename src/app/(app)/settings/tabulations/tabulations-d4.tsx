@@ -369,6 +369,7 @@ export function TabulationsD4(p: TabulationsD4Props) {
               <D4Menu
                 icon={IconDots}
                 label="Mais ações de tabulações"
+                tip
                 menuLabel="Tabulações"
                 align="end"
                 items={[

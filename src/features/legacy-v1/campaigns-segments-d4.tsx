@@ -36,6 +36,7 @@ import {
   D4State,
 } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -504,19 +505,21 @@ function SegmentEditor({
                     )}
                   </>
                 )}
-                <button
-                  type="button"
-                  className="d4-btn d4-k1-sg-del"
-                  data-variant="icon"
-                  aria-label={`Remover condição ${n1}`}
-                  aria-disabled={conds.length < 2}
-                  onClick={() => {
-                    if (conds.length < 2) return;
-                    setConds((cs) => cs.filter((_, j) => j !== i));
-                  }}
-                >
-                  <IconTrash aria-hidden />
-                </button>
+                <D4Tip label={`Remover condição ${n1}`}>
+                  <button
+                    type="button"
+                    className="d4-btn d4-k1-sg-del"
+                    data-variant="icon"
+                    aria-label={`Remover condição ${n1}`}
+                    aria-disabled={conds.length < 2}
+                    onClick={() => {
+                      if (conds.length < 2) return;
+                      setConds((cs) => cs.filter((_, j) => j !== i));
+                    }}
+                  >
+                    <IconTrash aria-hidden />
+                  </button>
+                </D4Tip>
               </li>
             );
           })}

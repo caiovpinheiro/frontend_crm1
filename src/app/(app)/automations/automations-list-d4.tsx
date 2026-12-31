@@ -163,6 +163,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
     align="end"
     icon={phone ? undefined : IconDots}
     label="Mais ações de automações"
+    tip
     menuLabel="Ações de automações"
     items={[
       {

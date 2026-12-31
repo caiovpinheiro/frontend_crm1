@@ -180,6 +180,7 @@ export function EmailD4(p: EmailD4Props) {
         menu: (
           <D4Menu
             label="Mais ações de e-mail"
+            tip
             menuLabel="Ações de e-mail"
             icon={phone ? undefined : IconDots}
             align="end"

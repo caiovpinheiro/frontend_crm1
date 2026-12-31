@@ -257,6 +257,7 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
             <D4CfgRefresh label="Templates do WhatsApp" onClick={p.onRefresh} busy={p.fetching && !p.loading} />
             <D4Menu
               label="Mais ações de templates"
+              tip
               menuLabel="Ações de templates"
               icon={IconDots}
               align="end"

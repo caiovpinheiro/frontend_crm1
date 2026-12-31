@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconSearch } from "@tabler/icons-react";
 
 import { D4CommandPalette } from "@/components/crm/d4/d4-command-palette";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /**
@@ -50,9 +51,11 @@ export function D4Cmdk({ variant = "box" }: { variant?: "box" | "icon" } = {}) {
   return (
     <>
       {variant === "icon" ? (
-        <button {...common} className="d4-btn" data-variant="icon" aria-label="Buscar ou ir para">
-          <IconSearch aria-hidden />
-        </button>
+        <D4Tip label="Buscar ou ir para">
+          <button {...common} className="d4-btn" data-variant="icon" aria-label="Buscar ou ir para">
+            <IconSearch aria-hidden />
+          </button>
+        </D4Tip>
       ) : (
         <button {...common} className="d4-search d4-ix-cmdk">
           <IconSearch aria-hidden />
