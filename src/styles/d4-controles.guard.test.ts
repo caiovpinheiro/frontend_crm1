@@ -35,6 +35,7 @@ const PONTOS_EM_PE: Record<string, string> = {
   "components/crm/activities/activity-row.tsx": "sem uso em nenhuma tela",
 };
 const CAIXAS: Record<string, string> = {
+  "components/crm/d4/d4-template-list.tsx": "d4-sr: rádio invisível, a linha inteira do template é a opção",
   "app/(app)/bwipo-keeps/keeps-d4.tsx": "d4-kp-check: item da nota, caixa do protótipo de Keeps",
   "features/keeps/keep-editor-dialog-d4.tsx": "d4-kn-check: item da nota, caixa do protótipo de Keeps",
   "app/(app)/campaigns/new/new-campaign-d4-steps.tsx": "d4-cn-radio: rádio desenhado no cartão de opção",
