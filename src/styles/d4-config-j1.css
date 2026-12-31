@@ -151,6 +151,19 @@
   .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite > td.d4-stbl-ck { display: none; }
 }
 .ui-d4 .d4-cj-users .d4-cj-pend { white-space: nowrap; }
+/* Computador: a coluna Usuário fica com a maior parte e o nome e o e-mail aparecem inteiros (protótipo .b-cell-title:
+   quebra, não corta). "Veja em…" e "Dado pendente" vão para baixo do rótulo, sem alargar a coluna deles. */
+@media (min-width: 768px) {
+  .ui-d4 .d4-cj-users .d4-stbl-main { width: 42%; }
+  .ui-d4 .d4-cj-users .d4-team-name, .ui-d4 .d4-cj-users .d4-team-mail { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+  .ui-d4 .d4-cj-users thead th { vertical-align: top; }
+  .ui-d4 .d4-cj-users .d4-cj-thn { display: block; margin-bottom: 2px; }
+  /* Tabela estreita: saem Último acesso e depois Equipe, na ordem do protótipo (d4-dl.css 126-128; em 1280 ele também
+     esconde Último acesso). Os limites são maiores que os dele porque Equipe e Último acesso têm o aviso no título. */
+  .ui-d4 .d4-stbl-wrap:has(> .d4-cj-users) { container: d4cjusers / inline-size; }
+}
+@container d4cjusers (max-width: 939px) { .ui-d4 .d4-cj-users .d4-cj-hide-md { display: none; } }
+@container d4cjusers (max-width: 799px) { .ui-d4 .d4-cj-users .d4-cj-hide-sm { display: none; } }
 
 /* Medidas do protótipo: cabeçalho de 40px e 12px até o menu e a seção. */
 .ui-d4 .d4-set.d4-set-top { row-gap: 12px; }
