@@ -100,8 +100,9 @@
   .ui-d4 .d4-o1-child > .d4-fld-ctl { flex: 1 1 100%; max-width: none; }
   .ui-d4 .d4-o1-child > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-o1-child > .d4-btn:not([data-variant]) { flex: 1 1 0; }
-  .ui-d4 .d4-o1-node { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; padding: 10px 8px; }
-  .ui-d4 .d4-o1-node-act { grid-column: 1 / -1; justify-content: flex-end; }
+  .ui-d4 .d4-o1-node { display: flex; flex-wrap: wrap; gap: 2px 6px; min-height: 0; padding: 6px 4px; }
+  .ui-d4 .d4-o1-node > :is(.d4-o1-node-t, .d4-o1-edit) { flex: 1 1 110px; }
+  .ui-d4 .d4-o1-node-act { flex: 0 1 auto; gap: 0; margin-left: auto; }
   .ui-d4 .d4-o1-sw { position: relative; margin: 0 12px; }
   .ui-d4 .d4-o1-sw::before { content: ""; position: absolute; inset: -12px -6px; }
   .ui-d4 button.d4-o1-mark { width: 44px; height: 44px; }

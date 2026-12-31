@@ -188,7 +188,7 @@ export function SystemUsageTab({
           <DataView
             view={view}
             columnClass={cn("grid items-center gap-3", USAGE_GRID)}
-            className={d4 ? "md:min-w-[1030px]" : "min-w-[880px]"}
+            className={d4 ? "d4-stbl-pair md:min-w-[1030px]" : "min-w-[880px]"}
             style={d4 ? USAGE_COLS_D4 : undefined}
             header={
               <>
@@ -284,7 +284,7 @@ function UsageRow({
           {fmtRelative(row.lastActivityAt)}
         </span>
         </DataCell>
-        <DataCell label="Tempo total" align="right" className="d4-stbl-side">
+        <DataCell label="Tempo total" align="right">
         <span className="text-right font-display text-[13px] font-bold tabular-nums text-[var(--text-primary)]">
           {fmtDuration(row.totalSeconds)}
         </span>

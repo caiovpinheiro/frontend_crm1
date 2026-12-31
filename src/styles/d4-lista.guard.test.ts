@@ -199,6 +199,13 @@ describe("listas e tabelas da D4: uma peça só (d4-lista.css)", () => {
     expect(mais).toMatch(/position: absolute;/);
   });
 
+  it("celular: Logs mostra todos os campos, dois por linha", () => {
+    const linha = readFileSync(path.join(HERE, "d4-lista.css"), "utf8").split("\n").find((l) => l.includes(".d4-stbl-pair .d4-stbl-r"));
+    expect(linha).toMatch(/flex: 0 0 calc\(50% - 6px\)/);
+    for (const f of ["features/softphone/components/call-history-list.tsx", "features/system-usage/system-usage-tab.tsx"])
+      expect(readFileSync(path.join(SRC, f), "utf8")).toContain("d4-stbl-pair");
+  });
+
   it("a trava pega os desvios que ela promete pegar", () => {
     expect(tabelasFora("x.tsx", 'const a = <table className="w-full"><tbody /></table>;')).toBe(1);
     expect(tabelasFora("x.tsx", 'const a = <table className="d4-stbl-x"><tbody /></table>;')).toBe(1);

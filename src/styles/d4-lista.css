@@ -30,6 +30,7 @@
 .ui-d4 .d4-stbl td, .ui-d4 .d4-stbl tbody th { height: var(--d-row, 64px); padding: 8px 16px; border-top: 1px solid var(--d-divider); vertical-align: middle; }
 .ui-d4 .d4-stbl tbody th { color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: normal; }
 .ui-d4 .d4-stbl [data-d4-align="right"] { text-align: right; }
+@media (min-width: 768px) { .ui-d4 .d4-stbl td.d4-num { white-space: nowrap; } }
 /* nome da linha: o mesmo em todas (igual a .d4-scell-name) */
 .ui-d4 .d4-stbl-main .d4-list-title, .ui-d4 .d4-stbl .d4-list-name-btn { font: 600 0.9375rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-stbl tbody tr:hover > :is(td, th) { background: var(--d-chrome-hover); }
@@ -122,9 +123,14 @@
   .ui-d4 .d4-stbl-r > .d4-stbl-act:not(:has(.d4-btn)) { justify-content: center; min-width: 44px; min-height: 44px; }
   .ui-d4 .d4-stbl-r > .d4-stbl-act:has(audio) { position: static; flex-basis: 100%; }
   .ui-d4 .d4-stbl-r > .d4-stbl-act button:not(.d4-btn)::after { content: ""; position: absolute; inset: 0; }
+  /* número antes do nome: é um campo, desce para a linha dos campos */
+  .ui-d4 .d4-stbl > tbody > tr:has(> .d4-stbl-main) > .d4-stbl-main { order: -1; }
+  .ui-d4 .d4-stbl > tbody > tr:has(> .d4-stbl-main) > :first-child:first-child:not(.d4-stbl-main, .d4-stbl-ck, [colspan]) { flex: 0 1 auto; min-height: 18px; padding: 0; font-weight: 400; }
   /* sem foto nem seleção: os campos já correm na linha do nome */
   .ui-d4 .d4-stbl.d4-stbl-flow > tbody > tr:has(> .d4-stbl-act) { padding-right: 46px; }
   .ui-d4 .d4-stbl.d4-stbl-flow > tbody > tr:has(> .d4-stbl-act) > :first-child:not(.d4-stbl-ck):not([colspan]) { flex: none; min-height: 0; padding-right: 0; }
+  /* lista com muitos campos: dois por linha, nas mesmas colunas */
+  .ui-d4 .d4-stbl-pair .d4-stbl-r > :not(.d4-stbl-main, .d4-stbl-ck, .d4-stbl-act, .d4-stbl-side) { flex: 0 0 calc(50% - 6px); }
   /* ação só de texto: na linha do nome */
   .ui-d4 .d4-stbl > tbody > tr > .d4-stbl-act.d4-stbl-top { flex: none; order: -2; }
   .ui-d4 .d4-stbl > tbody > tr:has(> .d4-stbl-top) > .d4-stbl-main.d4-stbl-main.d4-stbl-main { flex: 1 1 0; order: -3; padding-right: 0; }

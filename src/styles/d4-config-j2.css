@@ -77,10 +77,10 @@
   .ui-d4 .d4-j2-seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-j2-seg > .d4-seg-item { flex: none; }
   /* Campo personalizado (protótipo .s2-item no celular): texto, Obrigatório e ações em linhas. */
-  .ui-d4 .d4-j2-field { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px 12px 12px 6px; }
+  .ui-d4 .d4-j2-field { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 4px 2px 6px; }
   .ui-d4 .d4-j2-field > .d4-sfield-grip { display: grid; grid-row: 1; width: 36px; }
-  .ui-d4 .d4-j2-field > .d4-j2-req { grid-column: 2 / -1; grid-row: 2; min-height: 44px; }
-  .ui-d4 .d4-j2-field > .d4-j2-item-act { grid-column: 2 / -1; grid-row: 3; justify-content: flex-end; }
+  .ui-d4 .d4-j2-field > .d4-j2-req { grid-column: 1 / 4; grid-row: 2; min-height: 44px; padding-left: 8px; }
+  .ui-d4 .d4-j2-field > .d4-j2-item-act { grid-column: 1 / 4; grid-row: 2; justify-self: end; gap: 0; }
   /* d4-pieces esconde o texto dos segmentos no celular; aqui o texto é o filtro. */
   .ui-d4 .d4-j2-seg > .d4-seg-item { width: auto; min-height: 44px; padding: 0 12px; }
   .ui-d4 .d4-j2-seg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
@@ -343,7 +343,9 @@
 .ui-d4 .d4-j2-lossadd > .d4-btn:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-lossfoot { margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
 @media (max-width: 760px) {
-  .ui-d4 .d4-j2-sitem { grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; padding: 12px 12px 12px 6px; }
+  .ui-d4 .d4-j2-sitem { grid-template-columns: auto auto minmax(0, 1fr); gap: 2px 10px; padding: 6px 8px 2px 6px; }
+  /* uso ainda sem dado: não ocupa linha no celular (o aviso segue no cabeçalho do cartão) */
+  .ui-d4 .d4-j2-sitem > .d4-j2-use:has(> .d4-j2-pending) { display: none; }
   .ui-d4 .d4-j2-sitem > .d4-j2-use { grid-column: 2 / -1; grid-row: 2; }
   .ui-d4 .d4-j2-sitem > .d4-j2-sact { grid-column: 2 / -1; grid-row: 3; justify-content: flex-end; }
   .ui-d4 .d4-j2-sact .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }

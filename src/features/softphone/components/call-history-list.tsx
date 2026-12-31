@@ -663,7 +663,7 @@ function StandaloneCallHistoryList({
           <DataView
             view={view}
             columnClass={`grid ${COLS} items-center gap-3`}
-            className={d4 ? "md:min-w-[1120px]" : cn("min-w-[960px]", LIST_PAGE_STACK_CLASS)}
+            className={d4 ? "d4-stbl-pair md:min-w-[1120px]" : cn("min-w-[960px]", LIST_PAGE_STACK_CLASS)}
             style={d4 ? COLS_D4 : undefined}
             header={HeadRow}
           >
@@ -839,7 +839,7 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
           {sLabel}
         </span>
         </DataCell>
-        <DataCell label="Duração" className="d4-stbl-nolb">
+        <DataCell label="Duração">
         {/* Duração */}
         <span className="font-mono text-[12.5px] tabular-nums text-[var(--text-secondary)]">
           {formatDuration(call.durationSeconds)}

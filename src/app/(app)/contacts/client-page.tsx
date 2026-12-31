@@ -17,8 +17,6 @@ import {
   IconDownload,
   IconFileImport,
   IconForms,
-  IconLayoutGrid,
-  IconList,
   IconLoader2,
   IconMail,
   IconMessageCircle,
@@ -531,8 +529,6 @@ export default function V2ContactsClientPage() {
   const phone = useIsMobile();
   const actionsMenu = (
             <ActionsMenu
-              view={view}
-              onView={setView}
               canCreate={canCreateContact}
               canImport={canImportContact}
               canExport={canExportContact}
@@ -1433,10 +1429,7 @@ export function ContactsSearchFilterBar({
 function ActionsMenu({
   onAdd, onExport, onImport, onColumns, onDupes,
   canCreate = true, canImport = true, canExport = true,
-  view, onView,
 }: {
-  view?: CardsTableView;
-  onView?: (v: CardsTableView) => void;
   onAdd: () => void;
   onExport: () => void;
   onImport: () => void;
@@ -1457,9 +1450,6 @@ function ActionsMenu({
       : null,
     canImport
       ? { icon: <IconFileImport size={13} />, label: "Importar", onClick: onImport }
-      : null,
-    d4 && view && onView
-      ? { icon: view === "cards" ? <IconList size={13} /> : <IconLayoutGrid size={13} />, label: view === "cards" ? "Ver em lista" : "Ver em cartões", onClick: () => onView(view === "cards" ? "tabela" : "cards") }
       : null,
     { icon: <IconSettings size={13} />, label: "Configurações da lista", onClick: onColumns, divider: true as const },
     { icon: <IconUsersGroup size={13} />, label: "Localizar duplicadas", onClick: onDupes },

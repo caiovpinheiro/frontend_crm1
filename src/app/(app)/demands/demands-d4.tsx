@@ -795,7 +795,7 @@ function DemandListD4({
               </td>
               <td data-label="Coluna">{stage}</td>
               <td className="d4-dm-num" data-label="Votos">{it.votesCount}</td>
-              <td data-label="Responsável">{it.assignee?.name ?? "—"}</td>
+              <td data-label="Responsável" data-d4-void={it.assignee ? undefined : ""}>{it.assignee?.name ?? "—"}</td>
               {can.edit ? (
                 <td className="d4-stbl-act">
                   <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>
