@@ -21,8 +21,6 @@ import {
   IconCircleCheck,
   IconDots,
   IconDotsVertical,
-  IconLayoutGrid,
-  IconLayoutList,
   IconMessageChatbot,
   IconMessages,
   IconPencil,
@@ -206,18 +204,7 @@ export function AgentsListD4(props: AgentsListD4Props) {
                   views: <D4ViewSeg value={view} onChange={props.onViewChange} />,
                 }),
             primary: newButton,
-            // no computador as visões estão no cabeçalho e o menu não teria mais nada
-            menu: phone ? (
-              <D4Menu
-                label="Mais ações"
-                menuLabel="Visualização da lista"
-                align="end"
-                items={[
-                  { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
-                  { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
-                ]}
-              />
-            ) : undefined,
+            // Sem menu: a troca Cartões/Tabela fica no cabeçalho do computador; no celular a lista é sempre em cartões.
           }}
         />
 

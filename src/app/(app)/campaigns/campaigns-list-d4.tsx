@@ -30,8 +30,6 @@ import {
   IconCopy,
   IconDots,
   IconEye,
-  IconLayoutGrid,
-  IconLayoutList,
   IconLoader2,
   IconMail,
   IconMessage2,
@@ -386,17 +384,12 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
             primary: newButton,
             menu: (
               <D4Menu
-                label={phone ? "Visualização e ordem" : "Mais ações"}
-                menuLabel={phone ? "Visualização, ordem e seção" : "Ordem e seção"}
+                label={phone ? "Ordem e seção" : "Mais ações"}
+                // No celular a lista é sempre em cartões: não há Cartões/Tabela para escolher.
+                menuLabel="Ordem e seção"
                 icon={phone ? undefined : IconDots}
                 align="end"
                 items={[
-                  ...(phone
-                    ? [
-                        { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
-                        { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
-                      ]
-                    : []),
                   ...SORT_KEYS.map((k) => ({
                     group: "Ordenar por",
                     label: SORT_LABEL[k],

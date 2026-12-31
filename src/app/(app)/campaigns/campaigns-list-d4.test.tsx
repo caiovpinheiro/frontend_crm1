@@ -104,6 +104,19 @@ afterEach(() => {
 });
 
 describe("Campanhas (D4)", () => {
+  it("celular: lista sempre em cartões, então o menu não oferece Cartões/Tabela", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760"), media: q, addEventListener() {}, removeEventListener() {} }));
+    try {
+      setup({ rows: [camp("DRAFT")], view: "tabela" });
+      fireEvent.click(await screen.findByRole("button", { name: "Ordem e seção" }));
+      const names = (await screen.findAllByRole("menuitemradio")).map((e) => e.textContent);
+      expect(names).toContain("Data");
+      expect(names).not.toContain("Tabela");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("atualizar fica no cabeçalho, com a hora na dica", async () => {
     const p = props({ updatedAt: new Date(2026, 4, 1, 9, 5).getTime() });
     render(<CampaignsListD4 {...p} />);
