@@ -522,8 +522,8 @@ function GroupConv({
                 busy={false}
                 insertEmoji={insertEmoji}
               />
-              <FilePickerButton conversationId={null} sendFile={sendFile} className="d4-wg-cp-tool">
-                <IconPaperclip aria-label="Anexar arquivo" />
+              <FilePickerButton conversationId={null} sendFile={sendFile} className="d4-wg-cp-tool" tip="Anexar arquivo">
+                <IconPaperclip aria-hidden />
               </FilePickerButton>
             </>
           ) : null}

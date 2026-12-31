@@ -1600,7 +1600,7 @@ export function ContactAside({
                 actions={
                   <>
                     {headerActionsNode}
-                    <D4Menu label="Mais ações da ficha" menuLabel="Ações da ficha" icon={IconDots} align="end" items={[viewItem]} />
+                    <D4Menu label="Mais ações da ficha" tip menuLabel="Ações da ficha" icon={IconDots} align="end" items={[viewItem]} />
                   </>
                 }
                 onClose={onToggleCollapse}

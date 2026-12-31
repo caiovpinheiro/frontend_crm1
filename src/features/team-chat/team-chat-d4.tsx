@@ -302,7 +302,7 @@ function ChatListD4(p: TeamChatD4Props & { phone: boolean }) {
           <span className="d4-sr">Buscar conversas</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar conversas" autoComplete="off" />
         </label>
-        <D4Menu label="Mais opções da lista" menuLabel="Conversas" items={menu} align="end" className="d4-chat-find-more" />
+        <D4Menu label="Mais opções da lista" tip menuLabel="Conversas" items={menu} align="end" className="d4-chat-find-more" />
       </div>
       {pendencies ? (
         <PendenciesD4
@@ -629,7 +629,7 @@ export function ChatHeadD4({
               ) : null}
             </button>
           </D4Tip>
-          <D4Menu label="Mais ações da conversa" menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" />
+          <D4Menu label="Mais ações da conversa" tip menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" />
         </div>
       </header>
       {searchOpen ? (

@@ -18,10 +18,10 @@ const signature = {
   persistSigValue: () => {},
 } as unknown as ComposerSignature;
 
-const show = () =>
+const show = (signatureEditable = false) =>
   render(
     <TooltipProvider>
-      <SignatureControl signature={signature} agentName="Ana" signatureEditable={false} />
+      <SignatureControl signature={signature} agentName="Ana" signatureEditable={signatureEditable} />
     </TooltipProvider>,
   );
 
@@ -43,5 +43,10 @@ describe("nome da assinatura", () => {
     expect(screen.getByText("Ana").className).toBe(
       "max-w-[140px] truncate font-body text-[11.5px] font-semibold transition-colors text-[var(--text-primary)]",
     );
+  });
+
+  it("na clássica o lápis segue sem dica nenhuma", () => {
+    show(true);
+    expect(screen.getByRole("button", { name: "Editar assinatura" }).hasAttribute("title")).toBe(false);
   });
 });
