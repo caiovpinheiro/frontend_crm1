@@ -38,7 +38,7 @@ const CAMADAS = new Set(["D4Layer", "DropdownMenuContent"]);
 
 const EXCECOES: Record<string, { n: number; por: string }> = {
   "app/(app)/activities/tasks-d4-cal.tsx": { n: 1, por: "Caixa flutuante do dia no calendário, presa ao dia clicado." },
-  "app/(app)/pipeline/_v2-client.tsx": { n: 1, por: "Menu "Mover de etapa" do cartão, preso ao botão." },
+  "app/(app)/pipeline/_v2-client.tsx": { n: 1, por: "Menu Mover de etapa do cartão, preso ao botão." },
   "components/crm/d4/d4-nav-pop.tsx": { n: 1, por: "Painel flutuante do menu lateral, preso ao item." },
   "components/crm/inbox-queue-popover-d4.tsx": { n: 1, por: "Painel flutuante da fila, preso ao menu lateral." },
   "components/crm/message-bubble/message-actions-menu.tsx": { n: 1, por: "Menu da mensagem; vira \"dialog\" só enquanto mostra a busca de emojis." },
