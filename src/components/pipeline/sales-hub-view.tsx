@@ -63,6 +63,7 @@ import {
 } from "@/components/sales-hub/deal-queue";
 import { SalesHubChat } from "@/components/sales-hub/sales-hub-chat";
 import { HubStageDropdown } from "@/components/sales-hub/deal-actions";
+import { ContactConversationMetaD4 } from "@/components/pipeline/contact-conversation-meta-d4";
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section";
 import {
   DealProductsSection,
@@ -1568,13 +1569,19 @@ export function SalesHubView({
                   }}
                 >
                   <span className="font-medium capitalize">{c.channel}</span>
-                  <span className="text-[var(--text-muted)]">
-                    {" "}
-                    · {c.status}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
-                    {new Date(c.updatedAt).toLocaleString("pt-BR")}
-                  </span>
+                  {d4 ? (
+                    <ContactConversationMetaD4 status={c.status} updatedAt={c.updatedAt} />
+                  ) : (
+                    <>
+                      <span className="text-[var(--text-muted)]">
+                        {" "}
+                        · {c.status}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                        {new Date(c.updatedAt).toLocaleString("pt-BR")}
+                      </span>
+                    </>
+                  )}
                 </button>
               </li>
             ))}
