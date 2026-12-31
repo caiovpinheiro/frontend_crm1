@@ -133,6 +133,7 @@ describe("D4Toaster na janela de cima", () => {
     });
   });
   afterEach(() => {
+    vi.useRealTimers();
     act(() => root.unmount());
     host.remove();
     document.querySelectorAll("dialog, .d4-toast-host").forEach((n) => n.remove());
@@ -178,12 +179,11 @@ describe("D4Toaster na janela de cima", () => {
   });
 
   it("foco no aviso pausa o prazo e sair do foco solta; se o sonner ganhar pausa própria, este teste avisa", async () => {
-    const wait = (ms: number) => act(async () => void (await new Promise((r) => setTimeout(r, ms))));
+    vi.useFakeTimers(); // relógio falso: não depende da carga da máquina
+    const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
     await act(async () => root.render(<D4Toaster />));
-    await act(async () => {
-      toast.success("Salvo", { duration: 250 });
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    act(() => void toast.success("Salvo", { duration: 250 }));
+    await wait(20);
     const li = () => document.querySelector<HTMLElement>("[data-sonner-toast]");
     expect(document.querySelector("[data-close-button]")).toBeNull(); // sem X: fecha com swipe, clique ou Esc
     await act(async () => li()!.focus());

@@ -6,6 +6,7 @@
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,6 +38,7 @@ import { MessageToastProvider, useMessageToast, type InboxMessageToastPayload } 
 
 import { D4Toaster } from ".";
 
+vi.setConfig({ testTimeout: 30_000 });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLDivElement;
@@ -47,8 +49,10 @@ const button = (name: string) =>
   [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === name)!;
 const show = async (el: React.ReactNode) => {
   await act(async () => root.render(<>{m.d4 ? <D4Toaster /> : null}{el}</>));
-  await wait();
 };
+/** Espera a condição, não um tempo fixo: o aviso é publicado num setTimeout e a máquina pode estar carregada. */
+const until = (check: () => void) => waitFor(check, { timeout: 15_000, interval: 10 });
+const untilCount = (n: number) => until(() => expect(toasts()).toHaveLength(n));
 
 beforeEach(() => {
   m.d4 = true;
@@ -81,8 +85,7 @@ describe("mensagem nova", () => {
       api.notifyInboxMessage(msg("c1", "Ana"));
       api.notifyInboxMessage(msg("c2", "Bruno"));
     });
-    await wait();
-    expect(toasts()).toHaveLength(2);
+    await untilCount(2);
     expect(document.body.textContent).toContain("Oi, tudo bem?");
     expect(document.querySelector('[class*="bottom-4"][class*="right-4"], [class*="fixed"]')).toBeNull();
     act(() => button("Ana: abrir a conversa").click());
@@ -94,16 +97,16 @@ describe("mensagem nova", () => {
     m.d4 = false;
     await show(<MessageToastProvider><Grab /></MessageToastProvider>);
     act(() => api.notifyInboxMessage(msg("c1", "Ana")));
-    await wait();
+    await until(() => expect(document.querySelector('[class*="fixed"]')?.textContent).toContain("Ana"));
+    await wait(); // prova de ausência: dá tempo de publicar, se fosse publicar
     expect(toasts()).toHaveLength(0);
-    expect(document.querySelector('[class*="fixed"]')!.textContent).toContain("Ana");
   });
 });
 
 describe("alerta de tarefa", () => {
   it("D4: adiar, fechar e abrir fazem as mesmas chamadas", async () => {
     await show(<TaskAlertCenter />);
-    expect(toasts()).toHaveLength(1);
+    await untilCount(1);
     expect(toasts()[0].textContent).toContain("Tarefa vencida");
     await act(async () => button("Adiar 10 min").click());
     expect(m.snooze).toHaveBeenCalledWith({ activityId: "t1", kind: "DUE" });
@@ -121,6 +124,7 @@ describe("ligação do WhatsApp", () => {
   it("D4: painel de ligação da D4 com Atender e Recusar, e depois Mudo e Encerrar", async () => {
     m.inbound = { ...base, phase: "ringing" };
     await show(<WhatsappIncomingCallWidget />);
+    await until(() => expect(document.querySelector(".d4-cl-dock")).not.toBeNull());
     const dock = document.querySelector(".d4-cl-dock")!;
     expect(dock.textContent).toContain("WhatsApp · chamada recebida");
     expect([...dock.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Atender", "Recusar"]);
@@ -128,7 +132,7 @@ describe("ligação do WhatsApp", () => {
     expect(base.reject).toHaveBeenCalledTimes(1);
     m.inbound = { ...base, phase: "live" };
     await show(<WhatsappIncomingCallWidget />);
-    expect([...document.querySelectorAll(".d4-cl-dock button")].map((b) => b.textContent)).toEqual(["Mudo", "Encerrar"]);
+    await until(() => expect([...document.querySelectorAll(".d4-cl-dock button")].map((b) => b.textContent)).toEqual(["Mudo", "Encerrar"]));
     act(() => button("Encerrar").click());
     expect(base.hangup).toHaveBeenCalledTimes(1);
   });

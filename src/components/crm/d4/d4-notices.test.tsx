@@ -6,6 +6,7 @@
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { waitFor } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -22,6 +23,7 @@ import { registerTopDialog } from "@/components/ui/top-dialog";
 import { D4Notice, D4Toaster } from ".";
 import { toastClearanceRef } from "./d4-toast-clearance";
 
+vi.setConfig({ testTimeout: 30_000 });
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLDivElement;
@@ -32,8 +34,10 @@ const button = (name: string) =>
   [...document.querySelectorAll<HTMLButtonElement>("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === name)!;
 const show = async (el: React.ReactNode) => {
   await act(async () => root.render(<><D4Toaster />{el}</>));
-  await wait();
 };
+/** Espera a condição, não um tempo fixo: o aviso é publicado num setTimeout e a máquina pode estar carregada. */
+const until = (check: () => void) => waitFor(check, { timeout: 15_000, interval: 10 });
+const untilCount = (n: number) => until(() => expect(toasts()).toHaveLength(n));
 const esc = (el: HTMLElement) => act(async () => void el.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
 
 beforeEach(() => {
@@ -57,22 +61,22 @@ describe("D4Notice", () => {
   it("entra no Toaster da D4, atualiza no lugar e sai quando o componente sai", async () => {
     const onClick = vi.fn();
     await show(<D4Notice tone="info" title="Aviso" action={{ label: "Ver", onClick }} />);
-    expect(toasts()).toHaveLength(1);
+    await untilCount(1);
     expect(toasts()[0].closest(".d4-toaster")).not.toBeNull();
     act(() => button("Ver").click());
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(toasts()).toHaveLength(1); // a ação não fecha sozinha: quem decide é o dono
     await show(<D4Notice tone="info" title="Aviso novo" />);
-    expect(toasts().map((t) => t.textContent)).toEqual(["Aviso novo"]);
+    await until(() => expect(toasts().map((t) => t.textContent)).toEqual(["Aviso novo"]));
     await show(null);
-    await wait(300);
-    expect(toasts()).toHaveLength(0);
+    await untilCount(0);
   });
 
   it("abre pelo aviso inteiro, fecha pelo X ou Esc, e clicar no corpo não fecha", async () => {
     const onOpen = vi.fn();
     const onClose = vi.fn();
     await show(<D4Notice tone="info" title="Ana" openLabel="Ana: abrir a conversa" onOpen={onOpen} onClose={onClose} />);
+    await untilCount(1);
     act(() => button("Ana: abrir a conversa").click());
     expect(onOpen).toHaveBeenCalledTimes(1);
     act(() => button("Fechar aviso").click());
@@ -87,17 +91,16 @@ describe("D4Notice", () => {
 
   it("com uma janela aberta espera ela fechar", async () => {
     await show(<D4Notice tone="info" title="Aviso" />);
+    await untilCount(1);
     const dlg = document.body.appendChild(document.createElement("dialog"));
     let off = () => {};
     await act(async () => void (off = registerTopDialog(dlg)));
-    await wait(300);
-    expect(toasts()).toHaveLength(0);
+    await untilCount(0);
     await act(async () => {
       dlg.remove();
       off();
     });
-    await wait();
-    expect(toasts()).toHaveLength(1);
+    await untilCount(1);
   });
 });
 
@@ -108,15 +111,14 @@ describe("D4Toaster", () => {
       toast.success("Salvo", { duration: 60000 });
       toast.loading(<span>Encerrando 1 de 3</span>, { duration: Infinity });
     });
-    await wait();
+    await untilCount(2);
     const loading = toasts().find((t) => t.dataset.type === "loading")!;
     act(() => loading.click());
     await esc(loading);
-    await wait(300);
+    await wait(300); // prova de ausência: dá tempo de sumir, se fosse sumir
     expect(toasts()).toHaveLength(2);
     act(() => toasts().find((t) => t.dataset.type === "success")!.click());
-    await wait(300);
-    expect(toasts().map((t) => t.dataset.type)).toEqual(["loading"]);
+    await until(() => expect(toasts().map((t) => t.dataset.type)).toEqual(["loading"]));
   });
 
   it("vários avisos ficam em coluna, não empilhados", async () => {
@@ -127,22 +129,23 @@ describe("D4Toaster", () => {
         <D4Notice tone="info" title="Três" />
       </>,
     );
-    expect(toasts()).toHaveLength(3);
-    expect(toasts().every((t) => t.dataset.expanded === "true" && t.dataset.visible === "true")).toBe(true);
+    await untilCount(3);
+    await until(() => expect(toasts().every((t) => t.dataset.expanded === "true" && t.dataset.visible === "true")).toBe(true));
   });
 
   it("sobe para cima da barra presa embaixo e volta quando ela sai", async () => {
     await show(<D4Notice tone="info" title="Aviso" />);
+    await untilCount(1);
     const bottom = () => document.querySelector<HTMLElement>("[data-sonner-toaster]")!.style.getPropertyValue("--offset-bottom");
-    expect(bottom()).toBe("max(24px, 0px)");
+    await until(() => expect(bottom()).toBe("max(24px, 0px)"));
     const bar = document.body.appendChild(document.createElement("div"));
     const { innerWidth: w, innerHeight: h } = window;
     bar.getBoundingClientRect = () => new DOMRect(w / 2 - 200, h - 90, 400, 66);
     let off: (() => void) | undefined;
     act(() => void (off = toastClearanceRef(bar)));
-    expect(bottom()).toBe("max(24px, 102px)");
+    await until(() => expect(bottom()).toBe("max(24px, 102px)"));
     act(() => off?.());
-    expect(bottom()).toBe("max(24px, 0px)");
+    await until(() => expect(bottom()).toBe("max(24px, 0px)"));
   });
 });
 
@@ -190,6 +193,7 @@ describe("desfazer a troca de etapa", () => {
 describe("tempo real pausado", () => {
   it("D4: no Toaster, com Reconectar; clássica: a pílula de sempre", async () => {
     await show(<RealtimePausedNotice />);
+    await untilCount(1);
     expect(toasts()[0].textContent).toContain("Tempo real pausado nesta aba");
     expect(host.innerHTML).toBe("");
     act(() => button("Reconectar").click());
