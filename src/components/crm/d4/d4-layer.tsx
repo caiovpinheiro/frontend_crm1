@@ -375,7 +375,10 @@ function LayerPanel({
       const at = document.activeElement;
       // O foco já foi para outro campo: não roubar.
       if (!restoreFocus || "x" in a || (at && at !== document.body && !panel?.contains(at))) return;
-      (a.current ?? anchorEl.current)?.focus({ preventScroll: true });
+      const el = a.current ?? anchorEl.current;
+      // Âncora invisível (o painel saiu de um item de menu): o foco vai para o botão que abriu o menu.
+      const back = el?.matches("[data-d4-anchor]") ? el.parentElement?.querySelector<HTMLElement>("button:not(:disabled)") : el;
+      back?.focus({ preventScroll: true });
     };
   }, [restoreFocus]);
 

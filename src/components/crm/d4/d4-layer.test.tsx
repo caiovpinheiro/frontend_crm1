@@ -230,3 +230,26 @@ describe("tocar no fundo da folha", () => {
     expect(atras).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("painel aberto por item de menu (âncora invisível)", () => {
+  it("Esc devolve o foco ao botão que abriu o menu", async () => {
+    function Tela() {
+      const [open, setOpen] = React.useState(true);
+      const ref = React.useRef<HTMLButtonElement>(null);
+      return (
+        <span>
+          <button type="button">Adicionar tag</button>
+          <button type="button" ref={ref} disabled data-d4-anchor="" aria-hidden tabIndex={-1} />
+          <D4Layer open={open} onClose={() => setOpen(false)} anchor={ref}><button type="button">Quente</button></D4Layer>
+        </span>
+      );
+    }
+    render(<Tela />);
+    await tick();
+    act(() => screen.getByText("Quente").focus());
+    fireEvent.keyDown(screen.getByText("Quente"), { key: "Escape" });
+    await tick();
+    expect(screen.queryByText("Quente")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByText("Adicionar tag"));
+  });
+});
