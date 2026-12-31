@@ -12,8 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconPlus } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { ButtonGlass } from "@/components/crm/button-glass";
-import { D4ChoiceLayer, D4Tag, D4TagList, splitTagsD4, useD4Choice } from "@/components/crm/d4";
+import { D4Tag, D4TagPicker, splitTagsD4, useD4Choice } from "@/components/crm/d4";
 import { useAddDealTag, useDealTags, useRemoveDealTag } from "@/features/pipeline-v2/hooks";
 import { addDealTag, listTags, removeDealTag, type DealTag } from "@/features/pipeline-v2/api/deal-tags";
 
@@ -140,38 +139,31 @@ export function DealTagsD4({
       >
         <IconPlus aria-hidden />
       </button>
-      <D4ChoiceLayer {...choice.layer} width={260} anchor={anchor} align="end" label="Tags do negócio" title="Tags do negócio">
-        <D4TagList
-          searchable
-          searchPlaceholder="Buscar tag…"
-          label="Tags do negócio"
-          tags={(tagsQuery.data ?? []).map((t) => ({ ...t, disabled: save.isPending }))}
-          value={value}
-          onValueChange={change}
-          loading={tagsQuery.isLoading}
-          error={tagsQuery.isError ? "Não foi possível carregar as tags." : undefined}
-          onRetry={() => void tagsQuery.refetch()}
-          emptyText="Nenhuma tag encontrada."
-          onCreate={board ? create : undefined}
-        />
-        {board ? (
-          <div className="flex justify-end gap-2 p-2">
-            <ButtonGlass type="button" variant="glass" size="sm" className="h-10 max-md:h-11" disabled={save.isPending} onClick={choice.close}>
-              Cancelar
-            </ButtonGlass>
-            <ButtonGlass
-              type="button"
-              variant="primary"
-              size="sm"
-              className="h-10 max-md:h-11"
-              disabled={!hasChanges || save.isPending}
-              onClick={() => save.mutate(pending, { onSuccess: choice.close })}
-            >
-              {save.isPending ? "Salvando…" : "Salvar"}
-            </ButtonGlass>
-          </div>
-        ) : null}
-      </D4ChoiceLayer>
+      <D4TagPicker
+        {...choice.layer}
+        anchor={anchor}
+        align="end"
+        label="Tags do negócio"
+        searchPlaceholder="Buscar tag…"
+        tags={tagsQuery.data ?? []}
+        value={value}
+        onValueChange={change}
+        busy={save.isPending}
+        loading={tagsQuery.isLoading}
+        failed={tagsQuery.isError}
+        onRetry={() => void tagsQuery.refetch()}
+        onCreate={board ? create : undefined}
+        draft={
+          board
+            ? {
+                dirty: hasChanges,
+                saving: save.isPending,
+                onCancel: choice.close,
+                onSave: () => save.mutate(pending, { onSuccess: choice.close }),
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }

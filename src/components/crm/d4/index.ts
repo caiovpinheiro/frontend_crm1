@@ -141,3 +141,4 @@ export {
   type D4PeriodValue,
 } from "./d4-period";
 export { D4Sheet, useBackCloses } from "./d4-sheet";
+export { D4TagPicker, type D4TagPickerProps } from "./d4-tag-picker";

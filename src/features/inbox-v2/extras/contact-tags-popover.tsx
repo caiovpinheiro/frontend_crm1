@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import { IconPlus } from "@tabler/icons-react";
 
 import { Chip } from "@/components/crm/chip";
+import { D4TagPicker } from "@/components/crm/d4/d4-tag-picker";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TagChipOptionsList } from "@/components/crm/tag-chip-options-list";
 import { createTag, listTags, type Tag } from "@/features/inbox-v2/api";
 import { addContactTag, removeContactTag } from "@/features/directory-v2/api";
@@ -51,6 +53,7 @@ export function ContactTagsPopover({
   const qc = useQueryClient();
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
+  const d4 = useUiD4Active();
   const [filter, setFilter] = useState("");
   useImperativeHandle(openRef, () => ({ open: () => { if (!open) toggle(); } }), [open, toggle]);
 
@@ -160,7 +163,26 @@ export function ContactTagsPopover({
         )}
       </button>
 
-      {open && typeof document !== "undefined"
+      {d4 ? (
+        <D4TagPicker
+          open={open}
+          onClose={close}
+          anchor={triggerRef}
+          label="Tags do contato"
+          tags={allTags}
+          value={[...selectedIds]}
+          onValueChange={(next) => {
+            // Um clique, uma tag: a que entrou ou a que saiu.
+            const changed = next.find((id) => !selectedIds.has(id)) ?? [...selectedIds].find((id) => !next.includes(id));
+            if (changed) toggleTag(changed);
+          }}
+          busy={setTagsMutation.isPending || createTagMutation.isPending}
+          loading={tagsQuery.isLoading}
+          failed={tagsQuery.isError}
+          onRetry={() => void tagsQuery.refetch()}
+          onCreate={(name) => createTagMutation.mutate(name)}
+        />
+      ) : open && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}
