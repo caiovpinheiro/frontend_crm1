@@ -12,6 +12,7 @@ import {
   D4Skeleton,
   type D4PeriodValue,
 } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   D4TabulationByUser,
   D4TabulationKpis,
@@ -89,18 +90,20 @@ export function TabulationsDashboardD4({
         title="Dashboard de tabulações"
         meta="Conversas encerradas com tabulação no período escolhido"
         actions={
-          <button
-            type="button"
-            className="d4-btn d4-o1-refresh"
-            data-variant="icon"
-            aria-label="Atualizar números"
-            title="Atualizar"
-            aria-busy={fetching || undefined}
-            disabled={fetching}
-            onClick={onRefresh}
-          >
-            <IconRefresh aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-o1-refresh"
+              data-variant="icon"
+              aria-label="Atualizar números"
+              title="Atualizar"
+              aria-busy={fetching || undefined}
+              disabled={fetching}
+              onClick={onRefresh}
+            >
+              <IconRefresh aria-hidden />
+            </button>
+          </D4Tip>
         }
       >
         <div className="d4-o1-filters">

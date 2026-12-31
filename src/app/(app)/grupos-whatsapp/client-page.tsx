@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { AppLoading } from "@/components/crm/app-loading";
 import { MessageContent } from "@/components/crm/message-bubble/message-content";
 import { QuotedPreview, ReactionBadge } from "@/components/crm/message-bubble/bubble-parts";
@@ -423,16 +424,18 @@ function GroupThread({
               </span>
             </button>
           </div>
-          <button
-            type="button"
-            onClick={onToggleMembers}
-            aria-label="Dados do grupo"
-            title="Dados do grupo"
-            aria-pressed={membersOpen}
-            className={cn(ICON_BTN, membersOpen && "bg-[var(--orbita-field)] text-[var(--orbita-selected)]")}
-          >
-            <Users className="h-5 w-5" />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              onClick={onToggleMembers}
+              aria-label="Dados do grupo"
+              title="Dados do grupo"
+              aria-pressed={membersOpen}
+              className={cn(ICON_BTN, membersOpen && "bg-[var(--orbita-field)] text-[var(--orbita-selected)]")}
+            >
+              <Users className="h-5 w-5" />
+            </button>
+          </D4Tip>
         </div>
       </header>
 

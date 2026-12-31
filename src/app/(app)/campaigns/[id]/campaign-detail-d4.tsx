@@ -371,7 +371,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                     <IconArrowRight aria-hidden />
                   </Link>
                 </div>
-                <dl className="d4-ag-stats d4-cd-stats">
+                <dl className="d4-ag-stats d4-cpn-stats">
                   <div>
                     <dt>Responderam</dt>
                     <dd>{nf(replied)}</dd>

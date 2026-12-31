@@ -20,6 +20,10 @@
 .ui-d4 .d4-layer-panel.d4-choice { display: flex; flex-direction: column; overflow: hidden; max-width: min(max(360px, var(--d4-choice-w, 0px)), calc((100vw - 16px) / var(--d-scale, 1))); padding: 6px; }
 .ui-d4 .d4-layer:not([data-sheet]) > .d4-choice[style] { min-width: min(max(200px, var(--d4-choice-w, 0px)), calc((100vw - 16px) / var(--d-scale, 1))); }
 .ui-d4 .d4-layer[data-sheet] > .d4-layer-panel.d4-choice { max-width: none; padding: 28px 8px max(16px, env(safe-area-inset-bottom, 0px)); }
+.ui-d4 .d4-choice-bar { display: flex; flex: none; align-items: center; gap: 12px; padding: 6px 10px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-choice-bar > span { flex: 1; min-width: 0; }
+.ui-d4 .d4-choice-bar > .d4-link { flex: none; font: var(--d-type-label); text-decoration: none; }
+.ui-d4 .d4-sel-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 10px; background: var(--d-selected); color: var(--primary-text); font: 600 0.75rem/1 var(--font-sans); }
 .ui-d4 .d4-choice-foot { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 4px 2px; border-top: 1px solid var(--border); }
 .ui-d4 .d4-choice-title { flex: none; padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-layer[data-sheet] .d4-choice-title { padding: 4px 12px 8px; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); }
@@ -116,3 +120,13 @@
 @media (max-width: 720px) {
   .ui-d4 .d4-dist-tools .d4-sel.d4-sel-sm { flex: 1 1 calc(50% - 6px); }
 }
+
+/* Resultados embaixo do campo em que se digita (d4-typed-suggestions.tsx) e variáveis do fluxo: a cara da lista da D4, presa ao campo. */
+.ui-d4 .d4-typed { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; overflow: hidden; padding: 6px; border-radius: 16px; background: var(--popover); box-shadow: var(--elev-3, var(--elev-2)); }
+.ui-d4 .d4-typed [role="listbox"] { max-height: 220px; overflow-y: auto; }
+.ui-d4 .d4-varpop { padding: 6px; border-radius: 16px; background: var(--popover); box-shadow: var(--elev-3, var(--elev-2)); color: var(--popover-foreground); }
+.ui-d4 .d4-varpop-h { position: sticky; top: -6px; margin: 0; padding: 6px 10px 4px; background: var(--popover); color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-varpop-o { display: grid; width: 100%; min-height: 36px; align-content: center; padding: 6px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--foreground); font: var(--d-type-body); text-align: left; cursor: pointer; }
+.ui-d4 .d4-varpop-o > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-varpop-o:hover, .ui-d4 .d4-varpop-o[data-active] { background: var(--d-field); }
+.ui-d4 .d4-varpop-m { color: var(--muted-foreground); font: var(--d-type-meta); }

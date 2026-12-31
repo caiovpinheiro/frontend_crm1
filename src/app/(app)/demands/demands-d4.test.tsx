@@ -59,6 +59,12 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+
+const phoneWidth = () =>
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760px"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+/** Está antes na tela (ordem do documento). */
+const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 describe("DemandsD4", () => {
   it("mostra colunas com contagem, cartões e subtítulo", () => {
     render(<DemandsD4 {...props()} />);
@@ -118,5 +124,60 @@ describe("DemandsD4", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(toastUndo).toHaveBeenCalled();
+  });
+
+  it("computador: tudo na linha do título, na ordem do padrão, com o ⋯ por último", () => {
+    const onRefresh = vi.fn();
+    const { container } = render(<DemandsD4 {...props({ onRefresh, search: "x" })} />);
+    const head = container.querySelector("header.d4-std") as HTMLElement;
+    const h = within(head);
+    const order = [
+      h.getByRole("heading", { name: "Demandas" }),
+      head.querySelector(".d4-psum")!,
+      h.getByRole("searchbox", { name: "Buscar demanda por título ou número" }),
+      h.getByRole("button", { name: "Minhas" }),
+      h.getByRole("combobox", { name: "Prioridade" }),
+      h.getByRole("button", { name: "Limpar filtros" }),
+      h.getByRole("button", { name: "Bug" }),
+      h.getByRole("button", { name: "Buscar ou ir para" }),
+      h.getByRole("button", { name: "Atualizar" }),
+      h.getByRole("button", { name: "Nova demanda" }),
+      h.getByRole("button", { name: "Mais ações de demandas" }),
+    ];
+    order.slice(1).forEach((el, i) => expect(before(order[i]!, el)).toBe(true));
+    expect(head.querySelector(".d4-psum")!.textContent).toBe("2 demandas abertas");
+    expect(container.querySelector(".d4-dm-tools")).toBeNull();
+    fireEvent.click(h.getByRole("button", { name: "Atualizar" }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("tipo já escolhido: clicar de novo tira o filtro", () => {
+    render(<DemandsD4 {...props({ kind: "BUG" })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Bug" }));
+    expect(onKind).toHaveBeenCalledWith("ALL");
+  });
+
+  it("atalhos do teclado na dica do cartão, só para quem pode mover", async () => {
+    document.documentElement.classList.add("ui-d4");
+    const { unmount } = render(<DemandsD4 {...props()} />);
+    fireEvent.focus(screen.getByRole("button", { name: "Demanda 1" }));
+    expect((await screen.findByRole("tooltip")).textContent).toContain("M abre “Mover para…”");
+    unmount();
+    render(<DemandsD4 {...props({ can: { create: true, move: false, vote: true, edit: true, manage: true } })} />);
+    fireEvent.focus(screen.getByRole("button", { name: "Demanda 1" }));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    document.documentElement.classList.remove("ui-d4");
+  });
+
+  it("celular: busca e filtros seguem embaixo do título", () => {
+    phoneWidth();
+    try {
+      const { container } = render(<DemandsD4 {...props()} />);
+      const tools = within(container.querySelector(".d4-dm-tools") as HTMLElement);
+      for (const name of ["Bug", "Minhas", "Atualizar"]) expect(tools.getByRole("button", { name })).toBeTruthy();
+      expect(screen.getAllByRole("searchbox")).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

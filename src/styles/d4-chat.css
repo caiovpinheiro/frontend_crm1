@@ -43,7 +43,7 @@
 /* ⋯ da linha (Fixar, Arquivar, Silenciar): aparece no passar do mouse e no foco, sobre o contador */
 .ui-d4 .d4-ch-more { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); opacity: 0; transition: opacity var(--d-motion, 160ms) var(--d-ease, ease); }
 .ui-d4 .d4-chat-li:hover > .d4-ch-more, .ui-d4 .d4-chat-li:focus-within > .d4-ch-more, .ui-d4 .d4-ch-more:has([aria-expanded="true"]) { opacity: 1; }
-.ui-d4 .d4-ch-more > .d4-btn { width: 36px; height: 36px; background: var(--d-card-bg); box-shadow: var(--elev-1); color: var(--muted-foreground); }
+.ui-d4 .d4-ch-more > .d4-btn { width: 32px; height: 32px; background: var(--d-card-bg); box-shadow: var(--elev-1); color: var(--muted-foreground); }
 .ui-d4 .d4-ch-more > .d4-btn:hover { color: var(--foreground); }
 .ui-d4 .d4-ch-more > .d4-btn > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-chat-arch { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -169,7 +169,7 @@
 .ui-d4 .d4-chat-cp-bar > .d4-btn > svg, .ui-d4 .d4-chat-cp-more > .d4-btn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-chat-cp-more { display: inline-flex; }
 .ui-d4 .d4-chat-send { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); box-shadow: var(--elev-1); cursor: pointer; }
-.ui-d4 .d4-chat-send:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-chat-send:hover { background: var(--primary-hover); }
 .ui-d4 .d4-chat-send:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-chat-send:disabled { opacity: 0.55; cursor: progress; }
 .ui-d4 .d4-chat-send[aria-disabled="true"] { cursor: default; }
@@ -317,7 +317,7 @@
 .ui-d4 .d4-cm-fb-go > svg { width: 16px; height: 16px; }
 
 /* checklist / reunião (WorkItemCard) */
-.ui-d4 .d4-wi { display: flex; flex-direction: column; gap: 10px; width: min(100%, 420px); padding: 12px; border-radius: 18px; background: var(--d-card-bg); box-shadow: var(--elev-1); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-wi { display: flex; flex-direction: column; gap: 10px; width: min(100%, 420px); padding: 12px; border-radius: var(--radius-popover); background: var(--d-card-bg); box-shadow: var(--elev-1); color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-wi-h { display: flex; align-items: flex-start; gap: 12px; }
 .ui-d4 .d4-wi-id { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .ui-d4 .d4-wi-k { font: var(--d-type-meta); color: var(--muted-foreground); }
@@ -392,7 +392,7 @@
 
 /* ═══ Visualizador de imagem (protótipo .c2-dlg.c2-lb: janela grande, cabeçalho com o arquivo e as ações, palco em --d-work) ═══ */
 .ui-d4 .d4-lb-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px 12px; background: var(--d-scrim, oklch(0.2 0.02 262 / 0.45)); }
-.ui-d4 .d4-lb { display: flex; flex-direction: column; zoom: var(--d-scale, 1); width: min(1080px, calc((100vw - 24px) / var(--d-scale, 1))); height: calc((100dvh - 48px) / var(--d-scale, 1)); overflow: hidden; border-radius: 28px; background: var(--d-pane, var(--card)); box-shadow: var(--elev-4); color: var(--foreground); font: var(--d-type-body); outline: 0; }
+.ui-d4 .d4-lb { display: flex; flex-direction: column; zoom: var(--d-scale, 1); width: min(1080px, calc((100vw - 24px) / var(--d-scale, 1))); height: calc((100dvh - 48px) / var(--d-scale, 1)); overflow: hidden; border-radius: var(--radius-shell); background: var(--d-pane, var(--card)); box-shadow: var(--elev-4); color: var(--foreground); font: var(--d-type-body); outline: 0; }
 .ui-d4 .d4-lb-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 20px 24px 16px; }
 .ui-d4 .d4-lb-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-lb-who > div { min-width: 0; }
@@ -403,7 +403,7 @@
 .ui-d4 .d4-lb-tool:hover, .ui-d4 .d4-lb-tool[aria-pressed="true"] { background: var(--d-field-hover); }
 .ui-d4 .d4-lb-tool > svg, .ui-d4 .d4-lb-nav > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-lb-reactw { position: relative; }
-.ui-d4 .d4-lb-react { position: absolute; top: calc(100% + 6px); right: 0; z-index: 2; display: flex; gap: 2px; padding: 6px; border-radius: 18px; background: var(--popover); box-shadow: var(--elev-4); }
+.ui-d4 .d4-lb-react { position: absolute; top: calc(100% + 6px); right: 0; z-index: 2; display: flex; gap: 2px; padding: 6px; border-radius: var(--radius-popover); background: var(--popover); box-shadow: var(--elev-4); }
 .ui-d4 .d4-lb-body { display: flex; flex-direction: row; align-items: center; gap: 12px; flex: 1; min-height: 0; padding: 16px; background: var(--d-work); overflow: hidden; }
 .ui-d4 .d4-lb-nav { flex: none; width: 44px; height: 44px; background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-lb-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; flex: 1; min-width: 0; height: 100%; overflow: auto; padding: 4px; }
@@ -434,7 +434,7 @@
 .ui-d4 .d4-dp-pane { display: flex; flex-direction: column; gap: 12px; }
 .ui-d4 .d4-dp-blk { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--d-work); }
 .ui-d4 .d4-dp-id { align-items: center; text-align: center; padding: 16px 12px; }
-.ui-d4 .d4-dp-id > .d4-tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-dp-id > .d4-tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-popover); background: var(--d-tile); color: var(--d-tile-fg); }
 .ui-d4 .d4-dp-id > .d4-tile > svg { width: 28px; height: 28px; }
 .ui-d4 .d4-dp-id h3 { margin: 4px 0 0; font: 600 0.9375rem / 1.25rem var(--font-sans); }
 .ui-d4 .d4-dp-id p { margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }

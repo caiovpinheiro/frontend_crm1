@@ -14,7 +14,7 @@
 .ui-d4 .d4-selbar.d4-savebar .d4-btn[data-variant="ghost"] { background: transparent; }
 .ui-d4 .d4-selbar.d4-savebar .d4-btn[data-variant="ghost"]:hover:not(:disabled) { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
 .ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary { height: var(--control-h-sm); padding: 0 12px; background: var(--primary); color: var(--primary-foreground); font-weight: 500; }
-.ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 /* desligado com cara de desligado (protótipo .btn:disabled) */
 .ui-d4 .d4-savebar > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 /* no celular e no toque, alvo de 44 px */

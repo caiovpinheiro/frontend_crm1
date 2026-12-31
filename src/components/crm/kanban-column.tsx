@@ -16,6 +16,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { IconCircleX, IconTrophy } from "@tabler/icons-react"
 import type { D4StageTone } from "./d4"
 import { DealCard, type Deal } from "./deal-card"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 
 export type ColumnColor = "novo" | "quali" | "proposta" | "nego" | "fecha"
 
@@ -213,41 +214,43 @@ export const KanbanColumn = memo(function KanbanColumn({
         <header className="d4-col-head">
           <div className="d4-col-top">
             {showSelectAll && selection ? (
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                disabled={selection.loading}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  if (selection.loading) return
-                  selection.onToggleAll()
-                }}
-                aria-label={
-                  selection.loading
-                    ? "Carregando seleção desta etapa"
-                    : selection.allSelected
-                      ? "Limpar seleção desta etapa"
-                      : "Selecionar todos desta etapa"
-                }
-                aria-pressed={selection.someSelected}
-                aria-busy={selection.loading || undefined}
-                title={
-                  selection.allSelected
-                    ? `Limpar seleção desta etapa (${selection.selectedCount})`
-                    : `Selecionar todos os ${selection.totalInColumn} desta etapa`
-                }
-              >
-                {selection.loading ? (
-                  <IconLoader2 className="animate-spin" aria-hidden />
-                ) : selection.allSelected ? (
-                  <IconSquareCheckFilled aria-hidden />
-                ) : selection.someSelected ? (
-                  <IconSquareMinus aria-hidden />
-                ) : (
-                  <IconSquare aria-hidden />
-                )}
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  disabled={selection.loading}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    if (selection.loading) return
+                    selection.onToggleAll()
+                  }}
+                  aria-label={
+                    selection.loading
+                      ? "Carregando seleção desta etapa"
+                      : selection.allSelected
+                        ? "Limpar seleção desta etapa"
+                        : "Selecionar todos desta etapa"
+                  }
+                  aria-pressed={selection.someSelected}
+                  aria-busy={selection.loading || undefined}
+                  title={
+                    selection.allSelected
+                      ? `Limpar seleção desta etapa (${selection.selectedCount})`
+                      : `Selecionar todos os ${selection.totalInColumn} desta etapa`
+                  }
+                >
+                  {selection.loading ? (
+                    <IconLoader2 className="animate-spin" aria-hidden />
+                  ) : selection.allSelected ? (
+                    <IconSquareCheckFilled aria-hidden />
+                  ) : selection.someSelected ? (
+                    <IconSquareMinus aria-hidden />
+                  ) : (
+                    <IconSquare aria-hidden />
+                  )}
+                </button>
+              </D4Tip>
             ) : null}
             <span className="d4-col-ic" aria-hidden="true">
               {tone === "won" ? <IconTrophy /> : tone === "lost" ? <IconCircleX /> : (d4Position ?? tone)}

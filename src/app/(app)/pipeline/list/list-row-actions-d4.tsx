@@ -16,6 +16,7 @@ import {
 import { DealMoveStageButton } from "@/components/sales-hub/deal-actions";
 import { AssigneePopover, DealActionsMenu } from "@/features/pipeline-v2/extras";
 import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import type { PipelineListStageDto, StatusFilter } from "@/features/pipeline-v2/api";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -106,9 +107,11 @@ function MoreCellD4({
       onDeleted={() => void qc.invalidateQueries({ queryKey: ["deals-list"] })}
       ariaLabel={`Mais ações de ${deal.dealTitle}`}
       trigger={
-        <span className="d4-btn" data-variant="icon" title="Mais ações">
-          <IconDots aria-hidden />
-        </span>
+        <D4Tip>
+          <span className="d4-btn" data-variant="icon" title="Mais ações">
+            <IconDots aria-hidden />
+          </span>
+        </D4Tip>
       }
     />
   );

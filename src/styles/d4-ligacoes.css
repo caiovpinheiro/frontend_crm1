@@ -23,7 +23,7 @@
 .ui-d4 .d4-cl-body[data-fill] { flex: 1 0 auto; }
 .ui-d4 .d4-cl-body[data-fill] > .d4-cl-day { flex: 1 0 auto; }
 .ui-d4 .d4-cl-primary { height: var(--d-control); padding: 0 18px; background: var(--primary); box-shadow: var(--elev-1); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-decoration: none; }
-.ui-d4 .d4-cl-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-cl-primary:hover { background: var(--primary-hover); }
 .ui-d4 .d4-cl-page .d4-tk-new:disabled { background: var(--primary); opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-cl-num { font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cl-meta { color: var(--muted-foreground); font: var(--d-type-meta); }
@@ -69,7 +69,7 @@
 /* player da gravação (d4-m3.css .m3-player): a linha inteira sobre o cinza do item aberto */
 .ui-d4 .d4-cl-player { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--d-field); min-width: 0; }
 .ui-d4 .d4-cl-play { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--primary); box-shadow: var(--elev-1); color: var(--primary-foreground); flex: none; }
-.ui-d4 .d4-cl-play:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-cl-play:hover { background: var(--primary-hover); }
 .ui-d4 .d4-cl-play > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-cl-seek { flex: 1 1 140px; min-width: 0; height: 24px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .ui-d4 .d4-cl-speed { height: 32px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-1); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); flex: none; }
@@ -87,7 +87,7 @@
 
 /* esqueleto */
 .ui-d4 .d4-cl-sklist { display: flex; flex-direction: column; gap: 8px; }
-.ui-d4 .d4-cl-sk-row { width: 100%; height: 76px; border-radius: 20px; }
+.ui-d4 .d4-cl-sk-row { width: 100%; height: 76px; border-radius: var(--radius-card); }
 
 /* ═══ Botões de atender e encerrar ═══ */
 .ui-d4 .d4-cl-grip:focus-visible, .ui-d4 .d4-cl-ctl:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }

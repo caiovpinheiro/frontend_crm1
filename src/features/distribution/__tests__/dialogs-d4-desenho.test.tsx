@@ -46,10 +46,17 @@ const person = (over: Partial<DistributionResponsibleDto> = {}) =>
 const submit = () => fireEvent.submit(document.querySelector("form")!);
 
 beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+  // A janela abre no quadro seguinte: aqui, na hora.
+  vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => (cb(0), 0));
   h.d4 = true;
   vi.clearAllMocks();
 });
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("Editar pessoa", () => {
   it("mostra a pessoa e a situação; sem permissão nem valor, tudo é leitura e sem selo", () => {

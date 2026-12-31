@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 const h = vi.hoisted(() => ({ d4: true }))
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }))
 
+import { D4FilterPanel } from "@/components/crm/d4/d4-filter-panel"
 import { FilterCategoryColumn, FilterColumnsModal } from "@/components/crm/filter-columns-modal"
 import { FilterCheckRow, FilterChip, FilterModalShell, FilterRadioRow } from "@/components/crm/filter-popover"
 import { FilterSidebarDialog } from "@/components/crm/filter-sidebar-dialog"
@@ -119,6 +120,21 @@ describe("painel de filtros (D4)", () => {
     expect(screen.getByRole("group", { name: "A" }).className).toBe("d4-fp-card d4-fp-plain")
   })
 
+  it("abre em janela; folha lateral só para quem pede (Contatos)", async () => {
+    const painel = () => screen.getByRole("dialog").querySelector('[data-d4-part="dlg-panel"]')!
+    const ui = (sheet?: boolean) => <FilterColumnsModal open {...fns()} count={0} sheet={sheet}><FilterCategoryColumn title="A"><p>x</p></FilterCategoryColumn></FilterColumnsModal>
+    const { rerender } = render(ui())
+    await tick()
+    expect(painel().classList.contains("d4-fp-sheet")).toBe(false)
+    rerender(ui(true))
+    expect(painel().classList.contains("d4-fp-sheet")).toBe(true)
+    const raiz = `${process.cwd()}/src`
+    const telas = (readdirSync(raiz, { recursive: true }) as string[]).filter(
+      (f) => f.endsWith(".tsx") && !f.includes(".test.") && /<FilterColumnsModal[^>]*?\n\s+sheet\n/.test(readFileSync(`${raiz}/${f}`, "utf8").replace(/=>/g, "")),
+    )
+    expect(telas).toEqual(["app/(app)/contacts/client-page.tsx"])
+  })
+
   it("tópicos viram cartões, todos à vista", async () => {
     const onClose = vi.fn()
     const g = (id: string, count: number) => ({ id, label: id, hint: "dica", icon: () => <i />, count, body: <p>corpo {id}</p> })
@@ -158,6 +174,62 @@ describe("painel de filtros (D4)", () => {
     expect(screen.getByRole("button", { name: "Salvar filtro" })).toBeTruthy()
     fireEvent.click(screen.getByRole("button", { name: "Concluir" }))
     expect(f.onApply).toHaveBeenCalledTimes(1)
+  })
+})
+
+/** O rodapé é um só: "Limpar tudo" · (Salvar filtro) · ação. No celular, a ação na linha toda e os outros embaixo. */
+describe("rodapé de Filtrar, igual em todas as telas", () => {
+  const RAIZ = `${process.cwd()}/src`
+  const PECAS = /^components\/crm\/(d4\/d4-filter-panel|filter-columns-modal|filter-sidebar-dialog|filter-popover)\.tsx$/
+  /** [tela, janela, texto da abertura da tag] de todas as telas com Filtrar. */
+  const usos = (readdirSync(RAIZ, { recursive: true }) as string[])
+    .filter((f) => f.endsWith(".tsx") && !f.includes(".test.") && !f.includes("/showcase/") && !PECAS.test(f))
+    .flatMap((f) => {
+      const texto = readFileSync(`${RAIZ}/${f}`, "utf8")
+      return [...texto.matchAll(/<(D4FilterPanel|FilterColumnsModal|FilterSidebarDialog|FilterModalShell)\n([\s\S]*?)\n\s*\/?>\n/g)].map((m) => [f, m[2], texto] as const)
+    })
+  const telas = (re: RegExp) => usos.filter(([, tag]) => re.test(tag)).map(([f]) => f).sort()
+  const botoes = () => [...screen.getByRole("dialog").querySelectorAll('[data-d4-part="dlg-foot"] > button')].map((b) => b.textContent)
+
+  it("mesmos botões, na mesma ordem, em qualquer variante", async () => {
+    const p = { open: true, onClose: vi.fn(), onClear: vi.fn(), count: 1, children: <p>x</p> }
+    const { rerender } = render(<D4FilterPanel {...p} />)
+    await tick()
+    for (const v of [{}, { stacked: true }, { sheet: true, countInSubtitle: true }, { criteriaFoot: { one: "a", many: "b", none: "c" }, windowed: true }, { funnelFoot: {} }]) {
+      rerender(<D4FilterPanel {...p} {...v} />)
+      expect(botoes()).toEqual(["Limpar tudo", "Concluir"])
+    }
+    rerender(<D4FilterPanel {...p} funnelFoot={{}} extraFooter={<button>Salvar filtro</button>} />)
+    expect(botoes()).toEqual(["Limpar tudo", "Salvar filtro", "Concluir"])
+    rerender(<D4FilterPanel {...p} needsApply />)
+    expect(botoes()).toEqual(["Limpar tudo", "Aplicar"])
+  })
+
+  it("toda janela de Filtrar usa o rodapé comum", () => {
+    expect(usos.length).toBeGreaterThanOrEqual(16)
+    const comRodape = (readdirSync(RAIZ, { recursive: true }) as string[]).filter(
+      (f) => f.endsWith(".tsx") && !f.includes(".test.") && readFileSync(`${RAIZ}/${f}`, "utf8").includes("d4-fp-foot"),
+    )
+    expect(comRodape).toEqual(["components/crm/d4/d4-filter-panel.tsx"])
+  })
+
+  it('"Aplicar" só na tela que guarda a escolha até o botão', () => {
+    expect(telas(/^\s*needsApply$/m)).toEqual(["app/(app)/widgets/distribution/distribution-logs-list.tsx"])
+    // Quem manda o rascunho no botão sem `useLiveFilter` precisa de `needsApply`.
+    for (const [f, tag, texto] of usos) {
+      const guarda = /function handleApply\(\) \{\s*onApply\(draft\)/.test(texto) && !/useLiveFilter\(/.test(texto)
+      expect(/^\s*needsApply$/m.test(tag), f).toBe(guarda)
+    }
+  })
+
+  it("celular: um formato só, sem regra por tela", () => {
+    const regras = readdirSync(`${RAIZ}/styles`).filter((f) => f.endsWith(".css")).flatMap((f) => readFileSync(`${RAIZ}/styles/${f}`, "utf8").split("\n")).filter((l) => /d4-fp-foot[^{]*> button/.test(l)).map((l) => l.trim())
+    const pe = ".d4-fp-foot.d4-fp-foot.d4-fp-foot > button"
+    expect(regras).toEqual([
+      `.ui-d4 .d4-fp ${pe} { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 12px; }`,
+      `.ui-d4 .d4-fp ${pe}:last-child { order: 1; flex: 1 1 100%; }`,
+      `.ui-d4 .d4-fp ${pe}:not(:last-child) { order: 2; }`,
+    ])
   })
 })
 

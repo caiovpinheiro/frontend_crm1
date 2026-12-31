@@ -19,7 +19,7 @@ export function D4PendingBadge({
   mobileOnly?: boolean;
 }) {
   return (
-    <span className={cn("d4-badge cursor-help", className)} data-d4-tone="warning" data-d4-mobile={mobileOnly ? "" : undefined} title={title}>
+    <span className={cn("d4-badge d4-pend cursor-help", className)} data-d4-tone="warning" data-d4-mobile={mobileOnly ? "" : undefined} title={title}>
       {text}
     </span>
   );

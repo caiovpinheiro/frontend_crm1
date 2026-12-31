@@ -10,6 +10,7 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { cn } from "@/lib/utils";
 
 import { D4Avatar } from "./d4-avatar";
@@ -199,7 +200,7 @@ export function D4OwnerPill({
   imageUrl?: string | null;
   onChange?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   expanded?: boolean;
-  /** Só o visual (com a seta), para ir dentro do botão de um popover existente. */
+  /** Só o visual (com a seta), para ir dentro do botão de um popover existente (é o botão que tem a dica com o nome). */
   trigger?: boolean;
   className?: string;
   /** Responsável é agente de IA: o avatar de IA (o mesmo do cabeçalho da conversa). */
@@ -208,7 +209,7 @@ export function D4OwnerPill({
   const first = firstNameD4(name) || name;
   if (trigger) {
     return (
-      <span className={cn("d4-btn d4-owner", className)} title={name}>
+      <span className={cn("d4-btn d4-owner", className)}>
         <D4Avatar size="xs" name={name} imageUrl={imageUrl} bot={bot} srLabel={false} />
         <span className="d4-sr">Responsável: </span>
         <span>{first}</span>
@@ -339,17 +340,19 @@ export function D4DealTags({
         </span>
       ) : null}
       {onManage ? (
-        <button
-          type="button"
-          className="d4-btn"
-          data-variant="icon"
-          onClick={onManage}
-          aria-haspopup="menu"
-          aria-label={label}
-          title={label}
-        >
-          <IconPlus aria-hidden="true" />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-btn"
+            data-variant="icon"
+            onClick={onManage}
+            aria-haspopup="menu"
+            aria-label={label}
+            title={label}
+          >
+            <IconPlus aria-hidden="true" />
+          </button>
+        </D4Tip>
       ) : null}
     </div>
   );
@@ -406,18 +409,20 @@ export function D4MoreActionsButton({
 }) {
   const label = target ? `Mais ações de ${target}` : "Mais ações";
   return (
-    <button
-      type="button"
-      className={cn("d4-btn", className)}
-      data-variant="icon"
-      onClick={onClick}
-      aria-label={label}
-      aria-haspopup="menu"
-      aria-expanded={expanded ?? false}
-      title="Mais ações"
-    >
-      <IconDots aria-hidden="true" />
-    </button>
+    <D4Tip>
+      <button
+        type="button"
+        className={cn("d4-btn", className)}
+        data-variant="icon"
+        onClick={onClick}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={expanded ?? false}
+        title="Mais ações"
+      >
+        <IconDots aria-hidden="true" />
+      </button>
+    </D4Tip>
   );
 }
 

@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 import { useJustArrived } from "@/lib/just-arrived"
 import { summarizeSendError } from "@/lib/meta-error-catalog"
 import { StatusTicks } from "@/components/crm/status-ticks"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { d4FieldPlainText, d4FieldTypeIcon, d4ParseBool } from "@/components/crm/d4/d4-field-value"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
 import {
@@ -358,9 +359,11 @@ export const DealCardD4 = memo(function DealCardD4({
 export function DealCardD4TagsTrigger({ hasTags }: { hasTags: boolean }) {
   const label = hasTags ? "Gerenciar tags" : "Adicionar tag"
   return (
-    <span className="d4-btn" data-variant="icon" title={label}>
-      <IconPlus aria-hidden="true" />
-      <span className="d4-sr">{label}</span>
-    </span>
+    <D4Tip>
+      <span className="d4-btn" data-variant="icon" title={label}>
+        <IconPlus aria-hidden="true" />
+        <span className="d4-sr">{label}</span>
+      </span>
+    </D4Tip>
   )
 }

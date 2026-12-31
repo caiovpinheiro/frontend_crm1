@@ -5,7 +5,7 @@ import * as React from "react";
 import { IconAlertTriangle, IconBan, IconCircleCheck, IconLoader2, IconRefresh } from "@tabler/icons-react";
 
 import { D4Badge } from "@/components/crm/d4";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { FINDING_LABEL, pathTargetD4, type ValidationFinding, type ValidationSeverity, type ValidationTarget } from "./config-validation-target";
 import { CardD4 } from "./form";
@@ -114,7 +114,7 @@ export function ConfigValidationD4({
           {error}
         </p>
       ) : null}
-      {!findings && !error ? <Skeleton className="h-24 w-full" /> : null}
+      {!findings && !error ? <D4Skeleton height={96} /> : null}
       {findings ? (
         <>
           <TilesD4
@@ -188,7 +188,7 @@ export function RoutingMapD4({ agents, error, busy, onReload }: { agents: RouteA
           {error}
         </p>
       ) : null}
-      {!agents && !error ? <Skeleton className="h-24 w-full" /> : null}
+      {!agents && !error ? <D4Skeleton height={96} /> : null}
       {agents?.length === 0 ? <p className="d4-ag-hint">Nenhum agente publicado na organização.</p> : null}
       {agents?.map((a) => (
         <section key={a.id} className="d4-ag-blk">

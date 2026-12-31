@@ -22,6 +22,7 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Badge, D4Menu } from "@/components/crm/d4";
 import { D4Tag } from "@/components/crm/d4/d4-deal-pieces";
 import { D4FichaBlock, D4FichaList, D4FichaRow, d4FichaWide } from "@/components/crm/d4/d4-ficha";
@@ -291,9 +292,11 @@ export function InboxFilesViewD4({ files, now }: { files: readonly D4FileItem[];
               <span>{[D4_FILE_LABEL[f.kind], d4FileWhen(f.at, now)].filter(Boolean).join(" · ")}</span>
               <span className="d4-sr"> (abre em nova aba)</span>
             </a>
-            <a className="d4-btn d4-ficha-btn" data-variant="icon" href={f.url} download={f.name} aria-label={`Baixar ${f.name}`} title="Baixar">
-              <IconDownload aria-hidden />
-            </a>
+            <D4Tip>
+              <a className="d4-btn d4-ficha-btn" data-variant="icon" href={f.url} download={f.name} aria-label={`Baixar ${f.name}`} title="Baixar">
+                <IconDownload aria-hidden />
+              </a>
+            </D4Tip>
           </li>
         ))}
       </ul>

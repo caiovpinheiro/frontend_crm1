@@ -292,14 +292,14 @@
 .ui-d4 .d4-menu-layer { display: contents; }
 /* O zoom é do próprio menu: `useLayerPosition` já devolve a posição dividida pela escala. */
 .ui-d4 .d4-menu-layer > [role="menu"] { zoom: var(--d-scale, 1); box-sizing: border-box; max-width: calc((100vw - 16px) / var(--d-scale, 1)); overflow-y: auto; overscroll-behavior: contain; outline: none; }
-.ui-d4 .d4-menu-layer > .d4-menu { max-width: min(340px, calc((100vw - 16px) / var(--d-scale, 1))); }
+.ui-d4 .d4-menu-layer > .d4-menu { border: 0; max-width: min(340px, calc((100vw - 16px) / var(--d-scale, 1))); }
 /* Item com o selo "Dado pendente": o nome cabe inteiro ao lado dele. */
 .ui-d4 .d4-menu-layer > .d4-menu:has(.d4-badge) { max-width: min(400px, calc((100vw - 16px) / var(--d-scale, 1))); }
 .ui-d4 .d4-menu-layer:not([data-sheet]) > [role="menu"] { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-menu-layer[data-sheet] { position: fixed; inset: 0; z-index: var(--z-popover, 80); display: flex; align-items: flex-end; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
 .ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { position: relative; width: 100%; min-width: 0; max-width: none; max-height: calc((100dvh - 40px) / var(--d-scale, 1)); margin: 0; padding: 28px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 28px 28px 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-menu-layer[data-sheet] > [role="menu"]::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
-.ui-d4 .d4-menu-layer[data-sheet] [role^="menuitem"] { min-height: 48px; }
+.ui-d4 .d4-menu-layer[data-sheet] [role^="menuitem"], .ui-d4 .d4-layer[data-sheet] [role^="menuitem"] { min-height: 48px; }
 /* Partes do item */
 .ui-d4 .d4-menu-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-menu-t { flex: 1; }
@@ -536,3 +536,21 @@
 .ui-d4 .d4-awt { border-color: var(--d-divider); background: var(--popover); box-shadow: var(--elev-3); }
 .ui-d4 .d4-awt > div { scrollbar-color: var(--border-control-hover) transparent; }
 .ui-d4 .d4-awt > div > div { border-color: transparent; background: var(--d-field); color: var(--foreground); }
+
+/* ═══ Tela de bloqueio do app (biometria e atualização obrigatória; components/layout/*) ═══
+   Fundo opaco: nada do que está atrás aparece. Cartão com a casca e os textos da janela. */
+.ui-d4 .d4-lock { display: grid; place-items: center; padding: 24px; background: var(--d-canvas); color: var(--foreground); }
+.ui-d4 .d4-lock-card { zoom: var(--d-scale, 1); display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 360px; padding: 24px; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); text-align: center; }
+.ui-d4 .d4-lock-ic { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-lock-ic > svg { width: 24px; height: 24px; }
+.ui-d4 .d4-lock-title { margin: 0; color: var(--popover-foreground); font: 600 1.125rem/1.5rem var(--font-sans); letter-spacing: normal; }
+.ui-d4 .d4-lock-desc { margin: 4px 0 0; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-lock-err { margin: 8px 0 0; color: var(--status-danger-fg); font: var(--d-type-body); }
+.ui-d4 .d4-lock-card > .d4-btn { width: 100%; min-height: 48px; justify-content: center; gap: 8px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-lock-card > .d4-lock-out { margin-top: -8px; background: transparent; box-shadow: none; }
+@media (hover: hover) { .ui-d4 .d4-lock-card > .d4-lock-out:hover { background: var(--d-field); } }
+/* Automações do contato (botão do robô no campo de mensagem) */
+.ui-d4 .d4-auto-pop { width: min(448px, calc((100vw - 16px) / var(--d-scale, 1))); }
+.ui-d4 .d4-layer[data-sheet] > .d4-auto-pop { width: 100%; }
+.ui-d4 .d4-auto-pop-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 8px 20px; }
+.ui-d4 .d4-auto-pop-h > h2 { margin: 0; color: var(--foreground); font: 600 1rem/1.5rem var(--font-sans); }

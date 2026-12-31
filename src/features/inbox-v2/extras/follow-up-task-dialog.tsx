@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
 
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { InputGlass } from "@/components/crm/input-glass";
 import {
@@ -120,7 +121,7 @@ export function FollowUpTaskDialog({
             <D4Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Acompanhar contato" />
           </D4Field>
           <D4Field label="Data e hora" required>
-            <D4Input type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
+            <DateInput type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
           </D4Field>
         </div>
       </FormDialog>

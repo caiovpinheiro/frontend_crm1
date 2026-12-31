@@ -77,7 +77,7 @@
 .ui-d4 .d4-note-edacts { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .ui-d4 .d4-note-edhint { margin-right: auto; font: var(--d-type-meta); color: var(--note-fg-label); }
 .ui-d4 .d4-note-edacts .d4-btn[data-variant="primary"] { background: var(--primary); box-shadow: none; color: var(--primary-foreground); }
-.ui-d4 .d4-note-edacts .d4-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-note-edacts .d4-btn[data-variant="primary"]:hover { background: var(--primary-hover); }
 .ui-d4 .d4-note-edacts .d4-btn:disabled { opacity: 0.6; }
 
 /* nota fixada no topo da conversa (.ix-pin) */
@@ -108,7 +108,7 @@
 .ui-d4 .d4-draft-btn[data-kind="edit"] { background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-draft-btn[data-kind="edit"]:hover:not(:disabled) { background: var(--d-chrome-hover, var(--d-field-hover)); }
 .ui-d4 .d4-draft-btn[data-kind="approve"] { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--elev-1); }
-.ui-d4 .d4-draft-btn[data-kind="approve"]:hover:not(:disabled) { background: var(--primary-dark, color-mix(in oklab, var(--primary) 88%, black)); }
+.ui-d4 .d4-draft-btn[data-kind="approve"]:hover:not(:disabled) { background: var(--primary-dark, var(--primary-hover)); }
 .ui-d4 .d4-draft-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-draft-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 

@@ -210,25 +210,26 @@ function DeptIconColorPickers({
             </label>
             <div className="grid grid-cols-11 gap-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-2">
               {DEPT_ICONS.map(({ name: ic, label }) => (
-                <button
-                  key={ic}
-                  type="button"
-                  title={label}
-                  onClick={() => onIcon(ic)}
-                  className={cn(
-                    "flex h-8 w-full items-center justify-center rounded-[var(--radius-sm)] transition-all",
-                    icon === ic
-                      ? "bg-[var(--brand-primary)]/12 ring-1 ring-[var(--brand-primary)]/40"
-                      : "hover:bg-[var(--glass-bg-strong)]",
-                  )}
-                >
-                  <DeptIcon
-                    name={ic}
-                    size={17}
-                    color={icon === ic ? color : undefined}
-                    className={icon === ic ? undefined : "text-[var(--text-muted)]"}
-                  />
-                </button>
+                <D4Tip key={ic}>
+                  <button
+                    type="button"
+                    title={label}
+                    onClick={() => onIcon(ic)}
+                    className={cn(
+                      "flex h-8 w-full items-center justify-center rounded-[var(--radius-sm)] transition-all",
+                      icon === ic
+                        ? "bg-[var(--brand-primary)]/12 ring-1 ring-[var(--brand-primary)]/40"
+                        : "hover:bg-[var(--glass-bg-strong)]",
+                    )}
+                  >
+                    <DeptIcon
+                      name={ic}
+                      size={17}
+                      color={icon === ic ? color : undefined}
+                      className={icon === ic ? undefined : "text-[var(--text-muted)]"}
+                    />
+                  </button>
+                </D4Tip>
               ))}
             </div>
             <p className="mt-1.5 text-center font-body text-[11px] text-[var(--text-muted)]">
@@ -1530,16 +1531,18 @@ function DepartmentsListD4({
                         <IconPencil aria-hidden />
                         Editar<span className="d4-sr"> {dept.name}</span>
                       </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label={`Excluir ${dept.name}`}
-                        title="Excluir"
-                        onClick={() => onDelete(dept)}
-                      >
-                        <IconTrash aria-hidden />
-                      </button>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          data-variant="icon"
+                          aria-label={`Excluir ${dept.name}`}
+                          title="Excluir"
+                          onClick={() => onDelete(dept)}
+                        >
+                          <IconTrash aria-hidden />
+                        </button>
+                      </D4Tip>
                     </td>
                   </tr>
                 );

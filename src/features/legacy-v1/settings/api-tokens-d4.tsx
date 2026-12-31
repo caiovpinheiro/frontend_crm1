@@ -11,6 +11,8 @@ import {
   IconWebhook,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Badge, D4Callout, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
@@ -83,17 +85,19 @@ export function ApiTokensListD4({
       }
       actions={
         <>
-          <button
-            type="button"
-            className="d4-btn"
-            data-variant="icon"
-            aria-label="Atualizar tokens ativos"
-            title="Atualizar"
-            onClick={onRefresh}
-            disabled={refreshing}
-          >
-            <IconRefresh aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              aria-label="Atualizar tokens ativos"
+              title="Atualizar"
+              onClick={onRefresh}
+              disabled={refreshing}
+            >
+              <IconRefresh aria-hidden />
+            </button>
+          </D4Tip>
           {createBtn}
         </>
       }
@@ -175,16 +179,18 @@ export function ApiTokensListD4({
                       )}
                     </td>
                     <td className="d4-stbl-act">
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label={`Revogar ${t.name}`}
-                        title="Revogar"
-                        onClick={() => onRevoke(t)}
-                      >
-                        <IconTrash aria-hidden />
-                      </button>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          data-variant="icon"
+                          aria-label={`Revogar ${t.name}`}
+                          title="Revogar"
+                          onClick={() => onRevoke(t)}
+                        >
+                          <IconTrash aria-hidden />
+                        </button>
+                      </D4Tip>
                     </td>
                   </tr>
                 );
@@ -287,16 +293,18 @@ export function ApiTokenCreateDialogD4({
           <D4Field label="Chave de API">
             <div className="d4-cj-copy">
               <CreatedKeyInput value={createdToken} />
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                aria-label="Copiar chave de API"
-                title="Copiar"
-                onClick={onCopy}
-              >
-                <IconCopy aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  aria-label="Copiar chave de API"
+                  title="Copiar"
+                  onClick={onCopy}
+                >
+                  <IconCopy aria-hidden />
+                </button>
+              </D4Tip>
             </div>
           </D4Field>
           <p className="d4-meta" role="status">
@@ -328,7 +336,7 @@ export function ApiTokenCreateDialogD4({
             />
           </D4Field>
           <D4Field label="Expira em" optional>
-            <D4Input type="date" min={today} value={expiry} onChange={(e) => onExpiry(e.target.value)} />
+            <DateInput type="date" min={today} value={expiry} onChange={(e) => onExpiry(e.target.value)} />
           </D4Field>
         </form>
       )}

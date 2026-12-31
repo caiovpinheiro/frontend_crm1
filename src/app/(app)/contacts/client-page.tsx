@@ -17,8 +17,6 @@ import {
   IconDownload,
   IconFileImport,
   IconForms,
-  IconLayoutGrid,
-  IconList,
   IconLoader2,
   IconMail,
   IconMessageCircle,
@@ -95,6 +93,7 @@ import { useOmnisearchMenu } from "@/components/crm/use-omnisearch-menu";
 import { useContactsOmnisearch } from "@/features/directory-v2/use-directory-omnisearch";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -152,6 +151,7 @@ import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 import { D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
+import { D4SearchField } from "@/components/crm/d4/d4-controls-switch";
 
 const DEFAULT_PER_PAGE = 25;
 /** Protótipo: 50 por página na nova interface. */
@@ -530,8 +530,6 @@ export default function V2ContactsClientPage() {
   const phone = useIsMobile();
   const actionsMenu = (
             <ActionsMenu
-              view={view}
-              onView={setView}
               canCreate={canCreateContact}
               canImport={canImportContact}
               canExport={canExportContact}
@@ -1304,6 +1302,7 @@ export function ContactsSearchFilterBar({
         clearDisabled={panelCount === 0}
         title="Filtros"
         countInSubtitle
+        sheet
         labelledBy="Filtros de contatos"
       >
         {d4 ? (
@@ -1334,15 +1333,19 @@ export function ContactsSearchFilterBar({
           count={tagsCount}
           onClear={handleClear}
         >
+          {d4 ? (
+            <D4SearchField value={tagQuery} onChange={(e) => setTagQuery(e.target.value)} placeholder="Localizar tags..." aria-label="Localizar tags" />
+          ) : (
           <div className="relative w-full">
             <IconSearch size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={tagQuery}
               onChange={(e) => setTagQuery(e.target.value)}
               placeholder="Localizar tags..."
-              className={cn(formControlClass, "h-9 pl-8 text-sm", d4 && "d4-fld-16")}
+              className={cn(formControlClass, "h-9 pl-8 text-sm")}
             />
           </div>
+          )}
           {visibleTags.length === 0 ? (
             <span className="px-1 py-1 text-sm text-muted-foreground">Nenhuma tag.</span>
           ) : visibleTags.map((t) => {
@@ -1428,10 +1431,7 @@ export function ContactsSearchFilterBar({
 function ActionsMenu({
   onAdd, onExport, onImport, onColumns, onDupes,
   canCreate = true, canImport = true, canExport = true,
-  view, onView,
 }: {
-  view?: CardsTableView;
-  onView?: (v: CardsTableView) => void;
   onAdd: () => void;
   onExport: () => void;
   onImport: () => void;
@@ -1452,9 +1452,6 @@ function ActionsMenu({
       : null,
     canImport
       ? { icon: <IconFileImport size={13} />, label: "Importar", onClick: onImport }
-      : null,
-    d4 && view && onView
-      ? { icon: view === "cards" ? <IconList size={13} /> : <IconLayoutGrid size={13} />, label: view === "cards" ? "Ver em lista" : "Ver em cartões", onClick: () => onView(view === "cards" ? "tabela" : "cards") }
       : null,
     { icon: <IconSettings size={13} />, label: "Configurações da lista", onClick: onColumns, divider: true as const },
     { icon: <IconUsersGroup size={13} />, label: "Localizar duplicadas", onClick: onDupes },
@@ -1693,6 +1690,7 @@ function ColumnsDialog({
   onToggle: (key: string) => void;
   onReset: () => void;
 }) {
+  const d4 = useUiD4Active();
   const activeSet = new Set(activeKeys);
 
   function renderChip(col: ColumnDef) {
@@ -1729,6 +1727,7 @@ function ColumnsDialog({
             Escolha as colunas exibidas na visão em Tabela. Suas escolhas ficam salvas neste navegador.
           </DialogDescription>
         </DialogHeader>
+        {d4 ? <DialogClose /> : null}
         <div className="flex flex-col gap-3 py-1">
           <div className="flex items-center justify-between">
             <span className="font-display text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Colunas nativas</span>

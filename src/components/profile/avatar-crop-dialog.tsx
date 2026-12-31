@@ -33,6 +33,7 @@ import { IconLoader2 as Loader2, IconRotate2 as RotateCcw, IconZoomIn as ZoomIn,
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -267,6 +268,7 @@ export function AvatarCropDialog({
             ficará visível no seu avatar.
           </DialogDescription>
         </DialogHeader>
+        {d4 ? <DialogClose /> : null}
 
         <div className="flex flex-col items-center gap-4 py-2">
           {/*

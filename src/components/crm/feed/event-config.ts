@@ -428,7 +428,8 @@ const STATUS_LABEL: Record<string, string> = {
   WON: "Ganho",
   LOST: "Perdido",
 };
-const CONV_STATUS_LABEL: Record<string, string> = {
+/** Situação da conversa, com os nomes que a Inbox mostra. */
+export const CONV_STATUS_LABEL: Record<string, string> = {
   OPEN: "Aberta",
   RESOLVED: "Encerrada",
   PENDING: "Pendente",

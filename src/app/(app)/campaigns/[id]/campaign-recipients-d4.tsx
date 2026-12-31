@@ -23,6 +23,7 @@ import type { RecipientStatus } from "@/features/campaigns/types";
 import { nf } from "@/features/campaigns/viz";
 import { downloadTextCsv } from "@/features/data-io/download-csv";
 import { formatPhoneDisplay } from "@/lib/phone";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 const PER_PAGE = 25;
 
@@ -132,9 +133,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
         </button>
       </div>
       {q.isLoading ? (
-        <p className="d4-ag-hint" role="status">
-          Carregando contatos…
-        </p>
+        <D4ListSkeleton rows={6} label="Carregando contatos…" />
       ) : q.isError ? (
         <D4State kind="error" icon={IconUsers} title="Não foi possível carregar os contatos" text="Tente de novo em instantes." actions={<button type="button" className="d4-btn" onClick={() => void q.refetch()}>Tentar de novo</button>} />
       ) : rows.length === 0 ? (

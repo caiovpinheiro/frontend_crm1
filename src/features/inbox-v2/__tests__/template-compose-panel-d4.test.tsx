@@ -57,7 +57,7 @@ describe("TemplateComposePanel na D4", () => {
     expect(screen.getByText("Utilidade · pt-BR · o texto não pode ser editado")).toBeTruthy();
     expect(screen.getByText("Template · envio_proposta")).toBeTruthy();
     // Sem valor, a prévia mostra o nome da variável na etiqueta.
-    expect(container.querySelector(".d4-bub .d4-tplp-var")?.textContent).toBe("Nome do cliente");
+    expect(container.querySelector(".d4-bub .d4-var")?.textContent).toBe("Nome do cliente");
     const input = screen.getByLabelText(/Nome do cliente/) as HTMLInputElement;
     expect(input.value).toBe("");
     expect(input.placeholder).toBe("Ex.: Marina");

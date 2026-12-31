@@ -21,7 +21,7 @@ import {
 
 import { D4Badge, D4State } from "@/components/crm/d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { SECTION_D4, TABS_D4, tabOfSection, type SectionId, type TabD4 } from "./editor-tabs";
 
@@ -73,13 +73,13 @@ export function AgentEditorSkeletonD4() {
         Carregando agente…
       </span>
       <div className="d4-ag-body" aria-hidden>
-        <Skeleton className="d4-ag-sk d4-ag-sk-tabs" />
+        <D4Skeleton className="d4-ag-sk d4-ag-sk-tabs" />
         <div className="d4-ag-kpis">
           {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="d4-ag-sk" />
+            <D4Skeleton key={i} className="d4-ag-sk" />
           ))}
         </div>
-        <Skeleton className="d4-ag-sk d4-ag-sk-card" />
+        <D4Skeleton className="d4-ag-sk d4-ag-sk-card" />
       </div>
     </Frame>
   );

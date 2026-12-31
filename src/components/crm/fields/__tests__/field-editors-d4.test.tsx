@@ -25,6 +25,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/components/crm/copy-value-button", () => ({ CopyValueButton: () => null }));
 vi.mock("@/components/crm/delayed-hover-legend", () => ({ DelayedHoverLegend: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
+import { escolherData } from "@/test-utils/escolher-data";
 import { InlineFieldEditor } from "../inline-field-editor";
 import { InlineNativeEditor } from "../inline-native-editor";
 import { FieldConfigPanel } from "../field-config-panel";
@@ -147,8 +148,7 @@ describe("InlineFieldEditor (D4) — data", () => {
       </>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Editar c1" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Valor do campo/ }));
-    fireEvent.click(screen.getByRole("button", { name: "15" }));
+    escolherData(screen.getByRole("button", { name: /^Valor do campo/ }), "2026-12-15");
   };
 
   it("grava ao clicar fora, como o campo de texto, e só uma vez", async () => {

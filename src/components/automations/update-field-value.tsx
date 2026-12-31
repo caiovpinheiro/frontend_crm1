@@ -1,5 +1,6 @@
 "use client"
 
+import { DateInput } from "@/components/ui/date-input";
 import { DropdownGlass } from "@/components/crm/dropdown-glass"
 import { InputGlass } from "@/components/crm/input-glass"
 import { Input } from "@/components/ui/input"
@@ -212,7 +213,7 @@ export function UpdateFieldValueControl({
     }
     if (variant === "inline") {
       return (
-        <InputGlass
+        <DateInput as={InputGlass}
           type="date"
           className={inputClass}
           value={value}
@@ -221,7 +222,7 @@ export function UpdateFieldValueControl({
       )
     }
     return (
-      <Input
+      <DateInput as={Input}
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}

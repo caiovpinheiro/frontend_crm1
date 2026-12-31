@@ -1464,12 +1464,6 @@ html.ui-d4 .v2-root {
    A altura livre que ele informa é em px da janela, por isso divide. */
 .ui-d4 [data-radix-popper-content-wrapper] > * { --radix-dropdown-menu-content-available-height: calc(var(--radix-popper-available-height) / var(--d-scale, 1)) !important; --radix-dropdown-menu-trigger-width: calc(var(--radix-popper-anchor-width) / var(--d-scale, 1)) !important; zoom: var(--d-scale, 1); }
 
-/* Calendário no celular: dias e setas com 32px na tela, como na interface atual (com escala 1 nada muda). */
-@media (max-width: 767px) {
-  .ui-d4 [data-date-picker-portal] { width: calc(17.5rem / var(--d-scale, 1)); }
-  .ui-d4 [data-date-picker-portal] .size-8 { width: calc(2rem / var(--d-scale, 1)); height: calc(2rem / var(--d-scale, 1)); }
-}
-
 /* Celular D4: barra do topo fixa (52px) e barra de baixo flutuante
    (64px + 12px da borda) — o miolo das telas fica entre as duas.
    Área segura, `dvh` e `vw` são da janela: dentro da área em escala, ÷ --d-scale. */
@@ -1616,7 +1610,6 @@ html.ui-d4.v2-dark .v2-root .v2-screen .d4-dws-side [data-d4-part="side-tab"][ar
 /* bolha de campanha no escuro (protótipo d4-dl.css .dark) */
 /* Bwipo Chat D4: na bolha azul do escuro o texto é escuro; a menção e o realce clareiam o fundo em vez de escurecer (contraste AA) */
 html.ui-d4.v2-dark .d4-cm[data-me] .d4-mention, html.ui-d4.v2-dark .d4-cm[data-me] .d4-cm-mark { background: oklch(1 0 0 / 0.3); }
-html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 188.416); --d4-camp-fg: oklch(0.979 0.021 166.113); --d4-camp-border: oklch(0.777 0.152 181.912 / 35%); --d4-camp-badge-bg: oklch(0.979 0.021 166.113 / 14%); --d4-camp-badge-fg: oklch(0.91 0.093 180.426); }
 /* Popover de filas da Inbox D4 (protótipo d4-pop). */
 @keyframes d4-ix-qin {
   from { opacity: 0; transform: scale(0.98); }

@@ -25,6 +25,8 @@ import { IconFingerprint, IconLogout } from "@tabler/icons-react";
 import { signOutToLogin } from "@/lib/sign-out-to-login";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { LockScreenD4 } from "@/components/layout/lock-screen-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { getNativeAppPlugin, isNativePlatform } from "@/lib/native/capacitor";
 import { isBiometricLockEnabled, verifyBiometric } from "@/lib/native/biometric";
 
@@ -32,6 +34,7 @@ const RESUME_GRACE_MS = 2000;
 
 export function BiometricLockGate() {
   const { status } = useSession();
+  const d4 = useUiD4Active();
   const [native, setNative] = React.useState(false);
   const [locked, setLocked] = React.useState(false);
   const [verifying, setVerifying] = React.useState(false);
@@ -110,6 +113,31 @@ export function BiometricLockGate() {
     } finally {
       setVerifying(false);
     }
+  }
+
+  if (d4) {
+    return (
+      <LockScreenD4 titleId="d4-lock-bio">
+        <span className="d4-lock-ic" aria-hidden="true">
+          <IconFingerprint />
+        </span>
+        <div>
+          <h2 id="d4-lock-bio" className="d4-lock-title">Bwipo bloqueado</h2>
+          <p className="d4-lock-desc">Confirme sua identidade para continuar.</p>
+          {failed ? (
+            <p className="d4-lock-err">Não foi possível verificar sua identidade. Tente novamente.</p>
+          ) : null}
+        </div>
+        <button type="button" className="d4-btn d4-btn-primary" onClick={handleUnlock} disabled={verifying}>
+          <IconFingerprint aria-hidden />
+          {verifying ? "Verificando..." : "Desbloquear"}
+        </button>
+        <button type="button" className="d4-btn d4-lock-out" onClick={() => void signOutToLogin()}>
+          <IconLogout aria-hidden />
+          Sair da conta
+        </button>
+      </LockScreenD4>
+    );
   }
 
   return (

@@ -9,7 +9,11 @@ vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => m.d4 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
 vi.mock("@/hooks/use-theme-v2", () => ({ useThemeV2: () => ({ theme: "light" }) }));
 vi.mock("@/features/pipeline-v2/hooks", () => ({ usePipelineLossReasons: () => ({ data: undefined, isLoading: false }) }));
-vi.mock("@/features/pipeline-v2/extras/move-to-stage-menu", () => ({ MoveToStageMenu: () => null }));
+vi.mock("@/features/pipeline-v2/extras/move-to-stage-menu", () => ({
+  MoveToStageMenu: ({ onSelect }: { onSelect: (stageId: string, pipelineId: string) => void }) => (
+    <button type="button" onClick={() => onSelect("s2", "p1")}>ir para etapa</button>
+  ),
+}));
 vi.mock("@/components/pipeline/bulk-edit-fields-dialog", () => ({ BulkEditFieldsDialog: () => null }));
 vi.mock("@/components/pipeline/bulk-operation-progress-dialog", () => ({ BulkOperationProgressDialog: () => null }));
 vi.mock("@/components/pipeline/loss-reason-dialog", () => ({ LossReasonDialog: () => null }));
@@ -89,4 +93,55 @@ it("Responsável em massa: pessoa com apoio, Sem responsável por último, mesma
   expect(items[0]!.querySelector(".d4-avatar, .d4-avc")).not.toBeNull();
   fireEvent.click(items[0]!);
   await waitFor(() => expect(m.bodies).toEqual([{ dealIds: ["a", "b"], action: "change_owner", ownerId: "u1" }]));
+});
+
+const mover = async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BulkActionsBar
+        selectedCount={2}
+        selectedIds={new Set(["a", "b"])}
+        onClear={vi.fn()}
+        pipelineId="p1"
+        stages={[{ id: "s2", name: "Proposta" }]}
+        users={[]}
+        scopeContext={{ pipelineId: "p1", status: "OPEN", filters: { q: 1 }, pipelineTotal: 1500, stage: { id: "s1", name: "Entrada", total: 40 } }}
+      />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(screen.getAllByRole("button", { name: /^Mover/ })[0]!);
+  fireEvent.click(await screen.findByText("ir para etapa"));
+};
+
+it("Mover de etapa, nova interface: janela da peça com X e opções; manda o mesmo corpo da clássica", async () => {
+  await mover();
+  const dlg = await screen.findByRole("dialog", { name: "Mover para Proposta" });
+  expect(within(dlg).getByRole("button", { name: "Fechar" })).toBeTruthy();
+  expect(within(dlg).getAllByRole("radio").map((r) => (r as HTMLInputElement).checked)).toEqual([true, false, false]);
+  expect(within(dlg).getByRole("button", { name: "Mover 2" })).toBeTruthy();
+  fireEvent.click(within(dlg).getByRole("radio", { name: 'Todos da etapa "Entrada" (40)' }));
+  fireEvent.click(within(dlg).getByRole("button", { name: "Mover 40" }));
+  const porEtapa = { action: "move_stage", stageId: "s2", async: true, scope: { pipelineId: "p1", status: "OPEN", filters: { q: 1 }, stageId: "s1" } };
+  await waitFor(() => expect(m.bodies).toEqual([porEtapa]));
+  cleanup();
+
+  Object.assign(m, { d4: false, bodies: [] });
+  await mover();
+  fireEvent.click(await screen.findByRole("button", { name: 'Todos da etapa "Entrada" (40)' }));
+  fireEvent.click(screen.getByRole("button", { name: "Mover 40" }));
+  await waitFor(() => expect(m.bodies).toEqual([porEtapa]));
+});
+
+it("Mover de etapa, nova interface: só os selecionados; Cancelar não manda nada", async () => {
+  await mover();
+  let dlg = await screen.findByRole("dialog", { name: "Mover para Proposta" });
+  fireEvent.pointerDown(window);
+  fireEvent.click(within(dlg).getByRole("button", { name: "Cancelar" }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Mover para Proposta" })).toBeNull());
+  expect(m.bodies).toEqual([]);
+  cleanup();
+  await mover();
+  dlg = await screen.findByRole("dialog", { name: "Mover para Proposta" });
+  fireEvent.click(within(dlg).getByRole("button", { name: "Mover 2" }));
+  await waitFor(() => expect(m.bodies).toEqual([{ dealIds: ["a", "b"], action: "move_stage", stageId: "s2" }]));
 });

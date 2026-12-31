@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import {
   IconAlertTriangle,
   IconBolt,
-  IconCircleCheck,
   IconCopy,
   IconFileText,
   IconSend,
@@ -23,6 +22,8 @@ import { InputGlass } from "@/components/crm/input-glass";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
 import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
 import { D4State } from "@/components/crm/d4/d4-state";
+import { D4TemplatePreview, D4VarText, operatorVariableName } from "@/components/crm/d4/d4-template";
+import { D4TemplateOption, D4TemplateOptionList, templateMeta } from "@/components/crm/d4/d4-template-list";
 import { fetchTemplates } from "@/features/campaigns/api";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
@@ -253,6 +254,8 @@ function TemplateCard({
   );
 }
 
+const bodyVarName = (tpl: WhatsappTemplate) => (key: string) => operatorVariableName(tpl.operatorVariables, "body", key);
+
 /** Linha de modelo na nova interface: escolher e favoritar são dois botões. */
 function TemplateRowD4({
   tpl,
@@ -264,41 +267,36 @@ function TemplateRowD4({
   onSelect,
 }: Parameters<typeof TemplateCard>[0] & { approved: boolean }) {
   const prior = usePriorSend(conversationId, tpl.metaTemplateName ?? tpl.name);
-  const meta = categoryMeta(tpl.category);
   return (
-    <div className="d4-jan-tplrow" data-selected={selected}>
-      <button type="button" aria-pressed={selected} className="d4-jan-row" onClick={onSelect}>
-        <span className="d4-jan-tplic" aria-hidden>
-          <IconTemplate size={20} />
-        </span>
-        <span className="d4-jan-row-t">
-          <b>{tpl.name}</b>
-          <span>{[meta?.label, tpl.language?.replace("_", "-")].filter(Boolean).join(" · ")}</span>
-          {tpl.body ? <span className="d4-jan-body">{tpl.body}</span> : null}
-          {approved ? (
-            <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
-              Aprovado
-            </D4Badge>
-          ) : null}
-          {prior ? (
-            <D4Badge tone="warning" icon={<IconAlertTriangle aria-hidden />}>
-              {`${prior.repliedAt ? "Respondido" : "Enviado"} em ${fmtDate(prior.sentAt)} por ${prior.author}`}
-            </D4Badge>
-          ) : null}
-        </span>
-      </button>
-      {tpl.metaTemplateId?.trim() && onToggleFavorite ? (
-        <button
-          type="button"
-          className="d4-jan-icbtn"
-          aria-pressed={favorite}
-          aria-label={`${favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}: ${tpl.name}`}
-          onClick={onToggleFavorite}
-        >
-          {favorite ? <IconStarFilled size={18} /> : <IconStar size={18} />}
-        </button>
-      ) : null}
-    </div>
+    <D4TemplateOption
+      name={tpl.name}
+      meta={templateMeta(tpl.category, tpl.language)}
+      body={tpl.body}
+      nameOf={bodyVarName(tpl)}
+      approved={approved}
+      selected={selected}
+      onSelect={onSelect}
+      badges={
+        prior ? (
+          <D4Badge tone="warning" icon={<IconAlertTriangle aria-hidden />}>
+            {`${prior.repliedAt ? "Respondido" : "Enviado"} em ${fmtDate(prior.sentAt)} por ${prior.author}`}
+          </D4Badge>
+        ) : null
+      }
+      action={
+        tpl.metaTemplateId?.trim() && onToggleFavorite ? (
+          <button
+            type="button"
+            className="d4-jan-icbtn"
+            aria-pressed={favorite}
+            aria-label={`${favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}: ${tpl.name}`}
+            onClick={onToggleFavorite}
+          >
+            {favorite ? <IconStarFilled size={18} /> : <IconStar size={18} />}
+          </button>
+        ) : null
+      }
+    />
   );
 }
 
@@ -434,7 +432,7 @@ export function TemplatePickerList({
         {state ? (
           <div className="d4-jan-empty" role={isError ? "alert" : undefined}>{state}</div>
         ) : (
-          <div className="d4-jan-list" role="group" aria-label="Templates">
+          <D4TemplateOptionList label="Templates">
             {visible.map((tpl) => (
               <TemplateRowD4
                 key={tpl.id}
@@ -447,7 +445,7 @@ export function TemplatePickerList({
                 onSelect={() => onSelect(tpl)}
               />
             ))}
-          </div>
+          </D4TemplateOptionList>
         )}
       </div>
     );
@@ -533,6 +531,7 @@ export function WhatsappTemplatePickerModal({
   channelId,
   contactName,
   onPick,
+  onOpenQuickReplies,
 }: {
   open: boolean;
   onClose: () => void;
@@ -540,6 +539,8 @@ export function WhatsappTemplatePickerModal({
   channelId?: string | null;
   contactName?: string | null;
   onPick?: (tpl: WhatsappTemplate) => void;
+  /** Só D4: abre a janela de respostas rápidas do campo de mensagem; sem isto o botão não aparece. */
+  onOpenQuickReplies?: () => void;
 }) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
@@ -623,8 +624,7 @@ export function WhatsappTemplatePickerModal({
   }
 
   if (d4) {
-    // {{1}} é preenchida com o nome do contato; as demais ficam como estão.
-    const previewText = who ? (selected?.body ?? "").replace(/\{\{\s*1\s*\}\}/g, () => who) : (selected?.body ?? "");
+    // Na prévia, {{1}} vira o nome do contato; as demais aparecem com o nome da variável.
     return (
       <FormDialog
         open={open && !!conversationId}
@@ -638,10 +638,22 @@ export function WhatsappTemplatePickerModal({
         description={who ? `Mensagens aprovadas pela Meta para enviar a ${who}. ${countLabel}.` : `Mensagens aprovadas pela Meta. ${countLabel}.`}
         footer={
           <>
-            <ButtonGlass type="button" variant="glass" className="d4-btn-p d4-jan-start" data-d4-role="cancel" disabled title="Abra as respostas rápidas pelo campo de mensagem">
-              <IconBolt size={16} aria-hidden />
-              Respostas rápidas
-            </ButtonGlass>
+            {onOpenQuickReplies ? (
+              <ButtonGlass
+                type="button"
+                variant="glass"
+                className="d4-btn-p d4-jan-start"
+                data-d4-role="cancel"
+                disabled={sendMutation.isPending}
+                onClick={() => {
+                  onClose();
+                  onOpenQuickReplies();
+                }}
+              >
+                <IconBolt size={16} aria-hidden />
+                Respostas rápidas
+              </ButtonGlass>
+            ) : null}
             <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-d4-role="cancel" disabled={sendMutation.isPending} onClick={onClose}>
               Cancelar
             </ButtonGlass>
@@ -668,9 +680,22 @@ export function WhatsappTemplatePickerModal({
               {selected ? (
                 <>
                   <p className="d4-jan-label">Prévia</p>
-                  <div className="d4-jan-bubble">
-                    <p>{previewText || "Este modelo não tem texto."}</p>
-                  </div>
+                  <D4TemplatePreview
+                    compact
+                    name={selected.name}
+                    header={
+                      selected.headerText?.trim() ? (
+                        <D4VarText format text={selected.headerText} nameOf={(k) => operatorVariableName(selected.operatorVariables, "header", k)} />
+                      ) : null
+                    }
+                    body={
+                      selected.body ? (
+                        <D4VarText format text={selected.body} nameOf={bodyVarName(selected)} valueFor={(k) => (k === "1" ? who : null)} />
+                      ) : null
+                    }
+                    placeholder="Este modelo não tem texto."
+                    buttons={(selected.buttons ?? []).map((b) => ({ text: b.text ?? "", type: b.type }))}
+                  />
                   <p className="d4-meta">A variável {"{{1}}"} é preenchida com o nome do contato.</p>
                   <button type="button" className="d4-btn" disabled={!selected.body || sendMutation.isPending} onClick={() => void copySelected()}>
                     <IconCopy size={16} aria-hidden />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconAdjustments,
@@ -20,6 +21,7 @@ import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4SettingsCard } from "@/components/crm/d4/d4-settings";
 import { SidebarItemsEditor, type SidebarEditorItem } from "@/features/sidebar/sidebar-customization";
 import { apiUrl } from "@/lib/api";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { groupResourcesByCategory } from "../categories";
 import { LEVELS, actionTier, applyLevel, levelOf, resourceKeys } from "../level-matrix";
@@ -382,7 +384,7 @@ function FunnelsD4({
         </button>
       </p>
     );
-  if (!funnel) return <p className="d4-meta d4-pm-empty">Carregando funis…</p>;
+  if (!funnel) return <D4ListSkeleton rows={2} label="Carregando funis…" />;
   if (!pipelines.length)
     return <p className="d4-meta d4-pm-empty">Nenhum funil encontrado. Sem bloqueios, o papel vê todos os funis e etapas.</p>;
   return pipelines.map((p) => {
@@ -444,17 +446,19 @@ function FieldsD4({
                 <input type="checkbox" className="d4-check" checked={g.canEdit} disabled={disabled} onChange={(e) => patch(i, { canEdit: e.target.checked })} />
                 <span className="d4-pm-actn">Editar</span>
               </label>
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                disabled={disabled}
-                aria-label="Remover regra deste campo"
-                title="Remover regra"
-                onClick={() => onChange(grants.filter((_, j) => j !== i))}
-              >
-                <IconTrash aria-hidden />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  disabled={disabled}
+                  aria-label="Remover regra deste campo"
+                  title="Remover regra"
+                  onClick={() => onChange(grants.filter((_, j) => j !== i))}
+                >
+                  <IconTrash aria-hidden />
+                </button>
+              </D4Tip>
             </li>
           ))}
         </ul>

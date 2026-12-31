@@ -93,6 +93,7 @@ export function D4HeaderChips<T extends string>({
   options,
   value,
   onChange,
+  tourId,
 }: {
   /** Nome do grupo para leitor de tela. */
   label: string;
@@ -100,6 +101,8 @@ export function D4HeaderChips<T extends string>({
   /** Sem opção correspondente, nenhuma fica marcada. */
   value: T | null;
   onChange: (id: T) => void;
+  /** Alvo do passeio guiado (`data-tour`). */
+  tourId?: string;
 }) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLButtonElement>(null);
@@ -107,7 +110,7 @@ export function D4HeaderChips<T extends string>({
   const Icon = current?.icon ?? IconFilter;
   const n = (v: number) => v.toLocaleString("pt-BR");
   return (
-    <div className="d4-hchips">
+    <div className="d4-hchips" data-tour={tourId}>
       <div className="d4-ph-group" role="group" aria-label={label}>
         {options.map((o) => (
           <button key={o.id} type="button" className="d4-tchip" data-tc={o.tone} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>

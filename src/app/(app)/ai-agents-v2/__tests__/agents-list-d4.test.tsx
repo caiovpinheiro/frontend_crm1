@@ -279,6 +279,18 @@ describe("Agentes de IA (D4)", () => {
     }
   });
 
+  it("celular: lista sempre em cartões, sem o menu Cartões/Tabela", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760"), media: q, addEventListener() {}, removeEventListener() {} }));
+    try {
+      await setup();
+      expect((await screen.findAllByRole("button", { name: /^Mais ações de / })).length).toBeGreaterThan(0);
+      expect(screen.queryByRole("button", { name: "Mais ações" })).toBeNull();
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("clássica: mesma tela de antes, sem peças da D4", async () => {
     m.d4 = false;
     await setup();

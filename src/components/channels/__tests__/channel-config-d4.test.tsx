@@ -9,7 +9,10 @@ vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }));
 vi.mock("@/lib/meta-connect-start", () => ({ redirectToMetaConnect: h.connect }));
 vi.mock("@/components/channels/channel-pipeline-select", () => ({ ChannelPipelineSelect: () => <span>Funil de destino</span> }));
 
-vi.mock("@/components/crm/tooltip-glass", () => ({ TooltipGlass: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("@/components/crm/tooltip-glass", async (original) => ({
+  ...(await original<object>()),
+  TooltipGlass: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 import { MetaConfigPanel } from "../meta-config-panel";
 import { WebchatConfigPanel } from "../webchat-config-panel";

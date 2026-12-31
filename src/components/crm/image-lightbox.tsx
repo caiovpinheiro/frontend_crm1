@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconChevronLeft, IconChevronRight, IconDownload, IconExternalLink, IconMessageCircle, IconPhoto, IconX } from "@tabler/icons-react";
 
 import {
@@ -115,16 +116,20 @@ export function ImageLightbox({
           <DialogClose />
           <div className="d4-jan-stack" onClick={(e) => e.stopPropagation()}>
             <div className="d4-jan-stage">
-              <button type="button" className="d4-jan-icbtn" disabled aria-label="Arquivo anterior" title="Dado pendente: lista de arquivos da conversa">
-                <IconChevronLeft size={20} />
-              </button>
+              <D4Tip>
+                <button type="button" className="d4-jan-icbtn" disabled aria-label="Arquivo anterior" title="Dado pendente: lista de arquivos da conversa">
+                  <IconChevronLeft size={20} />
+                </button>
+              </D4Tip>
               <div className="d4-jan-canvas" tabIndex={0} role="group" aria-label="Imagem ampliável">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt={alt || "Imagem"} />
               </div>
-              <button type="button" className="d4-jan-icbtn" disabled aria-label="Próximo arquivo" title="Dado pendente: lista de arquivos da conversa">
-                <IconChevronRight size={20} />
-              </button>
+              <D4Tip>
+                <button type="button" className="d4-jan-icbtn" disabled aria-label="Próximo arquivo" title="Dado pendente: lista de arquivos da conversa">
+                  <IconChevronRight size={20} />
+                </button>
+              </D4Tip>
             </div>
           </div>
         </DialogContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { D4S2Menu, D4S2Search, D4S2Toolbar } from "@/components/crm/d4/d4-config-s2";
@@ -241,28 +242,32 @@ export function CatalogsListD4({
                         <IconPencil aria-hidden />
                         Editar<span className="d4-sr"> {cat.name}</span>
                       </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label={`Salvar ${cat.name} como modelo`}
-                        title="Salvar como modelo"
-                        disabled={templatePending}
-                        onClick={() => onSaveTemplate(cat)}
-                      >
-                        <IconBookmark aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label={`Excluir ${cat.name}`}
-                        title={cat.isDefault ? "O catálogo padrão não pode ser excluído" : "Excluir"}
-                        disabled={cat.isDefault}
-                        onClick={() => onDelete(cat)}
-                      >
-                        <IconTrash aria-hidden />
-                      </button>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          data-variant="icon"
+                          aria-label={`Salvar ${cat.name} como modelo`}
+                          title="Salvar como modelo"
+                          disabled={templatePending}
+                          onClick={() => onSaveTemplate(cat)}
+                        >
+                          <IconBookmark aria-hidden />
+                        </button>
+                      </D4Tip>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          data-variant="icon"
+                          aria-label={`Excluir ${cat.name}`}
+                          title={cat.isDefault ? "O catálogo padrão não pode ser excluído" : "Excluir"}
+                          disabled={cat.isDefault}
+                          onClick={() => onDelete(cat)}
+                        >
+                          <IconTrash aria-hidden />
+                        </button>
+                      </D4Tip>
                     </td>
                   </tr>
                 );

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useRef, type ReactNode } from "react"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { MiniMap, useReactFlow, type Node, type Viewport } from "@xyflow/react"
 import {
   IconAlertCircle,
@@ -253,15 +254,21 @@ export function FlowOverlaysD4({
         ))}
       </div>
       <div className="d4-fx-ctrl" role="group" aria-label="Zoom do fluxo">
-        <button type="button" className="d4-btn" data-variant="icon" aria-label="Aumentar zoom" title="Aumentar zoom" onClick={() => void zoomIn()}>
-          <IconPlus aria-hidden />
-        </button>
-        <button type="button" className="d4-btn" data-variant="icon" aria-label="Diminuir zoom" title="Diminuir zoom" onClick={() => void zoomOut()}>
-          <IconMinus aria-hidden />
-        </button>
-        <button type="button" className="d4-btn" data-variant="icon" aria-label="Ajustar à tela" title="Ajustar à tela" onClick={onFit}>
-          <IconMaximize aria-hidden />
-        </button>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label="Aumentar zoom" title="Aumentar zoom" onClick={() => void zoomIn()}>
+            <IconPlus aria-hidden />
+          </button>
+        </D4Tip>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label="Diminuir zoom" title="Diminuir zoom" onClick={() => void zoomOut()}>
+            <IconMinus aria-hidden />
+          </button>
+        </D4Tip>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label="Ajustar à tela" title="Ajustar à tela" onClick={onFit}>
+            <IconMaximize aria-hidden />
+          </button>
+        </D4Tip>
       </div>
       {empty ? (
         <div className="d4-fx-empty">

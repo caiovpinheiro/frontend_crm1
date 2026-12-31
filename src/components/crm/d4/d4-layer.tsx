@@ -117,10 +117,16 @@ export function useLayerPosition(
   }: { side?: D4LayerSide; align?: D4LayerAlign; offset?: number; scaled?: boolean | "self" } = {},
 ): D4LayerPlacement | null {
   const [placement, setPlacement] = React.useState<D4LayerPlacement | null>(null);
+  // Guarda também o elemento: com `asChild` (dica, menu) o React solta a ref do gatilho no mesmo
+  // commit em que a camada sai, e `anchor.current` está nulo bem na hora de devolver o foco.
   const anchorRef = React.useRef(anchor);
-  React.useLayoutEffect(() => {
+  const anchorEl = React.useRef<HTMLElement | null>(null);
+  const keepAnchor = () => {
     anchorRef.current = anchor;
-  });
+    if (!("x" in anchor) && anchor.current) anchorEl.current = anchor.current;
+  };
+  React.useLayoutEffect(keepAnchor);
+  React.useEffect(keepAnchor);
 
   React.useLayoutEffect(() => {
     if (!open) return;
@@ -183,7 +189,7 @@ export function hasOpenLayer(): boolean {
 function foreignLayerOpen(): boolean {
   return Boolean(
     document.querySelector(
-      '[data-date-picker-portal], [data-slot="select-content"], [data-radix-popper-content-wrapper] [data-state="open"]:not([role="tooltip"]):not(:has([role="tooltip"]))',
+      '[data-date-picker-portal]:not([data-date-picker-portal="d4"]), [data-slot="select-content"], [data-radix-popper-content-wrapper] [data-state="open"]:not([role="tooltip"]):not(:has([role="tooltip"]))',
     ),
   );
 }
@@ -192,6 +198,39 @@ function foreignLayerOpen(): boolean {
 export function anyLayerOpen(): boolean {
   return hasOpenLayer() || foreignLayerOpen();
 }
+
+/**
+ * O toque no fundo escurecido fecha a folha já no `pointerdown`; o clique do MESMO
+ * toque chega depois, quando o fundo sumiu, e cairia no que está atrás. Segura os
+ * eventos de mouse desse toque (e só deles).
+ */
+function swallowTap() {
+  const types = ["mousedown", "mouseup", "click"] as const;
+  let timer = 0;
+  const end = () => {
+    window.clearTimeout(timer);
+    for (const t of types) window.removeEventListener(t, swallow, true);
+    window.removeEventListener("pointerdown", end, true);
+    window.removeEventListener("pointercancel", end, true);
+    window.removeEventListener("pointerup", late, true);
+  };
+  const swallow = (e: Event) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type === "click") end();
+  };
+  // Toque longo ou arrastado não gera clique: não sobra trava para o próximo.
+  const late = () => {
+    timer = window.setTimeout(end, 500);
+  };
+  for (const t of types) window.addEventListener(t, swallow, true);
+  window.addEventListener("pointerdown", end, true);
+  window.addEventListener("pointercancel", end, true);
+  window.addEventListener("pointerup", late, true);
+}
+
+/** O alvo é o fundo da folha (e não algo dentro dela)? */
+const isBackdrop = (t: EventTarget | null) => t instanceof Element && t.matches(".d4-layer[data-sheet], .d4-menu-layer[data-sheet]");
 
 export type D4LayerCloseReason = "esc" | "outside";
 
@@ -224,6 +263,7 @@ export function useLayerDismiss(
       const a = latest.current.anchor;
       if (!("x" in a) && a.current?.contains(e.target as Node)) return;
       inside.current = false;
+      if (isBackdrop(e.target) && isTop()) swallowTap();
       timer = window.setTimeout(() => {
         if (!inside.current) latest.current.onClose("outside");
       }, 0);
@@ -269,7 +309,7 @@ export interface D4LayerProps
   offset?: number;
   /** No celular (<=760) vira folha de baixo com fundo escurecido. Padrão: sim. */
   sheet?: boolean;
-  /** Foco ao abrir: 1º controle (no toque, o painel), ou nada. */
+  /** Foco ao abrir: o controle com `data-d4-autofocus` ou o 1º (no toque, o painel), ou nada. */
   autoFocus?: boolean;
   /** Ao fechar, devolver o foco ao gatilho se ele ainda estava aqui. */
   restoreFocus?: boolean;
@@ -311,15 +351,23 @@ function LayerPanel({
     if (!ready || !autoFocus) return;
     const panel = panelRef.current;
     const touch = window.matchMedia?.("(pointer: coarse)").matches;
-    const target = touch ? panel : (panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel);
+    const target = touch
+      ? panel
+      : (panel?.querySelector<HTMLElement>("[data-d4-autofocus]") ?? panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel);
     target?.focus({ preventScroll: true });
   }, [ready, autoFocus]);
 
   // O gatilho pode trocar enquanto a camada está aberta: vale o último.
+  // Guarda também o elemento: com `asChild` (dica, menu) o React solta a ref do gatilho no mesmo
+  // commit em que a camada sai, e `anchor.current` está nulo bem na hora de devolver o foco.
   const anchorRef = React.useRef(anchor);
-  React.useLayoutEffect(() => {
+  const anchorEl = React.useRef<HTMLElement | null>(null);
+  const keepAnchor = () => {
     anchorRef.current = anchor;
-  });
+    if (!("x" in anchor) && anchor.current) anchorEl.current = anchor.current;
+  };
+  React.useLayoutEffect(keepAnchor);
+  React.useEffect(keepAnchor);
   React.useLayoutEffect(() => {
     const panel = panelRef.current;
     return () => {
@@ -327,7 +375,10 @@ function LayerPanel({
       const at = document.activeElement;
       // O foco já foi para outro campo: não roubar.
       if (!restoreFocus || "x" in a || (at && at !== document.body && !panel?.contains(at))) return;
-      a.current?.focus({ preventScroll: true });
+      const el = a.current ?? anchorEl.current;
+      // Âncora invisível (o painel saiu de um item de menu): o foco vai para o botão que abriu o menu.
+      const back = el?.matches("[data-d4-anchor]") ? el.parentElement?.querySelector<HTMLElement>("button:not(:disabled)") : el;
+      back?.focus({ preventScroll: true });
     };
   }, [restoreFocus]);
 

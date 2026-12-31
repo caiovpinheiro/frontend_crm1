@@ -11,6 +11,7 @@ import { D4PeriodCalendar } from "./d4-period-calendar";
 import {
   D4_PERIOD_PRESET_KEYS,
   D4_PERIOD_PRESET_LABEL,
+  type D4PeriodPresetLabels,
   EMPTY_PERIOD,
   detectPreset,
   formatBr,
@@ -69,6 +70,10 @@ export interface D4PeriodProps {
   max?: string;
   /** Texto do rodapé da tela, ex.: "34 negócios no período". */
   summary?: React.ReactNode;
+  /** Nomes de atalho próprios da tela, ex.: "Mês atual" no dashboard. */
+  presetLabels?: D4PeriodPresetLabels;
+  /** Nome acessível do gatilho, quando não é o `label`, ex.: "Filtrar por período". */
+  triggerName?: string;
   /** Texto do gatilho vazio e nome do painel. Padrão: "Período". */
   label?: string;
   /** Só o ícone no gatilho (o rótulo vira nome acessível). */
@@ -89,6 +94,8 @@ export function D4Period({
   onChange,
   fields,
   presets = D4_PERIOD_PRESET_KEYS,
+  presetLabels,
+  triggerName,
   min,
   max,
   summary,
@@ -119,11 +126,11 @@ export function D4Period({
   const text = (() => {
     if (!fields?.length) {
       const keys = preset === undefined ? presets : preset ? [preset] : [];
-      return triggerLabel(value ?? EMPTY_PERIOD, today, keys, label);
+      return triggerLabel(value ?? EMPTY_PERIOD, today, keys, label, presetLabels);
     }
     const active = fields.filter((f) => f.value.from || f.value.to);
     if (active.length === 0) return label;
-    if (active.length === 1) return `${active[0].label}: ${triggerLabel(active[0].value, today, presets, label)}`;
+    if (active.length === 1) return `${active[0].label}: ${triggerLabel(active[0].value, today, presets, label, presetLabels)}`;
     return active.length === 2 ? `${active[0].label} e ${active[1].label}` : `${active.length} datas`;
   })();
   const isEmpty = text === label;
@@ -132,7 +139,7 @@ export function D4Period({
     : reset
       ? !isAtReset(value ?? EMPTY_PERIOD, reset, preset, today)
       : Boolean(value?.from || value?.to);
-  const name = isEmpty ? label : `${label}: ${text}`;
+  const name = isEmpty ? (triggerName ?? label) : `${triggerName ?? label}: ${text}`;
 
   return (
     <>
@@ -173,6 +180,7 @@ export function D4Period({
           value={value}
           onChange={onChange}
           presets={presets}
+          presetLabels={presetLabels}
           min={min}
           max={max}
           summary={summary}
@@ -205,6 +213,7 @@ function PeriodPanel({
   value,
   onChange,
   presets,
+  presetLabels,
   min,
   max,
   summary,
@@ -219,6 +228,7 @@ function PeriodPanel({
   "fields" | "value" | "onChange" | "min" | "max" | "summary" | "preset" | "reset" | "required"
 > & {
   presets: readonly D4PeriodPresetKey[];
+  presetLabels?: D4PeriodPresetLabels;
   today: string;
   getToday: () => string;
   close: () => void;
@@ -258,6 +268,7 @@ function PeriodPanel({
         current={current}
         fieldLabel={fields && fields.length > 1 ? field?.label : undefined}
         presets={presets}
+        presetLabels={presetLabels}
         min={min}
         max={max}
         summary={summary}
@@ -279,6 +290,7 @@ function PeriodBody({
   current,
   fieldLabel,
   presets,
+  presetLabels,
   min,
   max,
   summary,
@@ -293,6 +305,7 @@ function PeriodBody({
   current: D4PeriodValue;
   fieldLabel?: string;
   presets: readonly D4PeriodPresetKey[];
+  presetLabels?: D4PeriodPresetLabels;
   min?: string;
   max?: string;
   summary?: React.ReactNode;
@@ -380,6 +393,7 @@ function PeriodBody({
       <div className="d4-per-body">
         <PresetList
           presets={presets}
+          presetLabels={presetLabels}
           checked={checked}
           label={fieldLabel ? `Atalhos de ${fieldLabel.toLowerCase()}` : "Atalhos de período"}
           fits={(k) => presetFits(k, today, min, max)}
@@ -438,12 +452,14 @@ function PeriodBody({
 
 function PresetList({
   presets,
+  presetLabels,
   checked,
   label,
   fits,
   onSelect,
 }: {
   presets: readonly D4PeriodPresetKey[];
+  presetLabels?: D4PeriodPresetLabels;
   checked: D4PeriodPresetKey | null;
   label: string;
   fits: (key: D4PeriodPresetKey) => boolean;
@@ -481,7 +497,7 @@ function PresetList({
           disabled={!fits(key)}
           onClick={() => onSelect(key)}
         >
-          <span>{D4_PERIOD_PRESET_LABEL[key]}</span>
+          <span>{presetLabels?.[key] ?? D4_PERIOD_PRESET_LABEL[key]}</span>
           <IconCheck aria-hidden="true" />
         </button>
       ))}

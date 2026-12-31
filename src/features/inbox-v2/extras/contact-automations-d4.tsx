@@ -58,6 +58,7 @@ import {
   type ActiveAutomationDto,
   type AutomationHistoryDto,
 } from "@/features/inbox-v2/api/conversations";
+import { D4FormSkeleton, D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 const MIN = 60_000;
 const SOON = "Dado pendente: esta ação ainda não está disponível.";
@@ -358,7 +359,7 @@ export function ContactAutomationsDialogD4({
 
         <div className="d4-cau-add">
           {runnable.isLoading ? (
-            <p className="d4-cau-meta">Carregando automações…</p>
+            <D4FormSkeleton fields={1} label="Carregando automações…" />
           ) : all.length === 0 ? (
             <p className="d4-cau-meta">Nenhuma automação habilitada para o agente.</p>
           ) : avail.length ? (
@@ -402,7 +403,7 @@ export function ContactAutomationsDialogD4({
             Histórico
           </h3>
           {history.isLoading ? (
-            <p className="d4-cau-meta">Carregando histórico…</p>
+            <D4ListSkeleton rows={2} label="Carregando histórico…" />
           ) : history.isLoadingError ? (
             <D4LoadError error={history.error} onRetry={() => void history.refetch()} headingLevel={4} />
           ) : done.length ? (

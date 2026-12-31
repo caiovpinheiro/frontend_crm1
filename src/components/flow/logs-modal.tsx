@@ -15,16 +15,16 @@ import {
   MessageSquare,
   Radio,
   Search,
-  X,
 } from "lucide-react"
 import { AttendanceLink } from "./attendance-link"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
+import { ButtonSwitch as Button } from "@/components/crm/d4/d4-controls-switch"
 import { cn } from "@/lib/utils"
 import { InputGlass } from "@/components/crm/input-glass"
 import { blockKeyForStepType, getBlockMeta } from "@/components/crm/flow-block-icon"
@@ -184,17 +184,8 @@ export function LogsModal({
           panelClassName={cn("max-w-3xl h-[min(85vh,720px)]", d4 && "d4-dlg d4-fxl h-auto max-h-[min(85vh,720px)] max-w-[560px]")}
           bodyClassName="flex h-full min-h-0 flex-col gap-0 overflow-hidden p-0"
         >
+          {d4 ? <DialogClose /> : null}
           <header className={cn("shrink-0 px-6 pb-0 pt-6", d4 && "d4-dlg-head")}>
-            {d4 && (
-              <button
-                type="button"
-                className="d4-dlg-x"
-                aria-label="Fechar"
-                onClick={() => onOpenChange(false)}
-              >
-                <X className="h-4 w-4" aria-hidden />
-              </button>
-            )}
             <DialogTitle
               className={cn("text-xl font-semibold text-balance text-foreground", d4 && "d4-dlg-title")}
             >

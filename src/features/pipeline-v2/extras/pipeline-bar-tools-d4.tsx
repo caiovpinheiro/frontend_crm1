@@ -29,6 +29,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -266,17 +267,19 @@ function SavedFilterRow({
   ) => {
     const allowed = opts.allowed !== false;
     return (
-      <button
-        type="button"
-        className="d4-btn"
-        aria-pressed={opts.pressed}
-        aria-disabled={allowed ? undefined : true}
-        aria-label={`${label}: ${sf.name}${allowed ? "" : ` (${opts.why})`}`}
-        title={allowed ? label : opts.why}
-        onClick={allowed ? onClick : undefined}
-      >
-        {icon}
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          className="d4-btn"
+          aria-pressed={opts.pressed}
+          aria-disabled={allowed ? undefined : true}
+          aria-label={`${label}: ${sf.name}${allowed ? "" : ` (${opts.why})`}`}
+          title={allowed ? label : opts.why}
+          onClick={allowed ? onClick : undefined}
+        >
+          {icon}
+        </button>
+      </D4Tip>
     );
   };
   return (
@@ -441,16 +444,18 @@ export function SavedFiltersButtonD4({
       >
         <div ref={headRef} className="d4-sv-h">
           <h2 className="d4-sv-title">Filtros salvos</h2>
-          <button
-            type="button"
-            className="d4-btn d4-sv-x"
-            data-variant="icon"
-            aria-label="Fechar"
-            title="Fechar"
-            onClick={() => setOpen(false)}
-          >
-            <IconX aria-hidden="true" />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-sv-x"
+              data-variant="icon"
+              aria-label="Fechar"
+              title="Fechar"
+              onClick={() => setOpen(false)}
+            >
+              <IconX aria-hidden="true" />
+            </button>
+          </D4Tip>
         </div>
         {list === null ? (
           <p className="d4-sv-none d4-meta" role="status">

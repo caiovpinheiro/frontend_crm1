@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4PreviewBubble, D4TemplatePreview, D4VarText, internalVariableName } from "@/components/crm/d4/d4-template";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
@@ -79,7 +80,6 @@ const CHANNELS = [
   { value: "FACEBOOK", label: "Facebook" },
   { value: "EMAIL", label: "E-mail" },
 ];
-const VAR_LABEL = new Map(INTERNAL_TEMPLATE_VARIABLE_OPTIONS.map((o) => [o.token.replace(/\s/g, ""), o.label]));
 
 const catOf = (t: InternalRow) => t.category?.trim() || NO_CATEGORY;
 const channelLabel = (c: string | null) => CHANNELS.find((x) => x.value === (c ?? ""))?.label ?? c ?? "";
@@ -96,23 +96,6 @@ function varsOf(text: string) {
 function filesOf(t: InternalRow): Attachment[] {
   if (t.attachments?.length) return t.attachments;
   return t.mediaUrl ? [{ url: t.mediaUrl, mimeType: t.mediaType, name: t.mediaName }] : [];
-}
-
-/** Texto com o nome da variável no lugar do código. */
-function VarText({ text, className }: { text: string; className: string }) {
-  return (
-    <>
-      {text.split(/(\{\{.*?\}\})/g).map((part, i) =>
-        /^\{\{.*\}\}$/.test(part) ? (
-          <span key={i} className={className} title={part}>
-            {VAR_LABEL.get(part.replace(/\s/g, "")) ?? part}
-          </span>
-        ) : (
-          <React.Fragment key={i}>{part}</React.Fragment>
-        ),
-      )}
-    </>
-  );
 }
 
 async function send(url: string, method: string, body: unknown, fallback: string) {
@@ -313,7 +296,7 @@ export function InternalTemplatesD4({ canCsv, canRepair }: { canCsv: boolean; ca
                     </div>
                   </div>
                   <p className="d4-j2-tplbody d4-j2-tplclamp">
-                    {t.content.trim() ? <VarText text={t.content} className="d4-j2-var" /> : <span className="d4-j2-ph">Sem texto.</span>}
+                    {t.content.trim() ? <D4VarText text={t.content} nameOf={internalVariableName} /> : <span className="d4-j2-ph">Sem texto.</span>}
                   </p>
                   {files || texts ? (
                     <p className="d4-meta d4-j2-tplnote">
@@ -629,28 +612,30 @@ function InternalDialog({
 
         <aside className="d4-j2-prev" aria-label="Prévia da mensagem">
           <p className="d4-j2-prevl">Prévia</p>
-          <div className="d4-j2-chat">
-            <div className="d4-bub d4-j2-bub" data-dir="out">
-              {content.trim() ? <VarText text={content} className="d4-j2-bubvar" /> : <span className="d4-j2-ph">A mensagem aparece aqui.</span>}
-            </div>
+          <D4TemplatePreview
+            body={content.trim() ? <D4VarText format text={content} nameOf={internalVariableName} /> : null}
+            placeholder="A mensagem aparece aqui."
+          >
             {seq.map((a, i) => (
               <React.Fragment key={i}>
                 {a.messageBefore?.trim() ? (
-                  <div className="d4-bub d4-j2-bub" data-dir="out">
-                    <VarText text={a.messageBefore} className="d4-j2-bubvar" />
-                  </div>
+                  <D4PreviewBubble>
+                    <p className="d4-tpl-text">
+                      <D4VarText format text={a.messageBefore} nameOf={internalVariableName} />
+                    </p>
+                  </D4PreviewBubble>
                 ) : null}
                 {hasFile(a) ? (
-                  <div className="d4-bub d4-j2-bub" data-dir="out">
+                  <D4PreviewBubble>
                     <span className="d4-j2-bubfile">
                       <IconPaperclip aria-hidden />
                       <span>{a.name || "Arquivo"}</span>
                     </span>
-                  </div>
+                  </D4PreviewBubble>
                 ) : null}
               </React.Fragment>
             ))}
-          </div>
+          </D4TemplatePreview>
           <p className="d4-meta">{channelLabel(channel)}. Cada contato recebe os próprios dados.</p>
         </aside>
       </form>

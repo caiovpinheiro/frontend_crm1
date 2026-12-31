@@ -29,6 +29,12 @@ const base = (o: Partial<JobOpeningsD4Props> = {}): JobOpeningsD4Props => ({ job
 beforeEach(() => { mutate.mockReset(); onStatus.mockReset(); onRetry.mockReset(); });
 afterEach(() => cleanup());
 
+
+const phoneWidth = () =>
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760px"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+/** Está antes na tela (ordem do documento). */
+const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 describe("JobOpeningsD4", () => {
   it("Pausar chama a mesma atualização da clássica e Candidatos abre a lista", () => {
     render(<JobOpeningsD4 {...base()} />);
@@ -44,5 +50,24 @@ describe("JobOpeningsD4", () => {
     rerender(<JobOpeningsD4 {...base({ error: true })} />);
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(onRetry).toHaveBeenCalled();
+  });
+  it("computador: status na linha do título, antes de Nova vaga; celular: embaixo dele", () => {
+    const { container, unmount } = render(<JobOpeningsD4 {...base()} />);
+    const head = container.querySelector("header.d4-std") as HTMLElement;
+    const paused = screen.getByRole("button", { name: "Pausadas" });
+    expect(head.contains(paused)).toBe(true);
+    expect(before(paused, screen.getByRole("button", { name: "Nova vaga" }))).toBe(true);
+    expect(head.querySelector(".d4-psum")!.textContent).toBe("1 vaga");
+    fireEvent.click(paused);
+    expect(onStatus).toHaveBeenCalledWith("PAUSED");
+    expect(container.querySelector(".d4-k1-jb-tools")).toBeNull();
+    unmount();
+    phoneWidth();
+    try {
+      const { container: phone } = render(<JobOpeningsD4 {...base()} />);
+      expect(phone.querySelector(".d4-k1-jb-tools")!.contains(screen.getByRole("button", { name: "Pausadas" }))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

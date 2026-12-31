@@ -70,6 +70,7 @@ import {
 import { SoftphoneNavIcon } from "@/features/softphone/components/softphone-nav-icon";
 import { NavUnreadBadge } from "@/components/crm/nav-unread-badge";
 import { D4Avatar } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4NavPop } from "@/components/crm/d4/d4-nav-pop";
 import { NavAccountBody, NavAccountCard } from "@/components/crm/nav-d4-panels";
 import { NavRailBellD4 } from "@/components/crm/nav-rail-bell-d4";
@@ -504,8 +505,9 @@ export function NavRailV2({ className }: { className?: string }) {
         </Link>
       ) : (
         <DropdownMenu>
+          <D4Tip label={companyName || "Conta da empresa"} side="right">
           <DropdownMenuTrigger
-            title={companyName || "Conta da empresa"}
+            title={d4 ? undefined : companyName || "Conta da empresa"}
             aria-label="Conta da empresa"
             className={cn(
               companyMarkClass,
@@ -515,6 +517,7 @@ export function NavRailV2({ className }: { className?: string }) {
           >
             {brandMark}
           </DropdownMenuTrigger>
+          </D4Tip>
 
           <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT} {...(d4 ? railMenuKeys : undefined)}>
             <div className="flex items-center gap-3 px-2 py-2">
@@ -614,11 +617,11 @@ export function NavRailV2({ className }: { className?: string }) {
             {companyName}
           </span>
         ) : null}
-        {!railLocked && <button
+        {!railLocked && <D4Tip label={expanded ? "Recolher navegação" : "Expandir menu"} side="right"><button
           type="button"
           onClick={toggleExpanded}
           data-d4-rail-toggle={d4 ? "" : undefined}
-          title={expanded ? "Recolher navegação" : "Expandir menu"}
+          title={d4 ? undefined : expanded ? "Recolher navegação" : "Expandir menu"}
           aria-label={expanded ? "Recolher navegação" : "Expandir menu"}
           className="absolute -right-1.5 -bottom-0.5 z-10 flex size-6 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground ring-4 ring-sidebar"
         >
@@ -627,7 +630,7 @@ export function NavRailV2({ className }: { className?: string }) {
           ) : (
             <ChevronsRight className="size-3.5" aria-hidden="true" />
           )}
-        </button>}
+        </button></D4Tip>}
       </div>
 
       {/* Miolo rolavel — quando ha overflow, chevrons piscantes indicam scroll.
@@ -824,9 +827,9 @@ export function NavRailV2({ className }: { className?: string }) {
           para evitar hydration mismatch (ver comentário em `mounted` acima). */}
       {d4 ? (
         <>
+          <D4Tip label="Minha conta" side="right">
           <button
             type="button"
-            title="Minha conta"
             aria-label={`Conta de ${displayName}`}
             aria-haspopup="dialog"
             aria-expanded={accountOpen}
@@ -847,6 +850,7 @@ export function NavRailV2({ className }: { className?: string }) {
               </span>
             ) : null}
           </button>
+          </D4Tip>
           {accountOpen ? (
             <D4NavPop
               kind="me"

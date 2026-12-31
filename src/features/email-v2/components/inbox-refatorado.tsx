@@ -21,6 +21,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IdentityAvatar } from "@/components/crm/identity-avatar";
 import { PageActionsMenu } from "@/components/crm/page-toolbar";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
@@ -537,16 +538,18 @@ function List({
             </button>
           );
         })}
-        <button
-          type="button"
-          onClick={() => setDense((d) => !d)}
-          aria-pressed={dense}
-          aria-label={dense ? "Mostrar prévia" : "Modo compacto"}
-          title={dense ? "Mostrar prévia" : "Modo compacto"}
-          className={cn(ROUND_ICON_BTN_CLASS, "ml-auto", dense && "bg-primary/10 text-primary")}
-        >
-          <IconMenu2 size={14} />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            onClick={() => setDense((d) => !d)}
+            aria-pressed={dense}
+            aria-label={dense ? "Mostrar prévia" : "Modo compacto"}
+            title={dense ? "Mostrar prévia" : "Modo compacto"}
+            className={cn(ROUND_ICON_BTN_CLASS, "ml-auto", dense && "bg-primary/10 text-primary")}
+          >
+            <IconMenu2 size={14} />
+          </button>
+        </D4Tip>
       </div>
 
       <div
@@ -723,34 +726,40 @@ function Reader({
         <ActionPill Icon={IconArrowForwardUp} label="Encaminhar" onClick={onForward} />
         <ActionPill Icon={IconArchive} label="Arquivar" onClick={onArchive} />
         <div className="ml-auto flex gap-1.5">
-          <button
-            type="button"
-            onClick={() => setNoteOpen((o) => !o)}
-            aria-pressed={noteOpen}
-            aria-label={note ? "Anotação interna (1)" : "Anotar"}
-            title={note ? "Anotação interna (1)" : "Anotar"}
-            className={cn(ROUND_ICON_BTN_CLASS, (noteOpen || note) && "bg-primary/10 text-primary")}
-          >
-            <IconNote size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={onSpam}
-            aria-label={folder === "SPAM" ? "Não é spam" : "Marcar como spam"}
-            title={folder === "SPAM" ? "Não é spam" : "Marcar como spam"}
-            className={ROUND_ICON_BTN_CLASS}
-          >
-            <IconShieldExclamation size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={onTrash}
-            aria-label="Excluir"
-            title="Excluir"
-            className={ROUND_ICON_BTN_CLASS}
-          >
-            <IconTrash size={16} />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              onClick={() => setNoteOpen((o) => !o)}
+              aria-pressed={noteOpen}
+              aria-label={note ? "Anotação interna (1)" : "Anotar"}
+              title={note ? "Anotação interna (1)" : "Anotar"}
+              className={cn(ROUND_ICON_BTN_CLASS, (noteOpen || note) && "bg-primary/10 text-primary")}
+            >
+              <IconNote size={16} />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button
+              type="button"
+              onClick={onSpam}
+              aria-label={folder === "SPAM" ? "Não é spam" : "Marcar como spam"}
+              title={folder === "SPAM" ? "Não é spam" : "Marcar como spam"}
+              className={ROUND_ICON_BTN_CLASS}
+            >
+              <IconShieldExclamation size={16} />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button
+              type="button"
+              onClick={onTrash}
+              aria-label="Excluir"
+              title="Excluir"
+              className={ROUND_ICON_BTN_CLASS}
+            >
+              <IconTrash size={16} />
+            </button>
+          </D4Tip>
         </div>
       </div>
 

@@ -21,6 +21,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { IconChevronDown, IconChevronUp, IconSearch, IconX } from "@tabler/icons-react"
 
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
@@ -324,12 +325,16 @@ export function ConversationSearchBar({
               <span className="d4-cfind-n" aria-live="polite">
                 {total > 0 ? `${position}/${total}` : "0 resultados"}
               </span>
-              <button type="button" className="d4-search-clear" aria-label="Resultado anterior" title="Anterior (Enter)" onClick={goOlder} disabled={total === 0 || position >= total}>
-                <IconChevronUp aria-hidden />
-              </button>
-              <button type="button" className="d4-search-clear" aria-label="Próximo resultado" title="Próximo (Shift+Enter)" onClick={goNewer} disabled={total === 0 || position <= 1}>
-                <IconChevronDown aria-hidden />
-              </button>
+              <D4Tip>
+                <button type="button" className="d4-search-clear" aria-label="Resultado anterior" title="Anterior (Enter)" onClick={goOlder} disabled={total === 0 || position >= total}>
+                  <IconChevronUp aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button type="button" className="d4-search-clear" aria-label="Próximo resultado" title="Próximo (Shift+Enter)" onClick={goNewer} disabled={total === 0 || position <= 1}>
+                  <IconChevronDown aria-hidden />
+                </button>
+              </D4Tip>
             </>
           ) : null}
         </label>
@@ -345,9 +350,11 @@ export function ConversationSearchBar({
             <D4PendingBadge title="Ainda não é possível filtrar a busca por data." />
           </div>
         ) : null}
-        <button type="button" className="d4-btn" data-variant="icon" aria-label="Fechar busca" title="Fechar busca" onClick={onClose}>
-          <IconX aria-hidden />
-        </button>
+        <D4Tip>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label="Fechar busca" title="Fechar busca" onClick={onClose}>
+            <IconX aria-hidden />
+          </button>
+        </D4Tip>
       </div>
     )
   }

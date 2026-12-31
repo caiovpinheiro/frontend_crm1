@@ -17,7 +17,7 @@ import {
 
 import { D4Badge, D4Period, D4_PERIOD_PRESET_KEYS_90, type D4PeriodPresetKey, type D4PeriodValue, type D4Tone } from "@/components/crm/d4";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { CardD4, FieldD4, SelectNative } from "./form";
 import { D4Seg } from "./ui";
@@ -157,7 +157,7 @@ export function EngineAuditD4<P extends string, F extends string>({
     >
       <D4Seg label="Período da auditoria" value={period} onChange={onPeriod} options={periods} />
       {error ? <ErrorD4>{error}</ErrorD4> : null}
-      {!data && !error ? <Skeleton className="h-24 w-full" /> : null}
+      {!data && !error ? <D4Skeleton height={96} /> : null}
       {data ? (
         <>
           <div className="d4-ag-hero">
@@ -285,7 +285,7 @@ export function ReplyQualityD4<P extends string, S extends string, K extends str
       <p className={estimateError ? "d4-ag-err" : "d4-ag-hint"}>{estimate}</p>
       {progress ? <ProgressD4 {...progress} /> : null}
       {error ? <ErrorD4>{error}</ErrorD4> : null}
-      {loading ? <Skeleton className="h-24 w-full" /> : null}
+      {loading ? <D4Skeleton height={96} /> : null}
       {!loading && !view && !progress ? <p className="d4-ag-hint">Nenhuma análise ainda. Escolha o período e clique em Analisar período.</p> : null}
       {view ? (
         <>
@@ -590,7 +590,7 @@ export function ActionsReportD4({
         </div>
       ) : null}
       {error ? <ErrorD4>{error}</ErrorD4> : null}
-      {!rows && !error ? <Skeleton className="h-32 w-full" /> : null}
+      {!rows && !error ? <D4Skeleton height={128} /> : null}
       {rows?.length === 0 ? <p className="d4-ag-hint">Nenhuma ação com esses filtros no período.</p> : null}
       {rows && rows.length > 0 ? (
         <div className="d4-stbl-wrap" tabIndex={0} role="region" aria-label="Lista de ações" aria-busy={busy}>

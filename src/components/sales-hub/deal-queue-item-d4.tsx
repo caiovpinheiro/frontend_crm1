@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { IconDots, IconSend } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import type { BoardDeal } from "@/components/pipeline/kanban-types";
 import type { BoardStage } from "@/components/pipeline/kanban-board";
 import {
@@ -250,9 +251,11 @@ export function DealQueueItemD4({
                 onChangeOwner={canChangeOwner ? () => setOwnerRequest((n) => n + 1) : undefined}
                 ariaLabel={`Mais ações de ${title || vm.name}`}
                 trigger={
-                  <span className="d4-btn" data-variant="icon" title="Mais ações">
-                    <IconDots aria-hidden />
-                  </span>
+                  <D4Tip>
+                    <span className="d4-btn" data-variant="icon" title="Mais ações">
+                      <IconDots aria-hidden />
+                    </span>
+                  </D4Tip>
                 }
               />
             </span>

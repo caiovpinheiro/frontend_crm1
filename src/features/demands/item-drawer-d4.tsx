@@ -30,6 +30,7 @@ import { D4Avatar, D4Field, D4Input, D4Select, D4State, D4Textarea } from "@/com
 import { D4Panel } from "@/components/crm/d4/d4-panel";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { DEMAND_ARCHIVE_PENDING, DEMAND_PENDING, DemandTypeBadge, DemandVoteChip, demandRef } from "@/app/(app)/demands/demands-d4";
+import { D4FormSkeleton } from "@/components/crm/d4/d4-skeleton";
 import { EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "./types";
 
 const EVENT_ICON: Record<string, TablerIcon> = {
@@ -138,9 +139,7 @@ export function DemandDrawerD4(p: DemandDrawerD4Props) {
       bodyClassName="d4-dm-dbody"
     >
       {p.loading || !item ? (
-        <p className="d4-dm-meta" role="status">
-          Carregando…
-        </p>
+        <D4FormSkeleton fields={5} />
       ) : (
         <div className="d4-dm-detail">
           <div className="d4-dm-props">

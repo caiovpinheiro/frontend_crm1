@@ -41,7 +41,6 @@ function selectors(): string[] {
 
 describe("d4-pieces.css", () => {
   it("celular: alvos de toque divididos pela escala, só até 767px", () => {
-    const calendar = readFileSync(join(__dirname, "globals-v2.css"), "utf8");
     const mobile = (file: string, rule: string) => {
       const at = file.indexOf(rule);
       expect(at, rule).toBeGreaterThan(-1);
@@ -52,7 +51,6 @@ describe("d4-pieces.css", () => {
     mobile(css, ".ui-d4 .d4-msg-emo { flex: none; width: max(34px, calc(32px / var(--d-scale, 1)));");
     mobile(css, ".ui-d4 .d4-own-seg { height: calc(28px / var(--d-scale, 1) + 8px); }");
     mobile(css, ".ui-d4 .d4-scope-seg { height: calc(28px / var(--d-scale, 1) + 8px); }");
-    mobile(calendar, ".ui-d4 [data-date-picker-portal] .size-8 { width: calc(2rem / var(--d-scale, 1));");
   });
 
   it("todo seletor depende da classe ui-d4", () => {

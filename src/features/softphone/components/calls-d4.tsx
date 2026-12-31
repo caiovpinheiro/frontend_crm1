@@ -39,7 +39,7 @@ import {
 import { D4Avatar, D4Badge, D4Callout, D4Kpi, D4Select, D4State, formatPhoneText, type D4Tone } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { getMyCredentialsOrNull } from "../api/extensions";
 import { useDealDial } from "../hooks/use-deal-dial";
@@ -200,7 +200,7 @@ export function CallsListD4(p: CallsListD4Props) {
     list = (
       <div className="d4-cl-sklist" aria-hidden>
         {[0, 1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="d4-cl-sk-row" />
+          <D4Skeleton key={i} className="d4-cl-sk-row" />
         ))}
       </div>
     );

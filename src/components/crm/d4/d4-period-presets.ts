@@ -256,16 +256,20 @@ export function formatRangeShort(from: string, to: string, today: string): strin
   return `${formatShort(from, -1)} a ${formatShort(to, -1)}`;
 }
 
+/** Nomes de atalho próprios de uma tela (o protótipo do dashboard diz "Mês atual"). */
+export type D4PeriodPresetLabels = Partial<Record<D4PeriodPresetKey, string>>;
+
 /** Texto do gatilho: "Período" vazio, nome do atalho, ou o intervalo. */
 export function triggerLabel(
   value: D4PeriodValue,
   today: string,
   keys: readonly D4PeriodPresetKey[] = D4_PERIOD_PRESET_KEYS,
   empty = "Período",
+  labels?: D4PeriodPresetLabels,
 ): string {
   if (!value.from && !value.to) return empty;
   const key = detectPreset(value, today, keys);
-  if (key) return D4_PERIOD_PRESET_LABEL[key];
+  if (key) return labels?.[key] ?? D4_PERIOD_PRESET_LABEL[key];
   if (value.from && value.to) return formatRangeShort(value.from, value.to, today);
   if (value.from) return `A partir de ${formatShort(value.from, monthOf(today).y)}`;
   return `Até ${formatShort(value.to, monthOf(today).y)}`;

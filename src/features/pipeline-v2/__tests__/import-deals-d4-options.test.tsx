@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() } }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
-vi.mock("@/components/crm/tooltip-glass", () => ({ TooltipGlass: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("@/components/crm/tooltip-glass", async (original) => ({
+  ...(await original<object>()),
+  TooltipGlass: ({ children }: { children: React.ReactNode }) => children,
+}));
 vi.mock("@/features/shared/queries/pipelines", async () => {
   const { PIPELINES } = await import("./import-deals-d4-pipelines");
   return { usePipelinesQuery: () => ({ data: PIPELINES }) };

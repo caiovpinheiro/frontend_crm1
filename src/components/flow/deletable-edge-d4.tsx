@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, useReactFlow, type EdgeProps } from "@xyflow/react"
 import { IconX } from "@tabler/icons-react"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 
 /** Conexão da nova interface (D4): linha em degraus e "×" no meio ao passar o mouse ou selecionar. */
 export function DeletableEdgeD4({
@@ -43,23 +44,25 @@ export function DeletableEdgeD4({
         />
       </g>
       <EdgeLabelRenderer>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="Excluir conexão"
-          title="Excluir conexão"
-          className="d4-fx-ex nodrag nopan"
-          data-show={selected || hovered || undefined}
-          style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)` }}
-          onClick={(e) => {
-            e.stopPropagation()
-            setEdges((eds) => eds.filter((edge) => edge.id !== id))
-          }}
-          onMouseEnter={hover.onMouseEnter}
-          onMouseLeave={hover.onMouseLeave}
-        >
-          <IconX aria-hidden />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Excluir conexão"
+            title="Excluir conexão"
+            className="d4-fx-ex nodrag nopan"
+            data-show={selected || hovered || undefined}
+            style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)` }}
+            onClick={(e) => {
+              e.stopPropagation()
+              setEdges((eds) => eds.filter((edge) => edge.id !== id))
+            }}
+            onMouseEnter={hover.onMouseEnter}
+            onMouseLeave={hover.onMouseLeave}
+          >
+            <IconX aria-hidden />
+          </button>
+        </D4Tip>
       </EdgeLabelRenderer>
     </>
   )

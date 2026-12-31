@@ -21,6 +21,7 @@ import {
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { D4DealViewMenuItems } from "@/components/crm/d4/d4-deal-view-menu";
+import { D4MenuLayer } from "@/components/crm/d4/d4-menu";
 
 import { LossReasonDialog } from "@/components/pipeline/loss-reason-dialog";
 import { DuplicateDealDialog } from "@/features/pipeline-v2/extras/duplicate-deal-dialog";
@@ -30,7 +31,6 @@ import {
   useSetDealStatus,
 } from "@/features/pipeline-v2/hooks";
 import type { DealStatus, StatusFilter } from "@/features/pipeline-v2/api";
-import { d4PortalZoom, d4LayoutRect, d4Viewport } from "@/lib/ui-variant";
 
 /** Exclusão de um negócio na nova interface: o que o servidor apaga e o que continua. */
 const DELETE_DEAL_COPY = {
@@ -89,7 +89,7 @@ export function DealActionsMenu({
   const [duplicateOpen, setDuplicateOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number; left: number | null } | null>(null);
+  const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
 
   const setStatus = useSetDealStatus(pipelineId, statusFilter);
   const deleteDealMut = useDeleteDeal(pipelineId, statusFilter);
@@ -106,19 +106,12 @@ export function DealActionsMenu({
   const lossMetaLoading = !!pipelineId && lossQuery.isLoading;
 
   useEffect(() => {
-    if (!open) return;
+    // Na D4, posição, Esc e clique fora são da camada do menu (`D4MenuLayer`).
+    if (!open || variant === "d4") return;
     // Calcula posição fixed a partir do trigger para escapar de overflow:hidden
     if (containerRef.current) {
-      const rect = d4LayoutRect(containerRef.current);
-      const vw = d4Viewport().width;
-      // D4 (protótipo): o menu abre a partir da borda esquerda do botão; perto
-      // da borda direita da tela, alinha pela direita para não sair dela.
-      const fitsLeft = rect.left + 248 <= vw - 8;
-      setDropdownPos({
-        top: rect.bottom + 6,
-        right: vw - rect.right,
-        left: variant === "d4" && fitsLeft ? rect.left : null,
-      });
+      const rect = containerRef.current.getBoundingClientRect();
+      setDropdownPos({ top: rect.bottom + 6, right: window.innerWidth - rect.right });
     }
     function onClickOutside(e: MouseEvent) {
       const target = e.target as Node;
@@ -209,19 +202,14 @@ export function DealActionsMenu({
         {trigger}
       </button>
 
-      {variant === "d4" && open && dropdownPos && typeof document !== "undefined" && createPortal(
-        <div
-          ref={dropdownRef}
-          className="d4-menu"
-          style={{
-            ...d4PortalZoom(),
-            position: "fixed",
-            top: dropdownPos.top,
-            ...(dropdownPos.left != null ? { left: dropdownPos.left } : { right: dropdownPos.right }),
-            zIndex: "var(--z-popover)",
-          }}
-          role="menu"
+      {variant === "d4" && open ? (
+        <D4MenuLayer
+          anchor={triggerRef}
           aria-label={ariaLabel ?? "Mais ações"}
+          onClose={(refocus) => {
+            setOpen(false);
+            if (refocus) triggerRef.current?.focus();
+          }}
         >
           {onOpen ? (
             <button type="button" role="menuitem" className="d4-menu-item" onClick={() => { setOpen(false); onOpen(); }}>
@@ -288,9 +276,8 @@ export function DealActionsMenu({
             <IconTrash aria-hidden />
             <span>Excluir negócio</span>
           </button>
-        </div>,
-        document.body,
-      )}
+        </D4MenuLayer>
+      ) : null}
 
       {variant !== "d4" && open && dropdownPos && typeof document !== "undefined" && createPortal(
         <div

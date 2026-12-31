@@ -17,6 +17,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Badge, D4Callout, D4Menu, D4SettingsCard, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
@@ -114,17 +115,19 @@ export function ChannelsCardsD4({
       meta={meta}
       actions={
         <>
-          <button
-            type="button"
-            className="d4-btn d4-btn-icon"
-            data-variant="ghost"
-            aria-label="Atualizar Canais"
-            title="Atualizar"
-            onClick={onRefresh}
-            disabled={refreshing}
-          >
-            <IconRefresh aria-hidden />
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-btn-icon"
+              data-variant="ghost"
+              aria-label="Atualizar Canais"
+              title="Atualizar"
+              onClick={onRefresh}
+              disabled={refreshing}
+            >
+              <IconRefresh aria-hidden />
+            </button>
+          </D4Tip>
           <button type="button" className="d4-btn d4-btn-primary" onClick={onAdd}>
             <IconPlus aria-hidden />
             Adicionar canal
@@ -248,7 +251,7 @@ export function ChannelsCardsD4({
                     </span>
                   </p>
                 ) : (
-                  <dl className="d4-cj-ch-facts">
+                  <dl className="d4-ag-stats d4-cj-ch-facts">
                     {PENDING_FACTS.map((f) => {
                       const seeIn = f.label === GREETING && ch.type === "WEBCHAT";
                       return (

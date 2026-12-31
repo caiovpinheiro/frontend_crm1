@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect, useLayoutEffect, useCallback, useMemo, type FormEvent, type KeyboardEvent, Fragment } from "react"
 import { useSession } from "next-auth/react"
 import { toast } from "sonner"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { useTeamUsers } from "@/features/inbox-v2/hooks/use-permissions"
 import { useResendMessage } from "@/features/inbox-v2/hooks/use-messages"
 import { isBaileysChannelProvider } from "@/features/inbox-v2/adapters"
@@ -890,17 +891,19 @@ export function ChatArea({
               </span>
             ) : null}
             <div className="d4-ix-acts">
-              <button
-                type="button"
-                className="d4-btn d4-ix-tool"
-                data-variant="icon"
-                aria-label="Buscar na conversa"
-                title="Buscar na conversa"
-                aria-pressed={searchActive}
-                onClick={searchActive ? closeSearch : openSearch}
-              >
-                <IconSearch aria-hidden="true" />
-              </button>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-btn d4-ix-tool"
+                  data-variant="icon"
+                  aria-label="Buscar na conversa"
+                  title="Buscar na conversa"
+                  aria-pressed={searchActive}
+                  onClick={searchActive ? closeSearch : openSearch}
+                >
+                  <IconSearch aria-hidden="true" />
+                </button>
+              </D4Tip>
               {headerActionsSlot}
             </div>
           </header>
@@ -1130,16 +1133,18 @@ export function ChatArea({
             Ver na conversa
           </button>
           {onPinNote ? (
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="icon"
-              aria-label="Desafixar nota"
-              title="Desafixar"
-              onClick={() => onPinNote(null)}
-            >
-              <IconX aria-hidden />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                aria-label="Desafixar nota"
+                title="Desafixar"
+                onClick={() => onPinNote(null)}
+              >
+                <IconX aria-hidden />
+              </button>
+            </D4Tip>
           ) : null}
         </section>
       ) : pinnedNote && (

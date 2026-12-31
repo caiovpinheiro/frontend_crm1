@@ -26,6 +26,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar, D4Badge, D4ChannelChip, D4Kpi, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { inboxConversationHref } from "@/features/distribution/access";
 import { computeDistributionStats } from "@/features/distribution/derive";
@@ -34,6 +35,7 @@ import { EditResponsibleDialog } from "@/features/distribution/edit-responsible-
 import { useDistributionLogsFeed, usePendingDistributions, useRetryPending } from "@/features/distribution/hooks";
 import { BLOCK_REASON_LABELS, type DistributionResponsibleDto } from "@/features/distribution/types";
 import { colorForQueueDepartment, pendingToQueueItem } from "@/lib/distribution-data";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import {
   DeptTag,
@@ -94,16 +96,18 @@ export function AoVivoControls({
           {updatedAt ? clock(updatedAt) : "—"}
         </time>
       </span>
-      <button
-        type="button"
-        className="d4-btn d4-dist-pause"
-        aria-label={pauseLabel}
-        title={pauseLabel}
-        data-on={paused ? "" : undefined}
-        onClick={() => setPaused(!paused)}
-      >
-        {paused ? <IconPlayerPlay aria-hidden /> : <IconPlayerPause aria-hidden />}
-      </button>
+      <D4Tip>
+        <button
+          type="button"
+          className="d4-btn d4-dist-pause"
+          aria-label={pauseLabel}
+          title={pauseLabel}
+          data-on={paused ? "" : undefined}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <IconPlayerPlay aria-hidden /> : <IconPlayerPause aria-hidden />}
+        </button>
+      </D4Tip>
       {departments.length > 1 ? (
         <>
           <button
@@ -280,9 +284,7 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
         </div>
       </header>
       {loading ? (
-        <p className="d4-meta" role="status">
-          Carregando a fila…
-        </p>
+        <D4ListSkeleton rows={3} label="Carregando a fila…" />
       ) : error ? (
         <D4State
           kind="error"
@@ -492,9 +494,7 @@ function FeedCard({ ctx }: { ctx: DistTabContext }) {
         <span className="d4-meta d4-dist-cmeta">Últimos 10 registros</span>
       </header>
       {logs.isLoading ? (
-        <p className="d4-meta" role="status">
-          Carregando…
-        </p>
+        <D4ListSkeleton rows={3} />
       ) : logs.error ? (
         <D4State
           kind="error"

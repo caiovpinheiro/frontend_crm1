@@ -12,9 +12,7 @@
 import { IconPlus as Plus, IconX as X } from "@tabler/icons-react";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ButtonSwitch as Button, ErrorSwitch, InputSwitch as Input, LabelSwitch as Label } from "@/components/crm/d4/d4-controls-switch";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 
 import {
@@ -66,9 +64,9 @@ function NumberField(props: {
 
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} role="alert" className="text-xs text-[var(--warning)]">
+    <ErrorSwitch id={id} role="alert" className="text-xs text-[var(--warning)]">
       {children}
-    </p>
+    </ErrorSwitch>
   );
 }
 
@@ -163,6 +161,7 @@ export function WebchatContextSection({ value, onChange }: WebchatV2SectionProps
                 <span className="text-[var(--text-muted)]">→</span>
                 <span className="min-w-0 flex-1 truncate">{t}</span>
                 <Button
+                  d4Icon
                   type="button"
                   variant="ghost"
                   size="sm"

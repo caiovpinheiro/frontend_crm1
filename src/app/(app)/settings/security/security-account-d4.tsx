@@ -20,7 +20,7 @@ const PENDENTE_2FA = "Dado pendente: a verificação em duas etapas ainda não e
 function PendingBadge() {
   return (
     <span className="d4-cj-pendbadge" title={PENDENTE_2FA}>
-      <D4Badge tone="warning" icon={<IconClockPause aria-hidden />}>
+      <D4Badge tone="warning" className="d4-pend" icon={<IconClockPause aria-hidden />}>
         Dado pendente
       </D4Badge>
     </span>

@@ -24,6 +24,7 @@ import {
   D4SortTh,
   D4State,
 } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4ErrorState } from "@/components/crm/d4/d4-error-state";
 import type { EmailAccount } from "@/features/email-v2/api/types";
 
@@ -109,18 +110,20 @@ export function EmailAccountsD4({
         meta={empty && loading ? "Carregando…" : empty && error ? "Caixas ligadas ao CRM" : emailAccountsMeta(accounts)}
         actions={
           <>
-            <button
-              type="button"
-              className="d4-btn d4-o1-refresh"
-              data-variant="icon"
-              aria-label="Atualizar contas"
-              title="Atualizar"
-              aria-busy={loading || undefined}
-              disabled={loading}
-              onClick={onRefresh}
-            >
-              <IconRefresh aria-hidden />
-            </button>
+            <D4Tip>
+              <button
+                type="button"
+                className="d4-btn d4-o1-refresh"
+                data-variant="icon"
+                aria-label="Atualizar contas"
+                title="Atualizar"
+                aria-busy={loading || undefined}
+                disabled={loading}
+                onClick={onRefresh}
+              >
+                <IconRefresh aria-hidden />
+              </button>
+            </D4Tip>
             {connectButton}
           </>
         }
@@ -264,18 +267,20 @@ export function EmailAccountsD4({
                               <IconPencil aria-hidden />
                               Editar
                             </button>
-                            <button
-                              type="button"
-                              className="d4-btn d4-o1-refresh"
-                              data-variant="icon"
-                              aria-label={`Sincronizar ${a.email}`}
-                              title="Sincronizar agora"
-                              aria-busy={busy || undefined}
-                              disabled={syncingId !== null}
-                              onClick={() => onSync(a)}
-                            >
-                              <IconRefresh aria-hidden />
-                            </button>
+                            <D4Tip>
+                              <button
+                                type="button"
+                                className="d4-btn d4-o1-refresh"
+                                data-variant="icon"
+                                aria-label={`Sincronizar ${a.email}`}
+                                title="Sincronizar agora"
+                                aria-busy={busy || undefined}
+                                disabled={syncingId !== null}
+                                onClick={() => onSync(a)}
+                              >
+                                <IconRefresh aria-hidden />
+                              </button>
+                            </D4Tip>
                             <D4Menu
                               icon={IconDots}
                               label={`Mais ações de ${a.email}`}

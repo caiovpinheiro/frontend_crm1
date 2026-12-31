@@ -83,6 +83,7 @@ vi.mock("@/features/campaigns/hooks", async () => {
   };
 });
 
+import { escolherData } from "@/test-utils/escolher-data";
 import NewCampaignClientPage from "./client-page";
 
 const fetchMock = vi.fn(async () => ({ ok: true, json: async () => [] }));
@@ -112,6 +113,8 @@ function typeName(v = "Black Friday") {
 }
 
 beforeEach(() => {
+  // O dia sai do calendário, mês a mês: o "hoje" fixo deixa as datas do teste perto dele.
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-11-10T12:00:00") });
   h.d4 = true;
   h.push.mockReset();
   h.createMutate.mockReset();
@@ -125,6 +128,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -191,7 +195,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
     fireEvent.change(screen.getByLabelText("Mensagem"), { target: { value: "Olá a todos" } });
     next();
     fireEvent.click(radio(/Agendar/));
-    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2099-12-20T10:00" } });
+    escolherData(screen.getByLabelText("Dia e hora"), "2027-12-20T10:00");
     next();
     create();
     expect(h.createMutate.mock.calls[0][0]).toEqual({
@@ -202,7 +206,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
       channelId: "ch2",
       filters: { hasPhone: true },
       textContent: "Olá a todos",
-      scheduledAt: new Date("2099-12-20T10:00").toISOString(),
+      scheduledAt: new Date("2027-12-20T10:00").toISOString(),
     });
   });
 
@@ -479,21 +483,21 @@ describe("Nova campanha D4 · navegação e erros", () => {
     fireEvent.click(radio(/boas_vindas.*Português/));
     next();
     fireEvent.click(radio(/Agendar/));
-    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2020-01-01T10:00" } });
+    escolherData(screen.getByLabelText("Dia e hora"), "2027-10-01T10:00");
     expect(screen.getByText("Esta data já passou. A campanha vai sair assim que for lançada.")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2099-01-01T22:30" } });
+    escolherData(screen.getByLabelText("Dia e hora"), "2028-01-04T22:30");
     expect(screen.queryByText(/já passou/)).toBeNull();
     expect(screen.getByText(/Fora do horário comercial. Este envio começa às 22:30/)).toBeTruthy();
     next();
     expect(stepTitle().textContent).toBe("Revise antes de criar");
-    expect(screen.getAllByText("01/01/2099 às 22:30").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("04/01/2028 às 22:30").length).toBeGreaterThan(1);
     expect(screen.queryByText(/já passou/)).toBeNull();
 
     // com data passada, a revisão repete o aviso e mostra o ano
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
-    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2020-01-01T10:00" } });
+    escolherData(screen.getByLabelText("Dia e hora"), "2027-10-01T10:00");
     next();
-    expect(screen.getAllByText("01/01/2020 às 10:00").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("01/10/2027 às 10:00").length).toBeGreaterThan(1);
     expect(screen.getByText(/já passou/)).toBeTruthy();
   });
 
@@ -529,7 +533,10 @@ describe("Nova campanha D4 · mapeamento de variáveis", () => {
     next();
     fireEvent.click(radio(/Último canal conversado/));
     fireEvent.click(radio(/com_variavel/));
-    expect(screen.getAllByText("Oi {{1}}, tudo bem?").length).toBeGreaterThan(1); // opção da lista + prévia sem mapa
+    // A variável sai numa etiqueta própria: confere o texto inteiro da linha e do balão.
+    const comTexto = (texto: string) =>
+      [...document.querySelectorAll(".d4-cn-opt, .d4-jan-row, .d4-tpl-bub")].filter((el) => el.textContent?.includes(texto));
+    expect(comTexto("Oi {{1}}, tudo bem?").length).toBeGreaterThan(1); // opção da lista + prévia sem mapa
 
     // sem mapear: o aviso só aparece depois de tentar avançar
     next();
@@ -540,7 +547,7 @@ describe("Nova campanha D4 · mapeamento de variáveis", () => {
     expect(select.getAttribute("aria-invalid")).toBe("true");
     fireEvent.click(select);
     fireEvent.click(await screen.findByRole("option", { name: "Primeiro nome do contato" }));
-    await waitFor(() => expect(screen.getAllByText(/Oi \{Primeiro nome do contato\}, tudo bem\?/).length).toBeGreaterThan(0));
+    await waitFor(() => expect(comTexto("Oi Primeiro nome do contato, tudo bem?")).toHaveLength(1));
 
     next();
     expect(stepTitle().textContent).toBe("Quando enviar");

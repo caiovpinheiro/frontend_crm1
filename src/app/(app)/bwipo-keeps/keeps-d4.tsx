@@ -32,6 +32,7 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar, D4Badge, D4Menu, type D4MenuItem } from "@/components/crm/d4";
 import { checklistFromDoc, checklistToDoc } from "@/features/keeps/keep-checklist";
 import { KEEP_COLOR_LABELS, KEEP_NOTE_COLORS, isKeepCategoryColor } from "@/features/keeps/colors";
@@ -100,7 +101,7 @@ export const KEEPS_CHIPS: { id: KeepsChipD4; label: string }[] = [
 
 export function KeepsSearchD4({ q, onQ }: { q: string; onQ: (q: string) => void }) {
   return (
-    <label className="d4-search d4-kp-search">
+    <label className="d4-search d4-kp-search" data-tour="keeps-search">
       <IconSearch aria-hidden />
       <span className="d4-sr">Buscar nas notas</span>
       <input type="search" value={q} onChange={(e) => onQ(e.target.value)} placeholder="Buscar nas notas" autoComplete="off" />
@@ -152,7 +153,7 @@ export function KeepsToolbarD4({
   return (
     <div className="d4-kp-tools">
       <KeepsSearchD4 q={q} onQ={onQ} />
-      <div className="d4-kp-chips" role="group" aria-label="Filtros">
+      <div className="d4-kp-chips" role="group" aria-label="Filtros" data-tour="keeps-folders">
         {chips.map((c) =>
           c.id === "shared" ? (
             <button
@@ -272,16 +273,18 @@ export function KeepCardD4(p: KeepCardD4Props) {
         ) : note.trashed ? (
           <D4Badge icon={<IconTrash aria-hidden />}>Na lixeira</D4Badge>
         ) : p.onPin ? (
-          <button
-            type="button"
-            className="d4-kp-pin"
-            aria-pressed={note.pinned}
-            aria-label={note.pinned ? "Desafixar nota" : "Fixar nota no topo"}
-            title={note.pinned ? "Desafixar" : "Fixar no topo"}
-            onClick={p.onPin}
-          >
-            {note.pinned ? <IconPinFilled aria-hidden /> : <IconPin aria-hidden />}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-kp-pin"
+              aria-pressed={note.pinned}
+              aria-label={note.pinned ? "Desafixar nota" : "Fixar nota no topo"}
+              title={note.pinned ? "Desafixar" : "Fixar no topo"}
+              onClick={p.onPin}
+            >
+              {note.pinned ? <IconPinFilled aria-hidden /> : <IconPin aria-hidden />}
+            </button>
+          </D4Tip>
         ) : null}
       </header>
       {text ? <div className="d4-kp-body">{text}</div> : null}
@@ -341,13 +344,17 @@ export function KeepCardD4(p: KeepCardD4Props) {
             <D4Menu label="Mudar a cor" menuLabel="Cor da nota" icon={IconPalette} items={colorItems} className="d4-kp-act" />
           ) : null}
           {p.onRestore ? (
-            <button type="button" className="d4-btn d4-kp-act" data-variant="icon" aria-label="Restaurar nota" title="Restaurar" onClick={p.onRestore}>
-              <IconArrowBackUp aria-hidden />
-            </button>
+            <D4Tip>
+              <button type="button" className="d4-btn d4-kp-act" data-variant="icon" aria-label="Restaurar nota" title="Restaurar" onClick={p.onRestore}>
+                <IconArrowBackUp aria-hidden />
+              </button>
+            </D4Tip>
           ) : p.onArchive ? (
-            <button type="button" className="d4-btn d4-kp-act" data-variant="icon" aria-label="Arquivar nota" title="Arquivar" onClick={p.onArchive}>
-              <IconArchive aria-hidden />
-            </button>
+            <D4Tip>
+              <button type="button" className="d4-btn d4-kp-act" data-variant="icon" aria-label="Arquivar nota" title="Arquivar" onClick={p.onArchive}>
+                <IconArchive aria-hidden />
+              </button>
+            </D4Tip>
           ) : null}
           {/* Abre para a direita do botão: os selos deixam o menu largo e, para a esquerda, ele cobria a barra lateral. */}
           <D4Menu label="Mais ações da nota" menuLabel="Ações da nota" icon={IconDots} items={moreItems} className="d4-kp-act" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type DragEvent } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconPin, IconPinFilled, IconPlus, IconSearch, IconX } from "@tabler/icons-react";
 
 import { stepTypeLabel, type ActionStepType } from "@/lib/automation-workflow";
@@ -38,22 +39,26 @@ export function NodePaletteD4({ groups, query, onQuery, pinned, onTogglePin, onC
           <p>Arraste para o canvas</p>
         </div>
         {onTogglePin ? (
-          <button
-            type="button"
-            className="d4-btn d4-fx-pin"
-            data-variant="icon"
-            aria-pressed={pinned}
-            aria-label="Fixar ao lado do canvas"
-            title={pinned ? "Desafixar" : "Fixar ao lado do canvas"}
-            onClick={onTogglePin}
-          >
-            {pinned ? <IconPinFilled aria-hidden /> : <IconPin aria-hidden />}
-          </button>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-fx-pin"
+              data-variant="icon"
+              aria-pressed={pinned}
+              aria-label="Fixar ao lado do canvas"
+              title={pinned ? "Desafixar" : "Fixar ao lado do canvas"}
+              onClick={onTogglePin}
+            >
+              {pinned ? <IconPinFilled aria-hidden /> : <IconPin aria-hidden />}
+            </button>
+          </D4Tip>
         ) : null}
         {pinned ? null : (
-          <button type="button" className="d4-btn" data-variant="icon" aria-label="Fechar blocos" title="Fechar" onClick={onClose}>
-            <IconX aria-hidden />
-          </button>
+          <D4Tip>
+            <button type="button" className="d4-btn" data-variant="icon" aria-label="Fechar blocos" title="Fechar" onClick={onClose}>
+              <IconX aria-hidden />
+            </button>
+          </D4Tip>
         )}
       </div>
       <div className="d4-search d4-fx-pal-search">

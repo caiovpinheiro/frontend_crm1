@@ -17,6 +17,7 @@ import {
   IconSettingsAutomation,
   IconTemplate,
 } from "@tabler/icons-react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { toast } from "sonner";
@@ -96,6 +97,7 @@ export function ComposerMenu({
   showWhatsappTemplates = true,
   showAttachments = true,
   onRecordAudio,
+  onOpenQuickReplies,
 }: {
   conversationId: string | null;
   /** Canal de envio atual — filtra templates WhatsApp da WABA correta. */
@@ -151,6 +153,8 @@ export function ComposerMenu({
   showAttachments?: boolean;
   /** Nova interface: "Gravar áudio" fica neste menu (no protótipo não há microfone na barra). */
   onRecordAudio?: () => void;
+  /** Só D4: janela "Respostas rápidas" do campo de mensagem, a partir de "Templates do WhatsApp". */
+  onOpenQuickReplies?: () => void;
 }) {
   const d4 = useUiD4Active();
   const [open, setOpen] = useState(false);
@@ -342,23 +346,25 @@ export function ComposerMenu({
           e.target.value = "";
         }}
       />
-      <ButtonGlass
-        type="button"
-        variant="icon"
-        size="icon"
-        className={className}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen((v) => !v);
-        }}
-        onMouseDown={(e) => e.stopPropagation()}
-        disabled={!conversationId}
-        title="Anexos e mais opções"
-        aria-label="Anexos e mais opções"
-        aria-expanded={open}
-      >
-        <IconPlus size={22} />
-      </ButtonGlass>
+      <D4Tip>
+        <ButtonGlass
+          type="button"
+          variant="icon"
+          size="icon"
+          className={className}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen((v) => !v);
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          disabled={!conversationId}
+          title="Anexos e mais opções"
+          aria-label="Anexos e mais opções"
+          aria-expanded={open}
+        >
+          <IconPlus size={22} />
+        </ButtonGlass>
+      </D4Tip>
 
       {open && conversationId ? (
         <div
@@ -418,7 +424,7 @@ export function ComposerMenu({
                 }}
                 className={itemClass}
               >
-                {d4 ? <IconTemplate size={15} /> : <IconMessageCode size={15} />}{" "}
+                <IconMessageCode size={15} />{" "}
                 {label("Modelos internos", "Respostas prontas da equipe")}
               </button>
 
@@ -431,7 +437,7 @@ export function ComposerMenu({
                   }}
                   className={itemClass}
                 >
-                  <IconFileText size={15} /> {label("Templates WhatsApp", "Aprovados pela Meta")}
+                  {d4 ? <IconTemplate size={15} /> : <IconFileText size={15} />} {label("Templates WhatsApp", "Aprovados pela Meta")}
                 </button>
               ) : null}
 
@@ -564,6 +570,7 @@ export function ComposerMenu({
         channelId={channelId}
         contactName={contactName}
         onPick={onPickTemplate}
+        onOpenQuickReplies={onOpenQuickReplies}
       />
       <CallPermissionTemplateDialog
         open={callPermissionOpen}

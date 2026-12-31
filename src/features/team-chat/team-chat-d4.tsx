@@ -19,7 +19,6 @@ import {
   IconBellOff,
   IconChecklist,
   IconChevronDown,
-  IconDotsVertical,
   IconHash,
   IconLayoutSidebarRight,
   IconMessage,
@@ -36,7 +35,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4ContextMenu, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { D4Avatar, D4ContextMenu, D4ListSkeleton, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -461,9 +461,7 @@ function PendenciesD4({ meId, onOpenRoom, onClose }: { meId: string; onOpenRoom:
         </button>
       </div>
       {isLoading ? (
-        <p className="d4-chat-none" role="status">
-          Carregando…
-        </p>
+        <D4ListSkeleton rows={4} />
       ) : isLoadingError ? (
         <D4LoadError error={error} onRetry={() => void refetch()} />
       ) : items.length === 0 ? (
@@ -581,49 +579,57 @@ export function ChatHeadD4({
           {/* Chamadas internas: o CRM ainda não tem; ficam à vista, desligadas (sem toast). */}
           {phone ? null : (
             <>
-              <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
-                <IconPhone aria-hidden />
-              </button>
-              <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
-                <IconVideo aria-hidden />
-              </button>
+              <D4Tip>
+                <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
+                  <IconPhone aria-hidden />
+                </button>
+              </D4Tip>
+              <D4Tip>
+                <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
+                  <IconVideo aria-hidden />
+                </button>
+              </D4Tip>
             </>
           )}
-          <button
-            ref={searchBtn}
-            type="button"
-            className="d4-btn d4-ix-tool"
-            data-variant="icon"
-            aria-label={where}
-            title={where}
-            aria-pressed={searchOpen}
-            onClick={() => {
-              if (searchOpen) closeSearch();
-              else {
-                setSearchOpen(true);
-                requestAnimationFrame(() => inputRef.current?.focus());
-              }
-            }}
-          >
-            <IconSearch aria-hidden />
-          </button>
-          <button
-            type="button"
-            className="d4-btn d4-ix-tool d4-chat-det"
-            data-variant="icon"
-            aria-label={detailsBadge > 0 && !detailsOpen ? `Detalhes da conversa, ${detailsBadge} itens` : "Detalhes da conversa"}
-            title="Detalhes"
-            aria-pressed={detailsOpen}
-            onClick={onToggleDetails}
-          >
-            <IconLayoutSidebarRight aria-hidden />
-            {detailsBadge > 0 && !detailsOpen ? (
-              <span className="d4-count" aria-hidden="true">
-                {detailsBadge > 99 ? "99+" : detailsBadge}
-              </span>
-            ) : null}
-          </button>
-          <D4Menu label="Mais ações da conversa" menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" icon={IconDotsVertical} />
+          <D4Tip>
+            <button
+              ref={searchBtn}
+              type="button"
+              className="d4-btn d4-ix-tool"
+              data-variant="icon"
+              aria-label={where}
+              title={where}
+              aria-pressed={searchOpen}
+              onClick={() => {
+                if (searchOpen) closeSearch();
+                else {
+                  setSearchOpen(true);
+                  requestAnimationFrame(() => inputRef.current?.focus());
+                }
+              }}
+            >
+              <IconSearch aria-hidden />
+            </button>
+          </D4Tip>
+          <D4Tip>
+            <button
+              type="button"
+              className="d4-btn d4-ix-tool d4-chat-det"
+              data-variant="icon"
+              aria-label={detailsBadge > 0 && !detailsOpen ? `Detalhes da conversa, ${detailsBadge} itens` : "Detalhes da conversa"}
+              title="Detalhes"
+              aria-pressed={detailsOpen}
+              onClick={onToggleDetails}
+            >
+              <IconLayoutSidebarRight aria-hidden />
+              {detailsBadge > 0 && !detailsOpen ? (
+                <span className="d4-count" aria-hidden="true">
+                  {detailsBadge > 99 ? "99+" : detailsBadge}
+                </span>
+              ) : null}
+            </button>
+          </D4Tip>
+          <D4Menu label="Mais ações da conversa" menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" />
         </div>
       </header>
       {searchOpen ? (

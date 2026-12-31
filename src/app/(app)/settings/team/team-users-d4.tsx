@@ -229,11 +229,11 @@ export function TeamUsersD4({
                 <D4SortTh label="Usuário" dir={dirFor("name")} onSort={() => onSort("name")} />
                 <th scope="col">Função</th>
                 <th scope="col" className="d4-cj-hide-sm">
-                  Equipe <D4SeeIn screen="Departamentos" onSelect={onOpenDepartments} />
+                  Equipe <span className="d4-cj-thn"><D4SeeIn screen="Departamentos" onSelect={onOpenDepartments} /></span>
                 </th>
                 <th scope="col">Status</th>
                 <th scope="col" className="d4-cj-hide-md">
-                  Último acesso{noAccess ? <> <D4PendingBadge title={`Dado pendente: ${PENDING_LAST}`} /></> : null}
+                  Último acesso{noAccess ? <> <span className="d4-cj-thn"><D4PendingBadge title={`Dado pendente: ${PENDING_LAST}`} /></span></> : null}
                 </th>
                 <th scope="col">
                   <span className="d4-sr">Ações</span>

@@ -13,8 +13,9 @@ import {
   formDialogPrimaryClass,
   formLabelClass,
 } from "@/components/ui/form-dialog";
-import { Input } from "@/components/ui/input";
+import { D4SearchField, InputSwitch as Input } from "@/components/crm/d4/d4-controls-switch";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { uploadTeamChatAttachment } from "./api";
 import { Avatar, GroupGlyph } from "./avatar";
@@ -60,6 +61,7 @@ export function ComposeDialog({
     resetCompose(setPicked, setName, setQ);
   }, [open, intent]);
 
+  const d4 = useUiD4Active();
   const people = (data?.colleagues ?? []).filter((p) => p.id !== meId);
   const visible = people.filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()));
   const canSubmit = isGroup
@@ -109,7 +111,11 @@ export function ComposeDialog({
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: comercial, plantão, dev" />
         </div>
       )}
-      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar colega" className="mb-3" />
+      {d4 ? (
+        <D4SearchField value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar colega" aria-label="Buscar colega" className="mb-3" />
+      ) : (
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar colega" className="mb-3" />
+      )}
       {isLoading && visible.length === 0 ? (
         <p className="py-6 text-center text-[12px] text-muted-foreground">Carregando o time…</p>
       ) : (

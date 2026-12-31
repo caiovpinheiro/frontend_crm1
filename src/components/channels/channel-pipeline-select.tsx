@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
-import { Label } from "@/components/ui/label";
+import { LabelSwitch as Label } from "@/components/crm/d4/d4-controls-switch";
 import { listPipelines } from "@/features/inbox-v2/api/misc";
 
 /**

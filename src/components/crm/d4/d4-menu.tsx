@@ -6,7 +6,7 @@ import {
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
-  IconDotsVertical,
+  IconDots,
   IconLoader2,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
@@ -527,7 +527,7 @@ export function D4Menu({
   menuLabel,
   items,
   className,
-  icon: TriggerIcon = IconDotsVertical,
+  icon: TriggerIcon = IconDots,
   align = "start",
   onOpenChange,
 }: {
@@ -536,6 +536,7 @@ export function D4Menu({
   menuLabel: string;
   items: D4MenuItem[];
   className?: string;
+  /** Três pontos deitados (padrão). Em pé só onde o protótipo usa: ver a lista em `d4-controles.guard.test.ts`. */
   icon?: TablerIcon;
   /** Lado do botão em que o menu se alinha. Padrão: começo. */
   align?: "start" | "end";

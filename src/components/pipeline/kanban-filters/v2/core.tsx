@@ -37,6 +37,7 @@ import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
 import { cn } from "@/lib/utils";
 import { ds } from "@/lib/design-system";
+import { DateInput } from "@/components/ui/date-input";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   DropdownGlass,
@@ -1521,17 +1522,15 @@ function D4CustomFieldRow({
   else if (currentOp === "between")
     value = (
       <div className="d4-f2-cf-range">
-        <input
+        <DateInput
           type="date"
-          className="d4-f2-cf-in"
           aria-label={`${field.label}: de`}
           value={dateVal.from ?? ""}
           onChange={(e) => onChange({ ...filter, value: { ...dateVal, from: e.target.value || null } })}
         />
         <span className="d4-f2-meta">até</span>
-        <input
+        <DateInput
           type="date"
-          className="d4-f2-cf-in"
           aria-label={`${field.label}: até`}
           value={dateVal.to ?? ""}
           onChange={(e) => onChange({ ...filter, value: { ...dateVal, to: e.target.value || null } })}
@@ -1566,6 +1565,15 @@ function D4CustomFieldRow({
         onValueChange={(v) => onChange({ ...filter, value: v })}
         placeholder="— valor —"
         menuLabel={`Valor de ${field.label}`}
+      />
+    );
+  else if (inputType === "date")
+    value = (
+      <DateInput
+        type="date"
+        aria-label={`Valor de ${field.label}`}
+        value={typeof filter.value === "string" ? filter.value : ""}
+        onChange={(e) => onChange({ ...filter, value: e.target.value })}
       />
     );
   else

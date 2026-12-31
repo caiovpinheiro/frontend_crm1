@@ -20,6 +20,7 @@ import {
   IconFilter,
 } from "@tabler/icons-react";
 
+import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { EmptyState } from "@/components/crm/empty-state";
 import { D4DashTable, D4TableToggle } from "@/components/crm/dashboard/d4-dash-pieces";
@@ -260,7 +261,7 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
     };
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
-      if (!target) return;
+      if (!target || (d4 && open === "pinned")) return;
       if (buttonRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
       setOpen(false);
     };
@@ -275,7 +276,7 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
       window.removeEventListener("scroll", onMove, true);
       window.removeEventListener("resize", onMove);
     };
-  }, [open, close, place]);
+  }, [open, close, place, d4]);
 
   useEffect(() => {
     if (open === "pinned") popoverRef.current?.focus();
@@ -287,6 +288,24 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
   };
 
   const summary = `${formatCount(entered)} ${entered === 1 ? "entrou" : "entraram"}, ${formatCount(exited)} ${exited === 1 ? "saiu" : "saíram"}, ${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`;
+
+  const lists = (
+    <>
+      <FlowList
+        title="Entraram"
+        total={entered}
+        rows={stage.inflow ?? []}
+        hint={ENTERED_TITLE}
+        empty="Nenhuma entrada no período."
+      />
+      <FlowList
+        title="Saíram"
+        total={exited}
+        rows={stage.outflow ?? []}
+        empty="Nenhuma saída no período."
+      />
+    </>
+  );
 
   return (
     <div className={d4 ? "d4-fn-flow" : "mt-auto"}>
@@ -390,7 +409,21 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
         </>
         )}
       </button>
-      {open && typeof document !== "undefined"
+      {d4 ? (
+        // Fixado por clique ou toque: camada da D4 (folha no celular). Só ao passar o mouse segue a dica abaixo.
+        <D4Layer
+          id={popoverId}
+          open={open === "pinned"}
+          onClose={() => close(false)}
+          anchor={buttonRef}
+          role="dialog"
+          aria-label={`Entradas e saídas: ${stage.name}`}
+          className="d4-fn-pop"
+        >
+          {lists}
+        </D4Layer>
+      ) : null}
+      {open && !(d4 && open === "pinned") && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}
@@ -408,6 +441,7 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
               className={cn(
                 "fixed z-[100] flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--pipeline-border)] bg-[var(--pipeline-surface)] p-3 text-[var(--pipeline-text)] shadow-[var(--pipeline-shadow)] outline-none",
                 open === "hover" && "pointer-events-none",
+                d4 && "d4-fn-hover",
               )}
               style={{
                 ...d4PortalZoom(),
@@ -418,19 +452,7 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
                 bottom: pos.bottom,
               }}
             >
-              <FlowList
-                title="Entraram"
-                total={entered}
-                rows={stage.inflow ?? []}
-                hint={ENTERED_TITLE}
-                empty="Nenhuma entrada no período."
-              />
-              <FlowList
-                title="Saíram"
-                total={exited}
-                rows={stage.outflow ?? []}
-                empty="Nenhuma saída no período."
-              />
+              {lists}
             </div>,
             document.body,
           )

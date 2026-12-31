@@ -39,8 +39,9 @@ import {
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Avatar, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { callDayLabel } from "@/features/softphone/components/calls-d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 
 export const LOGS_PENDING_EXPORT = "Dado pendente: a exportação de Logs ainda não existe";
 /** Selo único no topo do menu Exportar. */
@@ -202,7 +203,7 @@ export function LogsExportD4({ summary }: { summary?: string } = {}) {
           header={
             <span className="d4-k1-lg-exphead">
               {summary ? <span>{summary}</span> : null}
-              <span className="d4-k1-lg-expbadge">{LOGS_PENDING_BADGE}</span>
+              <D4PendingBadge title={LOGS_PENDING_EXPORT} text={LOGS_PENDING_BADGE} />
             </span>
           }
           items={[
@@ -378,9 +379,9 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
   if (p.loading) {
     body = (
       <div className="d4-k1-lg-sk" aria-hidden>
-        <Skeleton className="d4-k1-lg-sk-title" />
+        <D4Skeleton className="d4-k1-lg-sk-title" />
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} className="d4-k1-lg-sk-row" />
+          <D4Skeleton key={i} className="d4-k1-lg-sk-row" />
         ))}
       </div>
     );

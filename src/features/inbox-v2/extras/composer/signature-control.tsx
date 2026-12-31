@@ -2,6 +2,8 @@ import { IconCheck, IconPencil, IconSignature, IconX } from "@tabler/icons-react
 
 import { cn } from "@/lib/utils";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
+import { D4Switch } from "@/components/crm/d4/d4-field-controls";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { ComposerSignature } from "./use-composer-signature";
 
 /** Assinatura do agente: toggle + nome (editável quando a org permite). */
@@ -25,8 +27,12 @@ export function SignatureControl({
     persistSigEnabled,
     persistSigValue,
   } = signature;
+  const d4 = useUiD4Active();
   return (
     <div className="flex items-center gap-1.5">
+      {d4 ? (
+        <D4Switch checked={sigEnabled} onCheckedChange={persistSigEnabled} aria-label={sigEnabled ? "Desligar assinatura" : "Ligar assinatura"} />
+      ) : (
       <button
         type="button"
         role="switch"
@@ -45,6 +51,7 @@ export function SignatureControl({
           )}
         />
       </button>
+      )}
       <IconSignature size={13} className="shrink-0 text-[var(--text-muted)]" />
       {sigEditing ? (
         <span className="flex items-center gap-1">
@@ -63,13 +70,14 @@ export function SignatureControl({
               }
             }}
             placeholder={agentName || "Seu nome"}
-            className="h-6 w-40 rounded-[var(--radius-sm)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-2 font-body text-[11.5px] text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)]"
+            className={d4 ? "d4-fld-ctl d4-sig-in" : "h-6 w-40 rounded-[var(--radius-sm)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-2 font-body text-[11.5px] text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)]"}
           />
           <button
             type="button"
             aria-label="Salvar assinatura"
             onClick={() => { persistSigValue(sigDraft.trim()); setSigEditing(false); }}
-            className="rounded-[var(--radius-sm)] p-0.5 text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/10"
+            data-variant={d4 ? "icon" : undefined}
+            className={d4 ? "d4-btn" : "rounded-[var(--radius-sm)] p-0.5 text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/10"}
           >
             <IconCheck size={14} />
           </button>
@@ -77,7 +85,8 @@ export function SignatureControl({
             type="button"
             aria-label="Cancelar"
             onClick={() => setSigEditing(false)}
-            className="rounded-[var(--radius-sm)] p-0.5 text-[var(--text-muted)] hover:bg-[var(--text-muted)]/10"
+            data-variant={d4 ? "icon" : undefined}
+            className={d4 ? "d4-btn" : "rounded-[var(--radius-sm)] p-0.5 text-[var(--text-muted)] hover:bg-[var(--text-muted)]/10"}
           >
             <IconX size={14} />
           </button>
@@ -90,7 +99,9 @@ export function SignatureControl({
           >
             <span
               className={cn(
-                "max-w-[140px] truncate font-body text-[11.5px] font-semibold transition-colors",
+                "max-w-[140px] truncate font-body",
+                d4 ? "text-[length:var(--text-caption)]" : "text-[11.5px]",
+                "font-semibold transition-colors",
                 sigEnabled
                   ? "text-[var(--text-primary)]"
                   : "text-[var(--text-muted)] line-through",
@@ -104,7 +115,8 @@ export function SignatureControl({
               type="button"
               aria-label="Editar assinatura"
               onClick={() => { setSigDraft(sigValue); setSigEditing(true); }}
-              className="rounded-[var(--radius-sm)] p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
+              data-variant={d4 ? "icon" : undefined}
+              className={d4 ? "d4-btn" : "rounded-[var(--radius-sm)] p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"}
             >
               <IconPencil size={12} />
             </button>

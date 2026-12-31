@@ -14,6 +14,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { hasTour } from "./tour-registry";
@@ -31,6 +32,7 @@ export function PageTourButton({
   size?: "sm" | "md";
 }) {
   const [open, setOpen] = useState(false);
+  const d4 = useUiD4Active();
 
   if (!hasTour(tourId)) return null;
 
@@ -42,7 +44,8 @@ export function PageTourButton({
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label="Ajuda desta página"
-        className={cn(
+        data-variant={d4 ? "icon" : undefined}
+        className={d4 ? "d4-btn" : cn(
           "flex shrink-0 items-center justify-center rounded-full border transition-colors",
           size === "sm" ? "size-8" : "size-10",
           open

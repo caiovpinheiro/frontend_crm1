@@ -85,6 +85,7 @@ import { useOmnisearchMenu } from "@/components/crm/use-omnisearch-menu";
 import { useCompaniesOmnisearch } from "@/features/directory-v2/use-directory-omnisearch";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -1154,6 +1155,7 @@ function ColumnsDialog({
   onToggle: (key: string) => void;
   onReset: () => void;
 }) {
+  const d4 = useUiD4Active();
   const activeSet = new Set(activeKeys);
 
   function renderChip(col: ColumnDef) {
@@ -1190,6 +1192,7 @@ function ColumnsDialog({
             Escolha as colunas exibidas na visão Cards e Tabela. Suas escolhas ficam salvas neste navegador.
           </DialogDescription>
         </DialogHeader>
+        {d4 ? <DialogClose /> : null}
         <div className="flex flex-col gap-3 py-1">
           <div className="flex items-center justify-between">
             <span className="font-display text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Colunas</span>

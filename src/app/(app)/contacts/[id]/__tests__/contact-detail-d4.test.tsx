@@ -18,9 +18,11 @@ const st = vi.hoisted(() => ({
   task: [] as Record<string, unknown>[],
   form: [] as Record<string, unknown>[],
   dupes: [] as Record<string, unknown>[],
+  d4: true,
   perms: new Set<string>(["contact:edit", "contact:delete"]),
 }));
 
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => st.d4 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: st.push }) }));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
@@ -30,14 +32,18 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
-vi.mock("@/lib/public-path", () => ({ rewriteNumericPath: vi.fn() }));
+vi.mock("@/lib/public-path", () => ({ rewriteNumericPath: vi.fn(), entityPath: (base: string, e: { id: string }) => `${base}/${e.id}` }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: (p: string) => st.perms.has(p) }));
 vi.mock("@/features/directory-v2/hooks", () => ({
   useContact: () => st.contact,
   useContactTimeline: () => st.timeline,
   useContactTags: () => ({ data: [] }),
+  useUpdateContact: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useAddContactNote: () => ({ mutateAsync: st.addNote, isPending: false }),
   useDeleteContact: () => ({ mutateAsync: st.del, isPending: false }),
 }));
@@ -70,6 +76,9 @@ vi.mock("../../client-page", () => ({
   },
 }));
 
+import { ConfirmProvider } from "@/hooks/use-confirm";
+import { CONV_STATUS_LABEL } from "@/components/crm/feed/event-config";
+import ContactDetailClientPage from "../client-page";
 import { ContactDetailD4 } from "../contact-detail-d4";
 
 const contact = {
@@ -133,6 +142,27 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe("situação da conversa, nos dois modos", () => {
+  afterEach(() => { st.d4 = true; vi.unstubAllGlobals(); });
+
+  it.each(Object.entries(CONV_STATUS_LABEL))("nova interface: %s com o nome da Inbox (%s)", (status, nome) => {
+    st.contact = { data: { ...contact, conversations: [{ ...contact.conversations[0], status }] }, isError: false, error: null };
+    render(<ContactDetailClientPage id="ct-1" />);
+    const link = within(screen.getByRole("region", { name: "Conversas" })).getByRole("link");
+    expect(link.textContent).toContain(`${nome} · Comercial`);
+  });
+
+  it("clássica: segue sem a lista de conversas e sem a situação", () => {
+    st.d4 = false;
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    render(<ConfirmProvider><ContactDetailClientPage id="ct-1" /></ConfirmProvider>);
+    expect(document.body.textContent).toContain("Ana Costa");
+    expect(document.querySelector("[class*='d4-ct-']")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Conversas" })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Aberta|Encerrada|Adiada/);
+  });
+});
+
 describe("Ficha do contato D4", () => {
   it("mostra o cabeçalho com estágio, canal e as ações do protótipo", () => {
     render(<ContactDetailD4 id="ct-1" />);
@@ -173,7 +203,8 @@ describe("Ficha do contato D4", () => {
     const convs = screen.getByRole("region", { name: "Conversas" });
     const conv = within(convs).getByRole("link");
     expect(conv.getAttribute("href")).toBe("/inbox?c=cv-1");
-    expect(conv.textContent).toContain("Em aberto");
+    expect(conv.textContent).toContain("Aberta");
+    expect(conv.textContent).not.toContain("Em aberto");
   });
 
   it("listas vazias mostram o estado vazio", () => {
@@ -260,9 +291,12 @@ describe("Ficha do contato D4", () => {
     const lines = screen.getAllByRole("menuitem").map((i) => [...i.querySelectorAll(".d4-menu-t > span")].map((s) => s.textContent));
     expect(lines).toEqual([
       ["Mesclar com duplicata…", "Comparar campo a campo com um registro repetido"],
-      ["Arquivar Dado pendente", "Sai da lista; dá para desfazer"],
+      ["Arquivar", "Sai da lista; dá para desfazer"],
     ]);
-    expect(screen.getByRole("menuitem", { name: /Arquivar/ }).getAttribute("aria-disabled")).toBe("true");
+    const arquivar = screen.getByRole("menuitem", { name: /Arquivar/ }) as HTMLButtonElement;
+    expect(arquivar.disabled).toBe(true);
+    expect(arquivar.textContent).toContain("Dado pendente");
+    expect(arquivar.title).toBe("Ainda não dá para arquivar contatos.");
   });
 
   it("estados de carregando e erro", () => {

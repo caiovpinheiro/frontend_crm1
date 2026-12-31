@@ -64,7 +64,7 @@
 .ui-d4 [data-d4-part="sbody"] [data-d4-variant="glass"] { border-color: transparent; background: var(--d-field); color: var(--foreground); }
 .ui-d4 [data-d4-part="sbody"] [data-d4-variant="glass"]:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 [data-d4-part="sbody"] [data-d4-variant="primary"] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
-.ui-d4 [data-d4-part="sbody"] [data-d4-variant="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 [data-d4-part="sbody"] [data-d4-variant="primary"]:hover:not(:disabled) { background: var(--primary-hover); }
 .ui-d4 [data-d4-part="sbody"] [data-d4-variant="danger"] { border-color: transparent; background: var(--status-danger-solid); color: var(--status-danger-solid-fg); }
 
 /* ── Estado vazio (EmptyState) ──────────────────────────────────────────── */

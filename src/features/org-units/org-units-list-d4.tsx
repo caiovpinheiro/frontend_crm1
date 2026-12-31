@@ -155,8 +155,8 @@ export function OrgUnitsListD4({
                       </span>
                     </span>
                   </td>
-                  <td data-l="Razão social">{u.legalName || "—"}</td>
-                  <td data-l="CNPJ" className="d4-num">
+                  <td data-l="Razão social" data-d4-void={u.legalName ? undefined : ""}>{u.legalName || "—"}</td>
+                  <td data-l="CNPJ" className="d4-num" data-d4-void={u.taxId ? undefined : ""}>
                     {u.taxId || "—"}
                   </td>
                   <td data-l="Situação">

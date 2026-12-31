@@ -456,6 +456,7 @@ function ScopeCheckboxes({
   disabled?: boolean;
   only?: string[];
 }) {
+  const d4 = useUiD4Active();
   const list = only ? scopes.filter((s) => only.includes(s.id)) : scopes;
   return (
     <ul className="grid gap-2 sm:grid-cols-2">
@@ -472,7 +473,7 @@ function ScopeCheckboxes({
             >
               <input
                 type="checkbox"
-                className="mt-0.5 size-4 accent-[var(--brand-primary)]"
+                className={d4 ? "d4-check" : "mt-0.5 size-4 accent-[var(--brand-primary)]"}
                 checked={checked}
                 disabled={disabled}
                 onChange={() => onChange(checked ? value.filter((v) => v !== s.id) : [...value, s.id])}
@@ -602,6 +603,7 @@ function CustomFieldsAllowList({
   disabled?: boolean;
   onChange: (next: string[]) => void;
 }) {
+  const d4 = useUiD4Active();
   return (
     <div className="py-3">
       <p className="text-sm font-medium text-foreground">Campos personalizados liberados</p>
@@ -627,7 +629,7 @@ function CustomFieldsAllowList({
                 >
                   <input
                     type="checkbox"
-                    className="size-4 accent-[var(--brand-primary)]"
+                    className={d4 ? "d4-check" : "size-4 accent-[var(--brand-primary)]"}
                     checked={checked}
                     disabled={disabled}
                     onChange={() => onChange(checked ? value.filter((v) => v !== f.id) : [...value, f.id])}

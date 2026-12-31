@@ -33,6 +33,7 @@ import {
   type LogResultFilter,
 } from "@/features/distribution/logs-filter";
 import type { DistributionLog } from "@/features/distribution/api";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { HistoricoLeads } from "./historico-leads";
 import { DeptTag, PeriodFields, num, originLabel } from "./dist-parts";
@@ -256,9 +257,7 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
           </div>
         ) : null}
         {q.isLoading ? (
-          <p className="d4-meta" role="status">
-            Carregando os registros…
-          </p>
+          <D4ListSkeleton rows={6} label="Carregando os registros…" />
         ) : q.error ? (
           <D4State
             kind="error"

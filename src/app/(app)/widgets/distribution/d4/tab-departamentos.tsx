@@ -28,6 +28,7 @@ import {
   weekdaysLabel,
 } from "@/features/distribution/leads-department-rules-section";
 import type { LeadsDepartmentSummaryDto } from "@/features/distribution/leads-types";
+import { D4CardSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { DeptOrgCard } from "./dept-org-card";
 import { DistSwitch, displayName, num } from "./dist-parts";
@@ -88,7 +89,7 @@ function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext
           <D4Badge tone={on ? "success" : "neutral"}>{on ? "Ligada" : "Desligada"}</D4Badge>
         )}
       </header>
-      <dl className="d4-dist-dstats">
+      <dl className="d4-ag-stats d4-dist-dstats">
         <div>
           <dt>Distribuídos</dt>
           <dd>{stat ? num(stat.distributed) : "—"}</dd>
@@ -202,7 +203,7 @@ function RuleCard({ dept, rulesEnabled, serverNow }: { dept: LeadsDepartmentSumm
         </div>
         <D4Badge tone={state.tone}>{state.text}</D4Badge>
       </header>
-      <dl className="d4-dist-dstats" data-cols="4">
+      <dl className="d4-ag-stats d4-dist-dstats" data-cols="4">
         <div>
           <dt>Consultores</dt>
           <dd>{num(dept.totalMembers)}</dd>
@@ -280,9 +281,7 @@ function LeadsDepartments({ ctx }: { ctx: DistTabContext }) {
         </div>
       </section>
       {summaryQ.isLoading ? (
-        <p className="d4-meta" role="status">
-          Carregando os departamentos…
-        </p>
+        <D4CardSkeleton cards={3} label="Carregando os departamentos…" />
       ) : summaryQ.error ? (
         <D4State
           kind="error"

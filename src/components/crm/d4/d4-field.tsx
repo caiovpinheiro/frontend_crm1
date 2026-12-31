@@ -142,12 +142,15 @@ function useControlProps(props: {
 
 /* ───────── Texto ───────── */
 
-export type D4InputProps = ComponentPropsWithRef<"input">;
+export type D4InputProps = ComponentPropsWithRef<"input"> & {
+  /** 32 px. SÓ para campo dentro de célula de tabela; em formulário e janela vale o de 40. */
+  compact?: boolean;
+};
 
 /** Campo de texto de uma linha (40 px; 44 no toque; 16 px de fonte no celular). */
-export function D4Input({ className, ...props }: D4InputProps) {
+export function D4Input({ className, compact = false, ...props }: D4InputProps) {
   const c = useControlProps(props);
-  return <input type="text" {...props} {...c} className={cn("d4-fld-ctl", className)} />;
+  return <input type="text" data-size={compact ? "sm" : undefined} {...props} {...c} className={cn("d4-fld-ctl", className)} />;
 }
 
 /* ───────── Área ───────── */

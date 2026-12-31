@@ -63,17 +63,14 @@
 .ui-d4 .d4-o2-act > .d4-btn[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
 
 /* Dentro da seção recolhível o fundo já é cinza: campos e linhas ficam brancos no claro e um tom acima no escuro */
-.ui-d4 .d4-sec-body .d4-o2-row { background: color-mix(in oklab, white 6%, var(--card)); }
-.ui-d4 .d4-o2-form .d4-sec-body .d4-fld-ctl, .ui-d4 .d4-o2-form .d4-sec-body .d4-fld-row, .ui-d4 .d4-o2-form .d4-sec-body .d4-sel, .ui-d4 .d4-o2-form .d4-sec-body .d4-file-item { background: color-mix(in oklab, white 6%, var(--card)); }
-.ui-d4 .d4-o2-form .d4-sec-body .d4-o2-act > .d4-btn { background: color-mix(in oklab, white 6%, var(--card)); }
+.ui-d4 .d4-sec-body .d4-o2-row { background: var(--d-card-raised); }
+.ui-d4 .d4-o2-form .d4-sec-body .d4-fld-ctl, .ui-d4 .d4-o2-form .d4-sec-body .d4-fld-row, .ui-d4 .d4-o2-form .d4-sec-body .d4-sel, .ui-d4 .d4-o2-form .d4-sec-body .d4-file-item { background: var(--d-card-raised); }
+.ui-d4 .d4-o2-form .d4-sec-body .d4-o2-act > .d4-btn { background: var(--d-card-raised); }
 
 /* Imagem do produto, prévia da mensagem e textos longos */
 .ui-d4 .d4-o2-img { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--d-field); }
 .ui-d4 .d4-o2-img > img { flex: none; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
 .ui-d4 .d4-o2-img > span { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-o2-prev { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
-.ui-d4 .d4-sec-body .d4-o2-prev { background: color-mix(in oklab, white 6%, var(--card)); }
-.ui-d4 .d4-o2-prev > .d4-o2-prevbtn { padding: 8px; border-radius: 10px; background: var(--card); color: var(--primary-text); font: var(--d-type-label); text-align: center; }
 .ui-d4 .d4-o2-log { max-height: 220px; overflow-y: auto; }
 .ui-d4 .d4-o2-pos { color: var(--status-success-fg); }
 .ui-d4 .d4-o2-neg { color: var(--status-danger-fg); }

@@ -3,6 +3,9 @@
  * Campanhas na nova interface (D4): estados vazios, selos, ações por status,
  * chips, indicadores, progresso, aviso de canal e tabela.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -101,6 +104,19 @@ afterEach(() => {
 });
 
 describe("Campanhas (D4)", () => {
+  it("celular: lista sempre em cartões, então o menu não oferece Cartões/Tabela", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760"), media: q, addEventListener() {}, removeEventListener() {} }));
+    try {
+      setup({ rows: [camp("DRAFT")], view: "tabela" });
+      fireEvent.click(await screen.findByRole("button", { name: "Ordem e seção" }));
+      const names = (await screen.findAllByRole("menuitemradio")).map((e) => e.textContent);
+      expect(names).toContain("Data");
+      expect(names).not.toContain("Tabela");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("atualizar fica no cabeçalho, com a hora na dica", async () => {
     const p = props({ updatedAt: new Date(2026, 4, 1, 9, 5).getTime() });
     render(<CampaignsListD4 {...p} />);
@@ -252,5 +268,21 @@ describe("Campanhas (D4)", () => {
       expect(within(table).getByRole("columnheader", { name: h })).toBeTruthy();
     }
     expect(within(table).getByRole("link", { name: c.name }).getAttribute("href")).toBe(`/campaigns/${c.number}`);
+  });
+
+  it("celular: Atualizar chama a busca e tem 44 px no toque", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760px"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+    try {
+      const onRefresh = vi.fn();
+      setup({ rows: [camp("DRAFT")], onRefresh });
+      const b = screen.getByRole("button", { name: "Atualizar campanhas" });
+      fireEvent.click(b);
+      expect(onRefresh).toHaveBeenCalledTimes(1);
+      expect(b.matches(".d4-cpn-end > .d4-btn")).toBe(true);
+      const css = readFileSync(path.resolve(process.cwd(), "src/styles/d4-agentes.css"), "utf8");
+      expect(css).toContain("@media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-cpn-end > .d4-btn { min-height: 44px; } }");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

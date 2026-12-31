@@ -5,6 +5,7 @@ import { CheckSquare, Pencil, Trash2 } from "lucide-react";
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { DateInput } from "@/components/ui/date-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Menu } from "@/components/crm/d4";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
@@ -230,7 +231,7 @@ export function CreateWorkItemDialog({
       {type === "meeting" && (
         <>
           <span className={cn(formLabelClass, "mt-3")}>Quando</span>
-          <input
+          <DateInput
             type="datetime-local"
             value={startsAt}
             onChange={(e) => setStartsAt(e.target.value)}
@@ -519,7 +520,7 @@ export function EditWorkItemDialog({
       {item.type === "meeting" && (
         <>
           <span className={cn(formLabelClass, "mt-3")}>Início</span>
-          <input
+          <DateInput
             type="datetime-local"
             value={startsAt}
             onChange={(e) => setStartsAt(e.target.value)}
@@ -527,7 +528,7 @@ export function EditWorkItemDialog({
             aria-label={d4 ? "Início" : undefined}
           />
           <span className={cn(formLabelClass, "mt-3")}>Fim</span>
-          <input
+          <DateInput
             type="datetime-local"
             value={endsAt}
             onChange={(e) => setEndsAt(e.target.value)}

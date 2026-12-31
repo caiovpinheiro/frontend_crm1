@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { isDeniedError } from "@/lib/load-error";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
@@ -2300,10 +2301,11 @@ function CardMoveDropdown({
   } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLElement | null>(null);
 
   // Fecha ao clicar fora — verifica tanto o botão quanto o menu no portal
   useEffect(() => {
-    if (!open) return;
+    if (!open || d4) return;
     function onPointerDown(e: PointerEvent) {
       const target = e.target as Node;
       if (
@@ -2315,29 +2317,7 @@ function CardMoveDropdown({
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
-
-  // Nova interface: teclado. Ao abrir, o foco entra na lista (o menu está num
-  // portal no fim do <body>, fora da ordem do Tab); Esc fecha e devolve o
-  // foco à pílula da etapa.
-  useEffect(() => {
-    if (!d4 || !open) return;
-    // Protótipo: o foco vai para "Buscar etapa".
-    menuRef.current?.querySelector<HTMLElement>("input, button:not(:disabled)")?.focus();
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-      // O menu abre pelo "⋯" do card: o foco volta para ele.
-      btnRef.current
-        ?.closest(".d4-deal")
-        ?.querySelector<HTMLElement>(".d4-deal-more button")
-        ?.focus();
-    }
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [d4, open]);
+  }, [open, d4]);
 
   // D4: o item "Mover de etapa" do "⋯" pede a abertura.
   const lastRequest = useRef(openRequest);
@@ -2351,21 +2331,9 @@ function CardMoveDropdown({
   function handleOpen(force = false) {
     if (!btnRef.current) return;
     if (d4) {
-      // Protótipo (moveMenu): abaixo do "⋯" do card, pela borda esquerda;
-      // sobe se não couber embaixo e não sai da tela pelos lados.
-      const anchor =
-        btnRef.current.closest(".d4-deal")?.querySelector<HTMLElement>(".d4-deal-more button") ??
-        btnRef.current;
-      const r = d4LayoutRect(anchor);
-      const vp = d4Viewport();
-      const w = Math.min(340, vp.width - 16);
-      const left = Math.max(8, Math.min(r.left + w > vp.width - 8 ? r.right - w : r.left, vp.width - w - 8));
-      const below = vp.height - r.bottom;
-      setCoords(
-        below < 360 && r.top > below
-          ? { left, bottom: vp.height - r.top + 6 }
-          : { left, top: r.bottom + 6 },
-      );
+      // Protótipo (moveMenu): junto do "⋯" do card; a camada cuida da posição e do foco.
+      anchorRef.current =
+        btnRef.current.closest(".d4-deal")?.querySelector<HTMLElement>(".d4-deal-more button") ?? btnRef.current;
       setOpen((v) => (force ? true : !v));
       return;
     }
@@ -2386,12 +2354,33 @@ function CardMoveDropdown({
     setOpen((v) => (force ? true : !v));
   }
 
-  const menu = open && coords && typeof document !== "undefined"
+  const list = (
+    <MoveToStageMenu
+      stages={stages}
+      currentStageId={currentStageId}
+      currentPipelineId={currentPipelineId}
+      isPending={isPending}
+      variant={d4 ? "d4" : undefined}
+      stageEnteredAt={stageEnteredAt}
+      header={
+        d4 ? undefined : (
+          <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Mover para
+          </div>
+        )
+      }
+      onSelect={(stageId, toPipeId) => {
+        onSelect(stageId, toPipeId);
+        setOpen(false);
+      }}
+    />
+  );
+
+  const menu = !d4 && open && coords && typeof document !== "undefined"
     ? createPortal(
         <div
           ref={menuRef}
           style={{
-            ...d4PortalZoom(),
             position: "fixed",
             top: coords.top,
             bottom: coords.bottom,
@@ -2399,33 +2388,9 @@ function CardMoveDropdown({
             left: coords.left,
             zIndex: "var(--z-popover)",
           }}
-          className={
-            d4
-              ? "d4-menu d4-mv-pop"
-              : "min-w-[220px] max-w-[320px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_8px_24px_rgba(15,20,40,0.18)]"
-          }
-          role={d4 ? "dialog" : undefined}
-          aria-label={d4 ? "Mover de etapa" : undefined}
+          className="min-w-[220px] max-w-[320px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_8px_24px_rgba(15,20,40,0.18)]"
         >
-          <MoveToStageMenu
-            stages={stages}
-            currentStageId={currentStageId}
-            currentPipelineId={currentPipelineId}
-            isPending={isPending}
-            variant={d4 ? "d4" : undefined}
-            stageEnteredAt={stageEnteredAt}
-            header={
-              d4 ? undefined : (
-                <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  Mover para
-                </div>
-              )
-            }
-            onSelect={(stageId, toPipeId) => {
-              onSelect(stageId, toPipeId);
-              setOpen(false);
-            }}
-          />
+          {list}
         </div>,
         document.body,
       )
@@ -2444,7 +2409,17 @@ function CardMoveDropdown({
           disabled={isPending}
           className="d4-deal-move-anchor"
         />
-        {menu}
+        <D4Layer
+          open={open}
+          onClose={() => setOpen(false)}
+          anchor={anchorRef}
+          role="dialog"
+          aria-label="Mover de etapa"
+          className="d4-mv-pop"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {list}
+        </D4Layer>
       </>
     );
   }
@@ -2766,9 +2741,11 @@ function PanelMoreActions({
         lossSummary={lossSummary}
         ariaLabel={dealTitle ? `Mais ações de ${dealTitle}` : "Mais ações"}
         trigger={
-          <span className="d4-btn" data-variant="icon" title="Mais ações">
-            <IconDots aria-hidden />
-          </span>
+          <D4Tip>
+            <span className="d4-btn" data-variant="icon" title="Mais ações">
+              <IconDots aria-hidden />
+            </span>
+          </D4Tip>
         }
       />
     );
@@ -2910,9 +2887,11 @@ const BoardDealCard = memo(function BoardDealCard({
             ariaLabel={`Mais ações de ${raw?.title?.trim() || deal.name}`}
             lossSummary={dealSummary(raw)}
             trigger={
-              <span className="d4-btn" data-variant="icon" title="Mais ações">
-                <IconDots aria-hidden />
-              </span>
+              <D4Tip>
+                <span className="d4-btn" data-variant="icon" title="Mais ações">
+                  <IconDots aria-hidden />
+                </span>
+              </D4Tip>
             }
           />
         }
@@ -3064,11 +3043,7 @@ function BoardStateD4({
     );
   }
   if (loading) {
-    return (
-      <div role="status" className="contents">
-        <D4State kind="loading" title="Carregando o funil…" />
-      </div>
-    );
+    return <D4State kind="loading" title="Carregando o funil…" />;
   }
   return (
     <D4State

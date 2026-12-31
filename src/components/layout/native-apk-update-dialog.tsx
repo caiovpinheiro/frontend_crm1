@@ -26,6 +26,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { LockScreenD4 } from "@/components/layout/lock-screen-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { isNativePlatform } from "@/lib/native/capacitor";
 import {
   checkNativeAppUpdate,
@@ -37,6 +40,7 @@ import {
 const CHECK_DELAY_MS = 1500;
 
 export function NativeApkUpdateDialog() {
+  const d4 = useUiD4Active();
   const [native, setNative] = React.useState(false);
   const [info, setInfo] = React.useState<NativeAppUpdateInfo | null>(null);
   const [dismissed, setDismissed] = React.useState(false);
@@ -91,6 +95,24 @@ export function NativeApkUpdateDialog() {
   // Update obrigatória: overlay bloqueante sem opção de dispensar (sem
   // Escape, sem clique fora — por isso não usa o <Dialog> nativo, que
   // sempre permite fechar via tecla Cancel do <dialog>).
+  if (isForce && d4) {
+    return (
+      <LockScreenD4 titleId="d4-lock-apk">
+        <span className="d4-lock-ic" aria-hidden="true">
+          <IconDownload />
+        </span>
+        <div>
+          <h2 id="d4-lock-apk" className="d4-lock-title">Atualizar sem APK</h2>
+          <p className="d4-lock-desc">{description}</p>
+          {error ? <p className="d4-lock-err">{error}</p> : null}
+        </div>
+        <button type="button" className="d4-btn d4-btn-primary" onClick={handleUpdate} disabled={installing}>
+          <IconDownload aria-hidden />
+          {installing ? "Baixando..." : "Atualizar"}
+        </button>
+      </LockScreenD4>
+    );
+  }
   if (isForce) {
     return (
       <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-6 bg-[#0d1b3e]/97 px-6 backdrop-blur-xl">
@@ -117,6 +139,26 @@ export function NativeApkUpdateDialog() {
           </ButtonGlass>
         </div>
       </div>
+    );
+  }
+
+  if (d4) {
+    return (
+      <ConfirmDialogD4
+        open
+        title="Atualizar sem APK"
+        description={description}
+        error={error}
+        cancelLabel="Depois"
+        confirmLabel="Atualizar"
+        pendingLabel="Baixando..."
+        pending={installing}
+        // Como sempre foi aqui: clicar fora não fecha, e o voltar (Esc) dispensa mesmo baixando.
+        dismissOnOutside={false}
+        closeWhilePending
+        onCancel={handleDismiss}
+        onConfirm={() => void handleUpdate()}
+      />
     );
   }
 

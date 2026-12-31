@@ -31,6 +31,7 @@ import {
   IconUsersGroup,
 } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar, D4Badge, D4Skeleton, D4State, formatPhoneText } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
@@ -420,17 +421,19 @@ function GroupConv({
           <span className="d4-count">{memberCount}</span>
           <IconChevronDown aria-hidden className="d4-wg-chev" />
         </button>
-        <button
-          type="button"
-          className="d4-btn d4-wg-info"
-          data-variant="icon"
-          aria-label="Dados do grupo"
-          title="Dados do grupo"
-          aria-pressed={infoOpen}
-          onClick={() => setInfoOpen((v) => !v)}
-        >
-          <IconInfoCircle aria-hidden />
-        </button>
+        <D4Tip>
+          <button
+            type="button"
+            className="d4-btn d4-wg-info"
+            data-variant="icon"
+            aria-label="Dados do grupo"
+            title="Dados do grupo"
+            aria-pressed={infoOpen}
+            onClick={() => setInfoOpen((v) => !v)}
+          >
+            <IconInfoCircle aria-hidden />
+          </button>
+        </D4Tip>
       </header>
 
       <div className="d4-wg-mems" hidden={!membersOpen}>

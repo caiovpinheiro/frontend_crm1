@@ -129,8 +129,8 @@
 .ui-d4 .d4-sch-set > legend { margin-bottom: 8px; padding: 0; }
 .ui-d4 .d4-sch-set .d4-ie-file { padding: 10px 14px; }
 .ui-d4 .d4-sch-switch { padding: 12px 14px; }
-.ui-d4 .d4-sch-tpl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ui-d4 .d4-sch-tpl > .d4-badge > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-sch-tpl { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.ui-d4 .d4-sch-tpl > .d4-tpl-stage { justify-self: stretch; }
 .ui-d4 .d4-sch [data-d4-variant] > svg { width: 16px; height: 16px; }
 @media (max-width: 760px) {
   .ui-d4 .d4-sch-2 { grid-template-columns: minmax(0, 1fr); }

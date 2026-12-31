@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { IconRefresh, IconSearch, IconX } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
@@ -55,17 +56,19 @@ export function D4CfgSearch({
 /** "Atualizar" no cabeçalho do cartão (ícone, como no protótipo). */
 export function D4CfgRefresh({ label, onClick, busy = false }: { label: string; onClick: () => void; busy?: boolean }) {
   return (
-    <button
-      type="button"
-      className="d4-btn d4-j2-refresh"
-      data-variant="icon"
-      aria-label={`Atualizar ${label}`}
-      title="Atualizar"
-      aria-busy={busy || undefined}
-      onClick={onClick}
-    >
-      <IconRefresh aria-hidden />
-    </button>
+    <D4Tip>
+      <button
+        type="button"
+        className="d4-btn d4-j2-refresh"
+        data-variant="icon"
+        aria-label={`Atualizar ${label}`}
+        title="Atualizar"
+        aria-busy={busy || undefined}
+        onClick={onClick}
+      >
+        <IconRefresh aria-hidden />
+      </button>
+    </D4Tip>
   );
 }
 

@@ -36,7 +36,7 @@ async function setup() {
   await tick();
   return { onOpenChange };
 }
-const list = () => document.querySelector('[data-slot="select-content"]');
+const list = () => document.querySelector('[data-slot="select-content"], [role="listbox"]');
 const esc = () => {
   const e = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
   act(() => { document.activeElement!.dispatchEvent(e); });
@@ -64,6 +64,7 @@ describe("ui/select dentro da janela", () => {
     const dlg = document.querySelector("dialog")!;
     const press = () => { fireEvent.pointerDown(dlg); fireEvent.mouseDown(dlg); fireEvent.click(dlg); };
     press();
+    await tick();
     expect(list()).toBeNull();
     expect(onOpenChange).not.toHaveBeenCalled();
     press();

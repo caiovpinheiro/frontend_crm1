@@ -37,6 +37,7 @@ import { Label } from "@/components/ui/label";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Textarea } from "@/components/ui/textarea";
 import { D4Badge, D4Select, D4SettingsCard, D4State, D4Textarea } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useCanOpenSecurityD4 } from "@/app/(app)/settings/_components/settings-nav-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipHost } from "@/components/ui/tooltip";
@@ -178,7 +179,7 @@ export function BiometricLockField({ d4 = false, layout }: { d4?: boolean; layou
             <label htmlFor="d4-bio-lock">
               Bloquear o app depois de{" "}
               <span className="d4-cj-pendbadge" title={BIO_LOCK_PENDENTE}>
-                <D4Badge tone="warning">Dado pendente</D4Badge>
+                <D4Badge tone="warning" className="d4-pend">Dado pendente</D4Badge>
                 <span className="sr-only">: {BIO_LOCK_PENDENTE.replace(/^Dado pendente: /, "")}</span>
               </span>
             </label>
@@ -550,7 +551,7 @@ const PENDING_LOCALE = "o CRM ainda não guarda idioma, fuso horário e formato 
 
 function PendingBadge({ why }: { why: string }) {
   return (
-    <span className="d4-badge" data-d4-tone="warning" title={`Dado pendente: ${why}`}>
+    <span className="d4-badge d4-pend" data-d4-tone="warning" title={`Dado pendente: ${why}`}>
       <span>Dado pendente</span>
     </span>
   );
@@ -560,9 +561,9 @@ function PendingSelect({ id, label, why }: { id: string; label: string; why: str
   return (
     <div className="d4-sfld">
       <label htmlFor={id}>{label}</label>
-      <select id={id} className="d4-fld-ctl d4-cj-select" disabled title={`Dado pendente: ${why}`}>
-        <option value="" aria-label="Sem valor" />
-      </select>
+      <D4Tip label={`Dado pendente: ${why}`} hold>
+        <D4Select id={id} disabled options={[]} value={null} placeholder="Sem valor" />
+      </D4Tip>
     </div>
   );
 }

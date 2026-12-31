@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { apiUrl } from "@/lib/api";
 import {
   compareMessageActivity,
@@ -62,6 +63,7 @@ import {
 } from "@/components/sales-hub/deal-queue";
 import { SalesHubChat } from "@/components/sales-hub/sales-hub-chat";
 import { HubStageDropdown } from "@/components/sales-hub/deal-actions";
+import { ContactConversationMetaD4 } from "@/components/pipeline/contact-conversation-meta-d4";
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section";
 import {
   DealProductsSection,
@@ -81,6 +83,7 @@ import {
 } from "@/components/crm/deal-detail-panel";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -968,17 +971,19 @@ export function SalesHubView({
               <div className="d4-flq-tools">
                 <DealQueueSortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} fullWidth />
                 {onRefreshQueue ? (
-                  <button
-                    type="button"
-                    className="d4-btn d4-flq-ref"
-                    data-variant="ghost"
-                    aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                    title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                    onClick={onRefreshQueue}
-                    disabled={queueRefreshing}
-                  >
-                    <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
-                  </button>
+                  <D4Tip>
+                    <button
+                      type="button"
+                      className="d4-btn d4-flq-ref"
+                      data-variant="ghost"
+                      aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                      title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                      onClick={onRefreshQueue}
+                      disabled={queueRefreshing}
+                    >
+                      <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
+                    </button>
+                  </D4Tip>
                 ) : null}
               </div>
             </>
@@ -1461,9 +1466,11 @@ export function SalesHubView({
                         onChangeOwner={canTransferOwner || (canEditDeal && !activeDeal.owner?.id) ? () => setOwnerMenuRequest((n) => n + 1) : undefined}
                         ariaLabel={`Mais ações do negócio ${activeDeal.title ?? ""}`.trim()}
                         trigger={
-                          <span className="d4-btn" data-variant="icon" title="Mais ações">
-                            <IconDots aria-hidden />
-                          </span>
+                          <D4Tip>
+                            <span className="d4-btn" data-variant="icon" title="Mais ações">
+                              <IconDots aria-hidden />
+                            </span>
+                          </D4Tip>
                         }
                       />
                       <button
@@ -1481,16 +1488,18 @@ export function SalesHubView({
                       >
                         {asidePinned ? <PinFilled aria-hidden /> : <Pin aria-hidden />}
                       </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label="Fechar"
-                        title="Fechar"
-                        onClick={() => setDetailsOpen(false)}
-                      >
-                        <X aria-hidden />
-                      </button>
+                      <D4Tip>
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          data-variant="icon"
+                          aria-label="Fechar"
+                          title="Fechar"
+                          onClick={() => setDetailsOpen(false)}
+                        >
+                          <X aria-hidden />
+                        </button>
+                      </D4Tip>
                     </>
                   ) : (
                   <>
@@ -1545,6 +1554,7 @@ export function SalesHubView({
           <DialogHeader>
             <DialogTitle>Conversas do contato</DialogTitle>
           </DialogHeader>
+          {d4 ? <DialogClose /> : null}
           <ul className="max-h-72 space-y-1 overflow-y-auto">
             {contactConversations.map((c) => (
               <li key={c.id}>
@@ -1561,13 +1571,19 @@ export function SalesHubView({
                   }}
                 >
                   <span className="font-medium capitalize">{c.channel}</span>
-                  <span className="text-[var(--text-muted)]">
-                    {" "}
-                    · {c.status}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
-                    {new Date(c.updatedAt).toLocaleString("pt-BR")}
-                  </span>
+                  {d4 ? (
+                    <ContactConversationMetaD4 status={c.status} updatedAt={c.updatedAt} />
+                  ) : (
+                    <>
+                      <span className="text-[var(--text-muted)]">
+                        {" "}
+                        · {c.status}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                        {new Date(c.updatedAt).toLocaleString("pt-BR")}
+                      </span>
+                    </>
+                  )}
                 </button>
               </li>
             ))}

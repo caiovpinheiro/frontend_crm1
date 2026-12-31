@@ -1,5 +1,7 @@
 /** @vitest-environment jsdom */
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ urls: [] as string[] }));
@@ -77,5 +79,29 @@ describe("Exportar negócios no Kanban (D4), como em 9d527c29", () => {
     expect(await sent(/Exportar contatos/)).toBe(classic);
     await waitFor(() => expect((screen.getByRole("button", { name: "Exportar CSV" }) as HTMLButtonElement).disabled).toBe(false));
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("dá para fechar durante a exportação, e o arquivo baixa do mesmo jeito", async () => {
+    let responde!: (r: Response) => void;
+    let sinal: AbortSignal | null | undefined;
+    vi.stubGlobal("fetch", (_url: string, init?: RequestInit) => {
+      sinal = init?.signal;
+      return new Promise<Response>((r) => { responde = r; });
+    });
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = () => {};
+    vi.mocked(toast.success).mockClear();
+    function Tela() {
+      const [aberta, setAberta] = useState(true);
+      return aberta ? <ExportDealsDialogD4 scope={FILTERED} onClose={() => setAberta(false)} /> : null;
+    }
+    render(<Tela />);
+    fireEvent.click(await screen.findByRole("button", { name: "Exportar CSV" }));
+    fireEvent.click((await screen.findAllByRole("button", { name: "Fechar" })).at(-1)!);
+    await waitFor(() => expect(screen.queryByText("Exportar negócios")).toBeNull());
+    expect(sinal?.aborted ?? false).toBe(false);
+    responde(new Response("a;b", { status: 200 }));
+    await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalledTimes(1));
+    expect(toast.success).toHaveBeenCalledWith("Exportação concluída. Verifique seus downloads.");
   });
 });
