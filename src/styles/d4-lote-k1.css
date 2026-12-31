@@ -567,7 +567,6 @@
 
 /* Menu Exportar dos Logs: linha do topo com o total e um selo pequeno "Dado pendente" (um só). */
 .ui-d4 .d4-k1-lg-exphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ui-d4 .d4-k1-lg-expbadge { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--status-warning-soft); color: var(--status-warning-fg); font: 600 0.6875rem/1rem var(--font-sans); }
 
 /* Telefonia: "Tentar de novo" é link sublinhado (protótipo .link.wd-retry); ícone do topo 40px (tile data-size="40"). */
 .ui-d4 .d4-k1-tel-retry { padding: 0; border: 0; background: none; color: var(--primary); font: var(--d-type-meta); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }

@@ -368,7 +368,7 @@
 .ui-d4 .d4-cj-rules > li > svg { width: 14px; height: 14px; flex: none; }
 .ui-d4 .d4-cj-rules > li[data-ok="true"] { color: var(--status-success-fg); }
 .ui-d4 .d4-cj-checkline { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--foreground); font: var(--d-type-body); }
-.ui-d4 .d4-cj-checkline > .d4-check { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.ui-d4 .d4-cj-checkline > .d4-check { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
 .ui-d4 .d4-cj-checkline:has(> input:disabled) { cursor: help; }
 .ui-d4 .d4-cj-checkline + .d4-shint { margin-top: -12px; }
 @media (max-width: 760px) {
@@ -419,7 +419,6 @@
   .ui-d4 .d4-setnav:not([data-d4-variant]) .d4-setnav-a > .d4-badge { flex: none; }
   .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { gap: 12px 6px; padding-right: 6px; }
   .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) > .d4-setnav-ic { margin-right: 6px; }
-  .ui-d4 .d4-setnav-a > .d4-badge.d4-cj-navpend { gap: 4px; padding: 0 7px; font-size: 0.6875rem; }
   .ui-d4 .d4-cj-navpend-l { display: none; }
   .ui-d4 .d4-cj-navpend-s { display: inline; }
 }

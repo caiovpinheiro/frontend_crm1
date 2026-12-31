@@ -220,8 +220,6 @@
 .ui-d4 .d4-cf-newtag > .d4-btn { align-self: stretch; height: auto; padding: 0 18px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-cf-tags > legend.d4-fld-label { margin-bottom: 8px; }
 
-/* Selo ao lado do rótulo sem empurrar o campo para baixo do vizinho. */
-.ui-d4 .d4-jan-pend > * { height: 18px; min-height: 0; padding-block: 0; }
 .ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker:has(+ .d4-jan-unlink) { padding-right: 40px; }
 
 /* Novo negócio: Contato e Empresa lado a lado (o trilho na altura do campo) e o bloco de obrigatórios. */

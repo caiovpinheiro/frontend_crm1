@@ -143,7 +143,6 @@
 .ui-d4 .d4-ficha-kv > [data-wide] { grid-column: 1 / -1; }
 .ui-d4 .d4-ficha-kv dt { color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
 .ui-d4 .d4-ficha-kv dt[data-badge], .ui-d4 .d4-ct-fld dt[data-badge] { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
-.ui-d4 .d4-ficha-kv dt[data-badge] > .d4-badge, .ui-d4 .d4-ct-fld dt[data-badge] > .d4-badge { height: 18px; gap: 5px; padding: 0 7px; font-size: 0.6875rem; line-height: 1rem; }
 .ui-d4 .d4-ficha-kv dd { min-width: 0; margin: 2px 0 0; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
 .ui-d4 .d4-ficha-kv dd[data-empty] { color: var(--muted-foreground); font-weight: 400; }
 .ui-d4 .d4-ficha-kv[data-view="compact"] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
