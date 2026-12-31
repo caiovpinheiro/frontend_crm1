@@ -99,7 +99,7 @@ describe.each(CASES)("atalho antigo = atalho novo · $name", (c) => {
     freeze(c);
     const filters = { ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-05-01", endDate: "2026-05-02" } as DashboardFiltersState;
     const a = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodPanel filters={filters} onPatch={on} />, false, null, old, "option");
-    const b = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodD4 filters={filters} onPatch={on} />, true, /^Filtrar por período/, old, "menuitemradio");
+    const b = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodD4 filters={filters} onPatch={on} />, true, /^Período/, old === "Mês atual" ? "Este mês" : old, "radio");
     expect(b).toEqual(a);
   });
 
@@ -114,25 +114,24 @@ describe.each(CASES)("atalho antigo = atalho novo · $name", (c) => {
 });
 
 describe("regras de cada tela", () => {
-  it("Dashboard: Personalizado abre De/Até; Aplicar grava custom, mesmo quando coincide com um atalho", () => {
+  it("Dashboard: dias escolhidos no calendário gravam custom, mesmo quando coincidem com um atalho", () => {
     const onPatch = vi.fn();
     setD4(true);
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 19, 12));
     render(<DashboardPeriodD4 filters={DEFAULT_DASHBOARD_FILTERS} onPatch={onPatch} />);
-    const trigger = screen.getByRole("button", { name: "Filtrar por período: Hoje" });
+    const trigger = screen.getByRole("button", { name: "Período: Hoje" });
     expect(trigger.hasAttribute("data-on")).toBe(false);
     fireEvent.click(trigger);
-    expect(screen.getAllByRole("menuitemradio").map((r) => r.textContent)).toEqual(["Hoje", "Ontem", "Últimos 7 dias", "Últimos 30 dias", "Mês atual", "Mês passado", "Personalizado"]);
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Personalizado" }));
+    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Hoje", "Ontem", "Últimos 7 dias", "Últimos 30 dias", "Este mês", "Mês passado"]);
+    const day = (iso: string) => document.querySelector<HTMLElement>(`[data-iso="${iso}"]`)!;
+    fireEvent.click(day("2026-12-13"));
     expect(onPatch).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText("De"), { target: { value: "2026-12-13" } });
-    fireEvent.change(screen.getByLabelText("Até"), { target: { value: "2026-12-19" } });
-    fireEvent.click(screen.getByRole("button", { name: "Aplicar" }));
+    fireEvent.click(day("2026-12-19"));
     expect(onPatch.mock.calls).toEqual([[{ period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }]]);
     cleanup();
     render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }} onPatch={onPatch} />);
-    expect(screen.getByRole("button", { name: "Filtrar por período: 13 a 19 dez" }).getAttribute("data-on")).toBe("true");
+    expect(screen.getByRole("button", { name: "Período: 13 a 19 dez" }).getAttribute("data-on")).toBe("true");
   });
 
   // Produção (9d527c29, dashboard-period-d4.tsx:8-15): os seis atalhos gravam a chave, não as datas.
@@ -141,14 +140,13 @@ describe("regras de cada tela", () => {
     for (const [label, period] of [["Ontem", "yesterday"], ["Mês passado", "last_month"]] as const) {
       const onPatch = vi.fn();
       const { unmount } = render(<DashboardPeriodD4 filters={DEFAULT_DASHBOARD_FILTERS} onPatch={onPatch} />);
-      fireEvent.click(screen.getByRole("button", { name: /^Filtrar por período/ }));
-      fireEvent.click(screen.getByRole("menuitemradio", { name: label }));
+      fireEvent.click(screen.getByRole("button", { name: /^Período/ }));
+      fireEvent.click(screen.getByRole("radio", { name: label }));
       expect(onPatch.mock.calls).toEqual([[{ period, startDate: undefined, endDate: undefined }]]);
       unmount();
       render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period }} onPatch={onPatch} />);
-      fireEvent.click(screen.getByRole("button", { name: `Filtrar por período: ${label}` }));
-      expect(screen.getByRole("menuitemradio", { name: label }).getAttribute("aria-checked")).toBe("true");
-      expect(screen.queryByLabelText("De")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: `Período: ${label}` }));
+      expect(screen.getByRole("radio", { name: label }).getAttribute("aria-checked")).toBe("true");
       cleanup();
     }
   });
