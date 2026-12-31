@@ -99,7 +99,9 @@ export function SignatureControl({
           >
             <span
               className={cn(
-                "max-w-[140px] truncate font-body text-[11.5px] font-semibold transition-colors",
+                "max-w-[140px] truncate font-body",
+                d4 ? "text-[length:var(--text-caption)]" : "text-[11.5px]",
+                "font-semibold transition-colors",
                 sigEnabled
                   ? "text-[var(--text-primary)]"
                   : "text-[var(--text-muted)] line-through",
