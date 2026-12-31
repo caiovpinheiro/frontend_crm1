@@ -119,6 +119,7 @@ export function WebchatS2SSection({
           </Label>
           <SelectNativeSwitch
             id="wc-s2s-tag"
+            d4Label="Etiqueta ao abrir conversa nova"
             value={s2s.queueTagId ?? ""}
             onValueChange={(v) => setS2S({ queueTagId: v || null })}
             options={[{ value: "", label: "Nenhuma" }, ...tags.map((t) => ({ value: t.id, label: t.label }))]}
@@ -130,6 +131,7 @@ export function WebchatS2SSection({
           </Label>
           <SelectNativeSwitch
             id="wc-ref-field"
+            d4Label="Campo do negócio que recebe o ref"
             value={value.refDealCustomFieldId ?? ""}
             onValueChange={(v) => onChange({ ...value, refDealCustomFieldId: v || null })}
             options={[{ value: "", label: "Não copiar" }, ...dealFields.map((f) => ({ value: f.id, label: f.label }))]}

@@ -551,6 +551,7 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
               </Label>
               <SelectNativeSwitch
                 id="wc-position"
+                d4Label="Posição da bolha"
                 value={cfg.theme.position}
                 onValueChange={(v) =>
                   patchTheme({ position: v === "left" ? "left" : "right" })
@@ -624,6 +625,7 @@ export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigP
             </Label>
             <SelectNativeSwitch
               id="wc-identification"
+              d4Label="Pedir dados antes de conversar"
               value={cfg.identification}
               onValueChange={(v) =>
                 setCfg((c) => ({

@@ -70,6 +70,7 @@ export function WebchatIdentitySection({
         </Label>
         <SelectNativeSwitch
           id="wc-match-field"
+          d4Label="Onde fica o identificador do site no contato"
           value={matchValue}
           onValueChange={(v) =>
             setIdentity({
