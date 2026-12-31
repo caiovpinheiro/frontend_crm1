@@ -34,6 +34,13 @@ function problemas(page: Page) {
   });
 }
 
+/** Dados na tela e cabeçalho já medido com eles (números do resumo e contagens mudam a conta). */
+async function pronta(page: Page) {
+  await expect(page.locator(".d4-std").first()).toBeVisible();
+  await expect(page.locator('[aria-busy="true"]:visible')).toHaveCount(0);
+  await page.waitForTimeout(600);
+}
+
 test("Cabeçalho em uma linha em 1280 e 1440, com a barra lateral recolhida ou aberta", async ({ page, ui }) => {
   test.skip(ui !== "d4", "só a nova interface usa a peça");
   test.setTimeout(300_000);
@@ -41,9 +48,10 @@ test("Cabeçalho em uma linha em 1280 e 1440, com a barra lateral recolhida ou a
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(tela);
     await expectUi(page, ui);
-    await expect(page.locator(".d4-std").first()).toBeVisible();
+    await pronta(page);
     for (const width of [1440, 1280]) {
       await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(200);
       await expect.poll(() => problemas(page), { message: `${tela} em ${width}` }).toEqual([]);
     }
   }
@@ -53,7 +61,7 @@ test("Cabeçalho em uma linha em 1280 e 1440, com a barra lateral recolhida ou a
   for (const tela of TELAS) {
     await page.goto(tela);
     await expect(page.getByRole("button", { name: /^Recolher/ }).first()).toBeVisible();
-    await expect(page.locator(".d4-std").first()).toBeVisible();
+    await pronta(page);
     await expect.poll(() => problemas(page), { message: `${tela} em 1440 com a lateral aberta` }).toEqual([]);
   }
 });
