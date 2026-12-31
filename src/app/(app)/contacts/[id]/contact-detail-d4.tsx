@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { CONV_STATUS_LABEL } from "@/components/crm/feed/event-config";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowLeft,
@@ -572,15 +573,8 @@ function DealsCard({ deals }: { deals: ContactDealDto[] }) {
   );
 }
 
-const CONV_STATUS: Record<string, string> = {
-  OPEN: "Em aberto",
-  PENDING: "Pendente",
-  SNOOZED: "Adiada",
-  RESOLVED: "Encerrada",
-};
-
 function conversationMeta(cv: ContactConversationDto): string {
-  const parts = [CONV_STATUS[(cv.status ?? "").toUpperCase()] ?? null, cv.inboxName ?? null];
+  const parts = [CONV_STATUS_LABEL[(cv.status ?? "").toUpperCase()] ?? null, cv.inboxName ?? null];
   return parts.filter(Boolean).join(" · ");
 }
 
