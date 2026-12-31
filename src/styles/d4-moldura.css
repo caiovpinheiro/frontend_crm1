@@ -4,24 +4,17 @@
 
 /* faixa de título: peça comum (.d4-std, d4-page.css); 12px até as colunas */
 .ui-d4 .d4-ix-page > .d4-ix-ph { flex: none; padding-bottom: 0; margin-bottom: 12px; }
-.ui-d4 .d4-ix-new { height: 40px; padding: 0 16px; gap: 8px; font: 600 14px / 20px var(--font-sans); }
-.ui-d4 .d4-ix-new > svg { width: 20px; height: 20px; }
-/* celular (protótipo .page-head até 760 px): resumo embaixo do título; "Atualizar" e "Nova conversa" por extenso à
-   direita, o selo embaixo */
+/* celular (protótipo .page-head até 760 px): resumo embaixo do título; "Atualizar" à direita */
 @media (max-width: 760px) {
   .ui-d4 .d4-ix-ph-m .d4-ph-main { flex-wrap: nowrap; align-items: flex-start; gap: 12px; }
   .ui-d4 .d4-ix-ph-m .d4-ph-id { display: block; flex: 1 1 0; }
   .ui-d4 .d4-ix-ph-m .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
   .ui-d4 .d4-ix-ph-m .d4-ph-sub { display: block; margin: 2px 0 0; font: 400 14px / 20px var(--font-sans); white-space: normal; }
-  .ui-d4 .d4-ix-ph-m .d4-ph-do { display: grid; flex: none; grid-template-columns: auto auto; justify-items: end; align-items: center; gap: 4px 8px; margin-left: 0; }
-  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-badge { grid-column: 1 / -1; }
-  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new { width: auto; height: 44px; padding: 0 16px; }
-  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-do { flex: none; margin-left: 0; }
 }
 /* telas estreitas: a coluna do resumo ganha o que falta para ele caber em duas linhas */
 @media (max-width: 380px) {
   .ui-d4 .d4-ix-ph-m .d4-ph-main { gap: 8px; }
-  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new { padding: 0 12px; }
 }
 
 /* cabeçalho da conversa: empresa do contato em cinza depois do canal (protótipo .ix-who > div > span) */

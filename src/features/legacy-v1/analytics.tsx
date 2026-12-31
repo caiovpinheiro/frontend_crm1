@@ -274,7 +274,6 @@ export default function AnalyticsPage() {
           options: pipelines?.length ? pipelines.map((pl) => ({ value: pl.id, label: pl.name })) : [{ value: "", label: "Carregando…" }],
           onChange: setPipelineId,
         }}
-        exportPending
       >
         {tabBody(d4Tab)}
       </AnalyticsD4>

@@ -32,10 +32,9 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Checkbox, D4ChannelIcon, D4Field, D4Input, D4Menu, D4SaveBar, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
+import { D4Checkbox, D4ChannelIcon, D4Field, D4Input, D4Menu, D4SaveBar, D4Select, D4SettingsCard, D4State } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
 import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
-import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { d4TriggerText } from "./add-trigger-dialog-d4";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
@@ -119,7 +118,7 @@ function plural(n: number, one: string, many: string) {
  * d4-dp.js): abas "Etapas" e "Canais e automações". Etapas: nome, probabilidade,
  * ordem e exclusão por etapa; Ganho e Perdido fixos; as mudanças se juntam no
  * "Salvar" da barra, como no "Salvar alterações" da tela atual. Canais e
- * automações: canais de entrada (etapa por canal é dado pendente), a opção de
+ * automações: canais de entrada, a opção de
  * negócios repetidos e os gatilhos por etapa (as automações ligadas à etapa).
  * O que é só do CRM (novo pipeline, padrão, apagar, cor, campos obrigatórios,
  * motivos de perda) fica nos ⋯.
@@ -556,9 +555,6 @@ async function fetchChannels(): Promise<ChannelRow[]> {
   return Array.isArray(body.channels) ? body.channels : [];
 }
 
-const ENTRY_HINT = "Hoje todos os canais criam na etapa de entrada";
-const CHANNEL_PENDING = pendingTitle("ainda não dá para escolher a etapa por canal: todo negócio novo entra na etapa de entrada.");
-
 function AutomationsTab(p: PipelineSettingsD4Props) {
   const channels = useQuery({ queryKey: ["settings-pipeline-d4", "channels"], queryFn: fetchChannels, staleTime: 60_000 });
   const triggers = p.stages.reduce((n, s) => n + s.automations.length, 0);
@@ -584,7 +580,6 @@ function AutomationsTab(p: PipelineSettingsD4Props) {
 
 function ChannelsCard({ p, channels, loading, failed }: { p: PipelineSettingsD4Props; channels: ChannelRow[]; loading: boolean; failed: boolean }) {
   const entry = p.stages.find((s) => s.isIncoming) ?? p.stages.find((s) => !isTerminal(s));
-  const open = p.stages.filter((s) => !isTerminal(s));
   return (
     <D4SettingsCard
       icon={IconArrowDownRight}
@@ -625,18 +620,8 @@ function ChannelsCard({ p, channels, loading, failed }: { p: PipelineSettingsD4P
                     </Link>
                   ) : null}
                 </span>
-                {/* Neutra: a API não liga nem desliga canal por funil (dado pendente), então não mostra estado. */}
-                <D4Switch checked={false} onCheckedChange={() => {}} disabled aria-label={`${c.name} cria negócios neste funil (indisponível)`} title={CHANNEL_PENDING} />
-                <span className="d4-j2-chs">
-                  <span className="d4-meta">cria em</span>
-                  <D4Select
-                    aria-label={`Etapa em que ${c.name} cria o negócio`}
-                    value={entry?.id ?? null}
-                    options={open.map((s) => ({ value: s.id, label: s.name }))}
-                    disabled
-                    title={ENTRY_HINT}
-                  />
-                </span>
+                {/* Todos os canais criam na etapa de entrada: informação, não escolha. */}
+                {entry ? <span className="d4-j2-chs d4-meta">Cria em {entry.name}</span> : null}
               </li>
             );
           })}

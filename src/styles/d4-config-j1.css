@@ -39,8 +39,6 @@
 /* ── Controle "Dado pendente" (decisão 1): visível no lugar do protótipo, desligado ── */
 .ui-d4 .d4-btn[data-d4-pending] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-btn[data-d4-pending]:hover { filter: none; }
-/* Texto do cartão "Dado pendente" (D4PendingCard). */
-.ui-d4 .d4-cj-pending { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-body); }
 
 /* ── Permissões: cabeçalho do papel no editor (protótipo d4-s1 Permissões) ── */
 .ui-d4 .d4-cj-rolehead { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--d-divider); }
@@ -100,10 +98,6 @@
 .ui-d4 .d4-cj-ch-t { display: grid; flex: 1 1 140px; gap: 2px; min-width: 0; }
 .ui-d4 .d4-cj-ch-t .d4-meta { margin: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-cj-ch-name { margin: 0; color: var(--foreground); font: var(--d-type-section); overflow-wrap: anywhere; }
-/* Peça .d4-ag-stats; a linha do canal já é cinza, então o painel fica branco. */
-.ui-d4 .d4-ag-stats.d4-cj-ch-facts { background: var(--card); }
-.ui-d4 .d4-cj-ch-facts dt { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 4px 6px; }
-.ui-d4 .d4-cj-ch-facts dd { color: var(--foreground); overflow-wrap: anywhere; }
 .ui-d4 .d4-cj-ch-warn { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--status-danger-soft); color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cj-ch-warn > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--status-danger-fg); }
 .ui-d4 .d4-cj-ch-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
@@ -115,8 +109,6 @@
 }
 @media (max-width: 767px) {
   .ui-d4 .d4-cj-ch { padding: 16px; }
-  .ui-d4 .d4-ag-stats.d4-cj-ch-facts { grid-template-columns: minmax(0, 1fr); }
-  .ui-d4 .d4-cj-ch-facts > div { display: flex; justify-content: space-between; gap: 12px; }
   .ui-d4 .d4-cj-ch-act > .d4-btn:not(.d4-cj-ch-more) { flex: 1 1 auto; }
 }
 @media (pointer: coarse) {
@@ -127,28 +119,14 @@
 /* Botão secundário dentro do cartão: fundo de campo, como o .card .btn-secondary do protótipo. */
 .ui-d4 .d4-scard .d4-btn.d4-cj-btn-soft { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-scard .d4-btn.d4-cj-btn-soft:hover { background: var(--d-field-hover); }
-/* Assinatura de e-mail: texto e prévia lado a lado (.s1-sig). */
-.ui-d4 .d4-cj-sig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.ui-d4 .d4-cj-sig-prev { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--card); box-shadow: var(--elev-1); }
-.ui-d4 .d4-cj-sig-prev .d4-cj-pending { margin: 0; }
-@media (max-width: 767px) {
-  .ui-d4 .d4-cj-sig { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* ── Usuários e equipes pela regra nova (protótipo d4-b.js usersHtml) ── */
-.ui-d4 .d4-cj-pend { color: var(--muted-foreground); font: var(--d-type-meta); cursor: help; }
-.ui-d4 .d4-cj-tile { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: calc(var(--radius-control) - 2px); background: var(--status-warning-soft); color: var(--status-warning-fg); }
-.ui-d4 .d4-cj-tile > svg { width: 18px; height: 18px; }
-.ui-d4 .d4-cj-users .d4-cj-invite > td { background: var(--status-warning-soft); }
 .ui-d4 .d4-cj-tel { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 @media (max-width: 1100px) {
   .ui-d4 .d4-cj-users .d4-cj-hide-md { display: none; }
 }
 @media (max-width: 760px) {
   .ui-d4 .d4-cj-users .d4-cj-hide-sm { display: none; }
-  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite { background: var(--status-warning-soft); }
-  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite > td { background: transparent; }
-  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite > td.d4-stbl-ck { display: none; }
 }
 .ui-d4 .d4-cj-users .d4-cj-pend { white-space: nowrap; }
 /* Computador: a coluna Usuário fica com a maior parte e o nome e o e-mail aparecem inteiros (protótipo .b-cell-title:
@@ -308,43 +286,7 @@
   .ui-d4 .d4-cj-pwdcard > .d4-scard-head > .d4-scard-acts { flex: 1 1 100%; }
   .ui-d4 .d4-cj-pwdcard > .d4-scard-head > .d4-scard-acts > .d4-btn { width: 100%; justify-content: center; }
 }
-/* Cartão com só um selo nas ações: no celular o selo fica ao lado do título (protótipo). */
-@media (max-width: 760px) {
-  .ui-d4 .d4-cj-badgecard > .d4-scard-head { flex-wrap: nowrap; align-items: flex-start; }
-  .ui-d4 .d4-cj-badgecard > .d4-scard-head > .d4-scard-t { flex-basis: 0; }
-}
 
-/* ── Notificações: matriz "O que avisar e por onde" (protótipo .s1-mx / .s1-nx) ── */
-.ui-d4 .d4-cj-mxs { display: grid; gap: 16px; min-width: 0; }
-.ui-d4 .d4-cj-mxs > .d4-meta { margin: 0; }
-.ui-d4 .d4-cj-mx { width: 100%; border-spacing: 0; border-collapse: separate; }
-.ui-d4 .d4-cj-mx thead th { padding: 4px 12px 8px; color: var(--muted-foreground); font: var(--d-type-meta); font-weight: 600; text-align: left; }
-.ui-d4 .d4-cj-mx thead th.d4-cj-mx-c { width: 84px; padding: 4px 12px 8px; text-align: center; }
-.ui-d4 .d4-cj-mx tbody th { padding: 10px 12px 10px 0; border-top: 1px solid var(--d-divider); color: var(--foreground); font: var(--d-type-body); font-weight: 400; text-align: left; }
-.ui-d4 .d4-cj-mx tbody th > .d4-meta { display: block; }
-.ui-d4 .d4-cj-mx td { padding: 8px 12px; border-top: 1px solid var(--d-divider); text-align: center; }
-.ui-d4 .d4-cj-mx-name { display: block; font: var(--d-type-label); }
-.ui-d4 .d4-cj-nx { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; }
-.ui-d4 .d4-cj-nx:has(> input:disabled) { cursor: help; }
-.ui-d4 .d4-cj-nx > .d4-check:disabled { cursor: help; }
-.ui-d4 .d4-cj-nx-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ui-d4 .d4-cj-flabel { color: var(--foreground); font: var(--d-type-label); }
-.ui-d4 .d4-cj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.ui-d4 .d4-cj-chips > .d4-chip { background: var(--d-field); box-shadow: none; } /* dias do horário silencioso: cinza dentro do cartão, como no protótipo */
-@media (max-width: 760px) {
-  .ui-d4 .d4-cj-mx { display: block; }
-  .ui-d4 .d4-cj-mx thead { display: block; }
-  .ui-d4 .d4-cj-mx thead tr { display: block; }
-  .ui-d4 .d4-cj-mx thead th { display: block; padding: 0 0 8px; color: var(--foreground); font: var(--d-type-section); }
-  .ui-d4 .d4-cj-mx thead th + th { display: none; }
-  .ui-d4 .d4-cj-mx tbody { display: grid; gap: 8px; }
-  .ui-d4 .d4-cj-mx tbody tr { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); }
-  .ui-d4 .d4-cj-mx tbody th { display: block; flex: 1 1 100%; padding: 0 0 4px; border: 0; }
-  .ui-d4 .d4-cj-mx td { display: block; padding: 0; border: 0; text-align: left; }
-  .ui-d4 .d4-cj-mx td.d4-cj-mx-na { display: none; }
-  .ui-d4 .d4-cj-nx { justify-content: flex-start; min-height: 44px; padding: 0 12px 0 8px; border-radius: var(--radius-pill); background: var(--card); }
-  .ui-d4 .d4-cj-nx-l { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--foreground); font: var(--d-type-label); }
-}
 /* API e webhooks no celular: "Criar nova chave" ocupa o resto da linha, ao lado de Atualizar (protótipo). */
 @media (max-width: 760px) {
   .ui-d4 .d4-cj-apicard > .d4-scard-head > .d4-scard-acts { flex: 1 1 100%; flex-wrap: nowrap; }
@@ -397,8 +339,6 @@
   .ui-d4 .d4-cj-stack .d4-callout-actions > span { flex: none; }
   .ui-d4 .d4-cj-stack .d4-callout-actions .d4-btn { flex: none; width: auto; min-height: 44px; height: 44px; }
 }
-.ui-d4 .d4-cj-pendbadge { display: inline-flex; vertical-align: middle; cursor: help; }
-.ui-d4 .d4-scard-t > .d4-meta > .d4-cj-pendbadge { margin-left: 6px; }
 @media (max-width: 760px) {
   .ui-d4 .d4-cj-fullact > .d4-scard-head > .d4-scard-acts > span { flex: 1 1 100%; }
   .ui-d4 .d4-cj-fullact > .d4-scard-head > .d4-scard-acts > span > .d4-btn { width: 100%; justify-content: center; }
@@ -418,25 +358,11 @@
   .ui-d4 [data-d4-part="sbody"] .d4-sopt:not(.d4-s1-opts > .d4-sopt) .d4-sw::after { width: 26px; height: 26px; }
   .ui-d4 [data-d4-part="sbody"] .d4-sopt:not(.d4-s1-opts > .d4-sopt) .d4-sw[aria-checked="true"]::after { transform: translateX(20px); }
 }
-/* Menu: item desligado apagado, com o selo "Dado pendente" legível. */
-.ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] { opacity: 1; }
-.ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-ic, .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-t { opacity: 0.5; }
-.ui-d4 .d4-setnav-a > .d4-cj-navpend { flex: none; margin-left: -4px; }
-.ui-d4 .d4-cj-navpend-s { display: none; }
-/* Na coluna de 264px o selo inteiro não cabe ao lado do nome: vira "Pendente", na mesma linha. A dica diz tudo. */
 @media (min-width: 1024px) {
   /* Nome comprido ao lado do selo "Novo": quebra a linha em vez de cortar. */
   .ui-d4 .d4-setnav:not([data-d4-variant]) .d4-setnav-t { overflow: visible; white-space: normal; }
   .ui-d4 .d4-setnav:not([data-d4-variant]) .d4-setnav-a > .d4-badge { flex: none; }
-  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { gap: 12px 6px; padding-right: 0; }
-  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) > .d4-setnav-ic { margin-right: 6px; }
-  .ui-d4 .d4-cj-navpend-l { display: none; }
-  .ui-d4 .d4-cj-navpend-s { display: inline; }
 }
-/* Rótulo de campo com o selo "Dado pendente" ao lado. */
-.ui-d4 .d4-cj-pendlabel { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.ui-d4 .d4-cj-pendlabel > label { color: var(--foreground); font: var(--d-type-label); }
-.ui-d4 .d4-sfld > .d4-cj-pendlabel > .d4-badge { margin-block: -4px; }
 /* Reconectar WhatsApp por QR Code (protótipo d4-s2.css .s2-qr-grid / .s2-steps). O fundo do código é branco nos dois temas: a câmera precisa do contraste. */
 .ui-d4 .d4-cj-qr { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-cj-qrgrid { display: grid; grid-template-columns: 208px minmax(0, 1fr); align-items: center; gap: 20px; }
@@ -446,8 +372,6 @@
 .ui-d4 .d4-cj-qroff { width: 64px; height: 64px; color: var(--muted-foreground); opacity: 0.5; }
 .ui-d4 .d4-cj-qrwait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; margin: 0; padding: 12px; text-align: center; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-cj-qrwait > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-cj-qrread { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.ui-d4 .d4-cj-qrread > .d4-badge { flex: none; }
 .ui-d4 .d4-btn.d4-cj-qrbtn:disabled { opacity: 0.5; cursor: not-allowed; }
 @media (max-width: 760px) { .ui-d4 .d4-btn.d4-cj-qrbtn { min-height: 48px; } }
 .ui-d4 .d4-cj-qrsteps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--foreground); font: var(--d-type-body); }
@@ -482,16 +406,11 @@
 /* Campo dentro do cartão cinza: fundo de cartão, senão ele some. */
 .ui-d4 .d4-cj-chcfg details :is(.d4-fld-ctl, .d4-sel) { background: var(--card); }
 .ui-d4 .d4-cj-cfgsec details > p { margin: 8px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
-/* Saudação automática: a caixa do protótipo, sem fundo de linha. */
-.ui-d4 .d4-cj-greet.d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; box-shadow: none; }
 
 /* ═══ Aparência (protótipo d4-s1.css .s1-choices) ═══ */
-.ui-d4 .d4-ap-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.ui-d4 .d4-ap-choices[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ui-d4 .d4-ap-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ui-d4 .d4-ap-choice { position: relative; display: grid; align-content: start; gap: 12px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--d-field); cursor: pointer; }
-.ui-d4 .d4-ap-choice[data-disabled] { cursor: not-allowed; }
-.ui-d4 .d4-ap-choice[data-disabled] > .d4-ap-ic { opacity: 0.5; }
-@media (hover: hover) { .ui-d4 .d4-ap-choice:not([data-disabled]):hover { background: var(--d-field-hover); } }
+@media (hover: hover) { .ui-d4 .d4-ap-choice:hover { background: var(--d-field-hover); } }
 .ui-d4 .d4-ap-choice:has(:checked) { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-ap-choice:has(:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-ap-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
@@ -506,7 +425,7 @@
 .ui-d4 .d4-ap-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .ui-d4 .d4-ap-btns > .d4-btn { cursor: default; }
 @media (max-width: 767px) {
-  .ui-d4 .d4-ap-choices, .ui-d4 .d4-ap-choices[data-cols="2"] { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-ap-choices { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-ap-choice { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
   .ui-d4 .d4-ap-choice:has(> .d4-ap-on) { padding-right: 96px; }
   .ui-d4 .d4-ap-on { top: 50%; transform: translateY(-50%); }

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { D4Badge, D4Field, D4Input, formatPhoneText, type D4Tone } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4CfgAffected } from "@/components/crm/d4/d4-config-j2";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ChannelsCardsD4 } from "./channels-d4";
@@ -163,18 +162,12 @@ function ChannelDetailsD4({ channel }: { channel: ApiChannel }) {
         <dt>Tipo</dt>
         <dd>{TYPE_LABEL[channel.type] ?? channel.type}</dd>
       </div>
-      <div>
-        <dt>
-          Criado em
-          {created ? null : (
-            <>
-              {" "}
-              <D4PendingBadge title="Dado pendente: a data de criação deste canal não foi informada." />
-            </>
-          )}
-        </dt>
-        <dd className="d4-num">{created ?? "—"}</dd>
-      </div>
+      {created ? (
+        <div>
+          <dt>Criado em</dt>
+          <dd className="d4-num">{created}</dd>
+        </div>
+      ) : null}
     </dl>
   );
 }

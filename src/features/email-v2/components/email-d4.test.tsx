@@ -50,7 +50,7 @@ function props(over: Partial<EmailD4Props> = {}): EmailD4Props {
 afterEach(cleanup);
 
 describe("EmailD4", () => {
-  it("mostra cabeçalho, pastas e deixa Rascunhos/Arquivados desligados (dado pendente)", () => {
+  it("mostra cabeçalho, e só as pastas que existem", () => {
     const p = props();
     render(<EmailD4 {...p} />);
     expect(screen.getByRole("heading", { name: "E-mail" })).toBeTruthy();
@@ -58,13 +58,10 @@ describe("EmailD4", () => {
     expect(document.querySelector(".d4-psum")?.textContent).toBe("1 não lido");
     const pastas = screen.getByRole("group", { name: "Pastas" });
     expect(pastas.querySelector('[aria-pressed="true"]')?.textContent).toContain("Entrada");
-    // Sem dado na API: ficam no ⋯, desligadas.
+    // Sem dado na API: não aparecem nem no ⋯.
     fireEvent.click(screen.getByRole("button", { name: "Mais ações de e-mail" }));
-    for (const nome of [/Rascunhos/, /Arquivados/]) {
-      const item = screen.getByRole("menuitem", { name: nome });
-      expect((item as HTMLButtonElement).disabled).toBe(true);
-      expect(item.textContent).toMatch(/dado pendente/i);
-    }
+    expect(screen.getByRole("menuitem", { name: "Regras" })).toBeTruthy();
+    expect(screen.queryByText(/Rascunhos|Arquivados|dado pendente/i)).toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(screen.getByRole("button", { name: /Enviados/ }));
     expect(p.onSelectFolder).toHaveBeenCalledWith("SENT");
@@ -98,26 +95,22 @@ describe("EmailD4", () => {
     expect(p.onBack).toHaveBeenCalled();
   });
 
-  it("Excluídos: excluir para sempre fica desligado, com o selo; nas outras pastas continua ligado", () => {
+  it("Excluídos: sem Excluir, que não apagaria; nas outras pastas continua", () => {
     const detail = { ...mail("1"), bodyHtml: "<p>Oi</p>", messageId: null, account: { id: "a1", email: ACC.email, visibility: "PERSONAL" } } as unknown as EmailDetail;
     const abrir = () => {
       fireEvent.click(screen.getByRole("button", { name: "Mais ações do e-mail" }));
-      return screen.getByRole("menuitem", { name: /Excluir/ });
+      return screen.queryByRole("menuitem", { name: /Excluir/ });
     };
     const lixo = props({ activeId: "1", detail, selectedFolder: "TRASH" });
     render(<EmailD4 {...lixo} />);
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações de e-mail" }));
-    const sempre = screen.getByRole<HTMLButtonElement>("menuitem", { name: /Excluir para sempre/ });
-    expect(sempre.disabled).toBe(true);
-    expect(sempre.textContent).toContain("Dado pendente");
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações de e-mail" }));
-    fireEvent.click(abrir());
-    expect(lixo.onTrash).not.toHaveBeenCalled();
+    expect(abrir()).toBeNull();
+    expect(screen.getByRole("menuitem", { name: /spam/i })).toBeTruthy();
+    expect(screen.queryByText(/dado pendente/i)).toBeNull();
     cleanup();
     const entrada = props({ activeId: "1", detail });
     render(<EmailD4 {...entrada} />);
     expect(screen.queryByText(/dado pendente/)).toBeNull();
-    fireEvent.click(abrir());
+    fireEvent.click(abrir()!);
     expect(entrada.onTrash).toHaveBeenCalledTimes(1);
   });
 

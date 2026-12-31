@@ -63,10 +63,10 @@ describe("CallDockD4", () => {
     expect(p.onHangup).toHaveBeenCalledOnce();
   });
 
-  it.each(["ringing", "live", "hold"] as const)("%s: Teclado, Transferir, Nota e Salvar desligados, com um selo só; sem link de contato", (state) => {
+  it.each(["ringing", "live", "hold"] as const)("%s: sem Teclado, Transferir, Nota e Salvar; sem link de contato", (state) => {
     render(<CallDockD4 {...props({ state })} />);
-    for (const name of ["Teclado", "Transferir", "Nota", "Salvar"]) expect(btn(name).disabled).toBe(true);
-    expect(screen.getAllByText("Dado pendente")).toHaveLength(1);
+    for (const name of ["Teclado", "Transferir", "Nota", "Salvar"]) expect(screen.queryByRole("button", { name })).toBeNull();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
@@ -180,7 +180,6 @@ describe("SoftphoneWidget", () => {
     rerender(tree(qc));
     fireEvent.click(btn("Mudo"));
     fireEvent.click(btn("Espera"));
-    fireEvent.click(btn("Teclado"));
     phone.value = { ...s, status: "call_held", held: true };
     rerender(tree(qc));
     fireEvent.click(btn("Retomar"));

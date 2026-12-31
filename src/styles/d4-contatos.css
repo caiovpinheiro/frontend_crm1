@@ -17,7 +17,7 @@
 
 /* ═══ Cartões de empresa (protótipo d4-b.css 172-184 e 299/317) ═══ */
 .ui-d4 .d4-cos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--d-gap); margin: 2px 0 0; padding: 0; list-style: none; }
-.ui-d4 .d4-ec { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-ec { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); }
 .ui-d4 .d4-ec[data-selected] { outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-ec-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-ec-id { display: grid; flex: 1; gap: 6px; min-width: 0; justify-items: start; }
@@ -27,14 +27,10 @@
 .ui-d4 .d4-ec-open:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
 .ui-d4 .d4-ec-seg { display: inline-flex; align-items: center; max-width: 100%; height: 24px; padding: 0 8px; border-radius: var(--radius-tag); background: color-mix(in oklab, var(--primary) 9%, var(--d-field)); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-ec-check { display: inline-flex; flex: none; align-self: flex-start; }
-.ui-d4 .d4-ec-info { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font: var(--d-type-body); color: var(--muted-foreground); }
+.ui-d4 .d4-ec-info { display: grid; align-content: start; gap: 6px; margin: 0; padding: 0; list-style: none; font: var(--d-type-body); color: var(--muted-foreground); }
 .ui-d4 .d4-ec-info > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ec-info > li > svg { flex: none; width: 16px; height: 16px; }
-.ui-d4 .d4-ec-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field, var(--muted)); align-self: end; }
-.ui-d4 .d4-ec-stats > div { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-ec-stats dt { font: var(--d-type-meta); color: var(--muted-foreground); }
-.ui-d4 .d4-ec-stats dd { margin: 0; font: 600 0.9375rem/1.375rem var(--font-sans); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-ec-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-ec-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 @media (max-width: 1100px) {
   .ui-d4 .d4-cos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -56,34 +52,13 @@
   .ui-d4 .d4-cf-2 { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-cf-newtag .d4-btn { min-height: 44px; }
 }
-.ui-d4 .d4-cf-3 { display: grid; grid-template-columns: 1.2fr 0.7fr 1.3fr; gap: 16px; align-items: start; min-width: 0; }
-@media (max-width: 760px) { .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr); } }
-/* Nova empresa: a coluna do campo com selo cabe o rótulo e o selo na mesma linha */
-@media (min-width: 761px) {
-  .ui-d4 .d4-cf-2.d4-cf-porte { grid-template-columns: minmax(0, 1fr) 252px; }
-  .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr) 102px 208px; gap: 16px 12px; }
-}
-.ui-d4 .d4-pending { display: flex; flex-wrap: wrap; gap: 8px; opacity: 0.5; pointer-events: none; cursor: not-allowed; }
 .ui-d4 .d4-fp-card .d4-fld-ctl:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .ui-d4 .d4-fp-card-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .ui-d4 .d4-fp-card-tl > h3 { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; }
 .ui-d4 .d4-fp-card-tl > .d4-badge { flex: none; }
 .ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fbtn, .ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fbtn > button { background: var(--d-field); box-shadow: none; }
-/* Buscar dados: branco na janela branca não aparece */
-.ui-d4 .d4-cf-cnpj .d4-btn { background: var(--d-field); box-shadow: none; }
-/* CNPJ: o selo vale para a busca. Ao lado do botão; no celular, em cima dele, na linha do rótulo. */
-.ui-d4 .d4-cf-cnpj { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; }
-@media (max-width: 760px) {
-  .ui-d4 .d4-cf-cnpj { grid-template-columns: minmax(0, 1fr) auto; }
-  .ui-d4 .d4-cf-cnpj > .d4-badge { position: absolute; right: 0; bottom: calc(100% + 4px); }
-}
 
-/* ═══ Excluir contato (protótipo c1: fieldset de negócios, linha de exportar) ═══ */
-.ui-d4 .d4-del-deals { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; font: var(--d-type-body); }
-.ui-d4 .d4-del-deals > legend { margin-bottom: 4px; padding: 0; font: var(--d-type-label); }
-.ui-d4 .d4-del-deals > label { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px; border-radius: 16px; background: var(--d-field); opacity: 0.6; }
-.ui-d4 .d4-del-csv { margin: 0; font: var(--d-type-body); color: var(--muted-foreground); }
 .ui-d4 .d4-link { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .ui-d4 .d4-link:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -101,8 +76,7 @@
 .ui-d4 .d4-mg-row > legend { padding: 0; margin-bottom: 8px; }
 .ui-d4 .d4-mg-same { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--d-field); font: var(--d-type-body); overflow-wrap: anywhere; }
 .ui-d4 .d4-mg-same > svg { flex: none; width: 16px; height: 16px; color: var(--status-success-fg); }
-.ui-d4 .d4-mg-opt { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: 48px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); cursor: not-allowed; }
-.ui-d4 .d4-mg-opt > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--primary); }
+.ui-d4 .d4-mg-opt { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: 48px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); }
 .ui-d4 .d4-mg-optm { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font: 500 0.875rem/1.25rem var(--font-sans); }
 @media (max-width: 760px) {
   .ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts { grid-template-columns: minmax(0, 1fr); }
@@ -118,7 +92,7 @@
 /* texto de célula: sempre 14/20; "Sem …" no mesmo tamanho, em cinza */
 .ui-d4 .d4-cell-txt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: anywhere; font: inherit; }
 .ui-d4 .d4-cell-muted { font: inherit; color: var(--muted-foreground); }
-.ui-d4 .d4-ct-list [data-d4-col] > .d4-meta:not(.d4-ct-time) { font: inherit; }
+.ui-d4 .d4-ct-list [data-d4-col] > .d4-meta { font: inherit; }
 /* nome inteiro na dica; subtítulo (e-mail) 1 linha cinza */
 .ui-d4 .d4-ct-list .d4-list-name-btn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .ui-d4 .d4-ct-list .d4-list-deal { gap: 0; }

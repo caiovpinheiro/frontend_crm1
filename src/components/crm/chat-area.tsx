@@ -933,7 +933,6 @@ export function ChatArea({
                 search={conversationSearch}
                 onClose={closeSearch}
                 inputRef={searchInputRef}
-                datesPending
               />
             </div>
           ) : null}

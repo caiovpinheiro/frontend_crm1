@@ -185,9 +185,9 @@ describe("Ficha do contato D4", () => {
 
   it("Dados traz os campos da API e Negócios/Conversas viram links", () => {
     render(<ContactDetailD4 id="ct-1" />);
-    // Cargo: selo no rótulo e "—" no valor.
-    const cargo = [...document.querySelectorAll("dt")].find((n) => n.textContent === "Cargo Dado pendente")!;
-    expect(cargo.nextElementSibling!.textContent).toBe("—");
+    // O CRM não guarda o cargo: o campo não aparece.
+    expect(screen.queryByText("Cargo")).toBeNull();
+    expect(screen.queryByText(/Dado pendente/)).toBeNull();
     const dados = screen.getByRole("region", { name: "Dados" });
     const text = dados.textContent ?? "";
     expect(text).toContain("87 de 100");
@@ -291,12 +291,7 @@ describe("Ficha do contato D4", () => {
     const lines = screen.getAllByRole("menuitem").map((i) => [...i.querySelectorAll(".d4-menu-t > span")].map((s) => s.textContent));
     expect(lines).toEqual([
       ["Mesclar com duplicata…", "Comparar campo a campo com um registro repetido"],
-      ["Arquivar", "Sai da lista; dá para desfazer"],
     ]);
-    const arquivar = screen.getByRole("menuitem", { name: /Arquivar/ }) as HTMLButtonElement;
-    expect(arquivar.disabled).toBe(true);
-    expect(arquivar.textContent).toContain("Dado pendente");
-    expect(arquivar.title).toBe("Ainda não dá para arquivar contatos.");
   });
 
   it("estados de carregando e erro", () => {

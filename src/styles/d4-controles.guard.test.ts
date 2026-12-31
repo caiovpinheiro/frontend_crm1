@@ -39,7 +39,6 @@ const CAIXAS: Record<string, string> = {
   "app/(app)/bwipo-keeps/keeps-d4.tsx": "d4-kp-check: item da nota, caixa do protótipo de Keeps",
   "features/keeps/keep-editor-dialog-d4.tsx": "d4-kn-check: item da nota, caixa do protótipo de Keeps",
   "app/(app)/campaigns/new/new-campaign-d4-steps.tsx": "d4-cn-radio: rádio desenhado no cartão de opção",
-  "app/(app)/contacts/_components/duplicate-merge-d4.tsx": "rádio da comparação de contatos: tamanho vem da regra geral",
   "app/(app)/demands/new-demand-dialog-d4.tsx": "rádio dentro do cartão de opção: tamanho vem da regra geral",
   "app/(app)/settings/appearance/appearance-d4.tsx": "d4-ap-in: rádio invisível sobre o cartão de tema",
   "app/(app)/settings/pipeline/add-trigger-dialog-d4.tsx": "rádio dentro do cartão de opção: tamanho vem da regra geral",
@@ -50,9 +49,7 @@ const CAIXAS: Record<string, string> = {
   "components/crm/d4/d4-field-controls.tsx": "é a própria peça (D4Checkbox)",
   "components/crm/deal-card-d4.tsx": "caixa invisível: a pele está no rótulo do cartão",
   "features/email-v2/components/email-d4.tsx": "caixa invisível: a pele está no rótulo da linha",
-  "features/inbox-v2/extras/transfer-dialog-d4.tsx": "opção ainda sem dado, desligada: tamanho vem da regra geral",
   "features/pipeline-v2/deals-import-export-d4.tsx": "rádio dentro do cartão de opção: tamanho vem da regra geral",
-  "features/pipeline-v2/extras/deal-notes-d4.tsx": "opção ainda sem dado, desligada: tamanho vem da regra geral",
   "features/pipeline-v2/extras/pipeline-bar-tools-d4.tsx": "caixa só para leitor de tela: a pele está na linha",
 };
 const INTERRUPTORES: Record<string, string> = {};

@@ -25,7 +25,7 @@ import { useFacebookLogin } from "@/hooks/use-facebook-login";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4Field, D4Input } from "@/components/crm/d4";
 import { ChannelChoiceListD4 } from "./channel-choice-d4";
-import { ChannelAccountD4, ChannelTeamPendingD4 } from "./channel-pending-d4";
+import { ChannelAccountD4 } from "./channel-account-d4";
 
 /** Nova interface: cor (`.d4-cj-ch-ic[data-d4-channel]`), logo e frase de cada tipo (protótipo d4-s2.js `CH_TYPES`). */
 const TYPE_D4: Record<ChannelType, { channel: string; icon: typeof IconWorld; description: string }> = {
@@ -842,7 +842,6 @@ export function CreateChannelDialog({
                       />
                     </D4Field>
                     {account ? <ChannelAccountD4 id="ch-account-d4" label={account.label} hint={account.hint} /> : null}
-                    <ChannelTeamPendingD4 id="ch-team-d4" />
                   </>
                 ) : (
                   <div className="space-y-2">

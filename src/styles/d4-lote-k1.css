@@ -18,10 +18,6 @@
 
 /* ───── Logs (d4-m3.css .m3-lg, .m3-log, .m3-diff, .m3-facts) ───── */
 .ui-d4 .d4-k1-lg { display: flex; flex: 1 1 auto; flex-direction: column; gap: 20px; min-width: 0; }
-.ui-d4 .d4-k1-lg-export { height: var(--d-control); padding: 0 16px; gap: 8px; font: 600 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-k1-lg-export > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-k1-lg-export > svg.d4-k1-lg-chev { width: 16px; height: 16px; }
-.ui-d4 .d4-k1-lg-export:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-k1-lg > .d4-callout { margin: 0; }
 .ui-d4 .d4-k1-lg .d4-callout-text { font: 400 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-lg-tools { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -91,19 +87,13 @@
 .ui-d4 .d4-k1-sg-main { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .ui-d4 .d4-k1-sg-title { overflow: hidden; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-k1-sg-meta { color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-k1-sg-end { flex: none; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-k1-sg-cols { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 0 16px; color: var(--muted-foreground); font: var(--d-type-meta); }
-/* Com os dois selos a linha quebra: "Contatos" segue o valor, à direita. */
-.ui-d4 .d4-k1-sg-cols > span:last-child { text-align: right; }
 .ui-d4 .d4-k1-sg-skrow { height: 64px; border-radius: var(--radius-card); }
 .ui-d4 .d4-k1-sg-sk1 { width: 40%; height: 20px; border-radius: 8px; }
 .ui-d4 .d4-k1-sg-sk2 { width: 100%; height: 44px; border-radius: 14px; }
 .ui-d4 .d4-k1-sg-sk3 { width: 100%; height: 120px; border-radius: 16px; }
 .ui-d4 .d4-k1-sg .d4-scard { gap: 20px; }
 .ui-d4 .d4-k1-sg-builder { display: grid; gap: 12px; min-width: 0; }
-.ui-d4 .d4-k1-sg-match { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .ui-d4 .d4-k1-sg-label { color: var(--foreground); font: var(--d-type-label); }
-.ui-d4 .d4-k1-sg-match .d4-seg-item:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-k1-sg-note { margin: 0; color: var(--muted-foreground); font: var(--d-type-body, 400 0.875rem/1.25rem var(--font-sans)); }
 .ui-d4 .d4-k1-sg-notice { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--foreground); font: var(--d-type-body, 400 0.875rem/1.25rem var(--font-sans)); }
 .ui-d4 .d4-k1-sg-conds { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -118,7 +108,6 @@
 .ui-d4 .d4-k1-sg-count { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: var(--d-band); color: var(--d-band-fg); }
 .ui-d4 .d4-k1-sg-n { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .ui-d4 .d4-k1-sg-n > p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
-.ui-d4 .d4-k1-sg-meter { display: block; height: 6px; min-width: 40px; border-radius: var(--radius-pill); background: var(--card); }
 .ui-d4 .d4-k1-sg-n strong { font: var(--d-type-kpi); letter-spacing: var(--d-tracking-display); }
 .ui-d4 .d4-k1-sg-count .d4-k1-sg-meta { margin: 0; }
 .ui-d4 .d4-k1-sg-err { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-meta); }
@@ -139,8 +128,6 @@
   .ui-d4 .d4-k1-sg-cond > .d4-k1-sg-del { grid-column: 2; grid-row: 1; width: 44px; height: 44px; }
   .ui-d4 .d4-k1-sg-cond > :not(.d4-k1-sg-join):not(.d4-k1-sg-del) { grid-column: 1 / -1; }
   .ui-d4 .d4-k1-sg-cond .d4-sel, .ui-d4 .d4-k1-sg-cond .d4-fld-ctl { background: var(--card); }
-  .ui-d4 .d4-k1-sg-match .d4-seg { width: 100%; }
-  .ui-d4 .d4-k1-sg-match .d4-seg-item { flex: 1; justify-content: center; padding: 0 8px; }
   .ui-d4 .d4-k1-sg-foot > .d4-btn { flex: 1 1 auto; min-height: 44px; }
   .ui-d4 .d4-k1-sg-spacer { display: none; }
 }
@@ -457,7 +444,6 @@
   .ui-d4 .d4-k1-lg-diffrow { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-bottom: 6px; }
   .ui-d4 .d4-k1-lg-lbl { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--muted-foreground); font: var(--d-type-meta); }
   .ui-d4 .d4-k1-sbtn { min-height: 44px; }
-  .ui-d4 .d4-k1-lg-export { min-height: 44px; }
   .ui-d4 .d4-k1-ph .d4-ph-do > .d4-k1-menuwrap { order: -1; }
 }
 
@@ -476,8 +462,6 @@
   .ui-d4 .d4-ph-id:has(> .d4-k1-back) > .d4-ph-sub { display: block; }
 }
 /* Logs: "Exportar" com o texto também no celular e na largura média (protótipo). */
-.ui-d4 .d4-ph-do > .d4-btn.d4-k1-lg-export { width: auto; padding: 0 14px; }
-.ui-d4 .d4-ph-do > .d4-btn.d4-k1-lg-export > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 /* Cancelar das janelas: botão cinza (protótipo .btn-secondary sobre cartão). */
 .ui-d4 .d4-btn.d4-k1-cancel { height: 36px; padding: 0 16px; background: var(--d-field); box-shadow: none; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-btn.d4-k1-cancel:hover { background: var(--d-field-hover); }
@@ -507,10 +491,6 @@
   .ui-d4 .d4-k1-tel-inrow:has(> .d4-k1-tel-hook) { flex-wrap: wrap; }
   .ui-d4 .d4-k1-tel-inrow > .d4-k1-tel-copy { flex: 1 1 100%; min-height: 44px; }
 }
-/* "Exportar relatório" desligado (dado pendente) com cara de desligado. */
-.ui-d4 .d4-k1-an-page .d4-ph-do > .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-/* Celular: o motivo do Exportar desligado, embaixo da data. */
-.ui-d4 .d4-k1-an-why { display: flex; flex: none; }
 @media (max-width: 1023px) {
   /* Largura média: o ⌘K vira só a lupa (como o cabeçalho faz em ≥ 1280 sem espaço), em vez de cortar o texto. */
   .ui-d4 .d4-k1-ph .d4-ph-global { flex: none; }
@@ -573,7 +553,6 @@
 }
 
 /* Menu Exportar dos Logs: linha do topo com o total e um selo pequeno "Dado pendente" (um só). */
-.ui-d4 .d4-k1-lg-exphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 /* Telefonia: "Tentar de novo" é link sublinhado (protótipo .link.wd-retry); ícone do topo 40px (tile data-size="40"). */
 .ui-d4 .d4-k1-tel-retry { padding: 0; border: 0; background: none; color: var(--primary); font: var(--d-type-meta); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
@@ -614,7 +593,7 @@
   .ui-d4 .d4-k1-an-page .d4-rp-card-head > div:not(.d4-k1-card-act) { flex: 1 1 0; min-width: 0; }
   .ui-d4 .d4-k1-card-act { flex: 1 1 100%; margin-left: 0; }
 }
-/* Analytics: o seletor de funil funciona (em Relatórios o de escopo é "Dado pendente", desligado): texto na cor normal. */
+/* Analytics: seletor de funil com o texto na cor normal. */
 .ui-d4 .d4-k1-an-page .d4-rp-scope:not(:disabled) { color: var(--foreground); }
 /* Atendimento: a legenda dos quatro indicadores fica sempre ao lado do valor (quebra dentro dela). */
 @media (min-width: 768px) {

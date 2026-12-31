@@ -213,8 +213,6 @@
 .ui-d4 .d4-chat-ax-acts > .d4-btn { height: 32px; background: transparent; box-shadow: none; text-decoration: none; }
 .ui-d4 .d4-chat-ax-acts > .d4-btn > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-chat-ax-acts > a.d4-btn:hover { background: var(--d-field-hover); }
-.ui-d4 .d4-chat-ax-acts > .d4-chat-ax-pick { background: var(--d-field); }
-.ui-d4 .d4-chat-ax-acts > .d4-chat-ax-pick:disabled { opacity: 0.6; cursor: not-allowed; }
 .ui-d4 .d4-chat-ax-close { height: 40px; padding: 0 18px; background: transparent; box-shadow: none; font: 500 0.875rem / 1.25rem var(--font-sans); }
 .ui-d4 .d4-chat-ax-close:hover { background: var(--d-field-hover); }
 

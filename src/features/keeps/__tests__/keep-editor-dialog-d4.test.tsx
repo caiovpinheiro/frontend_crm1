@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 /**
  * Editor de nota do Keeps na D4 (protótipo dlg-c2-nota): cabeçalho com fixar e fechar, barra de
- * formatação, lista de tarefas, cor, "dado pendente" desligado e Concluir salvando com as chamadas da clássica.
+ * formatação, lista de tarefas, cor, sem o que o CRM não tem, e Concluir salvando com as chamadas da clássica.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -99,10 +99,12 @@ describe("KeepEditorDialogD4", () => {
     for (const n of ["Negrito", "Itálico", "Sublinhado", "Lista com marcadores", "Lista de tarefas", "Inserir link", "Anexar arquivo"]) {
       expect(within(tb).getByRole("button", { name: n })).toBeTruthy();
     }
-    // Sem dado no CRM: menção, vínculo e Equipe ficam desligados.
-    expect((within(tb).getByRole("button", { name: "Mencionar alguém da equipe" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByLabelText("Vinculada a") as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: "Equipe" }) as HTMLButtonElement).disabled).toBe(true);
+    // O CRM não tem menção, vínculo, Equipe nem remover anexo enviado: nada disso aparece.
+    expect(within(tb).queryByRole("button", { name: /Mencionar/ })).toBeNull();
+    expect(screen.queryByLabelText("Vinculada a")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Equipe" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remover Proposta.pdf" })).toBeNull();
+    expect(screen.queryByText(/Dado pendente/)).toBeNull();
     expect(screen.getByText("1 de 2 concluídos")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Proposta.pdf" }).getAttribute("href")).toBe("https://x.test/p.pdf");
     expect(screen.getByRole("radio", { name: "Cor: Menta" }).getAttribute("aria-checked")).toBe("true");
@@ -149,13 +151,12 @@ describe("KeepEditorDialogD4", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("nota nova: atalhos da folha em branco; o que o CRM não tem fica desligado, e a lista abre no lugar", async () => {
+  it("nota nova: atalhos da folha em branco; só o que o CRM tem, e a lista abre no lugar", async () => {
     await open({ note: null, newKind: "text" });
     expect(screen.getByText(/Folha em branco/)).toBeTruthy();
     const start = document.querySelector(".d4-kn-start") as HTMLElement;
     const chips = [...start.querySelectorAll("button")];
-    expect(chips.map((c) => c.disabled)).toEqual([false, true, true]);
-    expect(within(start).getAllByText("Dado pendente")).toHaveLength(2);
+    expect(chips.map((c) => c.textContent)).toEqual(["Lista de tarefas"]);
     fireEvent.click(chips[0]);
     expect(document.querySelector(".d4-kn-start")).toBeNull();
     expect(document.querySelector(".d4-kn-cl")).toBeTruthy();

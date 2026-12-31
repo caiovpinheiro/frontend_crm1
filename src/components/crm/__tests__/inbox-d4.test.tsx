@@ -42,6 +42,18 @@ describe("ConversationCardD4", () => {
     expect(card.textContent).toContain("Vocês atendem empresa pequena?");
   });
 
+  it("já respondida: mostra a nossa última mensagem, apagada, e não \"Sem mensagens\"", () => {
+    const { container } = render(
+      <ConversationCardD4
+        conversation={{ ...base, preview: "", answeredPreview: "Segue a proposta", answeredType: "text" } as Conversation}
+        onClick={() => {}}
+      />,
+    );
+    const last = container.querySelector(".d4-cvi-last")!;
+    expect(last.textContent).toBe("Segue a proposta");
+    expect(last.hasAttribute("data-ours")).toBe(true);
+  });
+
   it("selos do protótipo: falha de envio, automação e ligação autorizada", () => {
     const { container } = render(
       <ConversationCardD4

@@ -13,7 +13,6 @@ import { IconRefresh } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { failureReasonInfo } from "@/app/(app)/campaigns/[id]/campaign-failure-reasons-d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FILTER_OPTIONS_QUERY_KEY } from "@/components/pipeline/kanban-filters/use-filter-options";
 import {
@@ -147,10 +146,6 @@ function CampaignRetryDialog({
                 })}
               </ul>
               <div className="d4-cd-retry-txt">
-                <p>
-                  Custo estimado{" "}
-                  <D4PendingBadge title="Dado pendente: ainda não recebemos o custo do reenvio desta campanha." />
-                </p>
                 <p>
                   Quem vai receber ganha a tag <strong>{data.tagName}</strong> e entra numa nova campanha, que você confere
                   antes de enviar. Quando a mensagem nova for entregue, a tag sai do contato. Ela não dispara automações de

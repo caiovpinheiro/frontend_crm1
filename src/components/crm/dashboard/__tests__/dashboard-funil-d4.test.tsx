@@ -36,7 +36,9 @@ describe("PipelineProgress", () => {
     const html = renderFunnel();
     expect(html).toContain('class="d4-scard d4-dz-card"');
     expect(html).toMatch(/<h2 [^>]*class="d4-scard-title">Funil e progresso/);
-    expect(html).toContain("Estoque aberto, entradas e saídas por etapa · Hoje");
+    // Sem o "saíram" do servidor: some da coluna e do subtítulo.
+    expect(html).toContain("Estoque aberto, entradas e perdas por etapa · Hoje");
+    expect(html).not.toMatch(/saíram|Dado pendente/);
     expect(html).toContain('class="d4-fn"');
     expect(html).toContain('role="img" aria-label="Estoque aberto por etapa: Novo 4, Proposta 2"');
     expect(html).toContain('role="group" aria-label="Etapas do funil"');
@@ -64,7 +66,8 @@ describe("PipelineProgress", () => {
     const lost = (html: string) => html.slice(html.indexOf("Perdidos"));
     ui.d4 = true;
     expect(lost(renderFunnel(stages, none))).toContain('<span class="d4-fn-count">—</span><span class="d4-fn-val">—</span>');
-    expect(renderFunnel(stages, none)).toContain("quantos negócios estão na etapa Perdido");
+    expect(renderFunnel(stages, none)).not.toContain("Dado pendente");
+    expect(renderFunnel(stages, { ...summary, lostIsStock: true, lostSentInPeriod: undefined })).not.toContain("enviados no período");
     expect(lost(renderFunnel(stages, { ...summary, lostCount: 0, lostValue: 0 }))).toContain('<span class="d4-fn-count">0</span>');
     ui.d4 = false;
     expect(lost(renderFunnel(stages, none))).not.toContain("—");

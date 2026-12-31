@@ -16,7 +16,6 @@ import Link from "next/link";
 import {
   IconAdjustmentsHorizontal,
   IconAlarm,
-  IconBrandWhatsapp,
   IconCalendar,
   IconCalendarEvent,
   IconCalendarTime,
@@ -83,8 +82,7 @@ import { EventPop, TimeGridD4 } from "./tasks-d4-cal";
 type OpenFn = (a: Activity, anchor: HTMLElement) => void;
 
 export type TasksD4View = "lista" | "dia" | "semana" | "mes";
-/** "whatsapp" existe no protótipo; o CRM ainda não tem esse tipo de tarefa (ponto de backend): o chip filtra e dá vazio. */
-type TypeFilter = "all" | ActivityKind | "whatsapp";
+type TypeFilter = "all" | ActivityKind;
 
 const VIEW_KEY = "crm-d4-tarefas-vista";
 
@@ -95,7 +93,6 @@ const TYPES: { id: TypeFilter; label: string; icon: TablerIcon }[] = [
   { id: "reuniao", label: "Reuniões", icon: IconCalendarEvent },
   { id: "email", label: "E-mails", icon: IconMail },
   { id: "tarefa", label: "Tarefas", icon: IconListCheck },
-  { id: "whatsapp", label: "WhatsApp", icon: IconBrandWhatsapp },
   { id: "evento", label: "Eventos", icon: IconFlag },
 ];
 

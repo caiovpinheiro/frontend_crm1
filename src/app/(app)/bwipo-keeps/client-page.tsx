@@ -22,12 +22,11 @@ import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { isDeniedError } from "@/lib/load-error";
 import { useSession } from "next-auth/react";
-import { IconArchive, IconBulb, IconDots, IconPalette, IconSearch, IconTrash, IconUsers } from "@tabler/icons-react";
+import { IconArchive, IconBulb, IconDots, IconPalette, IconSearch, IconTrash } from "@tabler/icons-react";
 
 import {
   KeepCardD4,
   KEEPS_CHIPS,
-  KEEPS_SHARED_PENDING,
   KeepsNewButtonD4,
   KeepsSearchD4,
   KeepsSectionHeadD4,
@@ -612,7 +611,6 @@ export default function BwipoKeepsClientPage() {
                               tourId: "keeps-import-help",
                               onSelect: () => window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer"),
                             },
-                            ...(d4Phone ? [] : [{ label: "Compartilhadas", icon: IconUsers, disabled: true, pending: KEEPS_SHARED_PENDING, separated: true }]),
                           ]}
                         />
                       </span>

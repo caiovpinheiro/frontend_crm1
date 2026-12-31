@@ -30,14 +30,11 @@ it("Escuro troca o tema uma vez; o tema já em uso não chama nada", () => {
   expect(h.replace).not.toHaveBeenCalled();
 });
 
-it("Automático, densidade e movimento: à vista, desligados e com selo", () => {
+it("Automático, densidade e movimento não aparecem: o Bwipo não tem", () => {
   render(<Page />);
-  for (const n of [/^Automático/, /^Confortável/, /^Compacta/]) {
-    expect(radio(n).disabled).toBe(true);
-    expect(radio(n).checked).toBe(false);
-  }
-  expect((screen.getByRole("switch") as HTMLButtonElement).disabled).toBe(true);
-  expect(screen.getAllByText("Dado pendente")).toHaveLength(4);
+  expect(screen.getAllByRole("radio")).toHaveLength(2);
+  expect(screen.queryByRole("switch")).toBeNull();
+  for (const t of ["Densidade", "Movimento", "Dado pendente"]) expect(screen.queryByText(t)).toBeNull();
 });
 
 it("na clássica leva ao Perfil e não mostra a tela", () => {

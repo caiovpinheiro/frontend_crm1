@@ -21,7 +21,6 @@ const SRC = path.resolve(HERE, "..");
 const TABELAS: Record<string, string> = {
   "app/(app)/activities/tasks-d4.tsx": "calendário do mês, não é lista",
   "components/crm/d4/d4-period-calendar.tsx": "calendário de escolher período, não é lista",
-  "app/(app)/settings/notifications/notifications-d4.tsx": "matriz de avisos (linha × canal) com chaves em cada cruzamento",
   "features/permissions/d4/role-table-d4.tsx": "matriz de permissões (ação × alcance) com escolhas em cada cruzamento",
   "features/settings/inbox-alerts-settings.tsx": "matriz de avisos da Inbox (conversa × canal) com chaves em cada cruzamento",
   "features/inbox-v2/extras/active-bots-button.tsx": "histórico curto dentro do balão de robôs ativos, sem colunas nomeadas",
@@ -58,10 +57,8 @@ const CABECALHOS: Record<string, string> = {
 };
 const CSS_CELULAS: Record<string, string> = {
   ".d4-cal-m ": "calendário do mês",
-  ".d4-cj-mx ": "matriz de avisos",
   ".d4-pm-mx ": "matriz de permissões",
   '"ia-tbl"': "matriz de avisos da Inbox: só o cabeçalho",
-  ".d4-cj-invite": "convite pendente: fundo de aviso na linha",
   ".d4-rp-total": "linha de total no pé da tabela",
   ".d4-ag-actmore": "continuação da linha de cima: sem divisória entre as duas",
 };

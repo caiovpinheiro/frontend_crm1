@@ -1,7 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
-
 import {
   IconAlertTriangle,
   IconBell as Bell,
@@ -34,12 +32,7 @@ import { cn } from "@/lib/utils";
  *  - Avisos quando algo nao esta disponivel (browser antigo,
  *    permissao bloqueada, etc).
  */
-export default function NotificationsSettingsPage({
-  d4Blocks,
-}: {
-  /** Nova interface: blocos do protótipo, logo depois do aviso de push. */
-  d4Blocks?: ReactNode;
-} = {}) {
+export default function NotificationsSettingsPage() {
   const {
     isSupported,
     permission,
@@ -128,8 +121,6 @@ export default function NotificationsSettingsPage({
             </div>
           </div>
         ) : null}
-
-        {d4Blocks}
 
         <D4SettingsCard icon={Bell} title="Notificações push" meta="Valem só para este dispositivo">
           <div className="d4-sopt">

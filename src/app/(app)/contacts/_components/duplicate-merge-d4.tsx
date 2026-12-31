@@ -3,7 +3,6 @@
 import { IconArrowMerge, IconCheck, IconLoader2 } from "@tabler/icons-react";
 
 import { D4Avatar } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import type { DuplicateContactSnap, DuplicateGroup } from "@/features/directory-v2/api";
 import { formatPhoneDisplay } from "@/lib/phone";
 
@@ -15,8 +14,6 @@ const FIELDS: { label: string; get: (c: DuplicateContactSnap) => string }[] = [
   { label: "Responsável", get: (c) => c.assignedTo?.name ?? "" },
 ];
 
-const FIELD_PENDING = "Hoje a mescla guarda todos os dados do contato escolhido. Escolher campo a campo ainda não é possível.";
-
 function day(iso: string): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("pt-BR");
@@ -27,7 +24,7 @@ const letter = (i: number) => String.fromCharCode(65 + i);
 /**
  * Um grupo de contatos repetidos na janela Mesclar (protótipo `c1-mg`): cartões e
  * campos lado a lado. "Manter este" mescla na hora, como na produção. O servidor
- * mescla o contato inteiro, então as opções por campo só mostram o que muda.
+ * mescla o contato inteiro: os campos só mostram o que muda entre eles.
  * Vale para grupo com mais de dois contatos (A, B, C…).
  */
 export function DuplicateMergeD4({
@@ -80,9 +77,6 @@ export function DuplicateMergeD4({
         </p>
       ) : null}
 
-      <p className="d4-mg-note">
-        Escolher campo a campo <D4PendingBadge title={FIELD_PENDING} />
-      </p>
       {FIELDS.map((f) => {
         const values = group.contacts.map(f.get);
         if (values.every((v) => v === values[0])) {
@@ -98,20 +92,19 @@ export function DuplicateMergeD4({
           );
         }
         return (
-          <fieldset key={f.label} className="d4-mg-row" disabled>
-            <legend className="d4-fld-label">{f.label}</legend>
+          <div key={f.label} className="d4-mg-row">
+            <span className="d4-fld-label">{f.label}</span>
             <div className="d4-mg-opts">
               {values.map((v, i) => (
-                <label key={group.contacts[i].id} className="d4-mg-opt" title={FIELD_PENDING}>
-                  <input type="radio" name={`mg-${group.field}-${group.key}-${f.label}`} checked={false} readOnly disabled />
+                <div key={group.contacts[i].id} className="d4-mg-opt">
                   <span className="d4-mg-optm">
                     <span className="d4-meta">Contato {letter(i)}</span>
                     <span>{v || <span className="d4-meta">Não informado</span>}</span>
                   </span>
-                </label>
+                </div>
               ))}
             </div>
-          </fieldset>
+          </div>
         );
       })}
     </section>

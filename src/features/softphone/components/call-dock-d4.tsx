@@ -6,34 +6,28 @@
  * `call-dock-live-d4.tsx` liga ao softphone e a vitrine de peças usa com dados fixos.
  *
  * Funciona só o que o painel clássico faz: atender, recusar, mudo, espera, cancelar e encerrar.
- * Teclado, Transferir, Nota e Salvar são do protótipo e ficam desligados, com o selo.
+ * Teclado, Transferir, Nota e Salvar do protótipo não aparecem: o CRM não faz isso no painel.
  */
 import * as React from "react";
 import {
-  IconArrowForwardUp,
   IconGripVertical,
-  IconKeyboard,
   IconMaximize,
   IconMicrophone,
   IconMicrophoneOff,
   IconMinimize,
-  IconNote,
   IconPhone,
   IconPhoneOff,
   IconPlayerPause,
   IconPlayerPlay,
-  IconUserPlus,
   type Icon,
 } from "@tabler/icons-react";
 
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Avatar } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useToastClearanceMark } from "@/components/crm/d4/d4-toast-clearance";
 import { d4Scale } from "@/lib/ui-variant";
 
 const EDGE = 8;
-const PENDING = "Ainda não funciona no painel da ligação.";
 
 export type CallDockState = "incoming" | "ringing" | "live" | "hold";
 
@@ -151,15 +145,7 @@ export function CallDockD4({ state, muted, inbound = false, durationMs, number, 
               <div className="d4-cl-ctls">
                 <Control icon={muted ? IconMicrophoneOff : IconMicrophone} label={muted ? "Mudo ligado" : "Mudo"} pressed={muted} disabled={waiting} onClick={onToggleMute} />
                 <Control icon={state === "hold" ? IconPlayerPlay : IconPlayerPause} label={state === "hold" ? "Retomar" : "Espera"} pressed={state === "hold"} disabled={waiting} onClick={onToggleHold} />
-                <Control icon={IconKeyboard} label="Teclado" title={PENDING} disabled />
-                <Control icon={IconArrowForwardUp} label="Transferir" title={PENDING} disabled />
-                <Control icon={IconNote} label="Nota" title={PENDING} disabled />
-                <Control icon={IconUserPlus} label="Salvar" title={PENDING} disabled />
               </div>
-              <p className="d4-meta d4-cl-dockwhy">
-                <D4PendingBadge title={PENDING} />
-                <span>Teclado, Transferir, Nota e Salvar</span>
-              </p>
               <button type="button" className="d4-btn d4-cl-endbtn d4-cl-end" onClick={onHangup}>
                 <IconPhoneOff aria-hidden />
                 <span>{waiting ? "Cancelar" : "Encerrar"}</span>
@@ -172,9 +158,9 @@ export function CallDockD4({ state, muted, inbound = false, durationMs, number, 
   );
 }
 
-function Control({ icon: Ic, label, pressed, title, disabled, onClick }: { icon: Icon; label: string; pressed?: boolean; title?: string; disabled?: boolean; onClick?: () => void }) {
+function Control({ icon: Ic, label, pressed, disabled, onClick }: { icon: Icon; label: string; pressed?: boolean; disabled?: boolean; onClick?: () => void }) {
   return (
-    <button type="button" className="d4-cl-ctl" aria-pressed={pressed} title={title} disabled={disabled} onClick={onClick}>
+    <button type="button" className="d4-cl-ctl" aria-pressed={pressed} disabled={disabled} onClick={onClick}>
       <span className="d4-cl-ctlic">
         <Ic aria-hidden />
       </span>

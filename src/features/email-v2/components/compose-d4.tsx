@@ -7,26 +7,21 @@
  * - `FilePreviewDialogD4` (`dlg-c2-arquivo`): prévia do arquivo com baixar e zoom.
  *
  * Só apresentação: estado e envio vêm de `useComposeState` (compose-view.tsx), o mesmo da
- * clássica. Sem dado na API (desligados, "dado pendente"): rascunho automático, minimizar,
- * Cc/Cco, Modelo, assinatura, Agendar envio, sugestão de contato no Para e os arquivos
- * da conversa no Anexar.
+ * clássica. A API não tem rascunho automático, Cc/Cco, modelo, assinatura nem envio agendado:
+ * nada disso aparece.
  */
 import * as React from "react";
 import {
   IconArrowsMaximize,
   IconArrowsMinimize,
-  IconCalendarTime,
-  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
-  IconChevronUp,
   IconCloudUpload,
   IconDownload,
   IconEye,
   IconFile,
   IconFileTypePdf,
   IconLoader2,
-  IconMessageCircle,
   IconMinus,
   IconPaperclip,
   IconPhoto,
@@ -36,9 +31,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Tip } from "@/components/crm/d4/d4-tip";
-import { D4Select, D4Switch, D4State } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4Select, D4State } from "@/components/crm/d4";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { cn } from "@/lib/utils";
 
@@ -48,8 +41,6 @@ import type { ComposeDraft } from "../utils/compose-draft";
 import { EMAIL_ATTACHMENTS_MAX_FILES, EMAIL_ATTACHMENTS_MAX_TOTAL_BYTES, formatBytes } from "./compose-attachments";
 import { useComposeState } from "./compose-view";
 import { EmailRichEditor } from "./email-rich-editor";
-
-export const EMAIL_PENDING = "Dado pendente: esta opção ainda não está disponível.";
 
 const D4_TITLES = { new: "Novo e-mail", reply: "Responder e-mail", forward: "Encaminhar e-mail" } as const;
 
@@ -128,11 +119,6 @@ export function ComposeDialogD4({
         open={open}
         onOpenChange={(o) => !o && onClose()}
         title={D4_TITLES[draft.mode]}
-        description={(
-          <span className="d4-em-save">
-            Rascunho automático <D4PendingBadge title="Ainda não dá para guardar rascunho: o que você escrever some se fechar a janela." />
-          </span>
-        )}
         size="2xl"
         busy={c.loading}
         dirty={dirty}
@@ -141,11 +127,6 @@ export function ComposeDialogD4({
         bodyClassName="d4-em-dbody"
         headerAccessory={
           <span className="d4-em-hbtns">
-            <D4Tip>
-              <button type="button" className="d4-em-hbtn" disabled aria-label="Minimizar para o canto da tela" title="Dado pendente: ainda não dá para minimizar a janela do e-mail.">
-                <IconMinus aria-hidden />
-              </button>
-            </D4Tip>
             <button type="button" className="d4-em-hbtn d4-em-wide" aria-pressed={full} aria-label="Tela cheia" onClick={() => setFull((f) => !f)}>
               {full ? <IconArrowsMinimize aria-hidden /> : <IconArrowsMaximize aria-hidden />}
             </button>
@@ -158,13 +139,6 @@ export function ComposeDialogD4({
               Descartar
             </button>
             <span className="d4-em-foot-sp" />
-            <span className="d4-em-later">
-              <D4PendingBadge title="Ainda não dá para agendar: o e-mail sai na hora, em Enviar." />
-              <button type="button" className="d4-btn d4-em-sec" disabled>
-                <IconCalendarTime aria-hidden />
-                Agendar envio
-              </button>
-            </span>
             <button type="button" className="d4-btn d4-em-primary" onClick={() => void c.handleSend()} disabled={c.loading}>
               {c.loading ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconSend aria-hidden />}
               {c.loading ? "Enviando…" : "Enviar"}
@@ -201,31 +175,20 @@ export function ComposeDialogD4({
           <label className="d4-em-lbl" htmlFor="d4-em-to">
             Para
           </label>
-          <div className="d4-em-torow">
-            <RecipientsD4
-              value={c.to}
-              invalid={Boolean(c.errors.to)}
-              describedBy={c.errors.to ? "d4-em-to-err" : undefined}
-              onChange={(v) => {
-                c.setTo(v);
-                if (c.errors.to)
-                  c.setErrors((p) => {
-                    const next = { ...p };
-                    delete next.to;
-                    return next;
-                  });
-              }}
-            />
-            <span className="d4-em-ccs">
-              <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled>
-                Cc
-              </button>
-              <button type="button" className="d4-btn d4-em-ghost" aria-expanded={false} disabled>
-                Cco
-              </button>
-              <D4PendingBadge title="Ainda não dá para mandar cópia (Cc) nem cópia oculta (Cco). Para mais gente, ponha os endereços em Para." />
-            </span>
-          </div>
+          <RecipientsD4
+            value={c.to}
+            invalid={Boolean(c.errors.to)}
+            describedBy={c.errors.to ? "d4-em-to-err" : undefined}
+            onChange={(v) => {
+              c.setTo(v);
+              if (c.errors.to)
+                c.setErrors((p) => {
+                  const next = { ...p };
+                  delete next.to;
+                  return next;
+                });
+            }}
+          />
           {c.errors.to ? (
             <p id="d4-em-to-err" className="d4-em-err d4-em-full">
               {c.errors.to}
@@ -237,13 +200,6 @@ export function ComposeDialogD4({
           </label>
           <input id="d4-em-subject" type="text" className="d4-fld-ctl d4-em-ctl" value={c.subject} onChange={(e) => c.setSubject(e.target.value)} />
 
-          <label className="d4-em-lbl" htmlFor="d4-em-tpl">
-            Modelo
-          </label>
-          <div className="d4-em-tplrow">
-            <D4Select id="d4-em-tpl" className="d4-em-ctl" aria-label="Modelo" value="" disabled onValueChange={() => undefined} options={[{ value: "", label: "Em branco" }]} />
-            <D4PendingBadge title="Ainda não há modelos de e-mail para escolher." />
-          </div>
         </div>
 
         <EmailRichEditor
@@ -282,14 +238,6 @@ export function ComposeDialogD4({
             ))}
           </ul>
         ) : null}
-
-        <div className="d4-em-switch">
-          <D4Switch checked={false} disabled title={EMAIL_PENDING} label={
-              <>
-                Incluir assinatura <D4PendingBadge title="Ainda não dá para cadastrar a assinatura do e-mail." />
-              </>
-            } onCheckedChange={() => undefined} />
-        </div>
 
         {c.errors.send || c.attachmentsError ? (
           <p className="d4-em-err" role="alert">
@@ -411,7 +359,7 @@ export function AttachDialogD4({
           })}
         </ul>
       ) : (
-        <p className="d4-em-meta">Nenhum arquivo anexado. Os arquivos desta conversa ainda não aparecem aqui.</p>
+        <p className="d4-em-meta">Nenhum arquivo anexado.</p>
       )}
     </FormDialog>
   );
@@ -458,10 +406,6 @@ export function FilePreviewDialogD4({ files, index, onIndex }: { files: File[]; 
               Baixar
             </a>
           ) : null}
-          <button type="button" className="d4-btn d4-em-sec d4-em-sm" disabled title={EMAIL_PENDING}>
-            <IconMessageCircle aria-hidden />
-            Abrir na conversa
-          </button>
         </span>
       }
       footer={
@@ -485,15 +429,7 @@ export function FilePreviewDialogD4({ files, index, onIndex }: { files: File[]; 
         <button type="button" className="d4-btn d4-em-sec d4-em-nav" aria-label="Próximo arquivo" disabled={files.length < 2} onClick={() => go(1)}>
           <IconChevronRight aria-hidden />
         </button>
-        <div className="d4-em-lbtools" role="group" aria-label="Página e zoom">
-          <button type="button" className="d4-btn d4-em-ib" aria-label="Página anterior" disabled>
-            <IconChevronUp aria-hidden />
-          </button>
-          <span className="d4-em-meta d4-em-num">Página 1 de 1</span>
-          <button type="button" className="d4-btn d4-em-ib" aria-label="Próxima página" disabled>
-            <IconChevronDown aria-hidden />
-          </button>
-          <span className="d4-em-tb-sep" aria-hidden />
+        <div className="d4-em-lbtools" role="group" aria-label="Zoom">
           <button type="button" className="d4-btn d4-em-ib" aria-label="Diminuir zoom" disabled={!isImage || zoom <= 50} onClick={() => setZoom((z) => z - 25)}>
             <IconMinus aria-hidden />
           </button>

@@ -51,6 +51,8 @@ describe("Novo/Editar contato (D4)", () => {
     show(null);
     // Só o nome é obrigatório; em 9d527c29 (client-page.tsx:1963-1964) o Telefone não tem dica.
     expect(screen.queryByText(/um dos dois basta/)).toBeNull();
+    // O CRM não guarda cargo nem canal preferido.
+    expect(screen.queryByText(/Cargo|Canal preferido|Dado pendente/)).toBeNull();
     expect(button("Criar contato").disabled).toBe(true);
     fireEvent.change(field(/^Nome completo/), { target: { value: " J " } });
     fireEvent.change(field(/^Telefone/), { target: { value: "190" } });

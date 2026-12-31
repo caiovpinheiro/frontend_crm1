@@ -11,7 +11,6 @@ import {
   IconArrowLeft,
   IconBrandWhatsapp,
   IconBriefcase,
-  IconArchive,
   IconBuilding,
   IconCalendar,
   IconCalendarEvent,
@@ -79,7 +78,6 @@ import type { ActivityKind } from "@/lib/activities-data";
 
 import { ConfirmDeleteDialog, ContactFormDialog, DuplicatesSheet } from "../client-page";
 import { formatPhoneDisplay } from "@/lib/phone";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
 import { lifecycleLabel } from "./lifecycle";
 
@@ -310,13 +308,6 @@ function ContactMoreMenu({
       description: "Comparar campo a campo com um registro repetido",
       onSelect: onMerge,
     },
-    {
-      label: "Arquivar",
-      icon: IconArchive,
-      description: "Sai da lista; dá para desfazer",
-      pending: "Ainda não dá para arquivar contatos.",
-      disabled: true,
-    },
     ...(canDelete
       ? [
           {
@@ -437,17 +428,14 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Field({ icon: Icon, label, badge, children }: { icon: TablerIcon; label: string; badge?: ReactNode; children: ReactNode }) {
+function Field({ icon: Icon, label, children }: { icon: TablerIcon; label: string; children: ReactNode }) {
   return (
     <div className="d4-ct-fld">
       <span className="d4-ct-tile" aria-hidden="true">
         <Icon />
       </span>
       <dl>
-        <dt data-badge={badge ? "" : undefined}>
-          {label}
-          {badge ? <> {badge}</> : null}
-        </dt>
+        <dt>{label}</dt>
         <dd>{children}</dd>
       </dl>
     </div>
@@ -486,9 +474,6 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         </Field>
         <Field icon={IconBuilding} label="Empresa">
           {c.company ? c.company.name : <Missing>Sem empresa</Missing>}
-        </Field>
-        <Field icon={IconBriefcase} label="Cargo" badge={<D4PendingBadge title="O cargo do contato ainda não é guardado." />}>
-          <Missing>—</Missing>
         </Field>
         <Field icon={IconUser} label="Responsável">
           {c.assignedTo ? c.assignedTo.name : <Missing>Sem responsável</Missing>}

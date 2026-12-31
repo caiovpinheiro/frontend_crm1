@@ -71,6 +71,9 @@ export interface Conversation {
   preview: string
   /** Cliente ainda não escreveu: `preview` é a nossa última, apagada. */
   previewIsOurs?: boolean
+  /** Conversa já respondida: a nossa última mensagem (só a nova interface mostra). */
+  answeredPreview?: string
+  answeredType?: LastMessageType
   assignee?: string
   active?: boolean
   inactive?: boolean

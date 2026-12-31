@@ -6,8 +6,9 @@
  * lista ocupa a tela e a leitura abre por cima com Voltar.
  *
  * Só apresentação: contas, pastas, busca, envio, mover/spam/excluir e regras continuam em
- * `inbox-refatorado.tsx`. Sem dado na API (desligados, "dado pendente"): pastas Rascunhos e
- * Arquivados, selo "Anexo"/chip de anexos recebidos e a empresa do remetente.
+ * `inbox-refatorado.tsx`. A API não tem pastas Rascunhos e Arquivados, anexos recebidos nem a
+ * empresa do remetente: nada disso aparece. Em Excluídos não há "Excluir": excluir de novo não
+ * apaga, o e-mail continua na mesma pasta.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -42,12 +43,7 @@ import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import type { EmailAccount, EmailCustomFolder, EmailDetail, EmailFolder, EmailListItem } from "../api/types";
 import { fullDate, shortTime, stripHtml } from "../utils/email-format";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { EMAIL_PENDING } from "./compose-d4";
 import { HtmlEmailFrame, decodeIfQuotedPrintable } from "./html-email-frame";
-
-/** Em Excluídos, excluir de novo não apaga: o e-mail continua na mesma pasta. Por isso o botão fica desligado. */
-export const EMAIL_DELETE_PENDING = "Dado pendente: ainda não dá para excluir para sempre. O e-mail continua em Excluídos.";
 
 export interface EmailD4Props {
   accounts: EmailAccount[];
@@ -103,11 +99,9 @@ export function EmailD4(p: EmailD4Props) {
   const filtering = Boolean(p.search.trim() || p.unreadOnly);
   const sysActive = p.selectedCustomFolderId === null;
 
-  const folders: { id: string; label: string; Icon: typeof IconInbox; count?: number; on: boolean; onClick?: () => void; disabled?: boolean }[] = [
+  const folders: { id: string; label: string; Icon: typeof IconInbox; count?: number; on: boolean; onClick: () => void }[] = [
     { id: "INBOX", label: "Entrada", Icon: IconInbox, count: p.counts.inbox, on: sysActive && p.selectedFolder === "INBOX", onClick: () => p.onSelectFolder("INBOX") },
     { id: "SENT", label: "Enviados", Icon: IconSend, on: sysActive && p.selectedFolder === "SENT", onClick: () => p.onSelectFolder("SENT") },
-    { id: "DRAFTS", label: "Rascunhos", Icon: IconPencil, on: false, disabled: true },
-    { id: "ARCHIVED", label: "Arquivados", Icon: IconArchive, on: false, disabled: true },
     { id: "SPAM", label: "Spam", Icon: IconShieldExclamation, count: p.counts.spam, on: sysActive && p.selectedFolder === "SPAM", onClick: () => p.onSelectFolder("SPAM") },
     { id: "TRASH", label: "Excluídos", Icon: IconTrash, on: sysActive && p.selectedFolder === "TRASH", onClick: () => p.onSelectFolder("TRASH") },
     ...p.customFolders.map((f) => ({ id: f.id, label: f.name, Icon: IconFolder, count: f.unreadCount, on: p.selectedCustomFolderId === f.id, onClick: () => p.onSelectCustomFolder(f.id) })),
@@ -115,9 +109,7 @@ export function EmailD4(p: EmailD4Props) {
   const curFolder = folders.find((f) => f.on);
 
   const loadingAccounts = p.accountsLoading && !p.accounts.length;
-  const folderOptions = folders
-    .filter((f) => !f.disabled)
-    .map((f) => ({ id: f.id, label: f.label, icon: f.Icon, count: f.count || undefined, countLabel: f.count ? plural(f.count, "não lido", "não lidos") : undefined }));
+  const folderOptions = folders.map((f) => ({ id: f.id, label: f.label, icon: f.Icon, count: f.count || undefined, countLabel: f.count ? plural(f.count, "não lido", "não lidos") : undefined }));
   const searchField = (
     <label className="d4-search d4-em-search">
       <IconSearch aria-hidden />
@@ -164,7 +156,7 @@ export function EmailD4(p: EmailD4Props) {
               search: searchField,
               shortcuts: (
                 <>
-                  <D4HeaderChips label="Pastas" options={folderOptions} value={curFolder?.id ?? null} onChange={(id) => folders.find((f) => f.id === id)?.onClick?.()} />
+                  <D4HeaderChips label="Pastas" options={folderOptions} value={curFolder?.id ?? null} onChange={(id) => folders.find((f) => f.id === id)?.onClick()} />
                   {unreadChip}
                 </>
               ),
@@ -189,13 +181,6 @@ export function EmailD4(p: EmailD4Props) {
                 : []),
               { label: selecting ? "Sair da seleção" : "Selecionar e-mails", icon: IconListCheck, disabled: !p.emails.length && !selecting, onSelect: () => { setSelecting((s) => !s); p.setSelected([]); } },
               { label: "Regras", icon: IconAdjustments, disabled: !p.accounts.length, onSelect: p.onOpenRules },
-              // sem dado na API: no celular são pastas desligadas da barra; no computador ficam aqui
-              ...(phone
-                ? []
-                : [
-                    ...folders.filter((f) => f.disabled).map((f) => ({ group: "Pastas", label: f.label, icon: f.Icon, disabled: true, pending: EMAIL_PENDING })),
-                    ...(p.selectedFolder === "TRASH" ? [{ label: "Excluir para sempre", icon: IconTrash, disabled: true, pending: EMAIL_DELETE_PENDING, separated: true }] : []),
-                  ]),
             ]}
           />
         ),
@@ -324,7 +309,7 @@ export function EmailD4(p: EmailD4Props) {
         <div className="d4-em-bar">
           <div className="d4-em-folders" role="group" aria-label="Pastas">
             {folders.map((f) => (
-              <button key={f.id} type="button" className="d4-tchip d4-em-chip" aria-pressed={f.on} disabled={f.disabled} title={f.disabled ? EMAIL_PENDING : undefined} onClick={f.onClick}>
+              <button key={f.id} type="button" className="d4-tchip d4-em-chip" aria-pressed={f.on} onClick={f.onClick}>
                 <f.Icon aria-hidden />
                 {f.label}
                 {f.count ? (
@@ -336,7 +321,6 @@ export function EmailD4(p: EmailD4Props) {
             ))}
           </div>
           <div className="d4-em-tools">
-            {p.selectedFolder === "TRASH" ? <D4PendingBadge title={EMAIL_DELETE_PENDING} text="Excluir para sempre: dado pendente" /> : null}
             {searchField}
             {unreadChip}
             {accountSelect}
@@ -381,9 +365,9 @@ export function EmailD4(p: EmailD4Props) {
           actions={[
             { key: "archive", label: "Arquivar", icon: IconArchive, onSelect: p.onArchive, disabled: !p.selected.length },
             { key: "spam", label: p.selectedFolder === "SPAM" ? "Não é spam" : "Spam", icon: IconShieldExclamation, onSelect: p.onSpam, disabled: !p.selected.length },
-            p.selectedFolder === "TRASH"
-              ? { key: "trash", label: "Excluir para sempre", icon: IconTrash, tone: "danger", disabled: true, hint: EMAIL_DELETE_PENDING }
-              : { key: "trash", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: p.onTrash, disabled: !p.selected.length },
+            ...(p.selectedFolder === "TRASH"
+              ? []
+              : [{ key: "trash", label: "Excluir", icon: IconTrash, tone: "danger" as const, onSelect: p.onTrash, disabled: !p.selected.length }]),
           ]}
         />
       ) : null}
@@ -450,9 +434,7 @@ function ReaderD4(p: EmailD4Props) {
           align="end"
           items={[
             { label: spam ? "Não é spam" : "Marcar como spam", icon: IconShieldExclamation, onSelect: p.onSpam },
-            trash
-              ? { label: "Excluir para sempre", icon: IconTrash, tone: "danger", disabled: true, description: "Dado pendente: o e-mail continua em Excluídos", title: EMAIL_DELETE_PENDING }
-              : { label: "Excluir", icon: IconTrash, tone: "danger", onSelect: p.onTrash },
+            ...(trash ? [] : [{ label: "Excluir", icon: IconTrash, tone: "danger" as const, onSelect: p.onTrash }]),
           ]}
         />
       </div>

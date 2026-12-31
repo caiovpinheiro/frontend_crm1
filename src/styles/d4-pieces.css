@@ -588,7 +588,6 @@
   .ui-d4 .d4-mtop-logo > img { width: 100%; height: 100%; object-fit: cover; }
   .ui-d4 .d4-mtop-name { display: grid; min-width: 0; }
   .ui-d4 .d4-mtop-name > strong { overflow: hidden; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-  .ui-d4 .d4-mtop-plan { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); white-space: nowrap; }
   /* sino: 44 × 44 (protótipo btn-icon btn-ghost), selo 20 × 20 no canto; a lupa é a D4Cmdk (regra abaixo) */
   .ui-d4 .d4-mtop-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; }
   .ui-d4 .d4-mtop-btn > svg { width: 20px; height: 20px; }
@@ -977,15 +976,6 @@
 .ui-d4 .d4-cfind { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-cfind > .d4-search { flex: 1; width: auto; min-width: 0; }
 .ui-d4 .d4-cfind > .d4-btn { flex: none; }
-.ui-d4 .d4-cfind-date { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
-.ui-d4 .d4-cfind-date > .d4-sel { width: auto; }
-/* celular (protótipo `.ix-find`): o campo na primeira linha; data e fechar embaixo */
-@media (max-width: 720px) {
-  .ui-d4 .d4-cfind:has(> .d4-cfind-date) { flex-wrap: wrap; }
-  .ui-d4 .d4-cfind:has(> .d4-cfind-date) > .d4-search { flex: 1 1 100%; }
-  .ui-d4 .d4-cfind-date { flex: 1 1 0; }
-  .ui-d4 .d4-cfind-date > .d4-sel { flex: 1 1 0; min-width: 0; }
-}
 .ui-d4 .d4-cfind-n { flex: none; font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cfind .d4-search-clear:disabled { opacity: 0.4; cursor: default; }
 /* Com a IA atendendo há um botão a mais: o nome do contato vem antes do texto dos botões, que ficam só com o ícone
@@ -4064,8 +4054,6 @@
 .ui-d4 .d4-dz-hm-scale > span:first-child { margin-right: 4px; }
 .ui-d4 .d4-dz-hm-scale > span:last-child { margin-left: 4px; }
 
-/* Funil: dado que a API ainda não devolveu (saíram, enviados no período) */
-.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); }
 
 /* Funil: as colunas ocupam a altura do card (sem faixa vazia embaixo quando a célula é mais alta que o conteúdo) */
 .ui-d4 .d4-fn { flex: 1 1 auto; min-height: 0; }

@@ -86,9 +86,9 @@ describe("InboxShell D4 no celular", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
     expect(container.querySelector(".d4-ph-sub")?.textContent).toBe("6 na Entrada · 7 aguardando resposta · 1 com erro");
     expect(screen.getByRole("button", { name: "Atualizar fila" })).toBeTruthy();
-    // Sem fluxo no CRM: visível, desligado e com o selo.
-    expect((screen.getByRole("button", { name: "Nova conversa" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText("Dado pendente")).toBeTruthy();
+    // O CRM não tem fluxo de iniciar conversa: nada de botão nem selo.
+    expect(screen.queryByRole("button", { name: "Nova conversa" })).toBeNull();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
   });
 
   it("interface atual não entra no modo imersivo", () => {

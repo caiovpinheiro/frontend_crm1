@@ -12,27 +12,15 @@ import {
   IconPlus,
   IconQrcode,
   IconRefresh,
-  IconSend,
   IconSettings,
   IconTrash,
 } from "@tabler/icons-react";
 
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Badge, D4Callout, D4Menu, D4SettingsCard, D4State, type D4MenuItem } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
 import { copySharedPhone } from "@/components/crm/message-bubble/shared-contact-card";
 import type { ApiChannel } from "@/components/channels/types";
-
-const GREETING = "Saudação automática";
-/** Fatos do cartão do protótipo que a lista de canais da API ainda não traz. */
-const PENDING_FACTS: { label: string; why: string }[] = [
-  { label: "Conversas abertas", why: "a lista de canais não traz a contagem de conversas abertas por canal." },
-  { label: "Equipe padrão", why: "o Bwipo ainda não guarda uma equipe padrão por canal." },
-  // No webchat a saudação existe: fica no Configurar do canal (`webchat-config-panel.tsx`).
-  { label: GREETING, why: "o Bwipo ainda não guarda uma saudação por canal." },
-];
 
 /** Cor do ícone por canal (d4-pieces.css `[data-d4-channel]`, como o `data-channel` do protótipo). */
 const CHANNEL_KEY: Record<string, string> = {
@@ -59,8 +47,7 @@ const stopsReceiving = (c: ApiChannel) => c.type === "WHATSAPP" || c.type === "W
  * Canais na nova interface (protótipo d4-s2.js `channelsHtml` / `chCard`): um
  * cartão "Canais" com "N de M canais conectados", Atualizar e Adicionar canal;
  * o aviso do primeiro canal fora do ar; os canais em cartões azulados de duas
- * colunas com Reconectar, Configurar e ⋯. Os fatos que a API não traz aparecem
- * como "Dado pendente".
+ * colunas com Reconectar, Configurar e ⋯.
  */
 export function ChannelsCardsD4({
   all,
@@ -136,7 +123,7 @@ export function ChannelsCardsD4({
       }
       foot={
         <p className="d4-meta">
-          Cada canal entrega as conversas para a equipe padrão. A distribuição entre as pessoas fica em{" "}
+          A distribuição das conversas entre as pessoas fica em{" "}
           <Link className="d4-link" href="/widgets/distribution">
             Distribuição
           </Link>
@@ -197,7 +184,6 @@ export function ChannelsCardsD4({
             const busy = pendingId === ch.id;
             const id = shownId(ch);
             const items: D4MenuItem[] = [
-              { label: "Enviar mensagem de teste", icon: IconSend, disabled: true, pending: "o envio de uma mensagem de teste por aqui ainda não existe." },
               {
                 label: "Copiar identificador",
                 icon: IconCopy,
@@ -250,27 +236,7 @@ export function ChannelsCardsD4({
                         : "Canal desconectado. Mensagens novas não chegam e os envios falham."}
                     </span>
                   </p>
-                ) : (
-                  <dl className="d4-ag-stats d4-cj-ch-facts">
-                    {PENDING_FACTS.map((f) => {
-                      const seeIn = f.label === GREETING && ch.type === "WEBCHAT";
-                      return (
-                        <div key={f.label}>
-                          <dt>
-                            {f.label}
-                            {seeIn ? null : (
-                              <>
-                                {" "}
-                                <D4PendingBadge title={`Dado pendente: ${f.why}`} />
-                              </>
-                            )}
-                          </dt>
-                          <dd>{seeIn ? <D4SeeIn screen="Configurar" onSelect={() => onConfigure(ch)} /> : "—"}</dd>
-                        </div>
-                      );
-                    })}
-                  </dl>
-                )}
+                ) : null}
                 <div className="d4-cj-ch-act">
                   {off ? (
                     <button type="button" className="d4-btn d4-btn-primary" onClick={() => onConnect(ch)} disabled={busy}>

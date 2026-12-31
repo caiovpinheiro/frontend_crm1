@@ -66,6 +66,7 @@ describe("cartão da conta", () => {
     expect(screen.getByText("Conta atual").nextElementSibling?.textContent).toBe("Clínica Sorriso");
     rerender(<NavAccountBody {...p} canSwitchOrg={false} />);
     expect(screen.queryByText("Conta atual")).toBeNull();
+    expect(screen.queryByText(/dado pendente/i)).toBeNull();
   });
 
   it("mostra papel e presença e abre as opções de status", () => {

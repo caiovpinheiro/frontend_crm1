@@ -429,8 +429,8 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     await expect(page.getByRole("button", { name: "Nova tag" })).toBeVisible();
     await expect(tabela.locator("tbody tr").first()).toBeVisible();
     await expect(tabela.getByRole("button", { name: /^Renomear / }).first()).toBeVisible();
-    // Mesclar aparece desligado, com "Dado pendente".
-    await expect(tabela.getByRole("button", { name: /^Mesclar / }).first()).toHaveAttribute("title", /^Dado pendente: /);
+    // O CRM não mescla tags: sem o botão.
+    await expect(tabela.getByRole("button", { name: /^Mesclar / })).toHaveCount(0);
     await tabela.getByRole("button", { name: "Uso" }).click();
     await expect(tabela.locator("th[aria-sort]")).toHaveText("Uso");
     await page.getByRole("searchbox", { name: "Buscar tag" }).fill("vip");
@@ -584,12 +584,13 @@ test("Configurações › Respostas rápidas e Templates do WhatsApp (D4): menu,
   await expect(page.locator(".d4-scard-title", { hasText: "Respostas rápidas" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Tipo de modelo" })).toHaveCount(0);
   const tabela = page.getByRole("table", { name: "Respostas rápidas" });
-  await expect(tabela.getByRole("columnheader", { name: "Atalho" })).toBeVisible();
-  await expect(tabela.getByText("Dado pendente").first()).toBeVisible();
+  await expect(tabela).toBeVisible();
+  await expect(tabela.getByRole("columnheader", { name: "Atalho" })).toHaveCount(0);
+  await expect(page.getByText("Dado pendente")).toHaveCount(0);
   // Nova resposta: valida título; prévia; Esc fecha.
   await page.getByRole("button", { name: "Nova resposta" }).first().click();
   const janela = page.getByRole("dialog", { name: "Nova resposta rápida" });
-  await expect(janela.getByLabel("Atalho")).toBeDisabled();
+  await expect(janela.getByLabel("Atalho")).toHaveCount(0);
   await expect(janela.getByRole("button", { name: "Mais opções" })).toHaveAttribute("aria-expanded", "false");
   await janela.getByRole("button", { name: "Criar resposta" }).click();
   await expect(janela.getByText("Dê um título, como Tabela de preços.")).toBeVisible();
@@ -1243,7 +1244,8 @@ test("Configurações › Segurança: links antigos das abas", async ({ page, ui
     await expect(page).toHaveURL(/\/settings\/permissions\?role=new/);
     await page.goto("/settings/security?tab=flags");
     await expect(page.getByRole("heading", { name: "Senha", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Avançado · só administradores" })).toBeVisible();
+    // As opções da organização não têm rota no servidor: o cartão não aparece.
+    await expect(page.getByRole("heading", { name: /^Avançado/ })).toHaveCount(0);
   } else {
     await page.goto("/settings/security?tab=api");
     await expect(page).toHaveURL(/\/settings\/security\?tab=api/);
@@ -1481,7 +1483,7 @@ test("Configurações › Templates do WhatsApp (D4): janela do template, Intern
     buttons: [{ type: "QUICK_REPLY", text: "Já paguei" }],
     bodyExamples: { "1": "Helena" },
   });
-  // Abrir: só leitura; em análise fecha com um botão só, aprovado mostra o envio desligado.
+  // Abrir: só leitura; sem envio, porque o CRM não reenvia um template que já existe.
   await page.getByRole("button", { name: "Abrir reengajamento_30d" }).click();
   const analise = page.getByRole("dialog", { name: "Template reengajamento_30d" });
   await expect(analise.getByText(/^Em análise pela Meta/)).toBeVisible();
@@ -1489,7 +1491,8 @@ test("Configurações › Templates do WhatsApp (D4): janela do template, Intern
   await expect(analise.getByRole("button", { name: /Enviar para análise/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Abrir boas_vindas" }).click();
-  await expect(page.getByRole("dialog").getByRole("button", { name: /Enviar para análise/ })).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("dialog", { name: "Template boas_vindas" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /Enviar para análise/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // Internos e Flows: cartões da nova interface no seletor.

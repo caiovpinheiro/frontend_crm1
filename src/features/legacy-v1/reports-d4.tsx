@@ -3,7 +3,6 @@
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4SectionTabs } from "@/components/crm/d4/d4-header-parts";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { D4Tip } from "@/components/crm/d4/d4-tip";
 import * as React from "react";
 import { toast } from "sonner";
 import {
@@ -28,10 +27,9 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
-import { D4Kpi, D4Period, D4Select, D4State, type D4PeriodValue } from "@/components/crm/d4";
+import { D4Kpi, D4Period, D4State, type D4PeriodValue } from "@/components/crm/d4";
 import type { ReportsSalesData, ReportsServiceData } from "./reports-d4-data";
 import {
-  FinancePending,
   ReportsKpiSkeleton,
   SalesBlocks,
   SalesKpis,
@@ -154,7 +152,7 @@ function dayLabel(date: string): string {
 export function ReportsD4(props: ReportsD4Props) {
   const { summary, daily, meta, loading, error, formatUSD, costPerMsg } = props;
 
-  // O corte do CSS do cabeçalho: até aqui abas, período e escopo ficam na barra de baixo.
+  // O corte do CSS do cabeçalho: até aqui abas, e período ficam na barra de baixo.
   const phone = useMediaQuery("(max-width: 760px)");
   const [tab, setTab] = React.useState<ReportsD4Tab>(props.initialTab ?? "vendas");
   const msgLoading = (
@@ -312,13 +310,11 @@ export function ReportsD4(props: ReportsD4Props) {
           formatUSD={formatUSD}
           costPerMsg={costPerMsg}
         />
-        <FinancePending />
       </>
     );
   }
 
   const exportDisabled = props.denied && tab === "financeiro" ? true : tab === "financeiro" || !props.onExportTab ? !props.canExport : !(props.canExportTab?.(tab) ?? false);
-  const scopeLabel = "Toda a organização";
   const tabs = (
     <D4SectionTabs
       className="d4-rp-tabs"
@@ -339,18 +335,6 @@ export function ReportsD4(props: ReportsD4Props) {
       onChange={(p) => props.onPeriodChange(p)}
     />
   );
-  const scope = (
-    <D4Tip label="Dado pendente: por enquanto os dados são da organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
-      <D4Select
-        aria-label="Escopo dos dados (dado pendente: por enquanto os dados são da organização inteira)"
-        value="org"
-        disabled
-        className={phone ? "d4-rp-scope" : undefined}
-        options={[{ value: "org", label: scopeLabel }]}
-      />
-    </D4Tip>
-  );
-
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
@@ -360,8 +344,7 @@ export function ReportsD4(props: ReportsD4Props) {
           title="Relatórios"
           hint="Vendas, atendimento e custos de mensagens. Mensagens e custos: apenas canal Meta Cloud API (mensagens via Baileys QR não aparecem aqui)."
           standard={{
-            phoneSubtitle: `Dados de ${scopeLabel.toLowerCase()} · ${periodLong(props.from, props.to)}`,
-            selector: phone ? null : scope,
+            phoneSubtitle: `Dados de toda a organização · ${periodLong(props.from, props.to)}`,
             filters: phone ? null : period,
             primary: (
               <button
@@ -386,7 +369,6 @@ export function ReportsD4(props: ReportsD4Props) {
           <div className="d4-rp-bar">
             {tabs}
             {period}
-            {scope}
           </div>
         ) : null}
         {tab === "financeiro" && !props.denied ? (

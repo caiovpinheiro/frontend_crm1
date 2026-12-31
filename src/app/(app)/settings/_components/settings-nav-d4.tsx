@@ -15,7 +15,6 @@ import {
   IconLayoutKanban,
   IconPalette,
   IconPlug,
-  IconReceipt,
   IconMessageCircle,
   IconSearch,
   IconShieldCheck,
@@ -26,7 +25,6 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
@@ -39,8 +37,7 @@ import {
   type SettingsNavItem,
 } from "@/lib/settings-nav";
 
-/** Item do menu D4; `pending` = seção do protótipo que o backend ainda não tem (fica desligada). */
-export type SettingsNavItemD4Data = SettingsNavItem & { pending?: string };
+export type SettingsNavItemD4Data = SettingsNavItem;
 export type SettingsNavGroupD4 = { id: string; label: string; items: SettingsNavItemD4Data[] };
 
 const GESTAO: UserRole[] = [UserRole.ADMIN, UserRole.MANAGER];
@@ -113,21 +110,6 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
     allowedRoles: GESTAO,
     requiredPermission: "nav:logs",
   },
-  /** "Dados da empresa": o CRM só edita esses dados no onboarding (decisão 1 do coordenador). */
-  "company-data": {
-    id: "company-data",
-    label: "Dados da empresa",
-    icon: IconBuilding,
-    href: null,
-    pending: "os dados da empresa ainda não podem ser alterados depois do cadastro.",
-  },
-  billing: {
-    id: "billing",
-    label: "Faturamento",
-    icon: IconReceipt,
-    href: null,
-    pending: "o Bwipo ainda não mostra plano, cobrança nem faturas.",
-  },
 };
 
 /** Itens do CRM que a D4 troca por seções do protótipo (não caem no último grupo). */
@@ -150,7 +132,7 @@ const D4_ICON: Record<string, SettingsNavItem["icon"]> = {
  */
 const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
   { id: "conta", label: "Conta", ids: ["profile", "notifications", "appearance", "security", "help"] },
-  { id: "organizacao", label: "Organização", ids: ["company-data", "team", "permissions", "unidades", "billing", "mobile-layout"] },
+  { id: "organizacao", label: "Organização", ids: ["team", "permissions", "unidades", "mobile-layout"] },
   {
     id: "atendimento",
     label: "Atendimento",
@@ -391,30 +373,9 @@ function SettingsNavItemD4({
       </span>
       <span className="d4-setnav-t">{item.label}</span>
       {item.eyebrow ? <D4Badge tone="info">{item.eyebrow}</D4Badge> : null}
-      {item.pending ? (
-        <>
-          <D4PendingBadge
-            className="d4-cj-navpend"
-            title={`Dado pendente: ${item.pending}`}
-            text={
-              <>
-                <span className="d4-cj-navpend-l">Dado pendente</span>
-                <span className="d4-cj-navpend-s">Pendente</span>
-              </>
-            }
-          />
-          <span className="d4-sr">: {item.pending}</span>
-        </>
-      ) : null}
     </>
   );
-  if (!item.href) {
-    return (
-      <span className="d4-setnav-a" aria-disabled="true" title={`Dado pendente: ${item.pending}`}>
-        {body}
-      </span>
-    );
-  }
+  if (!item.href) return null;
   if (item.href.startsWith("http") || item.href.startsWith("mailto:")) {
     return (
       <a className="d4-setnav-a" href={item.href} target="_blank" rel="noreferrer">

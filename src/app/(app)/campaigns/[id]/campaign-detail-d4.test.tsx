@@ -43,7 +43,7 @@ const campaign = {
 afterEach(cleanup);
 
 describe("Detalhe da campanha (D4)", () => {
-  it("mostra os blocos do protótipo e marca o que a API não devolve", () => {
+  it("mostra os blocos do protótipo e não desenha o que a API não devolve", () => {
     render(
       <CampaignDetailD4
         campaign={campaign}
@@ -66,13 +66,13 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByRole("link", { name: "Leads qualificados" }).getAttribute("href")).toBe("/campaigns/segments");
     expect(screen.getByText("Template proposta_enviada")).toBeTruthy();
     expect(screen.queryByText("Aprovado")).toBeNull();
-    expect(screen.getByRole("button", { name: /Duplicar/ }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("button", { name: /Duplicar/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Mais ações/ })).toBeNull();
-    // Um selo só, ao lado do título; os valores ficam com "—".
     const replies = within(screen.getByRole("region", { name: "Respostas" }));
-    expect(replies.getAllByText("Dado pendente")).toHaveLength(1);
-    expect(replies.getByText("Dado pendente").className).toContain("d4-badge");
-    expect(replies.getAllByText("—")).toHaveLength(3);
+    expect(replies.getByText("Responderam")).toBeTruthy();
+    expect(replies.queryByText(/Tempo até responder|Viraram/)).toBeNull();
+    expect(replies.queryByText("—")).toBeNull();
+    expect(screen.queryByText(/Dado pendente/)).toBeNull();
   });
 
   it("explica cada motivo de falha, mostra o selo Aprovado e abre a tabela pelo funil", () => {
@@ -107,7 +107,7 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByText("tabela de destinatários")).toBeTruthy();
     expect(screen.getByText("Ver dados em tabela").closest("summary")).toBeTruthy();
     expect(screen.getByRole("table", { name: /Funil de entrega/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Duplicar/ }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("button", { name: /Duplicar/ })).toBeNull();
   });
 
   // Produção (9d527c29, client-page.tsx:226-319): os números do topo filtram os contatos; Responderam não.

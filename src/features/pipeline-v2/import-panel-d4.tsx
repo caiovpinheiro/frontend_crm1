@@ -4,16 +4,13 @@
  * Nova interface (D4): painel de importação (Contatos e Empresas).
  * Cópia da janela "Importar contatos" do protótipo (d4-c1.js): passos Arquivo · Colunas · Revisar
  * · Importar. Só desenha; leitura do arquivo, mapeamento e envio ficam no `ImportPanel`.
- * O que o CRM não entrega fica desligado, com o selo de dado pendente.
  */
 
 import * as React from "react";
 import {
-  IconAlertCircle,
   IconArrowRight,
   IconCircleCheck,
   IconCloudUpload,
-  IconCopy,
   IconDeviceFloppy,
   IconDownload,
   IconInfoCircle,
@@ -31,7 +28,6 @@ import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Checkbox, D4OptionCard, D4OptionGroup } from "@/components/crm/d4/d4-field-controls";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4Steps, type D4Step } from "@/components/crm/d4/d4-steps";
@@ -116,16 +112,6 @@ export type ImportPanelViewD4Props = {
 /** Sem a ref: o lint trata um objeto com ref como ref ao ser lido no desenho. */
 type ViewRest = Omit<ImportPanelViewD4Props, "fileInputRef">;
 
-/** Item do protótipo que o CRM ainda não faz: desligado, com o selo ao lado. */
-function Pending({ children, why }: { children: React.ReactNode; why: string }) {
-  return (
-    <span className="d4-imp-pending">
-      {children}
-      <D4PendingBadge title={`Dado pendente: ${why}`} />
-    </span>
-  );
-}
-
 export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props) {
   const [over, setOver] = React.useState(false);
   const [um, varios] = NOUN[p.entity];
@@ -207,10 +193,6 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
                 <ButtonGlass type="button" variant="primary" size="sm" className="d4-btn-p" disabled={p.busy} onClick={p.onSelectFile}>
                   <IconUpload aria-hidden />
                   <span>Escolher arquivo</span>
-                </ButtonGlass>
-                <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p d4-imp-off" disabled>
-                  <span>Usar planilha de exemplo</span>
-                  <D4PendingBadge title="Dado pendente: ainda não há planilha de exemplo que entre direto na importação." />
                 </ButtonGlass>
               </div>
             </div>
@@ -298,10 +280,6 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
                 Fechar
               </ButtonGlass>
             ) : null}
-            <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p d4-imp-off" disabled>
-              <span>Ver importados</span>
-              <D4PendingBadge title="Dado pendente: ainda não recebemos a lista do que entrou na importação." />
-            </ButtonGlass>
           </>
         ) : null}
       </div>
@@ -464,28 +442,6 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
 
   return (
     <>
-      <div className="d4-ie-stats">
-        <div className="d4-ie-stat" data-d4-tone="success">
-          <IconCircleCheck aria-hidden />
-          <strong>{nf(p.rows.length)}</strong>
-          <span>{p.rows.length === 1 ? "linha na planilha" : "linhas na planilha"}</span>
-        </div>
-        <div className="d4-ie-stat" data-d4-tone="warning">
-          <IconCopy aria-hidden />
-          <strong>—</strong>
-          <span>já existem na base</span>
-        </div>
-        <div className="d4-ie-stat" data-d4-tone="danger">
-          <IconAlertCircle aria-hidden />
-          <strong>—</strong>
-          <span>linhas com erro</span>
-        </div>
-      </div>
-      <p className="d4-meta d4-imp-note">
-        Prévia de duplicatas e erros
-        <D4PendingBadge title="Dado pendente: ainda não há prévia da importação." />
-      </p>
-
       <D4OptionGroup legend={`O que fazer com ${p.entity === "companies" ? "as" : "os"} ${p.varios} que já existem?`} columns={1}>
         {dup.map((o) => (
           <D4OptionCard
@@ -498,21 +454,9 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
             onChange={() => p.onUpdateExistingChange(o.value === "update")}
           />
         ))}
-        <D4OptionCard
-          name="d4-imp-dup"
-          value="create"
-          disabled
-          title={<Pending why="a importação ainda não cria repetidos.">Criar mesmo assim</Pending>}
-          description="Geraria registros repetidos."
-        />
       </D4OptionGroup>
 
-      <div className="d4-imp-errs">
-        <p className="d4-ie-label">
-          <Pending why="ainda não dá para decidir linha a linha antes de importar.">Linhas com erro</Pending>
-        </p>
-        <p className="d4-meta d4-imp-note">As linhas recusadas aparecem no fim da importação.</p>
-      </div>
+      <p className="d4-meta d4-imp-note">As linhas recusadas aparecem no fim da importação.</p>
       {warns.length ? (
         <D4Callout tone="warning">
           {warns.map((w) => (
@@ -593,14 +537,6 @@ export function ResultD4({ result, um, varios }: { result: ImportResult; um: str
             </li>
           ))}
         </ul>
-      ) : null}
-      {skipped || failed.length ? (
-        <p className="d4-imp-model">
-          <IconDownload aria-hidden />
-          <Pending why="ainda não dá para baixar as linhas puladas.">
-            <button type="button" className="d4-link" disabled>Baixar as linhas puladas</button>
-          </Pending>
-        </p>
       ) : null}
     </>
   );

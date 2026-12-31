@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CompanyListItemDto } from "@/features/directory-v2/api";
@@ -25,7 +25,7 @@ describe("cartão de empresa (nova interface)", () => {
     );
     expect(container.textContent).not.toContain("12.345.678");
     expect(container.textContent).not.toContain("pessoas");
-    const porte = screen.getByText("Porte").closest("li")!;
-    expect(within(porte).getByText("Dado pendente").getAttribute("data-d4-tone")).toBe("warning");
+    expect(screen.getByText("14 contatos")).toBeTruthy();
+    expect(screen.queryByText(/Porte|Negócios|Em aberto|Responsável|Dado pendente/)).toBeNull();
   });
 });

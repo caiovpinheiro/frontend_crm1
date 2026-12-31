@@ -216,13 +216,12 @@ describe.each(CASES)("$name", (c) => {
     it.todo("500 e 403: falta a consulta parar de devolver lista vazia quando o servidor responde erro");
     return;
   }
-  it("403: sem acesso, com Pedir acesso desligado e o Perfil", async () => {
+  it("403: sem acesso, com o Perfil e sem Pedir acesso", async () => {
     answer = () => json({ message: "Forbidden" }, 403);
     mount(c);
     expect(await screen.findByText(`Você não tem acesso ${c.acesso}`)).toBeTruthy();
-    const ask = screen.getByRole("button", { name: "Pedir acesso" }) as HTMLButtonElement;
-    expect(ask.disabled).toBe(true);
-    expect(screen.getByText("Dado pendente").getAttribute("title")).toContain("pedidos de acesso");
+    expect(screen.queryByRole("button", { name: "Pedir acesso" })).toBeNull();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
     expect(screen.getByRole("link", { name: "Ir para o meu perfil" }).getAttribute("href")).toBe("/settings/profile");
     expect(screen.queryByText(ERRO)).toBeNull();
     expect(screen.queryByText(c.vazio)).toBeNull();

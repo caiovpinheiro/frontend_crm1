@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-/** "Discar" na tela de Ligações: desligado e com o selo na nova interface; a clássica não tem o botão. */
+/** O CRM não disca, não filtra por gravação nem por atendente aqui: nada disso aparece na tela de Ligações. */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -13,7 +13,6 @@ vi.mock("@/features/softphone/api/extensions", () => ({ syncCalls: vi.fn().mockR
 vi.mock("@/features/softphone/components/call-history-timeline", () => ({ CallHistoryTimeline: () => null }));
 vi.mock("@/features/softphone/components/calls-search-filter-bar", () => ({ CallsSearchFilterBar: () => null }));
 vi.mock("@/features/softphone/components/calls-d4", () => ({
-  CALLS_PENDING: "Dado pendente",
   CALLS_SEGMENTS: [{ id: "all", label: "Todas" }],
   CallsSearchD4: () => null,
   CallsStatusSelectD4: () => null,
@@ -40,34 +39,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("nova interface no computador: Discar desligado com a explicação, e o Dado pendente dele no ⋯", () => {
+const semPendencias = () => {
+  for (const t of ["Discar", "Só com gravação", "Filtrar por atendente", "Dado pendente"]) expect(screen.queryByText(t)).toBeNull();
+};
+
+it("nova interface no computador: sem Discar nem filtros que não existem; Sincronizar e Configurações ficam", () => {
   document.documentElement.classList.add(UI_D4_CLASS);
   page();
-  const dial = screen.getByRole<HTMLButtonElement>("button", { name: "Discar" });
-  expect(dial.disabled).toBe(true);
-  expect(dial.title).toMatch(/Ainda não é possível discar/);
-  expect(screen.queryByText("Dado pendente")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Mais ações de ligações" }));
-  const item = screen.getByRole("menuitem", { name: /Discar/ });
-  expect((item as HTMLButtonElement).disabled).toBe(true);
-  expect(item.textContent).toContain("Dado pendente");
+  semPendencias();
   // Sincronizar virou o atualizar do cabeçalho; as configurações seguem no ⋯.
   expect(screen.getByRole("button", { name: "Sincronizar com a Api4com" }).closest(".d4-ph-do")).toBeTruthy();
-  expect(screen.getByRole("menuitem", { name: /Configurações do softphone/ })).toBeTruthy();
+  expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Configurações do softphone"]);
 });
 
-it("nova interface no celular: Discar desligado, com o selo ao lado e a explicação nos dois", () => {
+it("nova interface no celular: sem Discar; Período, Sincronizar e Configurações no ⋯", () => {
   document.documentElement.classList.add(UI_D4_CLASS);
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
   page();
-  const dial = screen.getByRole<HTMLButtonElement>("button", { name: "Discar" });
-  const badge = screen.getByText("Dado pendente");
-  expect(dial.disabled).toBe(true);
-  expect(badge.nextElementSibling).toBe(dial);
-  expect(dial.title).toMatch(/Ainda não é possível discar/);
-  expect(badge.title).toBe(dial.title);
-  fireEvent.click(dial);
-  expect(document.querySelector("dialog")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Mais ações de ligações" }));
+  semPendencias();
+  for (const n of [/Período/, /Sincroniz/, /Configurações do softphone/]) expect(screen.getByRole("menuitem", { name: n })).toBeTruthy();
 });
 
 it("clássica: sem Discar e sem selo, como na produção", () => {

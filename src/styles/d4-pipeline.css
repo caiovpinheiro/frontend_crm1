@@ -241,26 +241,18 @@
 .ui-d4 .d4-dnew-foot > .d4-btn { height: 40px; }
 .ui-d4 .d4-dnew-foot > .d4-btn-primary { margin-left: auto; }
 .ui-d4 .d4-dnew-foot > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.ui-d4 .d4-dnew-check { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; opacity: 0.6; color: var(--foreground); font: var(--d-type-label); cursor: not-allowed; }
-.ui-d4 .d4-dnew-check > input { width: 18px; height: 18px; margin: 0; }
-.ui-d4 .d4-dnew-check > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-dnote-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; margin-bottom: 8px; }
 .ui-d4 .d4-dnote-who { display: grid; flex: 1; min-width: 0; }
 .ui-d4 .d4-dnote-who > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--note-fg-label); font: var(--d-type-label); font-weight: 600; }
 .ui-d4 .d4-dnote-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-dnote-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; }
-/* 32px como o .btn-sm do protótipo (44px no toque, abaixo) */
-.ui-d4 .d4-dnote-acts > .d4-btn { height: 32px; }
-.ui-d4 .d4-dnote-acts > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 @media (max-width: 767px), (pointer: coarse) {
-  .ui-d4 .d4-dnew-foot > .d4-btn, .ui-d4 .d4-dnote-acts > .d4-btn { height: 44px; }
+  .ui-d4 .d4-dnew-foot > .d4-btn { height: 44px; }
   .ui-d4 .d4-dnew[data-d4-part="note-comp"] > textarea { font-size: 16px; line-height: 1.5rem; }
 }
 
-/* Celular: "Salvar nota" à esquerda, como no protótipo. Só o selo muda de lugar no desenho; a ordem do foco é a mesma. */
+/* Celular: "Salvar nota" à esquerda, como no protótipo. */
 @media (max-width: 760px) {
   .ui-d4 .d4-dnew-foot > .d4-btn-primary { margin-left: 0; }
-  .ui-d4 .d4-dnew-foot > .d4-badge { order: 1; }
 }
 
 /* Linha do tempo da conversa: as linhas são `.d4-tl` (d4-pieces.css) */

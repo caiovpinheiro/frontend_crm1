@@ -167,15 +167,15 @@ describe("Permissões na D4", () => {
     expect(puts()[0]!.body.permissions).toEqual(["nav:calls", "settings:team", "conversation:view", "velha:chave"]);
   });
 
-  it("o motivo do Dado pendente chega ao leitor de tela na célula desligada", async () => {
+  it("o que o CRM não controla não aparece: ação, módulo, alcance nem selo", async () => {
     open();
-    const box = (await cell("Criar em Inbox")) as HTMLInputElement;
-    expect(box.disabled).toBe(true);
-    const why = (el: Element) => document.getElementById(el.getAttribute("aria-describedby") ?? "")?.textContent;
-    expect(why(box)).toBe("Criar e Editar ainda não existem para Inbox.");
-    expect(why(await cell("Exportar em Empresas"))).toBe("Ver, Criar, Editar, Excluir, Exportar e Alcance ainda não existem para Empresas.");
-    expect(why(screen.getByLabelText("Alcance de Contatos"))).toBe("Alcance ainda não existe para Contatos.");
-    expect((await cell("Ver em Contatos")).hasAttribute("aria-describedby")).toBe(false);
+    await cell("Ver em Inbox");
+    // Empresas não vem neste catálogo; Configurações e Faturamento não existem como permissão.
+    for (const n of ["Criar em Inbox", "Ver em Empresas", "Exportar em Negócios", "Ver em Faturamento", "Ver em Configurações da organização"])
+      expect(screen.queryByRole("checkbox", { name: n })).toBeNull();
+    expect(screen.queryByLabelText("Alcance de Contatos")).toBeNull();
+    expect(screen.getByLabelText("Alcance de Inbox")).toBeTruthy();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
   });
 
   it("marcar e desmarcar volta ao carregado e a barra some", async () => {

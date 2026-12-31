@@ -46,11 +46,12 @@ const show = () =>
   );
 
 describe("mesclar contatos", () => {
-  it("um clique em Manter este mescla, e a escolha por campo fica desligada", async () => {
+  it("um clique em Manter este mescla, e não há escolha por campo", async () => {
     groups = [two];
     show();
     const b = await screen.findByRole("button", { name: "Manter este: contato B, Ana Beatriz" });
-    for (const r of screen.getAllByRole("radio") as HTMLInputElement[]) expect(r.disabled).toBe(true);
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByText(/Dado pendente|Escolher campo a campo/)).toBeNull();
     fireEvent.click(b);
     await waitFor(() => expect(merges).toEqual([{ keepId: "b", removeId: "a" }]));
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();

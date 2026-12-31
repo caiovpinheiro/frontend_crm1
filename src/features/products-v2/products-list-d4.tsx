@@ -2,8 +2,7 @@
 
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
-import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4CfgRefresh, D4CfgSearch, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
 import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { type ReactNode } from "react";
@@ -11,7 +10,6 @@ import {
   IconAlertTriangle,
   IconArchive,
   IconBriefcase,
-  IconCopy,
   IconPackage,
   IconPencil,
   IconPlayerPause,
@@ -51,20 +49,16 @@ function plural(n: number, one: string, many: string) {
   return `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 }
 
-const PENDING_BILLING = pendingTitle("o cadastro de produto ainda não informa o tipo de cobrança");
-
 /**
  * Produtos na nova interface (protótipo d4-s2.js `productsHtml`): cartão com
- * Atualizar e "Novo produto", os segmentos de cobrança e a busca, a tabela
- * Produto · Cobrança · Tipo · Preço · À venda · Ações e a nota do rodapé. A cobrança
- * não vem da API: fica no lugar, desligada. O Tipo ordena, como na interface atual.
+ * Atualizar e "Novo produto", a busca, a tabela Produto · Tipo · Preço · À venda ·
+ * Ações e a nota do rodapé. O Tipo ordena, como na interface atual.
  * O que é só do CRM (filtro por tipo, seleção em
  * massa, Catálogos, Cotas, Mensagens, CSV, envio no WhatsApp) vai no ⋯.
  * "Arquivar" chama o DELETE da API, que só desativa o produto.
  */
 export function ProductsListD4({
   total,
-  catalogTotal,
   search,
   onSearch,
   onRefresh,
@@ -100,8 +94,6 @@ export function ProductsListD4({
 }: {
   /** Produtos carregados agora: com busca, só o que ela achou. */
   total: number;
-  /** Tamanho do catálogo sem a busca; `undefined` se a tela não o tem mais. */
-  catalogTotal: number | undefined;
   search: string;
   onSearch: (v: string) => void;
   onRefresh: () => void;
@@ -193,18 +185,6 @@ export function ProductsListD4({
     >
       {total > 0 || search ? (
         <D4CfgToolbar>
-          <D4CfgSeg
-            label="Filtrar por cobrança"
-            value="todos"
-            onChange={() => {}}
-            items={[
-              { value: "todos", label: "Todos", count: catalogTotal },
-              { value: "recorrentes", label: "Recorrentes", disabled: true, title: PENDING_BILLING },
-              { value: "unica", label: "Cobrança única", disabled: true, title: PENDING_BILLING },
-            ]}
-          />
-          <D4PendingBadge title={PENDING_BILLING} text="Cobrança: dado pendente" className="d4-o2-pend" mobileOnly />
-          <span className="d4-j2-spacer" />
           <D4CfgSearch value={search} onChange={onSearch} placeholder="Buscar produto" />
         </D4CfgToolbar>
       ) : null}
@@ -283,9 +263,6 @@ export function ProductsListD4({
                   </th>
                 ) : null}
                 <D4SortTh label="Produto" dir={dirFor("name")} onSort={() => onSort("name")} />
-                <th scope="col">
-                  Cobrança <D4PendingBadge title={PENDING_BILLING} className="d4-o2-pend" />
-                </th>
                 <D4SortTh label="Tipo" dir={dirFor("kind")} onSort={() => onSort("kind")} />
                 <D4SortTh label="Preço" dir={dirFor("price")} onSort={() => onSort("price")} align="right" />
                 <D4SortTh label="À venda" dir={dirFor("status")} onSort={() => onSort("status")} />
@@ -329,7 +306,6 @@ export function ProductsListD4({
                         </span>
                       </span>
                     </td>
-                    <td className="d4-o2-void" />
                     <td data-l="Tipo">
                       <D4Badge>{kind?.one ?? p.kind}</D4Badge>
                     </td>
@@ -360,32 +336,20 @@ export function ProductsListD4({
                           Editar<span className="d4-sr"> {p.name}</span>
                         </button>
                       ) : null}
-                      <D4S2Menu
-                        name={p.name}
-                        items={[
-                          ...(canCreate
-                            ? [
-                                {
-                                  label: "Duplicar",
-                                  description: pendingTitle("o CRM ainda não duplica produtos"),
-                                  icon: IconCopy,
-                                  disabled: true,
-                                },
-                              ]
-                            : []),
-                          ...(canDelete
-                            ? [
-                                {
-                                  label: "Arquivar",
-                                  description: "Sai do catálogo. Negócios antigos não mudam",
-                                  icon: IconArchive,
-                                  tone: "danger" as const,
-                                  onSelect: () => onDelete(p),
-                                },
-                              ]
-                            : []),
-                        ]}
-                      />
+                      {canDelete ? (
+                        <D4S2Menu
+                          name={p.name}
+                          items={[
+                            {
+                              label: "Arquivar",
+                              description: "Sai do catálogo. Negócios antigos não mudam",
+                              icon: IconArchive,
+                              tone: "danger" as const,
+                              onSelect: () => onDelete(p),
+                            },
+                          ]}
+                        />
+                      ) : null}
                     </td>
                   </tr>
                 );

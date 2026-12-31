@@ -9,8 +9,7 @@
  * As gravações são as da clássica (`/api/segments`, POST, PUT e DELETE) e a contagem é a prévia de
  * sempre (`/api/campaigns/preview`), só no clique em "Prévia". As condições são os filtros que o CRM grava: estágio de vida,
  * tags (qualquer uma) e busca por nome, e-mail ou telefone; outros filtros já salvos aparecem como
- * condição fixa. "Qualquer condição (OU)" e o número de campanhas que usam o segmento não existem
- * na API: ficam desligados (dado pendente).
+ * condição fixa.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -35,7 +34,6 @@ import {
   D4SettingsCard,
   D4State,
 } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
@@ -44,10 +42,6 @@ import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { apiUrl } from "@/lib/api";
 import { describeFilters } from "@/features/campaigns/describe-filters";
-
-export const SEGMENTS_PENDING_OR =
-  "Dado pendente: o CRM ainda só junta as condições com E (o contato precisa atender a todas). “Qualquer condição (OU)” ainda não está disponível.";
-export const SEGMENTS_PENDING_USE = "Dado pendente: ainda não recebemos quantas campanhas usam o segmento.";
 
 export type SegmentD4 = {
   id: string;
@@ -112,8 +106,6 @@ function condText(f: SegmentFiltersD4, tags: { id: string; name: string }[]): st
   const stage = typeof lifecycleStage === "string" ? STAGES.find((s) => s.value === lifecycleStage)?.label ?? lifecycleStage : "";
   return [stage ? `Estágio de vida é ${stage}` : "", describeFilters(rest, { tags })].filter(Boolean).join(" · ");
 }
-
-const PENDING_COUNT = "Dado pendente: a lista ainda não traz quantos contatos há em cada segmento. Abra o segmento e clique em Prévia.";
 
 async function previewCount(filters: SegmentFiltersD4): Promise<number> {
   const res = await fetch(apiUrl("/api/campaigns/preview"), {
@@ -254,21 +246,11 @@ export function SegmentsD4(p: SegmentsD4Props) {
               <D4State icon={IconUsersGroup} title="Nenhum segmento salvo" text="Crie um grupo de contatos com condições, como estágio de vida, tag ou busca." />
             </div>
           ) : (
-            <>
-              <p className="d4-k1-sg-cols">
-                <span>
-                  Campanhas <D4PendingBadge title={SEGMENTS_PENDING_USE} />
-                </span>
-                <span>
-                  Contatos <D4PendingBadge title={PENDING_COUNT} />
-                </span>
-              </p>
-              <ul className="d4-k1-sg-ul">
-                {p.segments.map((s) => (
-                  <SegmentRow key={s.id} seg={s} current={current?.id === s.id} onOpen={() => setSel(s.id)} />
-                ))}
-              </ul>
-            </>
+            <ul className="d4-k1-sg-ul">
+              {p.segments.map((s) => (
+                <SegmentRow key={s.id} seg={s} current={current?.id === s.id} onOpen={() => setSel(s.id)} />
+              ))}
+            </ul>
           )}
         </section>
         <SegmentEditor
@@ -299,14 +281,11 @@ function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean
         </span>
         <span className="d4-k1-sg-main">
           <span className="d4-k1-sg-title">{seg.name}</span>
-          <span className="d4-k1-sg-meta">
-            — campanhas
-            {upd ? <span suppressHydrationWarning> · atualizado {upd}</span> : null}
-          </span>
-        </span>
-        <span className="d4-k1-sg-end">
-          <strong className="d4-k1-num">—</strong>
-          <span className="d4-sr"> contatos</span>
+          {upd ? (
+            <span className="d4-k1-sg-meta" suppressHydrationWarning>
+              Atualizado {upd}
+            </span>
+          ) : null}
         </span>
       </button>
     </li>
@@ -442,19 +421,7 @@ function SegmentEditor({
         />
       </D4Field>
       <div className="d4-k1-sg-builder">
-        <div className="d4-k1-sg-match">
-          <span className="d4-k1-sg-label" id="d4-k1-sg-match">
-            Contatos que atendem a
-          </span>
-          <div className="d4-seg d4-k1-oncard" role="group" aria-labelledby="d4-k1-sg-match">
-            <button type="button" className="d4-seg-item" aria-pressed>
-              Todas as condições (E)
-            </button>
-            <button type="button" className="d4-seg-item" aria-pressed={false} disabled title={SEGMENTS_PENDING_OR}>
-              Qualquer condição (OU)
-            </button>
-          </div>
-        </div>
+        <p className="d4-k1-sg-label">Contatos que atendem a todas as condições</p>
         <ol className="d4-k1-sg-conds">
           {conds.map((c, i) => {
             const n1 = i + 1;
@@ -548,8 +515,6 @@ function SegmentEditor({
             {counting ? "Contando…" : "Prévia"}
           </button>
         </div>
-        {/* Sem o total da base não há proporção: a barra do protótipo fica vazia. */}
-        <span className="d4-k1-sg-meter" aria-hidden="true" />
         <p className="d4-k1-sg-meta">
           {countErr
             ? "Não foi possível contar os contatos agora."

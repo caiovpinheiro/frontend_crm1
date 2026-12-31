@@ -2,13 +2,10 @@
 
 /**
  * Ligações na nova interface (D4) — protótipo d4-m3.js (`callsPage`): indicadores, aviso de
- * escopo, barra (busca, direção, "Com gravação", atendente), um cartão por dia com as linhas
+ * escopo, barra (busca, direção e status), um cartão por dia com as linhas
  * da ligação (tipo, contato, hora e duração, resultado, Ligar/Retornar e Gravação/Detalhes) e
  * a paginação. Só apresentação: a busca dos dados fica em `call-history-timeline.tsx` e a
  * página em `widgets/calls/client-page.tsx`. "Ligar" usa o softphone de sempre (`useDealDial`).
- *
- * Sem dado na API (ficam desligados, "dado pendente"): filtro "Com gravação", filtro por
- * atendente, tabulação (resultado da conversa) e "Criar tarefa de retorno".
  */
 import * as React from "react";
 import Link from "next/link";
@@ -31,13 +28,11 @@ import {
   IconPlayerPause,
   IconPlayerPlay,
   IconSearch,
-  IconSparkles,
   IconVolume,
   IconX,
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Callout, D4Kpi, D4Select, D4State, formatPhoneText, type D4Tone } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -45,8 +40,6 @@ import { getMyCredentialsOrNull } from "../api/extensions";
 import { useDealDial } from "../hooks/use-deal-dial";
 import { useSoftphone } from "../hooks/use-softphone";
 import type { CallDirection, CallRecord, CallStatus } from "../api/types";
-
-export const CALLS_PENDING = "Dado pendente: esta informação ainda não chega ao CRM.";
 
 export function callDuration(sec: number | null): string {
   if (!sec) return "—";
@@ -152,12 +145,7 @@ export function CallsToolbarD4({
           </button>
         ))}
       </div>
-      <button type="button" className="d4-tchip d4-cl-chip" aria-pressed={false} disabled title={CALLS_PENDING}>
-        <IconVolume aria-hidden />
-        Com gravação
-      </button>
       <CallsStatusSelectD4 value={status} onChange={onStatus} />
-      <D4Select className="d4-cl-sel" aria-label="Atendente" value="" disabled title={CALLS_PENDING} onValueChange={() => undefined} options={[{ value: "", label: "Toda a equipe" }]} />
     </div>
   );
 }
@@ -378,22 +366,9 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
       {open ? (
         <div className="d4-cl-detail" id={detailId}>
           {call.recordUrl ? (
-            <>
-              <CallPlayerD4 autoPlay src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phoneText} />
-              <CallSummaryD4 />
-            </>
+            <CallPlayerD4 autoPlay src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phoneText} />
           ) : missed ? (
-            <D4Callout
-              tone="warning"
-              icon={IconAlertTriangle}
-              role="status"
-              title="Ligação perdida, sem gravação"
-              actions={
-                <button type="button" className="d4-btn d4-cl-sbtn" disabled title={CALLS_PENDING}>
-                  Criar tarefa de retorno
-                </button>
-              }
-            >
+            <D4Callout tone="warning" icon={IconAlertTriangle} role="status" title="Ligação perdida, sem gravação">
               Retorne para não perder o contato.
             </D4Callout>
           ) : (
@@ -407,7 +382,7 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
   );
 }
 
-/* ───────────── Gravação: player e resumo (d4-m3.js .m3-player / .m3-sum) ───────────── */
+/* ───────────── Gravação: player (d4-m3.js .m3-player) ───────────── */
 
 const SPEEDS = [1, 1.5, 2] as const;
 const mmss = (s: number) => {
@@ -511,34 +486,6 @@ export function CallPlayerD4({
           <IconDownload aria-hidden />
         </a>
       ) : null}
-    </div>
-  );
-}
-
-const SUMMARY_PENDING = "O CRM ainda não faz o resumo das gravações.";
-
-/** Resumo da Bwipo IA (bloco roxo do protótipo). A API não devolve transcrição nem resumo: fica desligado, com o selo. */
-export function CallSummaryD4() {
-  return (
-    <div className="d4-cl-sum" aria-disabled="true" title={SUMMARY_PENDING}>
-      <p className="d4-cl-sumhead">
-        <D4Badge tone="ai" icon={<IconSparkles aria-hidden />}>
-          Resumo da Bwipo IA
-        </D4Badge>
-        <D4PendingBadge title={SUMMARY_PENDING} />
-        <span className="d4-cl-meta">Gerado a partir da transcrição. Confira antes de usar.</span>
-      </p>
-      <p className="d4-cl-meta">—</p>
-      <div className="d4-cl-sumgrid">
-        <div>
-          <p className="d4-cl-sumlabel">Assuntos</p>
-          <p className="d4-cl-meta">—</p>
-        </div>
-        <div>
-          <p className="d4-cl-sumlabel">Próximo passo</p>
-          <p className="d4-cl-meta">—</p>
-        </div>
-      </div>
     </div>
   );
 }

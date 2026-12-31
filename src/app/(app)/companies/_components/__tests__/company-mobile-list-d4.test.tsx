@@ -19,8 +19,8 @@ describe("Empresas em lista no celular (nova interface)", () => {
     );
     expect(screen.getByText("#7 · Software")).toBeTruthy();
     expect(screen.getByText("1.240")).toBeTruthy();
-    expect(screen.getByText("—").getAttribute("title")).toMatch(/Dado pendente/);
-    expect(screen.getByText("Dado pendente")).toBeTruthy();
+    expect(screen.queryByText("—")).toBeNull();
+    expect(screen.queryByText(/Dado pendente/)).toBeNull();
     expect(screen.queryByText(/12\.345/)).toBeNull();
     fireEvent.click(screen.getByLabelText("Selecionar Acme Tech"));
     expect(onToggleOne).toHaveBeenCalledWith("cp-1");

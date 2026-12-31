@@ -86,6 +86,8 @@ describe("Editar contato (rápido), nova interface", () => {
 
   it("salvar sem mexer não envia nada", async () => {
     await open();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
+    expect(screen.queryByText(/^(Cargo|Canal preferido)/)).toBeNull();
     expect(screen.getByRole("button", { name: "VIP" }).getAttribute("aria-pressed")).toBe("true");
     await save();
     expect(writes).toEqual([]);
@@ -118,6 +120,8 @@ describe("Editar empresa, nova interface", () => {
 
   it("salvar sem mexer não envia nada", async () => {
     await open();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
+    expect(screen.queryByText(/^(Nome fantasia|Porte|Responsável|Site)/)).toBeNull();
     await save();
     expect(writes).toEqual([]);
   });

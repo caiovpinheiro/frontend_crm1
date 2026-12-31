@@ -169,13 +169,11 @@
 
 /* canais de entrada (.dp-chl / .dp-chi) */
 .ui-d4 .d4-j2-chl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-.ui-d4 .d4-j2-chi { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic n sw" "st st st"; align-items: center; gap: 10px 12px; padding: 12px 14px; border-radius: 14px; background: var(--d-field); }
+.ui-d4 .d4-j2-chi { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "ic n" "st st"; align-items: center; gap: 10px 12px; padding: 12px 14px; border-radius: 14px; background: var(--d-field); }
 .ui-d4 .d4-j2-chic { grid-area: ic; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--card); color: var(--foreground); }
 .ui-d4 .d4-j2-chn { grid-area: n; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ui-d4 .d4-j2-chn > strong { font-weight: 600; font-size: 0.875rem; overflow-wrap: anywhere; }
-.ui-d4 .d4-j2-chi > .d4-sw { grid-area: sw; }
 .ui-d4 .d4-j2-chs { grid-area: st; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.ui-d4 .d4-j2-chs > button.d4-sel { flex: 1; min-width: 0; }
 .ui-d4 .d4-j2-chwarn { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--status-warning-fg); font: 500 0.75rem/1rem var(--font-sans); text-decoration: none; }
 .ui-d4 .d4-j2-chwarn > svg { width: 14px; height: 14px; }
 .ui-d4 .d4-j2-chfoot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; width: 100%; }
@@ -439,9 +437,6 @@
   .ui-d4 .d4-j2-calla { width: 100%; justify-content: flex-end; }
   .ui-d4 .d4-j2-tplact > .d4-btn { min-height: 44px; }
 }
-/* Templates: ações pendentes (sem API de edição) com cara de desligadas */
-.ui-d4 .d4-j2-tplact .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-.ui-d4 .d4-j2-calla .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 /* atualizar do cartão no tamanho do protótipo (.btn-icon 40 px, ícone de 20) */
 .ui-d4 .d4-btn.d4-j2-refresh { flex: none; width: 40px; height: 40px; }
 .ui-d4 .d4-btn.d4-j2-refresh > svg { width: 20px; height: 20px; }

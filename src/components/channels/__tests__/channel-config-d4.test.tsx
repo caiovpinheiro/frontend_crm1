@@ -78,13 +78,13 @@ it("WhatsApp oficial: salvar manda o mesmo corpo nas duas interfaces", async () 
   });
 });
 
-it("nova interface: Nome, Equipe padrão e Saudação primeiro; nada do CRM some", async () => {
+it("nova interface: Nome primeiro, sem Equipe padrão nem Saudação; nada do CRM some", async () => {
   const { container } = wrap(<MetaConfigPanel channel={channel()} details={<p>Detalhes</p>} />);
   const text = container.textContent ?? "";
-  const order = ["Nome do canal", "Equipe padrão", "Saudação automática", "Detalhes", "Fonte do contato", "Funil de destino", "Confirmação de leitura", "Conexão com a Meta", "Token de acesso", "ID da conta do WhatsApp", "ID do aplicativo"].map((t) => text.indexOf(t));
+  const order = ["Nome do canal", "Detalhes", "Fonte do contato", "Funil de destino", "Confirmação de leitura", "Conexão com a Meta", "Token de acesso", "ID da conta do WhatsApp", "ID do aplicativo"].map((t) => text.indexOf(t));
   expect(order.every((i) => i >= 0)).toBe(true);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
-  expect(screen.getAllByText("Dado pendente")).toHaveLength(2);
+  expect(text).not.toMatch(/Equipe padrão|Saudação automática|Dado pendente/);
   expect(text).not.toMatch(/Embedded|global|App Secret|Phone Number ID|[Ww]ebhook/);
   expect(text).not.toContain("EAAsegredo1234");
   fireEvent.click(screen.getByRole("button", { name: "Conectar com a Meta" }));
@@ -112,5 +112,5 @@ it("Webchat: a saudação de verdade vem no alto e é salva", async () => {
   const put = calls.find((c) => c.method === "PUT")!;
   expect(put.url).toBe("/api/channels/c1");
   expect((put.body as { config: { greeting: string } }).config.greeting).toBe("Oi!");
-  expect(screen.getAllByText("Dado pendente")).toHaveLength(1);
+  expect(document.body.textContent).not.toMatch(/Equipe padrão|Dado pendente/);
 });

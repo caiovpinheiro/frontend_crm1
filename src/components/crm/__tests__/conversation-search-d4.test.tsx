@@ -7,16 +7,11 @@ import { ConversationSearchBar, type ConversationSearchState } from "@/component
 
 afterEach(cleanup);
 
-it("Todas as datas: só quando a Inbox pede, desligado e com o selo", () => {
+it("sem o filtro de datas: a busca só olha o texto das mensagens", () => {
   const search = { total: 0, position: 0, goOlder: vi.fn(), goNewer: vi.fn() } as unknown as ConversationSearchState;
-  const bar = (pending: boolean) => <ConversationSearchBar variant="d4" query="" onQueryChange={vi.fn()} search={search} onClose={vi.fn()} datesPending={pending} />;
-  const { rerender } = render(bar(true));
-  const date = screen.getByRole("combobox", { name: "Data" }) as HTMLButtonElement;
-  expect(date.textContent).toContain("Todas as datas");
-  expect(date.disabled).toBe(true);
-  expect(screen.getByText("Dado pendente")).toBeTruthy();
-  rerender(bar(false));
-  expect(screen.queryByRole("combobox", { name: "Data" })).toBeNull();
+  render(<ConversationSearchBar variant="d4" query="" onQueryChange={vi.fn()} search={search} onClose={vi.fn()} />);
+  expect(screen.queryByRole("combobox")).toBeNull();
+  expect(screen.queryByText("Dado pendente")).toBeNull();
 });
 
 it("abre com o cursor no campo; setas, Enter e Esc como antes", () => {

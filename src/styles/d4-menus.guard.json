@@ -721,12 +721,6 @@
    "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
- "src/features/demands/item-drawer-d4.tsx": {
-  "semdica": [
-   1,
-   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
-  ]
- },
  "src/features/distribution/leads-department-rules-section.tsx": {
   "semdica": [
    2,
@@ -741,7 +735,7 @@
  },
  "src/features/email-v2/components/compose-d4.tsx": {
   "semdica": [
-   9,
+   7,
    "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },

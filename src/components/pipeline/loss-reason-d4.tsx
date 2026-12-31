@@ -3,16 +3,14 @@
 /**
  * "Marcar como perdido" da nova interface (protótipo d4-c1.js `dlg-c1-perda`).
  * Só apresentação: estado, validação e envio ficam em `loss-reason-dialog.tsx`.
- * Concorrente, nota e tarefa de retorno não têm campo na API: aparecem desligados.
  */
 
-import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { IconBriefcase, IconCircleX } from "@tabler/icons-react";
 
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
-import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
-import { D4Checkbox, D4OptionCard, D4OptionGroup } from "@/components/crm/d4/d4-field-controls";
+import { D4Field, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4OptionCard, D4OptionGroup } from "@/components/crm/d4/d4-field-controls";
 import { FormDialog, FormDialogIcon } from "@/components/ui/form-dialog";
 
 export type LossDealSummary = { title: string; subtitle?: string; value?: string };
@@ -123,20 +121,6 @@ export function LossReasonDialogD4({
         ) : (
           <D4Callout tone="warning">{emptyText}</D4Callout>
         )}
-
-        <D4Field label={<>Concorrente<D4Pend why="concorrente da perda" /></>} disabled>
-          <D4Input placeholder="Ex.: nome do sistema que o cliente escolheu" />
-        </D4Field>
-        <D4Field label={<>Nota<D4Pend why="nota junto do motivo da perda" /></>} disabled>
-          <D4Textarea placeholder="O que aprendemos com esta perda?" rows={3} />
-        </D4Field>
-        <D4Checkbox
-          label={<>Criar tarefa de retorno em 90 dias<D4Pend why="tarefa de retorno criada junto com a perda" /></>}
-          description="Você recebe um lembrete para retomar o contato."
-          disabled
-          checked={false}
-          onChange={() => {}}
-        />
       </div>
     </FormDialog>
   );

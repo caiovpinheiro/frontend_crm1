@@ -180,6 +180,8 @@ describe("Bwipo Chat D4 — conversa", () => {
         onAddMembers={vi.fn()}
       />,
     );
+    // Chamadas internas não existem no CRM.
+    expect(screen.queryByRole("button", { name: /Ligar|vídeo/i })).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "comercial" })).toBeTruthy();
     expect(screen.getByText("6 membros")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Detalhes da conversa, 2 itens" })).toBeTruthy();

@@ -16,7 +16,6 @@
 .ui-d4 .d4-cl-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .ui-d4 .d4-cl-search > input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--foreground); font: var(--d-type-body); outline: none; }
 .ui-d4 .d4-cl-search > svg { width: 20px; height: 20px; flex: none; }
-.ui-d4 .d4-cl-chip:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-cl-tools .d4-cl-sel { width: 190px; flex: none; background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-cl-body { display: flex; flex-direction: column; gap: 20px; min-width: 0; margin-top: -6px; }
 /* sem linhas: o cartão ocupa a altura que sobra até o rodapé (protótipo .m3-fill) */
@@ -77,13 +76,6 @@
 .ui-d4 .d4-cl-dl { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: transparent; box-shadow: none; color: var(--foreground); flex: none; }
 .ui-d4 .d4-cl-dl:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-cl-dl > svg { width: 20px; height: 20px; }
-/* resumo da Bwipo IA (d4-m3.css .m3-sum); sem dado, desligado */
-.ui-d4 .d4-cl-sum { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--status-ai-soft); min-width: 0; cursor: not-allowed; }
-.ui-d4 .d4-cl-sum p { margin: 0; }
-.ui-d4 .d4-cl-sumhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ui-d4 .d4-cl-sumgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
-.ui-d4 .d4-cl-sumlabel { color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-cl-sumlabel + p { margin-top: 4px; }
 
 /* esqueleto */
 .ui-d4 .d4-cl-sklist { display: flex; flex-direction: column; gap: 8px; }
@@ -121,7 +113,7 @@
 .ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn) { background: color-mix(in oklab, var(--card) 70%, transparent); color: var(--foreground); }
 .ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn):hover { background: var(--card); }
 .ui-d4 .d4-cl-dockbody { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 14px 16px 16px; overflow-y: auto; }
-.ui-d4 .d4-cl-ctls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+.ui-d4 .d4-cl-ctls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
 .ui-d4 .d4-cl-ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 2px 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; }
 .ui-d4 .d4-cl-ctlic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--d-field); }
 .ui-d4 .d4-cl-ctlic > svg { width: 20px; height: 20px; }
@@ -130,7 +122,6 @@
 .ui-d4 .d4-cl-ctl[aria-pressed="true"] > .d4-cl-ctlic { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-cl-ctl:disabled { opacity: 0.45; cursor: not-allowed; }
 .ui-d4 .d4-cl-ctl:disabled:hover > .d4-cl-ctlic { background: var(--d-field); }
-.ui-d4 .d4-cl-dockwhy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
 .ui-d4 .d4-btn.d4-cl-end { flex: none; width: 100%; height: var(--d-control-cta); gap: 8px; font: 600 0.9375rem/1.375rem var(--font-sans); }
 .ui-d4 .d4-btn.d4-cl-end > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-cl-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -144,13 +135,11 @@
   .ui-d4 .d4-cl-play, .ui-d4 .d4-cl-dl { width: 44px; height: 44px; }
   .ui-d4 .d4-cl-seek { height: 44px; }
   .ui-d4 .d4-cl-speed { height: 44px; min-width: 44px; }
-  .ui-d4 .d4-cl-sumgrid { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-cl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ui-d4 .d4-cl-search { flex: 1 1 100%; width: auto; height: 44px; }
   .ui-d4 .d4-cl-seg { flex: 1 1 100%; height: 44px; }
   .ui-d4 .d4-cl-seg > .d4-seg-item { flex: 1; justify-content: center; padding: 0 8px; }
   .ui-d4 .d4-cl-seg > .d4-seg-item > svg { display: none; }
-  .ui-d4 .d4-cl-chip { height: 44px; }
   .ui-d4 .d4-cl-tools .d4-cl-sel { flex: 1 1 160px; width: auto; min-width: 0; height: 44px; }
   .ui-d4 .d4-cl-day { padding: 14px; }
   .ui-d4 .d4-cl-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who meta" "dir dir" "res res" "acts acts"; }

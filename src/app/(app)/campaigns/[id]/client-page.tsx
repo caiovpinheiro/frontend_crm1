@@ -226,7 +226,7 @@ export default function CampaignDetailClientPage() {
               page={page}
               onPageChange={setPage}
               enabled={!!campaign}
-              counts={{ total, delivered, pending, failed, sent, read, replied }}
+              counts={{ total, delivered, pending, failed, sent, read }}
             />
           }
           dates={[

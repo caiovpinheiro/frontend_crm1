@@ -7,7 +7,6 @@
  * estado e cria). O botão final só cria o RASCUNHO: nada é enviado daqui.
  */
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -16,7 +15,6 @@ import {
   IconBrandWhatsapp,
   IconCalendarTime,
   IconCheck,
-  IconCoin,
   IconLayoutList,
   IconLoader2,
   IconUsers,
@@ -39,8 +37,6 @@ import type {
 import { PageTourButton } from "@/features/product-tour";
 
 import {
-  CHANNEL_PENDING,
-  COST_PENDING,
   isPast,
   shortWhen,
   StepAudience,
@@ -281,7 +277,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
 
   const facts: ReviewFact[] = [
     { label: "Nome", value: p.name.trim() },
-    { label: "Canal", value: channelName, chip: true, pending: channelName ? undefined : CHANNEL_PENDING },
+    { label: "Canal", value: channelName, chip: true },
     {
       label: "Público",
       value: [audienceLabel, countText].filter(Boolean).join(" · "),
@@ -375,7 +371,6 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
             {step === 4 ? <StepReview p={p} facts={facts} time={previewTime} past={when === "date" && isPast(p.scheduledAt, nowMs)} /> : null}
 
             <div className="d4-cn-foot">
-              <div className="d4-cn-foot-l">
               {step === 1 ? (
                 <Link href="/campaigns" className="d4-btn">
                   <span>Cancelar</span>
@@ -386,11 +381,6 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   <span>Voltar</span>
                 </button>
               )}
-              <button type="button" className="d4-btn" data-variant="ghost" disabled>
-                <span>Salvar rascunho</span>
-              </button>
-              <D4PendingBadge title="Ainda não dá para guardar a campanha pela metade: ela só é criada no último passo, em Criar campanha." />
-              </div>
               {step < 4 ? (
                 <button
                   type="button"
@@ -447,13 +437,6 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                 </dt>
                 <dd>{whenText}</dd>
               </div>
-              <div>
-                <dt>
-                  <IconCoin aria-hidden /> Custo estimado
-                  {messageText ? <D4PendingBadge title={COST_PENDING} /> : null}
-                </dt>
-                <dd>{messageText ? "—" : "Depende do template"}</dd>
-              </div>
             </dl>
             {p.audienceMode === "filters" && p.effectiveFilters ? (
               <p className="d4-meta">{describeFilters(p.effectiveFilters, p.options)}</p>
@@ -465,9 +448,8 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   ? "WhatsApp · canal de cada contato"
                   : channelName
                     ? `WhatsApp · ${channelName}`
-                    : "WhatsApp · número"}
+                    : "WhatsApp"}
               </span>
-              {!p.useLastConversationChannel && !channelName ? <D4PendingBadge title={CHANNEL_PENDING} /> : null}
             </p>
           </aside>
         </div>

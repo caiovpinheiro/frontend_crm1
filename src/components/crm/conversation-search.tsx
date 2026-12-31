@@ -24,8 +24,6 @@ import {
 import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { IconChevronDown, IconChevronUp, IconSearch, IconX } from "@tabler/icons-react"
 
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
-import { D4Select } from "@/components/crm/d4/d4-select"
 import { cn } from "@/lib/utils"
 
 const HL_ALL = "conversation-search"
@@ -266,10 +264,7 @@ export function ConversationSearchBar({
   inputRef,
   className,
   variant,
-  datesPending = false,
 }: {
-  /** Nova interface: "Todas as datas" do protótipo, desligado (a busca só olha o texto das mensagens carregadas). */
-  datesPending?: boolean
   /** Nova interface: campo do protótipo, com o fechar ao lado. Mesmas teclas, contador e setas. */
   variant?: "d4"
   query: string
@@ -338,18 +333,6 @@ export function ConversationSearchBar({
             </>
           ) : null}
         </label>
-        {datesPending ? (
-          <div className="d4-cfind-date">
-            <D4Select
-              aria-label="Data"
-              options={[{ value: "all", label: "Todas as datas" }]}
-              value="all"
-              onValueChange={() => undefined}
-              disabled
-            />
-            <D4PendingBadge title="Ainda não é possível filtrar a busca por data." />
-          </div>
-        ) : null}
         <D4Tip>
           <button type="button" className="d4-btn" data-variant="icon" aria-label="Fechar busca" title="Fechar busca" onClick={onClose}>
             <IconX aria-hidden />

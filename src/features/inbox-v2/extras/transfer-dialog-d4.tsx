@@ -5,15 +5,14 @@
  * Só apresentação: a escolha, a chamada e o fechamento ficam no `TransferPopover`.
  */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { IconArrowsShuffle, IconBuilding, IconCheck, IconCircleCheck, IconClock, IconLock, IconMoon, IconUser, IconUsersGroup, IconX } from "@tabler/icons-react";
+import { IconArrowsShuffle, IconBuilding, IconCheck, IconCircleCheck, IconClock, IconMoon, IconUser, IconUsersGroup, IconX } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Field } from "@/components/crm/d4/d4-field";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
@@ -95,7 +94,6 @@ export function TransferDialogD4({
 }: TransferDialogD4Props) {
   const [mode, setMode] = useState<"person" | "dept">("person");
   const [deptFilter, setDeptFilter] = useState("");
-  const noteId = useId();
   // O botão desliga enquanto envia e o foco cai no corpo; se der erro, volta para ele.
   const wasPending = useRef(false);
   useEffect(() => {
@@ -186,14 +184,12 @@ export function TransferDialogD4({
             </div>
           ) : null}
 
-          <p className="d4-xfd-cap">
-            {mode === "person" ? "Fila de conversas de cada pessoa" : "Quem está online e tempo de espera de cada departamento"}
-            {mode === "person" ? (
+          {mode === "person" ? (
+            <p className="d4-xfd-cap">
+              Fila de conversas de cada pessoa
               <D4SeeInNav to="distribution" newTab />
-            ) : (
-              <D4PendingBadge title="O sistema ainda não informa quem está online nem o tempo de espera por departamento." />
-            )}
-          </p>
+            </p>
+          ) : null}
 
           {mode === "person" ? (
             <RadioList
@@ -216,27 +212,18 @@ export function TransferDialogD4({
                         icon: <D4Avatar name={name} imageUrl={u.avatarUrl} size="md" presence={state?.dot} srLabel={false} />,
                         name: u.id === myId ? `${name} (você)` : name,
                         meta: ACCESS_ROLE_LABEL[u.role ?? ""] ?? u.role ?? "—",
-                        end: (
-                          <>
-                            {current ? (
-                              <span className="d4-badge" data-d4-tone="info" title={presence}>
-                                <IconUser aria-hidden />
-                                Responsável atual
-                              </span>
-                            ) : state ? (
-                              <span className="d4-badge" data-d4-tone={state.tone} title={presence}>
-                                <state.Icon aria-hidden />
-                                {state.label}
-                              </span>
-                            ) : null}
-                            <span className="d4-sr">{presence}</span>
-                            {/* Lugar da carga do protótipo: a fila fica em Distribuição (atalho no rótulo de cima). */}
-                            <span className="d4-xfd-load" aria-hidden>
-                              <span>—</span>
-                              <span className="d4-xfd-meter" />
-                            </span>
-                          </>
-                        ),
+                        sr: presence,
+                        end: current ? (
+                          <span className="d4-badge" data-d4-tone="info" title={presence}>
+                            <IconUser aria-hidden />
+                            Responsável atual
+                          </span>
+                        ) : state ? (
+                          <span className="d4-badge" data-d4-tone={state.tone} title={presence}>
+                            <state.Icon aria-hidden />
+                            {state.label}
+                          </span>
+                        ) : null,
                       };
                     })
               }
@@ -261,55 +248,27 @@ export function TransferDialogD4({
                       // A API manda só quantas pessoas, não quem são.
                       meta:
                         d._count?.members != null ? `${d._count.members} ${d._count.members === 1 ? "pessoa" : "pessoas"}` : "—",
-                      end: (
+                      end: d.id === currentDepartmentId || d._count?.conversations != null ? (
                         <>
                           {d.id === currentDepartmentId ? (
                             <span className="d4-badge" data-d4-tone="info">
                               <IconBuilding aria-hidden />
                               Departamento atual
                             </span>
-                          ) : (
-                            // Lugar do "N de N online": o sistema não informa quem está online por departamento.
-                            <span className="d4-xfd-none" aria-hidden>—</span>
-                          )}
+                          ) : null}
                           {d._count?.conversations != null ? (
                             <span className="d4-xfd-queue">
                               {d._count.conversations} {d._count.conversations === 1 ? "conversa aberta" : "conversas abertas"}
                             </span>
                           ) : null}
                         </>
-                      ),
+                      ) : null,
                     }))
               }
             />
           )}
 
-          <div className="d4-xfd-field">
-            <p className="d4-xfd-l">
-              <label htmlFor={noteId}>Nota interna</label>
-              <D4PendingBadge title="A transferência ainda não grava nota. Para deixar um recado, use a nota interna no campo de mensagem da conversa." />
-            </p>
-            <textarea
-              id={noteId}
-              rows={3}
-              disabled
-              placeholder="Conte o contexto para quem vai assumir: o que já foi combinado e qual é o próximo passo."
-            />
-            <p className="d4-xfd-note">
-              <IconLock aria-hidden />
-              Só a equipe vê. A nota fica no histórico da conversa.
-            </p>
-          </div>
-
-          <div className="d4-xfd-check">
-            <label>
-              <input type="checkbox" disabled />
-              <span>Avisar {contactName?.split(/\s+/)[0] ?? "o cliente"} que outra pessoa vai continuar o atendimento</span>
-            </label>
-            <D4PendingBadge title="A transferência ainda não envia aviso ao cliente. Nenhuma mensagem é enviada." />
-          </div>
-
-          {/* Do CRM, depois dos blocos do protótipo: departamento junto da pessoa e o dono do negócio. */}
+          {/* Do CRM, depois da lista: departamento junto da pessoa e o dono do negócio. */}
           {mode === "person" ? (
             <D4Field label="Departamento (opcional)">
               <D4Select
@@ -349,7 +308,7 @@ export function TransferDialogD4({
   );
 }
 
-type RadioRow = { id: string; current?: boolean; icon: ReactNode; name: string; meta?: string; end?: ReactNode };
+type RadioRow = { id: string; current?: boolean; icon: ReactNode; name: string; meta?: string; end?: ReactNode; /** Só para o leitor de tela. */ sr?: string };
 
 /** Lista de escolha única: visto à direita na linha escolhida, setas andam e escolhem. */
 function RadioList({
@@ -405,6 +364,7 @@ function RadioList({
             {r.meta ? <span>{r.meta}</span> : null}
           </span>
           {r.end ? <span className="d4-xfd-end">{r.end}</span> : null}
+          {r.sr ? <span className="d4-sr">{r.sr}</span> : null}
           <span className="d4-xfd-mark" aria-hidden>
             <IconCheck />
           </span>

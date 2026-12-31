@@ -59,19 +59,18 @@ it("Instagram desconectado não promete que as mensagens param", () => {
   expect(screen.queryByText(/não chegam|não recebe/)).toBeNull();
 });
 
-it("dados que faltam: selo ao lado do nome e — no valor", () => {
-  render(<Host all={[ch("1", "Vendas", "CONNECTED")]} />);
-  const dt = [...document.querySelectorAll("dt")].find((e) => e.textContent?.startsWith("Equipe padrão"))!;
-  expect(dt.querySelector(".d4-badge")?.textContent).toBe("Dado pendente");
-  expect(dt.nextElementSibling?.textContent).toBe("—");
+it("cartão sem os fatos que a API não traz, também no webchat", () => {
+  render(<Host all={[ch("1", "Vendas", "CONNECTED"), ch("2", "Site", "CONNECTED", "WEBCHAT", "WEBCHAT")]} />);
+  for (const t of ["Conversas abertas", "Equipe padrão", "Saudação automática", "Dado pendente"]) expect(screen.queryByText(t)).toBeNull();
+  expect(document.querySelector(".d4-cj-ch dl")).toBeNull();
 });
 
-it("⋯ do canal: teste desligado, e identificador também quando o cartão não mostra nenhum; Desconectar em vermelho só promete parar onde o servidor para", () => {
+it("⋯ do canal: sem mensagem de teste, e identificador desligado quando o cartão não mostra nenhum; Desconectar em vermelho só promete parar onde o servidor para", () => {
   render(<Host all={[ch("1", "Vendas", "CONNECTED"), ch("2", "Insta", "CONNECTED", "META_CLOUD_API", "INSTAGRAM")]} />);
   const open = (name: string) => fireEvent.click(screen.getByRole("button", { name: `Mais ações de ${name}` }));
   open("Vendas");
-  for (const n of [/^Enviar mensagem de teste/, /^Copiar identificador/])
-    expect((screen.getByRole("menuitem", { name: n }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole("menuitem", { name: /mensagem de teste/ })).toBeNull();
+  expect((screen.getByRole("menuitem", { name: /^Copiar identificador/ }) as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByText("Para de receber mensagens")).toBeTruthy();
   fireEvent.keyDown(screen.getByRole("menuitem", { name: /^Desconectar/ }), { key: "Escape" });
   open("Insta");
@@ -79,15 +78,10 @@ it("⋯ do canal: teste desligado, e identificador também quando o cartão não
   expect(screen.queryByText("Para de receber mensagens")).toBeNull();
 });
 
-it("Saudação automática: no webchat leva ao Configurar daquele canal; nos outros o selo fica", () => {
+it("Configurar abre o canal certo (no webchat, é onde fica a saudação)", () => {
   const onConfigure = vi.fn();
   render(<Host all={[ch("1", "Vendas", "CONNECTED"), ch("2", "Site", "CONNECTED", "WEBCHAT", "WEBCHAT")]} onConfigure={onConfigure} />);
-  const [zap, site] = [...document.querySelectorAll("dt")].filter((e) => e.textContent?.startsWith("Saudação automática"));
-  expect(zap!.querySelector(".d4-badge")?.textContent).toBe("Dado pendente");
-  expect(zap!.nextElementSibling?.textContent).toBe("—");
-  expect(site!.querySelector(".d4-badge")).toBeNull();
-  expect(site!.nextElementSibling?.textContent).toBe("Veja em Configurar");
-  fireEvent.click(within(site!.nextElementSibling as HTMLElement).getByRole("button", { name: "Configurar" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Configurar.*Site$/ }));
   expect(onConfigure).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "2" }));
 });
 

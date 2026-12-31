@@ -53,7 +53,7 @@ describe("Keeps D4", () => {
     cleanup();
   });
 
-  it("menu ⋯: explica a lixeira só fora dela, e os itens sem função seguem com Dado pendente", () => {
+  it("menu ⋯: explica a lixeira só fora dela, e o que o CRM não faz não aparece", () => {
     const abrir = (over: Partial<KeepNote>, trashLabel: string) => {
       render(<KeepCardD4 note={note(over)} meName="Ana" onOpen={() => undefined} onTrash={() => undefined} trashLabel={trashLabel} />);
       fireEvent.click(screen.getByRole("button", { name: "Mais ações da nota" }));
@@ -63,7 +63,7 @@ describe("Keeps D4", () => {
     };
     const menu = abrir({}, "Mover para a lixeira");
     expect(menu).toContain("Dá para restaurar pela Lixeira");
-    expect(menu.match(/Dado pendente/g)).toHaveLength(3);
+    expect(menu).not.toMatch(/Dado pendente|Duplicar|Copiar link|Compartilhar/);
     expect(abrir({ trashed: true }, "Excluir para sempre")).not.toContain("restaurar");
   });
 
@@ -78,9 +78,9 @@ describe("Keeps D4", () => {
     expect(screen.getByText("Só eu")).toBeTruthy();
   });
 
-  it("chips: Compartilhadas desligada, demais trocam o filtro", () => {
+  it("chips: sem Compartilhadas; os que existem trocam o filtro", () => {
     render(<KeepsToolbarD4 q="" onQ={() => undefined} chip="all" onChip={onChip} counts={{ all: 3 }} />);
-    expect((screen.getByRole("button", { name: "Compartilhadas" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Compartilhadas" })).toBeNull();
     expect(screen.getByRole("button", { name: /Todas/ }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Lixeira" }));
     expect(onChip).toHaveBeenCalledWith("trash");

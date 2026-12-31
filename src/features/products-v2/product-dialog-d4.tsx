@@ -17,9 +17,7 @@ import {
   D4Textarea,
 } from "@/components/crm/d4";
 import { DateInput } from "@/components/ui/date-input";
-import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4O2Remove } from "@/components/crm/d4/d4-config-o2";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { MoneyInput } from "@/components/ui/money-input";
@@ -39,8 +37,6 @@ import {
   type ProductKind,
   type ProductPlan,
 } from "./types";
-
-const PENDING_BILLING = pendingTitle("o cadastro de produto ainda não guarda o tipo de cobrança");
 
 const CREATE_TYPES: { kind: ProductKind; title: string; icon: ReactNode }[] = [
   { kind: "PHYSICAL", title: "Produto", icon: <IconBuildingStore /> },
@@ -149,7 +145,7 @@ export type ProductDialogD4Props = {
 
 /**
  * Novo/Editar produto na nova interface (protótipo d4-s2.js, janela "produto"):
- * Nome, Preço e Cobrança lado a lado, Código e Descrição, nesta ordem. O que é
+ * Nome, Preço e Código lado a lado e Descrição, nesta ordem. O que é
  * só do CRM vem depois: tipo, situação, imagem, catálogo e, em seções que abrem,
  * planos, curso, turmas, WhatsApp, ofertas, pessoas, cupons e estoque. Só
  * desenha: estado, validação e chamadas continuam no `ProductDialog`.
@@ -196,26 +192,23 @@ export function ProductDialogD4(p: ProductDialogD4Props) {
         <D4Field label="Nome">
           <D4Input value={p.name} onChange={(e) => p.onName(e.target.value)} placeholder="Ex.: Plano Pro" autoComplete="off" />
         </D4Field>
-        <div className="d4-s2-grid2">
+        <div className={course && !postgrad ? "contents" : "d4-s2-grid2"}>
           {/* Graduação só tem preço em "Preços e cotas", como na interface atual. */}
           {course && !postgrad ? null : (
             <D4Field label="Preço">
               <MoneyInput as={D4MoneyInput} value={p.price} onValueChange={p.onPrice} placeholder="0,00" />
             </D4Field>
           )}
-          <D4Field label={<>Cobrança <D4PendingBadge title={PENDING_BILLING} className="d4-o2-pend" /></>}>
-            <D4Select options={[]} placeholder="" aria-label="Cobrança" disabled className="d4-o2-rec w-full" />
+          <D4Field label="Código" optional>
+            <D4Input
+              className="d4-o2-mono d4-o2-sku"
+              value={p.sku}
+              onChange={(e) => p.onSku(e.target.value)}
+              placeholder="Ex.: PLN-PRO"
+              autoComplete="off"
+            />
           </D4Field>
         </div>
-        <D4Field label="Código" optional>
-          <D4Input
-            className="d4-o2-mono d4-o2-sku"
-            value={p.sku}
-            onChange={(e) => p.onSku(e.target.value)}
-            placeholder="Ex.: PLN-PRO"
-            autoComplete="off"
-          />
-        </D4Field>
         <D4Field label="Descrição" optional>
           <D4Textarea
             rows={3}
