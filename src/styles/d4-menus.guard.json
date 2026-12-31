@@ -101,12 +101,6 @@
    "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
- "src/app/(app)/demands/demands-d4.tsx": {
-  "semdica": [
-   1,
-   "Cabeçalho ou tela com outro ajuste em andamento; trocar lá."
-  ]
- },
  "src/app/(app)/grupos-whatsapp/grupos-whatsapp-d4.tsx": {
   "semdica": [
    1,
