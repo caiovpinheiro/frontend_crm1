@@ -76,6 +76,14 @@ export function AssigneePopover({
   const [filter, setFilter] = useState("");
   const d4 = useUiD4Active();
   const [tip, setTip] = useState(false);
+  // D4: abrir a lista zera a dica, e ela só volta com novo ponteiro ou foco no botão (não ao fechar a lista).
+  const [tipHeld, setTipHeld] = useState(false);
+  if (d4 && open && !tipHeld) setTipHeld(true);
+  const releaseTip = () => {
+    if (open || !tipHeld) return;
+    setTipHeld(false);
+    setTip(false);
+  };
 
   // `deal:transfer_owner` é obrigatório para trocar ou remover o responsável
   // de um negócio que já tem dono. `deal:edit` só assume card sem dono.
@@ -195,7 +203,7 @@ export function AssigneePopover({
         }
         side="top"
         // D4: com o menu aberto não há dica. No toque ela ficava por cima da tag do card, e aberta engolia o Esc do menu.
-        open={d4 ? tip && !open : undefined}
+        open={d4 ? tip && !open && !tipHeld : undefined}
         onOpenChange={d4 ? setTip : undefined}
       >
         <button
@@ -208,6 +216,8 @@ export function AssigneePopover({
             toggle();
           }}
           onMouseDown={(e) => e.stopPropagation()}
+          onPointerEnter={d4 ? releaseTip : undefined}
+          onBlur={d4 ? releaseTip : undefined}
           className="touch-target-40 inline-flex items-center justify-center"
           aria-haspopup="listbox"
           aria-expanded={open}
