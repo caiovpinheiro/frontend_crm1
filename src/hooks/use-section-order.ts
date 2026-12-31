@@ -10,7 +10,7 @@ import { useCallback, useState } from "react"
 export function useSectionOrder<T extends string>(
   storageKey: string,
   defaultOrder: T[],
-): [T[], (fromIndex: number, toIndex: number) => void] {
+): [T[], (fromIndex: number, toIndex: number) => void, () => void] {
   const [order, setOrder] = useState<T[]>(() => {
     if (typeof window === "undefined") return defaultOrder
     try {
@@ -46,5 +46,15 @@ export function useSectionOrder<T extends string>(
     [storageKey],
   )
 
-  return [order, reorder]
+  /** Volta à ordem de fábrica e esquece a que estava guardada neste navegador. */
+  const reset = useCallback(() => {
+    try {
+      localStorage.removeItem(storageKey)
+    } catch {
+      // silencioso
+    }
+    setOrder(defaultOrder)
+  }, [storageKey, defaultOrder])
+
+  return [order, reorder, reset]
 }

@@ -153,7 +153,6 @@ import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { DealLostReasonD4 } from "@/components/crm/deal-lost-reason-field-d4"
 import { DealLostReasonField } from "@/components/crm/deal-lost-reason-field"
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import {
   TrackedInfoSection,
@@ -435,7 +434,7 @@ export function DealDetailPanel({
     setTrackedOverrides({})
     setExtensionOpen(false)
   }, [deal?.id])
-  const [sectionOrder, reorderSections] = useSectionOrder<SidebarSection>(
+  const [sectionOrder, reorderSections, resetSections] = useSectionOrder<SidebarSection>(
     SIDEBAR_STORAGE_KEY,
     SIDEBAR_DEFAULT_ORDER,
   )
@@ -1222,18 +1221,10 @@ export function DealDetailPanel({
                 {stageProbabilityD4 != null ? `${stageProbabilityD4}%` : "Não definida"}
               </D4FichaRow>
             ) : null}
-            {!crmOnly && dealOpenD4 ? (
-              <D4FichaRow
-                label="Tempo na etapa"
-                wide={stageDaysD4 == null}
-                empty={stageDaysD4 == null}
-                badge={stageDaysD4 == null ? <D4PendingBadge title="Não há registro de quando este negócio entrou na etapa." /> : undefined}
-              >
-                {stageDaysD4 == null
-                  ? "—"
-                  : stageDaysD4 === 0
-                    ? "Entrou hoje"
-                    : `${stageDaysD4} ${stageDaysD4 === 1 ? "dia" : "dias"}`}
+            {/* Negócio que nunca mudou de etapa não tem esse registro: a linha não aparece. */}
+            {!crmOnly && dealOpenD4 && stageDaysD4 != null ? (
+              <D4FichaRow label="Tempo na etapa">
+                {stageDaysD4 === 0 ? "Entrou hoje" : `${stageDaysD4} ${stageDaysD4 === 1 ? "dia" : "dias"}`}
               </D4FichaRow>
             ) : null}
             {!crmOnly ? (
@@ -1794,6 +1785,7 @@ export function DealDetailPanel({
                   {organizingD4 ? (
                     <D4OrganizeBanner
                       onDone={() => setOrganizeD4(false)}
+                      onReset={resetSections}
                       onConfigure={
                         !sectionHiddenMap["contato"] && resolvedContactConfig
                           ? () => {

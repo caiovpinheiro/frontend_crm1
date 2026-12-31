@@ -4,7 +4,6 @@ import { IconChevronDown, IconChevronUp, IconGripVertical } from "@tabler/icons-
 import * as React from "react";
 
 import { D4Switch } from "@/components/crm/d4/d4-field-controls";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
@@ -15,7 +14,6 @@ import { useUserRole } from "@/hooks/use-user-role";
  * função do arrastar. Fora deste modo a alça de cada bloco continua arrastando direto.
  */
 
-const RESET_WHY = "Ainda não é possível voltar à ordem padrão por aqui.";
 const SHOW_FOR_ALL = "Mostrar ou esconder seções vale para a organização toda.";
 const CONFIG_NAME = "Configurar campos";
 
@@ -24,7 +22,16 @@ const CONFIG_NAME = "Configurar campos";
  * `onConfigure` sai do modo e abre a engrenagem dos campos, onde ficam os "Blocos do painel";
  * o atalho só aparece para quem vê esses blocos (admin ou gestor, com acesso aos campos).
  */
-export function D4OrganizeBanner({ onDone, onConfigure }: { onDone: () => void; onConfigure?: () => void }) {
+export function D4OrganizeBanner({
+  onDone,
+  onReset,
+  onConfigure,
+}: {
+  onDone: () => void;
+  /** Volta à ordem de fábrica (só neste navegador). */
+  onReset: () => void;
+  onConfigure?: () => void;
+}) {
   const ref = React.useRef<HTMLDivElement>(null);
   const { role } = useUserRole();
   const canFields = useCan("settings:custom_fields");
@@ -45,8 +52,7 @@ export function D4OrganizeBanner({ onDone, onConfigure }: { onDone: () => void; 
         </span>
       </div>
       <div className="d4-so-ban-a">
-        <D4PendingBadge title={RESET_WHY} />
-        <button type="button" className="d4-btn" data-variant="ghost" disabled title={RESET_WHY}>
+        <button type="button" className="d4-btn" data-variant="ghost" onClick={onReset}>
           Restaurar padrão
         </button>
         <button type="button" className="d4-btn d4-btn-primary" onClick={onDone}>

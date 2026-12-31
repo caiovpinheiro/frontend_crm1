@@ -949,7 +949,7 @@ export function ContactAside({
       value: fieldValues[f.fieldId] ?? f.value,
     }))
 
-  const [sectionOrder, reorder] = useSectionOrder<AsideSection>(
+  const [sectionOrder, reorder, resetSections] = useSectionOrder<AsideSection>(
     ASIDE_STORAGE_KEY,
     ASIDE_DEFAULT_ORDER,
   )
@@ -1658,6 +1658,7 @@ export function ContactAside({
             {organizingD4 ? (
               <D4OrganizeBanner
                 onDone={() => setOrganizeD4(false)}
+                onReset={resetSections}
                 onConfigure={
                   showContactExtras && resolvedContactConfig
                     ? () => {
