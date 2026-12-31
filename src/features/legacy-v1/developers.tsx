@@ -711,6 +711,7 @@ function EndpointCard({ ep }: { ep: Endpoint }) {
 }
 
 function ContentBlock({ text }: { text: string }) {
+  const d4 = useUiD4Active();
   const lines = text.split("\n");
   const elements: React.ReactNode[] = [];
   let tableRows: string[][] = [];
@@ -719,16 +720,17 @@ function ContentBlock({ text }: { text: string }) {
 
   const flushTable = () => {
     if (tableHeaders.length === 0) return;
+    const headers = tableHeaders;
     elements.push(
       <div
         key={`table-${elements.length}`}
-        className="my-3 overflow-hidden rounded-lg border border-border"
+        className={d4 ? "d4-stbl-wrap my-3" : "my-3 overflow-hidden rounded-lg border border-border"}
       >
-        <table className="w-full text-sm">
+        <table className={d4 ? "d4-stbl" : "w-full text-sm"}>
           <thead>
-            <tr className="border-b bg-muted/50">
+            <tr className={d4 ? undefined : "border-b bg-muted/50"}>
               {tableHeaders.map((h) => (
-                <th key={h} className="px-3 py-2 text-left font-medium">
+                <th key={h} scope={d4 ? "col" : undefined} className={d4 ? undefined : "px-3 py-2 text-left font-medium"}>
                   {h}
                 </th>
               ))}
@@ -736,9 +738,9 @@ function ContentBlock({ text }: { text: string }) {
           </thead>
           <tbody>
             {tableRows.map((row, ri) => (
-              <tr key={ri} className="border-b last:border-0">
+              <tr key={ri} className={d4 ? undefined : "border-b last:border-0"}>
                 {row.map((cell, ci) => (
-                  <td key={ci} className="px-3 py-2 text-muted-foreground">
+                  <td key={ci} className={d4 ? undefined : "px-3 py-2 text-muted-foreground"} data-label={d4 ? headers[ci] : undefined}>
                     {cell.startsWith("`") && cell.endsWith("`") ? (
                       <code className="rounded bg-muted px-1 py-0.5 text-xs">
                         {cell.slice(1, -1)}

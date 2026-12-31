@@ -310,8 +310,8 @@ export function ReplyQualityD4<P extends string, S extends string, K extends str
                         {view.themes.map((t) => (
                           <tr key={t.theme}>
                             <th scope="row">{t.theme}</th>
-                            <td>{t.checked}</td>
-                            <td>
+                            <td data-label="Conferidas">{t.checked}</td>
+                            <td data-label="Com afirmação sem fonte">
                               {t.flagged} <span className="d4-ag-hint">({t.share})</span>
                             </td>
                           </tr>
@@ -615,19 +615,19 @@ export function ActionsReportD4({
                   <React.Fragment key={r.id}>
                     <tr>
                       <td>{r.when}</td>
-                      <td>
+                      <td data-label="Cliente">
                         <span className="d4-ag-keyh">
                           {r.client}
                           {r.test ? <D4Badge tone="warning">teste</D4Badge> : null}
                         </span>
                       </td>
-                      <td>{r.action}</td>
-                      <td>
+                      <td data-label="Ação">{r.action}</td>
+                      <td data-label="Detalhe">
                         {r.detail || "—"}
                         {r.reason ? <span className="d4-ag-hint">{r.reason}</span> : null}
                       </td>
-                      <td>{r.theme ?? <span className="d4-ag-hint">Sem assunto</span>}</td>
-                      <td>
+                      <td data-label="Assunto">{r.theme ?? <span className="d4-ag-hint">Sem assunto</span>}</td>
+                      <td data-label="Situação">
                         <D4Badge tone={r.status.tone}>{r.status.label}</D4Badge>
                       </td>
                       <td className="d4-stbl-act">

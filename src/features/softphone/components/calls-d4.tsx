@@ -251,7 +251,7 @@ export function CallsListD4(p: CallsListD4Props) {
             {rows.length} {rows.length === 1 ? "ligação" : "ligações"}
           </span>
         </div>
-        <ul className="d4-cl-list">
+        <ul className="d4-cl-list d4-stbl-fl">
           {rows.map((c) => (
             <CallRowD4 key={c.id} call={c} open={open === c.id} onToggle={() => setOpen((o) => (o === c.id ? null : c.id))} />
           ))}
@@ -319,7 +319,7 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
 
   return (
     <li className="d4-cl-call" data-open={open ? "" : undefined}>
-      <div className="d4-cl-row">
+      <div className="d4-cl-row d4-stbl-fr">
         <span className="d4-cl-dir" data-d4-tone={dir.tone}>
           <span className="d4-cl-dtile">
             <DirIcon aria-hidden />

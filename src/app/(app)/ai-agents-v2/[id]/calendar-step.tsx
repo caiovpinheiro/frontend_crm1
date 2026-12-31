@@ -164,19 +164,19 @@ export function CalendarStep({
                     const name = e.title || `data de ${br(e.start)}`;
                     return (
                       <tr key={e.id}>
-                        <td>
+                        <td data-label="Início">
                           <input type="date" value={e.start} aria-label={`Início de ${name}`} onChange={(ev) => update(e.id, { start: ev.target.value })} />
                         </td>
-                        <td>
+                        <td data-label="Fim (se for período)">
                           <input type="date" value={e.end ?? ""} aria-label={`Fim de ${name}`} onChange={(ev) => update(e.id, { end: ev.target.value || undefined })} />
                         </td>
-                        <td>
+                        <td data-label="O que acontece">
                           <input value={e.title} placeholder="Ex.: Feriado" aria-label={`O que acontece em ${br(e.start)}`} onChange={(ev) => update(e.id, { title: ev.target.value })} />
                         </td>
-                        <td>
+                        <td data-label="Situação">
                           <D4Badge tone={STATUS_D4[status]}>{STATUS[status].label}</D4Badge>
                         </td>
-                        <td>
+                        <td className="d4-stbl-act">
                           <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover ${name}`} onClick={() => setEvents(events.filter((x) => x.id !== e.id))}>
                             <IconTrash aria-hidden />
                           </button>

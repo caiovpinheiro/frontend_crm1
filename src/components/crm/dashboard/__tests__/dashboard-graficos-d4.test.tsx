@@ -55,7 +55,7 @@ describe("peças", () => {
     );
     expect(html).toContain('<table class="d4-stbl d4-dz-tbl" aria-label="Origem">');
     expect(html).toContain('<th scope="row">WhatsApp</th>');
-    expect(html).toContain('<td data-d4-align="right">7</td>');
+    expect(html).toContain('<td data-label="Ganhos" data-d4-align="right">7</td>');
     const empty = renderStatic(<D4DashTable label="x" columns={[{ label: "A" }]} rows={[]} />);
     expect(empty).toContain("Não há dados no período");
   });

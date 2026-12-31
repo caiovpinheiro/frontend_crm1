@@ -80,32 +80,27 @@ export function TabUsuarios() {
             <strong className="d4-k1-num">{active}</strong> com telefonia · {users.length} usuários
           </p>
         </div>
-        <div className="d4-k1-tel-twrap">
-          <table className="d4-k1-tel-table">
+        <div className="d4-stbl-wrap">
+          <table className="d4-stbl">
             <thead>
               <tr>
                 <th scope="col">Usuário</th>
-                <th scope="col" className="d4-k1-tel-wide">
-                  Ramal
-                </th>
-                <th scope="col" className="d4-k1-tel-wide">
-                  Status
-                </th>
+                <th scope="col">Ramal</th>
+                <th scope="col">Status</th>
                 <th scope="col">Telefonia</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((u) => (
                 <tr key={u.id}>
-                  <td>
-                    <span className="d4-k1-tel-uname">{u.name}</span>
-                    <span className="d4-k1-tel-hint">{u.email}</span>
-                    <span className="d4-k1-tel-hint d4-k1-tel-umeta">
-                      Ramal {u.ramal ?? "—"} · {STATUS_LABEL[u.status]}
-                    </span>
+                  <td className="d4-stbl-main">
+                    <div className="d4-scell-t">
+                      <span className="d4-scell-name">{u.name}</span>
+                      <span className="d4-meta">{u.email}</span>
+                    </div>
                   </td>
-                  <td className="d4-k1-tel-mono d4-k1-tel-wide d4-k1-tel-c">{u.ramal ?? "—"}</td>
-                  <td className="d4-k1-tel-wide d4-k1-tel-c">
+                  <td className="d4-k1-tel-mono" data-label="Ramal">{u.ramal ?? "—"}</td>
+                  <td data-label="Status">
                     <D4Badge tone={STATUS_TONE_D4[u.status]}>{STATUS_LABEL[u.status]}</D4Badge>
                     {u.provisioningError ? (
                       <span className="d4-k1-tel-uerr" title={u.provisioningError}>
@@ -113,7 +108,7 @@ export function TabUsuarios() {
                       </span>
                     ) : null}
                   </td>
-                  <td className="d4-k1-tel-c">
+                  <td data-label="Telefonia">
                     <TelephonyToggle
                       userId={u.id}
                       compact

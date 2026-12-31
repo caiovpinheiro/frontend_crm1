@@ -178,7 +178,6 @@
 }
 .ui-d4 .d4-rp-data > summary > svg { flex: none; width: 16px; height: 16px; }
 .ui-d4 .d4-rp-data > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 6px; }
-.ui-d4 .d4-rp-tbl td { height: auto; padding: 10px 16px; }
 .ui-d4 .d4-rp-total > td { border-top: 1px solid var(--d-divider); background: var(--d-field); font-weight: 600; }
 
 /* Corpo */
@@ -197,12 +196,6 @@
   .ui-d4 .d4-rp-kpis .d4-kpi-label { justify-content: flex-start; }
   .ui-d4 .d4-rp-kpis .d4-kpi-value { font-size: 1.5rem; line-height: 1.875rem; font-weight: 700; }
   .ui-d4 .d4-rp-types { grid-template-columns: minmax(0, 1fr); }
-  /* Tabelas viram cartões por linha, como no protótipo (td::before = rótulo) */
-  .ui-d4 .d4-rp-tbl thead { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; }
-  .ui-d4 .d4-rp-tbl tr { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--d-divider); }
-  .ui-d4 .d4-rp-tbl tr:first-child { border-top: 0; }
-  .ui-d4 .d4-rp-tbl td { display: flex; justify-content: space-between; gap: 12px; height: auto; padding: 2px 0; border-top: 0; text-align: right; }
-  .ui-d4 .d4-rp-tbl td::before { content: attr(data-label); color: var(--muted-foreground); font: var(--d-type-label); text-align: left; }
 }
 @media (pointer: coarse), (max-width: 760px) {
   .ui-d4 .d4-rp-acts .d4-btn { min-height: 44px; }

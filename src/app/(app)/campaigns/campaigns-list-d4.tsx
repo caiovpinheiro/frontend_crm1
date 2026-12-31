@@ -557,6 +557,7 @@ function CampaignMenu({
     <D4Menu
       className="d4-ag-more"
       label={`Mais ações de ${c.name}`}
+      icon={IconDots}
       menuLabel={`Ações de ${c.name}`}
       items={[
         {
@@ -820,12 +821,12 @@ function CampaignsTableD4(props: CampaignsListD4Props) {
                       <span className="d4-meta">{goalLine(c)}</span>
                     </div>
                   </td>
-                  <td className="d4-num">{empty ? "—" : nf(c.sentCount || 0)}</td>
-                  <td className="d4-num">{empty ? "—" : nf(c.deliveredCount || 0)}</td>
-                  <td className="d4-num">{empty ? "—" : nf(c.readCount || 0)}</td>
-                  <td className="d4-num">{empty ? "—" : nf(c.repliedCount || 0)}</td>
-                  <td className="d4-num">{empty ? "—" : nf(c.failedCount || 0)}</td>
-                  <td>{whenLabel(c)}</td>
+                  <td className="d4-num" data-label="Enviados">{empty ? "—" : nf(c.sentCount || 0)}</td>
+                  <td className="d4-num" data-label="Entregues">{empty ? "—" : nf(c.deliveredCount || 0)}</td>
+                  <td className="d4-num" data-label="Lidos">{empty ? "—" : nf(c.readCount || 0)}</td>
+                  <td className="d4-num" data-label="Respostas">{empty ? "—" : nf(c.repliedCount || 0)}</td>
+                  <td className="d4-num" data-label="Falhas">{empty ? "—" : nf(c.failedCount || 0)}</td>
+                  <td data-label="Quando">{whenLabel(c)}</td>
                   <td className="d4-stbl-act">
                     <div className="d4-cpn-tact">
                       <MainActions

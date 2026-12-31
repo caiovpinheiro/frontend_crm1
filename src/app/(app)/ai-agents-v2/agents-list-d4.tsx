@@ -19,6 +19,7 @@ import {
   IconBrandWhatsapp,
   IconChevronRight,
   IconCircleCheck,
+  IconDots,
   IconLayoutGrid,
   IconLayoutList,
   IconMessageChatbot,
@@ -491,11 +492,11 @@ function AgentsTable({ rows, modelNames, togglingId, onToggle, onDelete }: Agent
                       </span>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Onde atende">
                     <Channels agent={a} />
                   </td>
-                  <td title={a.model}>{modelNameOf(a, modelNames) ?? "—"}</td>
-                  <td>
+                  <td data-label="Modelo" title={a.model}>{modelNameOf(a, modelNames) ?? "—"}</td>
+                  <td data-label="Hoje">
                     <div className="d4-scell-t d4-num">
                       <span>{plural(a.conversationsToday ?? 0, "conversa", "conversas")}</span>
                       <span className="d4-meta" title={costTitle(a)}>
@@ -503,13 +504,13 @@ function AgentsTable({ rows, modelNames, togglingId, onToggle, onDelete }: Agent
                       </span>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Para a equipe">
                     <div className="d4-scell-t d4-num">
                       <span>{share === null ? "—" : `${share}%`}</span>
                       <span className="d4-meta">{plural(a.handoffsToday ?? 0, "transferência", "transferências")}</span>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Ligado">
                     <PowerSwitch agent={a} pending={togglingId === a.id} onToggle={onToggle} />
                   </td>
                   <td className="d4-stbl-act">
@@ -534,6 +535,7 @@ function AgentMenu({ agent, onDelete }: { agent: V2AgentRow; onDelete: (a: V2Age
       // Alinhado à direita do botão: não abre por cima do cartão vizinho.
       align="end"
       label={`Mais ações de ${nameOf(agent)}`}
+      icon={IconDots}
       menuLabel={`Ações de ${nameOf(agent)}`}
       items={[
         { label: "Testar", icon: IconMessageChatbot, onSelect: () => router.push(`/ai-agents-v2/${agent.id}?tab=test`) },

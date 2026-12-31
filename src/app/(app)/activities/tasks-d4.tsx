@@ -608,7 +608,7 @@ export function TaskList({
   typeColor?: boolean;
 }) {
   return (
-    <ul className="d4-tk-list">
+    <ul className="d4-tk-list d4-stbl-fl">
       {items.map(({ activity: a, task }) => {
         const done = isTaskCompleted(task);
         const late = taskMatchesSituation(task, "overdue", now);
@@ -621,7 +621,7 @@ export function TaskList({
             `${tomorrow && !typeColor ? "amanhã " : ""}${hhmm(start)}`
           : `${String(start.getDate()).padStart(2, "0")}/${String(start.getMonth() + 1).padStart(2, "0")} ${hhmm(start)}`;
         return (
-          <li key={a.id} className="d4-tk" data-done={done || undefined}>
+          <li key={a.id} className="d4-tk d4-stbl-fr" data-done={done || undefined}>
             <button
               type="button"
               className="d4-tk-check"

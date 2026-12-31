@@ -156,12 +156,12 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td data-main data-label="Contato">
+                  <td className="d4-stbl-main">
                     <div className="d4-scell">
                       <D4Avatar name={r.contact.name} size="md" srLabel={false} />
                       <div className="d4-scell-t">
-                        <Link href={`/contacts/${r.contact.id}`} className="d4-ag-link">
-                          <strong>{r.contact.name}</strong>
+                        <Link href={`/contacts/${r.contact.id}`} className="d4-scell-name d4-ag-link">
+                          {r.contact.name}
                         </Link>
                         <span className="d4-meta">{formatPhoneDisplay(r.contact.phone) || "—"}</span>
                       </div>
@@ -184,7 +184,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                     </div>
                   </td>
                   <td className="d4-cd-when" data-label="Atualizado">{shortWhen(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
-                  <td className="d4-cd-act" data-label="Ação">
+                  <td className="d4-stbl-act">
                     {r.repliedAt ? (
                       <button type="button" className="d4-btn" data-variant="ghost" disabled title="Dado pendente: ainda não recebemos qual é a conversa da resposta.">
                         Ver conversa

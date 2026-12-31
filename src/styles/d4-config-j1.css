@@ -19,24 +19,6 @@
 .ui-d4 .d4-cj-form { display: grid; gap: 16px; }
 .ui-d4 .d4-cj-form > .d4-meta:empty { display: none; }
 
-/* ── Tabela das Configurações no celular: cada linha vira um bloco ─────────
-   (protótipo d4-s2.css, ≤ 760px: rótulo em cima de cada valor). */
-@media (max-width: 760px) {
-  .ui-d4 .d4-cj-tbl { display: block; }
-  .ui-d4 .d4-cj-tbl > tbody { display: block; }
-  .ui-d4 .d4-cj-tbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ui-d4 .d4-cj-tbl > tbody > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; padding: 14px; border-radius: 16px; background: var(--d-field); }
-  .ui-d4 .d4-cj-tbl > tbody > tr:hover > td { background: transparent; }
-  .ui-d4 .d4-cj-tbl > tbody > tr > td { display: block; height: auto; min-width: 0; padding: 0; border: 0; text-align: left; }
-  .ui-d4 .d4-cj-tbl > tbody > tr > td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
-  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-main::before { display: none; }
-  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-main { grid-column: 1 / -1; }
-  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-act { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 8px; width: auto; white-space: normal; }
-}
-@media (pointer: coarse) {
-  .ui-d4 .d4-cj-tbl .d4-stbl-act > .d4-btn { min-width: 44px; min-height: 44px; }
-}
-
 /* ── Pilha de cartões de uma seção (protótipo .s1-pg main: 20px) ─────────── */
 .ui-d4 .d4-cj-stack { display: grid; gap: 20px; min-width: 0; }
 .ui-d4 .d4-cj-stack .d4-callout { margin: 0; }
@@ -66,11 +48,8 @@
 .ui-d4 .d4-cj-note { display: flex; align-items: center; gap: 6px; margin: 0; }
 .ui-d4 .d4-cj-note > svg { width: 14px; height: 14px; flex: none; }
 
-/* Tabela em bloco com seleção: a caixa de marcar vai para o canto do bloco. */
+/* Papel na largura do cartão. */
 @media (max-width: 760px) {
-  .ui-d4 .d4-cj-tbl > tbody > tr { position: relative; }
-  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-ck { position: absolute; top: 14px; right: 14px; width: auto; }
-  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-ck + td.d4-stbl-main { padding-right: 32px; }
   .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-team-role { width: auto; min-width: 0; }
   .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-team-role > * { width: 100%; max-width: 100%; min-width: 0; }
 }
@@ -175,12 +154,6 @@
   .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite > td.d4-stbl-ck { display: none; }
 }
 .ui-d4 .d4-cj-users .d4-cj-pend { white-space: nowrap; }
-/* Celular: a linha do protótipo (avatar, nome e e-mail; papel e status lado a lado; ⋯ à direita). */
-@media (max-width: 760px) {
-  .ui-d4 .d4-cj-users > tbody > tr { grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px 8px; }
-  .ui-d4 .d4-cj-users > tbody > tr > td[data-label]::before { display: none; }
-  .ui-d4 .d4-cj-users > tbody > tr > td.d4-stbl-act { grid-column: 4; justify-content: flex-end; }
-}
 
 /* Medidas do protótipo: cabeçalho de 40px e 12px até o menu e a seção. */
 .ui-d4 .d4-set.d4-set-top { row-gap: 12px; }
@@ -203,9 +176,6 @@
   .ui-d4 .d4-cj-userscard > .d4-scard-head { flex-wrap: nowrap; }
   .ui-d4 .d4-cj-userscard > .d4-scard-head > .d4-scard-acts { flex: none; }
   /* Linhas com fio dentro do cartão branco, não blocos cinza. */
-  .ui-d4 .d4-cj-users > tbody > tr { margin: 0; padding: 12px 0; border-radius: 0; background: transparent; border-bottom: 1px solid var(--d-divider); }
-  .ui-d4 .d4-cj-users > tbody > tr:last-child { border-bottom: 0; }
-  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite { padding: 12px; border-radius: 12px; }
 }
 @media (max-width: 760px) {
   /* 412: o título aparece inteiro ao lado de Convidar e ⋯ (em duas linhas, se precisar). */
@@ -220,7 +190,6 @@
 .ui-d4 .d4-cj-cardbar .d4-fbtn { background: var(--d-field); box-shadow: none; }
 @media (max-width: 760px) {
   /* Papel e Status alinhados com o nome (avatar de 44px + 12px), não com o avatar. */
-  .ui-d4 .d4-cj-users > tbody > tr:not(.d4-cj-invite) > td[data-label="Função"] { padding-left: 56px; }
   /* O subtítulo fica em "N usuários" no celular. */
   .ui-d4 .d4-cj-userscard .d4-cj-meta-adm { display: none; }
 }
@@ -273,12 +242,8 @@
 .ui-d4 .d4-cj-crop button.rounded-full.border:not([data-d4-part="dlg-foot"] > *) { width: 44px; height: 44px; border: 0; background: var(--d-field); color: var(--foreground); }
 .ui-d4 .d4-cj-crop button[class*="border-primary/60"] { border: 0; background: var(--d-field); color: var(--foreground); }
 .ui-d4 .d4-cj-crop input[type="range"] { background: var(--d-field); }
-/* Linhas com fio no celular (Departamentos, como em Usuários): sem blocos cinza. */
+/* Departamentos no celular. */
 @media (max-width: 760px) {
-  .ui-d4 .d4-cj-lines > tbody > tr { margin: 0; padding: 12px 0; border-radius: 0; background: transparent; border-bottom: 1px solid var(--d-divider); }
-  .ui-d4 .d4-cj-lines > tbody > tr:last-child { border-bottom: 0; }
-  .ui-d4 .d4-depts.d4-cj-lines > tbody > tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ui-d4 .d4-depts.d4-cj-lines > tbody > tr > td[data-d4-align="right"] { text-align: left; }
   /* Título e resumo numa linha só cada. */
   .ui-d4 .d4-cj-depcard > .d4-scard-head { gap: 8px; row-gap: 12px; }
   .ui-d4 .d4-cj-depcard .d4-scard-t { flex: 1 1 0; }

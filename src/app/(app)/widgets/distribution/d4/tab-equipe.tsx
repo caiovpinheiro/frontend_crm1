@@ -10,6 +10,7 @@
 import { useMemo, useState } from "react";
 import {
   IconArrowsShuffle,
+  IconDots,
   IconEye,
   IconEyeOff,
   IconPencil,
@@ -119,7 +120,7 @@ function Row({
   const canRedis = r.queueCount > 0;
   return (
     <tr>
-      <td className="d4-dist-who">
+      <td className="d4-stbl-main d4-dist-who">
         <div className="d4-dist-wh">
         <PersonAvatar r={r} size="md" />
         <span className="d4-dist-whon">
@@ -191,6 +192,7 @@ function Row({
         {canPresence ? (
           <D4Menu
             label={`Mais ações de ${name}`}
+            icon={IconDots}
             menuLabel={`Ações de ${name}`}
             items={[
               {
@@ -334,7 +336,8 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
           }
         />
       ) : (
-        <div className="d4-stbl-wrap d4-dist-wrap">
+        <section className="d4-scard" aria-label="Consultores na distribuição">
+        <div className="d4-stbl-wrap" tabIndex={0} role="group" aria-label="Tabela de consultores">
           <table className="d4-stbl d4-dist-table">
             <caption className="d4-sr">Consultores na distribuição</caption>
             <thead>
@@ -360,6 +363,7 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
             </tbody>
           </table>
         </div>
+        </section>
       )}
 
       {editing ? (

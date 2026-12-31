@@ -308,9 +308,9 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                           {steps.map((s) => (
                             <tr key={s.label}>
                               <th scope="row">{s.label}</th>
-                              <td>{nf(s.count)}</td>
-                              <td>{rate(s.count, total)}%</td>
-                              <td>{s.prev === null ? "—" : `${rate(s.count, s.prev)}%`}</td>
+                              <td data-label="Contatos">{nf(s.count)}</td>
+                              <td data-label="Do público">{rate(s.count, total)}%</td>
+                              <td data-label="Da etapa anterior">{s.prev === null ? "—" : `${rate(s.count, s.prev)}%`}</td>
                             </tr>
                           ))}
                         </tbody>

@@ -9,9 +9,6 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  IconArrowDown,
-  IconArrowUp,
-  IconArrowsSort,
   IconChartBar,
   IconChartLine,
   IconChartPie,
@@ -324,12 +321,10 @@ function TeamTableD4({ rows, sortKey, sortDir, onSort }: { rows: TeamRow[]; sort
           <tr>
             {TEAM_COLS.map((c) => {
               const on = sortKey === c.key;
-              const Icon = !on ? IconArrowsSort : sortDir === "asc" ? IconArrowUp : IconArrowDown;
               return (
                 <th key={c.key} scope="col" data-d4-align={c.right ? "right" : undefined} aria-sort={on ? (sortDir === "asc" ? "ascending" : "descending") : undefined}>
-                  <button type="button" className="d4-k1-an-sort" onClick={() => onSort(c.key)}>
-                    <span>{c.label}</span>
-                    <Icon aria-hidden data-on={on ? "" : undefined} />
+                  <button type="button" onClick={() => onSort(c.key)}>
+                    {c.label}
                   </button>
                 </th>
               );

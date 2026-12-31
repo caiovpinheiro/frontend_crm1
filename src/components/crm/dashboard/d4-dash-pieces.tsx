@@ -11,9 +11,6 @@ import {
   IconChartBar,
   IconHelpCircle,
   IconInfoCircle,
-  IconSelector,
-  IconSortAscending,
-  IconSortDescending,
   IconTable,
 } from "@tabler/icons-react";
 
@@ -49,6 +46,8 @@ export function D4TableToggle({
 
 export type D4DashColumn = {
   label: ReactNode;
+  /** Nome da coluna em texto, quando `label` não é só texto (rótulo do cartão no celular). */
+  name?: string;
   num?: boolean;
   /** Coluna ordenável: sentido atual (ou null) e o clique. */
   sort?: { dir: "asc" | "desc" | null; onSort: () => void };
@@ -81,13 +80,6 @@ export function D4DashTable({
                 {col.sort ? (
                   <button type="button" className="d4-dz-th" onClick={col.sort.onSort}>
                     {col.label}
-                    {col.sort.dir === "asc" ? (
-                      <IconSortAscending aria-hidden="true" />
-                    ) : col.sort.dir === "desc" ? (
-                      <IconSortDescending aria-hidden="true" />
-                    ) : (
-                      <IconSelector aria-hidden="true" />
-                    )}
                   </button>
                 ) : (
                   col.label
@@ -112,7 +104,11 @@ export function D4DashTable({
                       {cell}
                     </th>
                   ) : (
-                    <td key={i} data-d4-align={columns[i]?.num ? "right" : undefined}>
+                    <td
+                      key={i}
+                      data-label={columns[i]?.name ?? (typeof columns[i]?.label === "string" ? (columns[i].label as string) : undefined)}
+                      data-d4-align={columns[i]?.num ? "right" : undefined}
+                    >
                       {cell}
                     </td>
                   ),

@@ -254,7 +254,7 @@ function LogItem({ row, open, onToggle, onCopyId, onCopyLink }: { row: LogRowD4;
   facts.push(["Identificador", row.id]);
   return (
     <li className="d4-k1-lg-log" data-tone={row.danger ? "danger" : undefined} data-open={open ? "" : undefined}>
-      <div className="d4-k1-lg-row">
+      <div className="d4-k1-lg-row d4-stbl-fr">
         <ActorVisual actor={row.actor} />
         <div className="d4-k1-lg-main">
           <p className="d4-k1-lg-text">
@@ -440,7 +440,7 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
             {rows.length} {rows.length === 1 ? "evento" : "eventos"}
           </span>
         </div>
-        <ol className="d4-k1-lg-list">
+        <ol className="d4-k1-lg-list d4-stbl-fl">
           {rows.map((r) => (
             <LogItem
               key={r.id}

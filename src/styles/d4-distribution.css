@@ -81,16 +81,11 @@
 .ui-d4 .d4-dist-tools .d4-ag-search { flex: 0 1 280px; }
 .ui-d4 .d4-dist-pres { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-dist-pres > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
-.ui-d4 .d4-dist-wrap { margin: 0; padding: 0; }
-.ui-d4 .d4-dist-table { border-spacing: 0 8px; }
-.ui-d4 .d4-dist-table td { height: auto; padding: 12px 16px; border-top: 0; background: var(--d-card-bg); vertical-align: middle; }
-.ui-d4 .d4-dist-table td:first-child { border-radius: 16px 0 0 16px; }
-.ui-d4 .d4-dist-table td:last-child { border-radius: 0 16px 16px 0; }
-.ui-d4 .d4-dist-table tbody tr:hover > td { background: var(--d-card-bg); }
 .ui-d4 .d4-dist-who { min-width: 220px; }
+.ui-d4 .d4-dist-table td[data-label="Expediente"] { min-width: 156px; }
 .ui-d4 .d4-dist-wh { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-dist-whon { display: flex; flex-direction: column; min-width: 0; }
-.ui-d4 .d4-dist-whon > strong { font-weight: 600; }
+.ui-d4 .d4-dist-whon > strong { font: 600 0.9375rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-dist-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .ui-d4 .d4-dist-fila { display: flex; align-items: center; gap: 10px; min-width: 150px; }
 .ui-d4 .d4-dist-fila > .d4-progress { flex: 1; width: 80px; }
@@ -183,12 +178,10 @@
 .ui-d4 .d4-dist-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
 .ui-d4 .d4-dist-chip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-dist-log { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.ui-d4 .d4-dist-lg { border-top: 1px solid var(--d-divider); }
-.ui-d4 .d4-dist-lg:first-child { border-top: 0; }
 .ui-d4 .d4-dist-pend { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 6px; min-width: 0; }
-/* Histórico: lista solta na página, sem cartão em volta (protótipo). */
+/* Histórico: a lista fica no painel branco, como as outras. */
 .ui-d4 .d4-dist-loose { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.ui-d4 .d4-dist-lgb { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 4px 12px; width: 100%; padding: 12px 0; }
+.ui-d4 .d4-dist-lgb { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 4px 12px; width: 100%; }
 .ui-d4 .d4-dist-lgt { padding-top: 2px; }
 .ui-d4 .d4-dist-lgm { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ui-d4 .d4-dist-lgl1, .ui-d4 .d4-dist-lgl2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
@@ -292,22 +285,6 @@
   .ui-d4 .d4-dist-opt .d4-seg > .d4-seg-item, .ui-d4 .d4-dist-opt .d4-lp-select, .ui-d4 .d4-dist-dfoot .d4-btn { min-height: 44px; }
   .ui-d4 .d4-dist-opt .d4-sw::before, .ui-d4 .d4-dist-dept .d4-sw::before { content: ""; position: absolute; inset: -12px -4px; }
   .ui-d4 .d4-dist-dstats[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-/* A tabela vira cartões (protótipo ≤ 720 px); de 721 a 1100 px a tabela inteira não cabe, então vira cartões em duas colunas. */
-@media (max-width: 1100px) {
-  .ui-d4 .d4-dist-table, .ui-d4 .d4-dist-table tbody, .ui-d4 .d4-dist-table tr, .ui-d4 .d4-dist-table td { display: block; }
-  .ui-d4 .d4-dist-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ui-d4 .d4-dist-table tbody tr { margin-bottom: 12px; border-radius: 16px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); overflow: hidden; }
-  .ui-d4 .d4-dist-table td, .ui-d4 .d4-dist-table td:first-child, .ui-d4 .d4-dist-table td:last-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 16px; border-radius: 0; background: none; }
-  .ui-d4 .d4-dist-table td[data-label]::before { content: attr(data-label); color: var(--muted-foreground); font: var(--d-type-label); }
-  .ui-d4 .d4-dist-table td > .d4-tags, .ui-d4 .d4-dist-table td > .d4-dist-stack { justify-content: flex-end; align-items: flex-end; text-align: right; }
-  .ui-d4 .d4-dist-table td.d4-dist-who { justify-content: flex-start; padding-top: 16px; min-width: 0; }
-  .ui-d4 .d4-dist-table td.d4-stbl-act { width: auto; justify-content: flex-end; padding-bottom: 12px; }
-  .ui-d4 .d4-dist-fila { min-width: 0; }
-}
-@media (min-width: 721px) and (max-width: 1100px) {
-  .ui-d4 .d4-dist-table tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .ui-d4 .d4-dist-table tbody tr { margin-bottom: 0; }
 }
 
 /* Diálogos da Distribuição no celular (o `<dialog>` vai para o body, por isso a marca fica no body).

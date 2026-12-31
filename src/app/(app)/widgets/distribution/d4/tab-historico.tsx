@@ -45,7 +45,7 @@ function LogRow({ log, ctx, expanded, onToggle }: { log: DistributionLog; ctx: D
   const panelId = `d4-dist-lg-${log.id}`;
   return (
     <li className="d4-dist-lg" data-open={expanded ? "" : undefined}>
-      <div className="d4-dist-lgb">
+      <div className="d4-dist-lgb d4-stbl-fr">
         <time className="d4-meta d4-dist-num d4-dist-lgt" dateTime={log.createdAt}>
           {fmtDateTime(log.createdAt)}
         </time>
@@ -237,7 +237,7 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
         ) : null}
       </div>
 
-      <section className="d4-dist-loose" aria-label="Registros de distribuição">
+      <section className="d4-scard" aria-label="Registros de distribuição">
         {visibleStats.length > 0 ? (
           <div className="d4-dist-chips" role="group" aria-label="Filtrar pelos números do departamento">
             {visibleStats.map((row) => {
@@ -288,7 +288,7 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
             }
           />
         ) : (
-          <ul className="d4-dist-log">
+          <ul className="d4-dist-log d4-stbl-fl">
             {paged.map((l) => (
               <LogRow key={l.id} log={l} ctx={ctx} expanded={expandedId === l.id} onToggle={() => setExpandedId(expandedId === l.id ? null : l.id)} />
             ))}

@@ -17,19 +17,9 @@
 .ui-d4 .d4-s2-pending { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-btn.d4-s2-off { opacity: 0.5; cursor: not-allowed; }
 
-/* ── Celular: a tabela vira cartões, como no protótipo (.s2-tbl) ── */
+/* ── Celular (a tabela vira cartões em d4-lista.css) ── */
 @media (max-width: 767px) {
   .ui-d4 .d4-search.d4-s2-search { flex-basis: 100%; max-width: none; }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl, .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody { display: block; }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; padding: 14px; border-radius: 16px; background: var(--d-field); }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td { display: block; min-width: 0; height: auto; padding: 0; border: 0; background: transparent; text-align: left; }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-main, .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act { grid-column: 1 / -1; }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: auto; }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act > .d4-btn:not([data-variant="icon"]) { flex: 1 1 auto; min-height: 44px; margin: 0; }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act > .d4-btn[data-variant="icon"] { margin: 0 0 0 auto; }
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl .d4-scell-name { white-space: normal; }
 }
 
 /* ── Janelas: dois campos lado a lado (protótipo .s2-grid-2) ── */
@@ -94,7 +84,6 @@
 .ui-d4 .d4-s2-errcode { overflow-wrap: anywhere; }
 
 @media (max-width: 767px) {
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl[data-d4-wide] > tbody > tr { padding: 14px 16px; }
   /* cartão da linha é cinza: os botões dele ficam brancos */
   .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr .d4-btn.d4-s2-soft { background: var(--d-card-bg); }
   /* Copiar ocupa a linha de baixo: o campo usa a largura toda (sem a sobra de 60px do botão de ícone). */
