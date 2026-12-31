@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { LockScreenD4 } from "@/components/layout/lock-screen-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { isNativePlatform } from "@/lib/native/capacitor";
 import {
@@ -96,22 +97,20 @@ export function NativeApkUpdateDialog() {
   // sempre permite fechar via tecla Cancel do <dialog>).
   if (isForce && d4) {
     return (
-      <div className="d4-lock fixed inset-0 z-[9999]">
-        <div className="d4-lock-card">
-          <span className="d4-lock-ic" aria-hidden="true">
-            <IconDownload />
-          </span>
-          <div>
-            <h2 className="d4-lock-title">Atualizar sem APK</h2>
-            <p className="d4-lock-desc">{description}</p>
-            {error ? <p className="d4-lock-err">{error}</p> : null}
-          </div>
-          <button type="button" className="d4-btn d4-btn-primary" onClick={handleUpdate} disabled={installing}>
-            <IconDownload aria-hidden />
-            {installing ? "Baixando..." : "Atualizar"}
-          </button>
+      <LockScreenD4 titleId="d4-lock-apk">
+        <span className="d4-lock-ic" aria-hidden="true">
+          <IconDownload />
+        </span>
+        <div>
+          <h2 id="d4-lock-apk" className="d4-lock-title">Atualizar sem APK</h2>
+          <p className="d4-lock-desc">{description}</p>
+          {error ? <p className="d4-lock-err">{error}</p> : null}
         </div>
-      </div>
+        <button type="button" className="d4-btn d4-btn-primary" onClick={handleUpdate} disabled={installing}>
+          <IconDownload aria-hidden />
+          {installing ? "Baixando..." : "Atualizar"}
+        </button>
+      </LockScreenD4>
     );
   }
   if (isForce) {

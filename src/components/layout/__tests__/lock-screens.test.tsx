@@ -133,6 +133,59 @@ describe.each([["nova interface", true], ["clássica", false]])("%s", (_n, d4) =
   });
 });
 
+/** Ordem da camada de topo do navegador, que o jsdom não tem: o último `showModal()` fica na frente. */
+function camadaDeTopo() {
+  const ordem: HTMLDialogElement[] = [];
+  HTMLDialogElement.prototype.showModal = function () { ordem.push(this); this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () {
+    if (ordem.includes(this)) ordem.splice(ordem.indexOf(this), 1);
+    this.removeAttribute("open");
+    queueMicrotask(() => this.dispatchEvent(new Event("close")));
+  };
+  return () => ordem.filter((d) => d.isConnected).at(-1);
+}
+
+describe.each([
+  ["biometria", "Bwipo bloqueado", async () => void render(<BiometricLockGate />)],
+  ["atualização obrigatória", "Atualizar sem APK", () => liberacao(45)],
+])("nova interface, %s na frente das outras janelas", (_n, titulo, bloqueia) => {
+  beforeEach(() => { m.d4 = true; });
+  const capa = () => screen.getByRole("heading", { name: titulo }).closest("dialog")!;
+
+  it("fica na frente da janela aberta antes e da aberta depois", async () => {
+    const naFrente = camadaDeTopo();
+    const { container } = render(<><dialog data-testid="antes" /><dialog data-testid="depois" /></>);
+    const [antes, depois] = container.querySelectorAll("dialog");
+    antes.showModal();
+    await bloqueia();
+    expect(naFrente()).toBe(capa());
+    await act(async () => { depois.showModal(); });
+    expect(naFrente()).toBe(capa());
+    expect(capa().open).toBe(true);
+  });
+
+  it("Esc é recusado e, se o navegador fechar mesmo assim, reabre", async () => {
+    camadaDeTopo();
+    await bloqueia();
+    const cancela = new Event("cancel", { cancelable: true });
+    fireEvent(capa(), cancela);
+    expect(cancela.defaultPrevented).toBe(true);
+    await act(async () => { capa().close(); });
+    expect(capa().open).toBe(true);
+  });
+});
+
+it("nova interface: os dois bloqueios juntos não disputam a frente", async () => {
+  m.d4 = true;
+  camadaDeTopo();
+  render(<BiometricLockGate />);
+  await liberacao(46);
+  const abre = vi.spyOn(HTMLDialogElement.prototype, "showModal");
+  await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+  expect(abre).not.toHaveBeenCalled();
+  expect(document.querySelectorAll("dialog[open]")).toHaveLength(2);
+});
+
 it("nova interface: clicar no fundo do aviso de atualização não fecha, como antes", async () => {
   m.d4 = true;
   await liberacao(44, false);
