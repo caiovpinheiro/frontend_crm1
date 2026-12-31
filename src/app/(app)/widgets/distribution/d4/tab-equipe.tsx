@@ -253,6 +253,7 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
     setEligibility("");
     setType("");
   };
+  const adminsLabel = `${showAdmins ? "Ocultar" : "Mostrar"} ${adminCount} ${adminCount === 1 ? "administrador" : "administradores"}${showAdmins ? "" : adminCount === 1 ? " oculto" : " ocultos"}`;
   const teamCount = showAdmins ? rs.length : rs.length - adminCount;
 
   if (ctx.viewMode === "leads") return <TabEquipeLeads ctx={ctx} />;
@@ -309,13 +310,13 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
         ) : null}
         <span className="d4-tk-spacer" />
         {adminCount > 0 ? (
-          <D4Tip label={showAdmins ? `Ocultar ${adminCount} administrador(es)` : `Mostrar ${adminCount} administrador(es) oculto(s)`}>
+          <D4Tip label={adminsLabel}>
             <button
               type="button"
               className="d4-btn"
               data-variant="icon"
               aria-pressed={showAdmins}
-              aria-label={showAdmins ? `Ocultar ${adminCount} administrador(es)` : `Mostrar ${adminCount} administrador(es) oculto(s)`}
+              aria-label={adminsLabel}
               onClick={() => setShowAdmins((v) => !v)}
             >
               {showAdmins ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}

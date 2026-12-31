@@ -358,6 +358,17 @@ describe("Distribuição D4 — Equipe", () => {
     expect(screen.getByText("4 consultores")).toBeTruthy();
   });
 
+  it.each([
+    [1, "Mostrar 1 administrador oculto", "Ocultar 1 administrador"],
+    [2, "Mostrar 2 administradores ocultos", "Ocultar 2 administradores"],
+  ])("botão dos administradores no singular e no plural (%i)", (n, mostrar, ocultar) => {
+    const dto = m.resp.data as { responsibles: DistributionResponsibleDto[] };
+    m.resp = { ...m.resp, data: { ...dto, responsibles: dto.responsibles.map((r, i) => ({ ...r, role: i < n ? "ADMIN" : "MEMBER" })) } };
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getByRole("button", { name: mostrar }));
+    expect(screen.getByRole("button", { name: ocultar }).getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("filtra por presença e mostra estado vazio com Limpar filtros", () => {
     render(<DistributionEntry />);
     fireEvent.click(screen.getByRole("button", { name: "Offline" }));
