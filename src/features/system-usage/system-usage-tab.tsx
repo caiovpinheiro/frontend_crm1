@@ -274,7 +274,7 @@ function UsageRow({
           </div>
         </div>
         </DataCell>
-        <DataCell label="Estado">
+        <DataCell label="Estado" className="d4-stbl-nolb">
         <div>
           <StateBadge active={row.activeNow} />
         </div>
@@ -284,7 +284,7 @@ function UsageRow({
           {fmtRelative(row.lastActivityAt)}
         </span>
         </DataCell>
-        <DataCell label="Tempo total" align="right">
+        <DataCell label="Tempo total" align="right" className="d4-stbl-side">
         <span className="text-right font-display text-[13px] font-bold tabular-nums text-[var(--text-primary)]">
           {fmtDuration(row.totalSeconds)}
         </span>
@@ -304,7 +304,7 @@ function UsageRow({
           {row.interactionCount.toLocaleString("pt-BR")}
         </span>
         </DataCell>
-        <DataCell className="d4-stbl-act">
+        <DataCell className="d4-stbl-act d4-stbl-act-ic">
         <span className="flex justify-end text-[var(--text-muted)]">
           {expanded ? (
             <IconChevronDown size={16} />

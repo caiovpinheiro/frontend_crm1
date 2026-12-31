@@ -186,7 +186,7 @@ export function QuickRepliesD4() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td data-d4-l="Atalho">
+                    <td data-d4-l="Atalho" data-d4-void="">
                       <span className="d4-meta">—</span>
                     </td>
                     <td className="d4-stbl-main" data-d4-l="Título">

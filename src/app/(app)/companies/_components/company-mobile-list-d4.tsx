@@ -76,11 +76,11 @@ export function CompanyMobileListD4({
                   <span className="d4-meta">{companySubtitleD4(c)}</span>
                 </span>
               </button>
-              <span className="d4-num" data-label="Contatos">
+              <span className="d4-num d4-stbl-side" data-label="Contatos">
                 {c._count.contacts.toLocaleString("pt-BR")}
                 <span className="d4-sr"> {c._count.contacts === 1 ? "contato" : "contatos"}</span>
               </span>
-              <span data-label="Negócios" title="Dado pendente: a lista de empresas ainda não recebe este dado.">—</span>
+              <span className="d4-stbl-side" data-label="Negócios" data-d4-void="" title="Dado pendente: a lista de empresas ainda não recebe este dado.">—</span>
               <span className="d4-stbl-act">
                 <D4Menu
                   label={`Mais ações de ${c.name}`}

@@ -236,3 +236,41 @@ test("barra lateral: entrar direto em /campaigns acende \"Automação\", só na 
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Celular: na lista, o ⋯ fica na linha do nome e o + sem tags não cria linha", async ({ page, ui }) => {
+  test.skip(ui !== "d4", "cartão da lista só existe na nova interface");
+  await page.setViewportSize({ width: 390, height: 844 });
+  type Linha = { y: number; h: number; alt: number };
+  /** Posição (dentro do cartão) do ⋯, do "+" das tags e dos outros conteúdos, em px. */
+  const medir = () =>
+    page.locator(".d4-stbl > tbody > tr:has(.d4-stbl-act [aria-haspopup=menu]), .d4-stbl-r:has(.d4-stbl-act [aria-haspopup=menu])").evaluateAll((rows) =>
+      rows
+        .filter((r) => (r as HTMLElement).offsetWidth > 0)
+        .map((row) => {
+          const base = row.getBoundingClientRect();
+          const pos = (e: Element | null) => {
+            const b = e?.getBoundingClientRect();
+            return b && b.height > 0 ? { y: b.top - base.top, h: b.height, alt: base.height } : null;
+          };
+          return {
+            menu: pos(row.querySelector(".d4-stbl-act [aria-haspopup=menu]")),
+            nome: pos(row.querySelector(".d4-stbl-main")),
+            etapa: pos(row.querySelector('[data-d4-col="stageName"]')),
+            mais: row.querySelector(".d4-dl-tags .d4-tag") ? null : pos(row.querySelector('[data-d4-col="tags"] button')),
+          };
+        }),
+    );
+  const mesmaLinha = (a: Linha, b: Linha) => a.y < b.y + b.h && b.y < a.y + a.h;
+  for (const url of ["/pipeline/list", "/contacts", "/settings/team", "/settings/tags"]) {
+    await page.goto(url);
+    await expect(page.locator(".d4-stbl-act [aria-haspopup=menu]:visible").first()).toBeVisible();
+    const linhas = await medir();
+    expect(linhas.length, url).toBeGreaterThan(0);
+    for (const l of linhas) {
+      expect(mesmaLinha(l.menu!, l.nome!), `${url}: ⋯ fora da linha do nome`).toBe(true);
+      expect(l.menu!.y, `${url}: ⋯ fora do topo do cartão`).toBeLessThan(12);
+      if (l.mais) expect(mesmaLinha(l.mais, l.etapa!), `${url}: "+" sem tags em linha própria`).toBe(true);
+    }
+    if (url === "/pipeline/list") expect(linhas.some((l) => l.mais)).toBe(true);
+  }
+});

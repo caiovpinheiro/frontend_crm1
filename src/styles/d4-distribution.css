@@ -271,8 +271,13 @@
   .ui-d4 .d4-dist-feed > li > time { grid-column: 2; grid-row: 2; }
   .ui-d4 .d4-dist-fic { grid-row: 1; }
   .ui-d4 .d4-dist-ld > .d4-btn { min-width: 44px; min-height: 44px; }
-  .ui-d4 .d4-dist-lgb { grid-template-columns: minmax(0, 1fr); }
-  .ui-d4 .d4-dist-lgt { grid-column: 1 / -1; padding-top: 0; }
+  /* data e "Ver detalhes" na primeira linha: o botão não ganha linha própria */
+  .ui-d4 .d4-dist-lgb { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .ui-d4 .d4-dist-lgt { padding-top: 0; }
+  .ui-d4 .d4-dist-lgm { display: contents; }
+  .ui-d4 .d4-dist-lgm > .d4-dist-lgl1 { grid-column: 1 / -1; grid-row: 2; }
+  .ui-d4 .d4-dist-lgm > .d4-dist-lgl2 { grid-column: 1 / -1; grid-row: 3; }
+  .ui-d4 .d4-dist-lgm > .d4-dist-lgsee { grid-column: 2; grid-row: 1; align-self: center; }
   .ui-d4 .d4-dist-lgd { margin-left: 0; }
   .ui-d4 .d4-dist-wt > .d4-seg-item { width: 40px; }
   .ui-d4 .d4-dist-wt { height: 44px; }

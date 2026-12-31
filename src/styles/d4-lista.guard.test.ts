@@ -190,6 +190,15 @@ describe("listas e tabelas da D4: uma peça só (d4-lista.css)", () => {
     confere(porCss(gradesFora), CSS_GRADES, "Linha em grade própria: use d4-stbl (tabela) ou d4-stbl-g (grade).");
   });
 
+  // A posição na tela é medida em e2e/nova-interface.spec.ts; aqui a regra que a garante não pode sair.
+  it("celular: ⋯ no canto de cima e \"+\" sem tags fora do fluxo", () => {
+    const css = (f: string) => readFileSync(path.join(HERE, f), "utf8");
+    const menu = css("d4-lista.css").split("\n").find((l) => l.includes('.d4-stbl-r > .d4-stbl-act:not(:has(.d4-btn:not([data-variant="icon"])))') && l.includes("position:"));
+    expect(menu).toMatch(/position: absolute; top: \d+px; right:/);
+    const mais = css("d4-pieces.css").split("\n").find((l) => l.includes('[data-d4-col="tags"]:not(:has(.d4-tag)) {'));
+    expect(mais).toMatch(/position: absolute;/);
+  });
+
   it("a trava pega os desvios que ela promete pegar", () => {
     expect(tabelasFora("x.tsx", 'const a = <table className="w-full"><tbody /></table>;')).toBe(1);
     expect(tabelasFora("x.tsx", 'const a = <table className="d4-stbl-x"><tbody /></table>;')).toBe(1);

@@ -184,7 +184,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                     </div>
                   </td>
                   <td className="d4-cd-when" data-label="Atualizado">{shortWhen(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
-                  <td className="d4-stbl-act">
+                  <td className="d4-stbl-act d4-stbl-top">
                     {r.repliedAt ? (
                       <button type="button" className="d4-btn" data-variant="ghost" disabled title="Dado pendente: ainda não recebemos qual é a conversa da resposta.">
                         Ver conversa

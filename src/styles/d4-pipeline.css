@@ -172,8 +172,8 @@
 .ui-d4 .d4-dl .d4-list-contact .d4-list-title { font-weight: 400; }
 /* Celular: o "+" das tags ganha 44×36 de toque. */
 @media (max-width: 767px) {
-  .ui-d4 .d4-dl .d4-dl-tags { height: 36px; }
-  .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
+  .ui-d4 .d4-dl .d4-dl-tags { height: 44px; }
+  .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
 }
 /* Tags na própria linha: encolhem com reticências e o "+" nunca sai da coluna. */
 @media (min-width: 768px) {

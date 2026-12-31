@@ -99,8 +99,8 @@ export function TabUsuarios() {
                       <span className="d4-meta">{u.email}</span>
                     </div>
                   </td>
-                  <td className="d4-k1-tel-mono" data-label="Ramal">{u.ramal ?? "—"}</td>
-                  <td data-label="Status">
+                  <td className="d4-k1-tel-mono" data-label="Ramal" data-d4-void={u.ramal ? undefined : ""}>{u.ramal ?? "—"}</td>
+                  <td className="d4-stbl-side" data-label="Status">
                     <D4Badge tone={STATUS_TONE_D4[u.status]}>{STATUS_LABEL[u.status]}</D4Badge>
                     {u.provisioningError ? (
                       <span className="d4-k1-tel-uerr" title={u.provisioningError}>
@@ -108,7 +108,7 @@ export function TabUsuarios() {
                       </span>
                     ) : null}
                   </td>
-                  <td data-label="Telefonia">
+                  <td className="d4-stbl-side" data-label="Telefonia">
                     <TelephonyToggle
                       userId={u.id}
                       compact

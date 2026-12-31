@@ -1429,9 +1429,10 @@
 /* celular: contato, responsável e datas ficam no negócio aberto */
 @media (max-width: 767px) {
   .ui-d4 .d4-dl > .d4-stbl-r > :is([data-d4-col="contactName"], [data-d4-col="ownerName"], [data-d4-col="createdAt"], [data-d4-col="lastInteractionAt"], [data-d4-col="tags"]:empty) { display: none; }
-  /* tags por último, ao lado do ⋯ */
-  .ui-d4 .d4-dl > .d4-stbl-r > [data-d4-col="tags"] { order: 1; }
-  .ui-d4 .d4-dl > .d4-stbl-r > .d4-stbl-act { order: 2; }
+  /* com tags: linha delas, por último, com o "+"; sem tags: o "+" fica no fim da linha dos campos */
+  .ui-d4 .d4-dl > .d4-stbl-r > [data-d4-col="tags"] { flex: 1 1 100%; order: 1; }
+  .ui-d4 .d4-dl > .d4-stbl-r > [data-d4-col="tags"]:not(:has(.d4-tag)) { position: absolute; right: 2px; bottom: 6px; width: 44px; }
+  .ui-d4 .d4-dl > .d4-stbl-r:has(.d4-dl-tags > :first-child:not(.d4-tag)) > :is([data-d4-col="stageName"], [data-d4-col="status"]):not(:has(~ [data-d4-col="status"])) { margin-right: 34px; }
 }
 .ui-d4 .d4-lp-foot { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: auto; padding: 12px 0 16px; }
 /* fora do celular o rodapé gruda no pé da tela quando a lista é longa (fundo da tela, as linhas passam por baixo) */
@@ -1978,6 +1979,7 @@
 .ui-d4 .d4-dz-evo-sum > .d4-dz-evo-tot { grid-column: 1 / -1; border: 1px solid var(--d-divider); background: transparent; }
 /* o texto só para o leitor de tela fica preso à tabela; solto, ele alargava a página no celular */
 .ui-d4 .d4-dz-tw { position: relative; }
+@media (max-width: 767px) { .ui-d4 .d4-dz-tbl .d4-dz-who { margin-block: -2px; } }
 .ui-d4 .d4-dz-tbl tbody tr[data-d4-off] > * { color: var(--muted-foreground); }
 .ui-d4 .d4-dz-tbl .d4-dz-tbl-empty { padding: 24px; color: var(--muted-foreground); text-align: center; }
 .ui-d4 .d4-dz-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
@@ -2398,6 +2400,7 @@
 /* Linha da tarefa (protótipo .tk) */
 .ui-d4 .d4-tk-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-tk { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+@media (max-width: 767px) { .ui-d4 .d4-tk { column-gap: 6px; } }
 /* colunas estreitas: a margem da linha sai para fora e o texto alinha com o título do grupo */
 @media (min-width: 768px) {
   .ui-d4 .d4-tk-list { margin-inline: -8px; }
@@ -3318,7 +3321,8 @@
 @media (min-width: 768px) { .ui-d4 .d4-ag-cal, .ui-d4 .d4-ag-perm { min-width: 720px; } }
 /* no celular o 1º campo da data também precisa do rótulo */
 @media (max-width: 767px) {
-  .ui-d4 .d4-stbl.d4-ag-cal > tbody > tr > td:first-child { grid-column: auto; font-weight: 400; }
+  .ui-d4 .d4-stbl.d4-ag-cal > tbody > tr > td { flex: 1 1 calc(50% - 7px); }
+  .ui-d4 .d4-stbl.d4-ag-cal > tbody > tr > td:first-child { font-weight: 400; }
   .ui-d4 .d4-stbl.d4-ag-cal > tbody > tr > td:first-child::before { display: block; }
 }
 .ui-d4 .d4-ag-cal input { width: 100%; min-width: 0; }

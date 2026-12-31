@@ -802,7 +802,7 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
           </div>
         </div>
         </DataCell>
-        <DataCell label="Agente">
+        <DataCell label="Agente" className="d4-stbl-nolb">
         {/* Agente — UserAvatar (gradiente/foto). Sem id resolvido → "—". */}
         {call.agent ? (
           <div className="flex min-w-0 items-center gap-2">
@@ -819,7 +819,7 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
           <span className="font-body text-[13px] text-[var(--text-muted)]">—</span>
         )}
         </DataCell>
-        <DataCell label="Direção">
+        <DataCell label="Direção" className="d4-stbl-nolb">
         {/* Direção — Recebida = brand-soft; Realizada = azul mais claro
             (mesma família, cinza foi trocado por azul conforme padrão do DS). */}
         <span
@@ -833,25 +833,25 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
           {isInbound ? "Recebida" : "Realizada"}
         </span>
         </DataCell>
-        <DataCell label="Status">
+        <DataCell label="Status" className="d4-stbl-nolb">
         {/* Status */}
         <span className={cn("inline-flex w-fit items-center rounded-full px-2.5 py-[3px] font-display text-[11px] font-bold", sColor)}>
           {sLabel}
         </span>
         </DataCell>
-        <DataCell label="Duração">
+        <DataCell label="Duração" className="d4-stbl-nolb">
         {/* Duração */}
         <span className="font-mono text-[12.5px] tabular-nums text-[var(--text-secondary)]">
           {formatDuration(call.durationSeconds)}
         </span>
         </DataCell>
-        <DataCell label="Data e hora">
+        <DataCell label="Data e hora" className="d4-stbl-side">
         {/* Data e hora */}
         <span className="whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
           {formatDate(call.startedAt)}
         </span>
         </DataCell>
-        <DataCell className="d4-stbl-act">
+        <DataCell className="d4-stbl-act d4-stbl-act-ic">
         {/* Gravação — botão play; quando ativo, vira um player COMPACTO
             inline (barra menor ao lado do botão), sem expandir abaixo. */}
         <div className="flex min-w-0 items-center justify-end">
