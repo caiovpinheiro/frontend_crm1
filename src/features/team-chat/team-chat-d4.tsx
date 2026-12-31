@@ -19,7 +19,6 @@ import {
   IconBellOff,
   IconChecklist,
   IconChevronDown,
-  IconDotsVertical,
   IconHash,
   IconLayoutSidebarRight,
   IconMessage,
@@ -36,7 +35,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4ContextMenu, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
+import { D4Avatar, D4ContextMenu, D4ListSkeleton, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -461,9 +460,7 @@ function PendenciesD4({ meId, onOpenRoom, onClose }: { meId: string; onOpenRoom:
         </button>
       </div>
       {isLoading ? (
-        <p className="d4-chat-none" role="status">
-          Carregando…
-        </p>
+        <D4ListSkeleton rows={4} />
       ) : isLoadingError ? (
         <D4LoadError error={error} onRetry={() => void refetch()} />
       ) : items.length === 0 ? (
@@ -623,7 +620,7 @@ export function ChatHeadD4({
               </span>
             ) : null}
           </button>
-          <D4Menu label="Mais ações da conversa" menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" icon={IconDotsVertical} />
+          <D4Menu label="Mais ações da conversa" menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" />
         </div>
       </header>
       {searchOpen ? (

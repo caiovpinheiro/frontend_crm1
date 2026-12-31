@@ -22,7 +22,7 @@ import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { isDeniedError } from "@/lib/load-error";
 import { useSession } from "next-auth/react";
-import { IconArchive, IconBulb, IconDots, IconDotsVertical, IconPalette, IconSearch, IconTrash, IconUsers } from "@tabler/icons-react";
+import { IconArchive, IconBulb, IconDots, IconPalette, IconSearch, IconTrash, IconUsers } from "@tabler/icons-react";
 
 import {
   KeepCardD4,
@@ -588,7 +588,7 @@ export default function BwipoKeepsClientPage() {
                       <D4Menu
                         label="Mais ações de Keeps"
                         menuLabel="Keeps"
-                        icon={d4Phone ? IconDotsVertical : IconDots}
+                        icon={IconDots}
                         align="end"
                         items={[
                           ...(d4Phone && folder === "notes"

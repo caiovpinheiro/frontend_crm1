@@ -20,6 +20,7 @@ import {
   IconChevronRight,
   IconCircleCheck,
   IconDots,
+  IconDotsVertical,
   IconLayoutGrid,
   IconLayoutList,
   IconMessageChatbot,
@@ -36,7 +37,7 @@ import type { CardsTableView } from "@/components/automations/view-toggle";
 import { D4Badge, D4Kpi, D4Menu, D4State } from "@/components/crm/d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 import {
@@ -227,12 +228,12 @@ export function AgentsListD4(props: AgentsListD4Props) {
             </span>
             <div className="d4-ag-kpis" aria-hidden>
               {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} className="d4-ag-sk" />
+                <D4Skeleton key={i} className="d4-ag-sk" />
               ))}
             </div>
             <div className="d4-ag-cards" aria-hidden>
               {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
+                <D4Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
               ))}
             </div>
           </div>
@@ -417,7 +418,7 @@ function AgentCard({
         <VersionBadge agent={a} />
         <span className="d4-tk-spacer" />
         <PowerSwitch agent={a} pending={toggling} onToggle={onToggle} />
-        <AgentMenu agent={a} onDelete={onDelete} />
+        <AgentMenu agent={a} onDelete={onDelete} card />
       </div>
       <h2 className="d4-ag-name">
         <Link href={href}>{nameOf(a)}</Link>
@@ -527,7 +528,7 @@ function AgentsTable({ rows, modelNames, togglingId, onToggle, onDelete }: Agent
 }
 
 /** "⋯" do agente: Testar, Editar e Excluir (protótipo `card-menu`). */
-function AgentMenu({ agent, onDelete }: { agent: V2AgentRow; onDelete: (a: V2AgentRow) => void }) {
+function AgentMenu({ agent, onDelete, card = false }: { agent: V2AgentRow; onDelete: (a: V2AgentRow) => void; card?: boolean }) {
   const router = useRouter();
   return (
     <D4Menu
@@ -535,7 +536,8 @@ function AgentMenu({ agent, onDelete }: { agent: V2AgentRow; onDelete: (a: V2Age
       // Alinhado à direita do botão: não abre por cima do cartão vizinho.
       align="end"
       label={`Mais ações de ${nameOf(agent)}`}
-      icon={IconDots}
+      // No cartão o protótipo usa os pontos em pé (d4-ag.js:446).
+      icon={card ? IconDotsVertical : IconDots}
       menuLabel={`Ações de ${nameOf(agent)}`}
       items={[
         { label: "Testar", icon: IconMessageChatbot, onSelect: () => router.push(`/ai-agents-v2/${agent.id}?tab=test`) },
