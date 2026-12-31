@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { D4Notice } from "@/components/crm/d4/d4-notice";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { d4PortalZoom } from "@/lib/ui-variant";
 
 const DISMISS_MS = 5000;
@@ -8,7 +10,7 @@ const DISMISS_MS = 5000;
 /**
  * Aviso de desfazer troca de fila no Kanban.
  * Some em 5s. Com o ponteiro do mouse em cima, o prazo não corre;
- * ao sair, os 5s começam de novo.
+ * ao sair, os 5s começam de novo. Na nova interface sai no Toaster da D4 (`D4Notice`).
  */
 export function StageUndoToast({
   title,
@@ -21,6 +23,7 @@ export function StageUndoToast({
   onUndo: () => void;
   onDismiss: () => void;
 }) {
+  const d4 = useUiD4Active();
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
   const timerRef = useRef<number | null>(null);
@@ -46,19 +49,34 @@ export function StageUndoToast({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cycle]);
 
+  function hold(on: boolean) {
+    setHolding(on);
+    if (on) clearTimer();
+    else setCycle((n) => n + 1);
+  }
+
+  if (d4) {
+    return (
+      <D4Notice
+        tone="success"
+        title="Fila alterada"
+        description={`${title} foi para ${stageName}`}
+        action={{ label: "Desfazer", onClick: onUndo }}
+        onClose={onDismiss}
+        onHold={hold}
+      />
+    );
+  }
+
   return (
     <div
       role="status"
       aria-live="polite"
       onPointerEnter={(event) => {
-        if (event.pointerType !== "mouse") return;
-        clearTimer();
-        setHolding(true);
+        if (event.pointerType === "mouse") hold(true);
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType !== "mouse") return;
-        setHolding(false);
-        setCycle((n) => n + 1);
+        if (event.pointerType === "mouse") hold(false);
       }}
       className="pointer-events-auto fixed right-4 top-4 z-[80] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
       style={d4PortalZoom()}

@@ -22,6 +22,7 @@ import { describeSystemPresence } from "@/components/crm/system-presence-indicat
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { D4Notice, type D4NoticeTone } from "@/components/crm/d4/d4-notice";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
@@ -127,6 +128,9 @@ async function bulkAction(body: Record<string, unknown>): Promise<BulkResult> {
     action: typeof (data as { action?: unknown }).action === "string" ? (data as { action: string }).action : "",
   };
 }
+
+/** Tom do aviso da operação terminada (nova interface). */
+const DONE_TONE: Record<string, D4NoticeTone> = { COMPLETED: "success", FAILED: "error", PARTIAL: "warning" };
 
 /**
  * Persistência leve da operação em massa atualmente acompanhada. Sobrevive
@@ -816,7 +820,17 @@ export function BulkActionsBar({
       {/* Pill flutuante para reabrir uma operação minimizada / restaurada.
           Fica fora da barra (que some quando a seleção é limpa), garantindo
           que o usuário sempre consiga voltar a ver o progresso/resultado. */}
-      {progressOperationId && progressMinimized && (
+      {progressOperationId && progressMinimized && d4 && (
+        <D4Notice
+          tone={progressDoneStatus ? (DONE_TONE[progressDoneStatus] ?? "info") : "loading"}
+          title={progressDoneStatus ? "Operação em massa terminada" : "Operação em andamento"}
+          action={{
+            label: progressDoneStatus ? "Ver resultado" : "Ver",
+            onClick: () => setProgressMinimized(false),
+          }}
+        />
+      )}
+      {progressOperationId && progressMinimized && !d4 && (
         <button
           type="button"
           onClick={() => setProgressMinimized(false)}

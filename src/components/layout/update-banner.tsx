@@ -28,6 +28,8 @@ import * as React from "react";
 
 import { clearWebCachesAndReload } from "@/lib/hard-reload";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ButtonGlass } from "@/components/crm/button-glass";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { cn } from "@/lib/utils";
 import { useDocumentVisible } from "@/hooks/use-document-visible";
 import { CLIENT_REVISION, useAppRevision } from "@/hooks/use-app-revision";
@@ -247,7 +249,7 @@ export function UpdateAvailableBanner() {
     markSeen,
     hardReload,
   } = useAppUpdates();
-  // Nova interface: a pílula vira item do sino; aqui fica só o painel, aberto por ele.
+  // Nova interface: a pílula vira item do sino; aqui fica só a janela, aberta por ele.
   const d4 = useUiD4Active();
   const [expanded, setExpanded] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
@@ -303,6 +305,43 @@ export function UpdateAvailableBanner() {
     setExpanded((v) => !v);
   };
 
+  const heading = needsHardReload
+    ? staleFromChangelog && serverVersion
+      ? `Nova versão — v${serverVersion}`
+      : "Nova versão disponível"
+    : `Novidades em v${APP_VERSION}`;
+
+  if (d4) {
+    return (
+      <FormDialog
+        open
+        onOpenChange={(next) => {
+          if (!next) setExpanded(false);
+        }}
+        title={heading}
+        size="md"
+        footer={
+          <ButtonGlass
+            className="d4-btn-p"
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={needsHardReload ? handleHardReload : handleDismiss}
+            disabled={needsHardReload && reloading}
+          >
+            {needsHardReload ? (reloading ? "Atualizando…" : "Atualizar") : "Entendi"}
+          </ButtonGlass>
+        }
+      >
+        <div className="space-y-2">
+          {shownReleases.map((r) => (
+            <ReleaseCard key={r.version} release={r} />
+          ))}
+        </div>
+      </FormDialog>
+    );
+  }
+
   return (
     <div
       className="fixed bottom-4 left-[5.5rem] md:[.ui-d4_&]:left-[calc(var(--nav-rail-w)+12px)] z-(--z-sheet) flex flex-col items-start gap-2"
@@ -325,11 +364,7 @@ export function UpdateAvailableBanner() {
             <div className="flex items-center gap-2">
               <IconSparkles size={18} className="text-[var(--brand-primary)]" />
               <h3 className="text-sm font-semibold text-[var(--text-primary)] dark:text-slate-100">
-                {needsHardReload
-                  ? staleFromChangelog && serverVersion
-                    ? `Nova versão — v${serverVersion}`
-                    : "Nova versão disponível"
-                  : `Novidades em v${APP_VERSION}`}
+                {heading}
               </h3>
             </div>
             <button
@@ -371,8 +406,6 @@ export function UpdateAvailableBanner() {
         </div>
       )}
 
-      {d4 ? null : (
-      <>
       {/*
         O chip é um container `<div>` com DOIS botões reais lado a lado:
         toggle (expandir/recolher) e dismiss (X). Não dá pra aninhar
@@ -454,8 +487,6 @@ export function UpdateAvailableBanner() {
           <IconX size={14} strokeWidth={2.2} />
         </button>
       </div>
-      </>
-      )}
     </div>
   );
 }

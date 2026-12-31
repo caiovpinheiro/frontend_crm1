@@ -16,6 +16,9 @@ import {
   IconLoader2,
 } from "@tabler/icons-react";
 
+import { D4Avatar } from "@/components/crm/d4/d4-avatar";
+import { useToastClearanceMark } from "@/components/crm/d4/d4-toast-clearance";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useWhatsappInboundWebRtc } from "@/hooks/use-whatsapp-inbound-webrtc";
@@ -74,6 +77,9 @@ export function WhatsappIncomingCallWidget() {
   const router = useRouter();
   const remoteAudioRef = React.useRef<HTMLAudioElement | null>(null);
   const [answering, setAnswering] = React.useState(false);
+  const d4 = useUiD4Active();
+  const dockRef = React.useRef<HTMLElement>(null);
+  useToastClearanceMark(dockRef, d4 && enabled && inbound.phase !== "idle");
 
   React.useEffect(() => {
     if (inbound.phase !== "ringing") return;
@@ -118,6 +124,75 @@ export function WhatsappIncomingCallWidget() {
     setAnswering(false);
     if (!r.ok && r.error) toast.error(r.error);
   };
+
+  if (d4) {
+    // Mesma peça do painel da ligação do softphone (`CallDockD4`), com os botões que esta ligação tem.
+    return (
+      <section ref={dockRef} className="d4-cl-dock" aria-label="Chamada WhatsApp recebida" data-state={isLive ? "live" : "incoming"} data-wa="">
+        <audio ref={remoteAudioRef} autoPlay playsInline />
+        <header className="d4-cl-dockhead">
+          <D4Avatar size="sm" srLabel={false} name={name} />
+          <div className="d4-cl-dockwho">
+            <strong>{name}</strong>
+            <span className="d4-meta">
+              <span role="status">
+                {isRinging
+                  ? "WhatsApp · chamada recebida"
+                  : isConnecting
+                    ? "WhatsApp · conectando…"
+                    : inbound.phase === "error"
+                      ? "WhatsApp · falha"
+                      : "WhatsApp · em chamada"}
+              </span>
+              {isLive ? (
+                <>
+                  {" · "}
+                  <span className="d4-cl-num" aria-hidden="true">
+                    {formatDuration(inbound.durationMs)}
+                  </span>
+                </>
+              ) : null}
+            </span>
+          </div>
+        </header>
+        <div className="d4-cl-dockbody">
+          {inbound.phase === "error" && inbound.errorMsg ? <p className="d4-meta">{inbound.errorMsg}</p> : null}
+          {isRinging ? (
+            <div className="d4-cl-answer">
+              <button type="button" className="d4-btn d4-cl-callbtn" onClick={() => void onAnswer()} disabled={answering}>
+                {answering ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconPhoneIncoming aria-hidden />}
+                <span>Atender</span>
+              </button>
+              <button type="button" className="d4-btn d4-cl-endbtn" onClick={() => void inbound.reject()}>
+                <IconPhoneOff aria-hidden />
+                <span>Recusar</span>
+              </button>
+            </div>
+          ) : isConnecting ? (
+            <button type="button" className="d4-btn d4-cl-callbtn" disabled>
+              <IconLoader2 aria-hidden className="animate-spin" />
+              <span>Atendendo…</span>
+            </button>
+          ) : (
+            <>
+              <div className="d4-cl-ctls">
+                <button type="button" className="d4-cl-ctl" aria-pressed={inbound.muted} onClick={inbound.toggleMute}>
+                  <span className="d4-cl-ctlic">
+                    {inbound.muted ? <IconMicrophoneOff aria-hidden /> : <IconMicrophone aria-hidden />}
+                  </span>
+                  <span>{inbound.muted ? "Mudo ligado" : "Mudo"}</span>
+                </button>
+              </div>
+              <button type="button" className="d4-btn d4-cl-endbtn d4-cl-end" onClick={() => void inbound.hangup()}>
+                <IconPhoneOff aria-hidden />
+                <span>Encerrar</span>
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div

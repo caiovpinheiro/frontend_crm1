@@ -16,7 +16,9 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { IconPlugConnectedX, IconRefresh } from "@tabler/icons-react";
 import { useEffect } from "react";
 
+import { D4Notice } from "@/components/crm/d4/d4-notice";
 import { resumeSSE, useSSEPaused } from "@/hooks/use-sse";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export const REALTIME_PAUSED_REFETCH_MS = 60_000;
 const SSE_URL = "/api/sse/messages";
@@ -69,6 +71,7 @@ function browserEnv() {
 export function RealtimePausedNotice() {
   const paused = useSSEPaused(SSE_URL);
   const client = useQueryClient();
+  const d4 = useUiD4Active();
 
   useEffect(() => {
     if (!paused) return;
@@ -76,6 +79,17 @@ export function RealtimePausedNotice() {
   }, [paused, client]);
 
   if (!paused) return null;
+
+  if (d4) {
+    return (
+      <D4Notice
+        tone="warning"
+        icon={<IconPlugConnectedX aria-hidden />}
+        title="Tempo real pausado nesta aba"
+        action={{ label: "Reconectar", onClick: () => resumeSSE(SSE_URL) }}
+      />
+    );
+  }
 
   return (
     <div

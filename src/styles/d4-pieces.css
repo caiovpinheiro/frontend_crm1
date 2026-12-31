@@ -625,8 +625,6 @@
   .ui-d4 .d4-tile-link[aria-current] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
   .ui-d4 .d4-tile-link > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
   .ui-d4 .d4-tile-link .d4-count { display: inline-grid; vertical-align: middle; }
-  /* "Ativar notificações" não passa por cima das folhas */
-  .ui-d4 .d4-alerts { zoom: var(--d-scale, 1); z-index: 55; }
   .ui-d4 .d4-tile-link { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 84px; text-decoration: none; padding: 14px 6px 12px; border: 0; border-radius: 16px; background: var(--d-work); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; cursor: pointer; }
   .ui-d4 .d4-tile-link:hover { background: var(--d-chrome-hover); }
   .ui-d4 .d4-tile-link:focus-visible, .ui-d4 .d4-sheet-close:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
@@ -642,8 +640,6 @@
   .ui-d4 .d4-smap { bottom: calc(88px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); }
   /* o quadro vai até o pé da tela e os cards passam por baixo da barra flutuante, como no protótipo */
   .ui-d4 .d4-col-list { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px) / var(--d-scale, 1)); }
-  /* "Ativar notificações" acima do mapa de rolagem e da barra de baixo */
-  .ui-d4 .d4-alerts { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Barra do Pipeline: Filtros salvos e Campos do card (protótipo b-f2-tb / b-kc-btn) */

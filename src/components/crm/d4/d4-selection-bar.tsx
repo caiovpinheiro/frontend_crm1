@@ -6,6 +6,7 @@ import { IconX, type Icon as TablerIcon } from "@tabler/icons-react";
 import { D4Layer, anyLayerOpen } from "@/components/crm/d4/d4-layer";
 import { D4MenuPopup, type D4MenuItem } from "@/components/crm/d4/d4-menu";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { toastClearanceRef } from "@/components/crm/d4/d4-toast-clearance";
 
 /** Dica D4 da ação (ex.: "Dado pendente"); desligada, a dica fica no span em volta. */
 function HintTip({ hint, disabled, children }: { hint?: string; disabled?: boolean; children: React.ReactElement<{ title?: string }> }) {
@@ -116,7 +117,7 @@ export function D4SelectionBar({
   const word = count === 1 ? noun.one : noun.other;
 
   const bar = (
-    <div role="toolbar" aria-label={label} className={cn("d4-selbar", className)} data-placement={placement}>
+    <div ref={placement === "fixed" ? toastClearanceRef : undefined} role="toolbar" aria-label={label} className={cn("d4-selbar", className)} data-placement={placement}>
       <span className="d4-selbar-count" role="status">
         {count} {word}
       </span>

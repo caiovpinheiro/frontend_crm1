@@ -106,6 +106,9 @@
 .ui-d4 .d4-cl-dock[data-inline] { position: relative; right: auto; bottom: auto; max-width: 100%; }
 .ui-d4 .d4-cl-dock[data-dragging] { cursor: grabbing; user-select: none; }
 .ui-d4 .d4-cl-dockhead { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 12px 12px 6px; background: var(--d4-cl-dock); }
+/* ligação do WhatsApp: sem punho de arrastar; com a do telefone na tela, vai para o outro canto */
+.ui-d4 .d4-cl-dock[data-wa] .d4-cl-dockhead { padding-left: 12px; }
+@media (min-width: 761px) { .ui-d4 .d4-cl-dock:not([data-inline]) ~ .d4-cl-dock[data-wa] { right: auto; left: calc(var(--nav-rail-w, 0px) + 24px); } }
 .ui-d4 .d4-cl-grip { display: grid; flex: none; place-items: center; width: 28px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted-foreground); cursor: grab; touch-action: none; }
 .ui-d4 .d4-cl-grip:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
 .ui-d4 .d4-cl-grip > svg { width: 20px; height: 20px; }
@@ -163,6 +166,7 @@
 /* painel da ligação no celular: preso no topo, sem arrastar (d4-m3.css, 760px) */
 @media (max-width: 760px) {
   .ui-d4 .d4-cl-dock:not([data-inline]) { inset: 8px 12px auto 12px !important; width: auto; max-width: none; max-height: calc(100dvh / var(--d-scale, 1) - 160px); }
+  .ui-d4 .d4-cl-dock:not([data-inline]) ~ .d4-cl-dock[data-wa] { inset: auto 12px calc(88px * var(--d-scale, 1) + env(safe-area-inset-bottom, 0px)) 12px !important; }
   .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-grip { display: none; }
   .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-dockhead { padding-left: 12px; }
 }
