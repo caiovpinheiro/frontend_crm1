@@ -20,6 +20,7 @@ import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4SettingsCard } from "@/components/crm/d4/d4-settings";
 import { SidebarItemsEditor, type SidebarEditorItem } from "@/features/sidebar/sidebar-customization";
 import { apiUrl } from "@/lib/api";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { groupResourcesByCategory } from "../categories";
 import { LEVELS, actionTier, applyLevel, levelOf, resourceKeys } from "../level-matrix";
@@ -382,7 +383,7 @@ function FunnelsD4({
         </button>
       </p>
     );
-  if (!funnel) return <p className="d4-meta d4-pm-empty">Carregando funis…</p>;
+  if (!funnel) return <D4ListSkeleton rows={2} label="Carregando funis…" />;
   if (!pipelines.length)
     return <p className="d4-meta d4-pm-empty">Nenhum funil encontrado. Sem bloqueios, o papel vê todos os funis e etapas.</p>;
   return pipelines.map((p) => {

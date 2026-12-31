@@ -51,7 +51,7 @@ import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Avatar, D4Badge, D4Callout, D4Menu, D4MenuPopup, D4Select, D4State, toastWithUndo, type D4MenuItem, type D4Tone } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   KIND_LABEL,
@@ -452,13 +452,13 @@ function BoardSkeleton() {
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} className="d4-dm-col" data-active={i === 0 ? "" : undefined}>
           <div className="d4-dm-colhead">
-            <Skeleton className="d4-dm-sk-tile" />
-            <Skeleton className="d4-dm-sk-line" />
+            <D4Skeleton className="d4-dm-sk-tile" />
+            <D4Skeleton className="d4-dm-sk-line" />
           </div>
           <div className="d4-dm-list">
-            <Skeleton className="d4-dm-sk-card" />
-            <Skeleton className="d4-dm-sk-card" />
-            {i % 2 ? null : <Skeleton className="d4-dm-sk-card" />}
+            <D4Skeleton className="d4-dm-sk-card" />
+            <D4Skeleton className="d4-dm-sk-card" />
+            {i % 2 ? null : <D4Skeleton className="d4-dm-sk-card" />}
           </div>
         </div>
       ))}

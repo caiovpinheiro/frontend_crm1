@@ -46,6 +46,7 @@ import type { NewCampaignD4Props } from "./new-campaign-d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Badge, D4Select } from "@/components/crm/d4";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 export type StepErrors = Partial<Record<string, string>>;
 
@@ -308,9 +309,7 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
         <fieldset className="d4-cn-opts" id="d4cn-segment" aria-describedby={segErr ? "d4cn-seg-err" : undefined}>
           <legend className="d4-flabel">Segmento</legend>
           {p.segments.loading ? (
-            <p className="d4-ag-hint" role="status">
-              Carregando segmentos…
-            </p>
+            <D4ListSkeleton rows={3} label="Carregando segmentos…" />
           ) : p.segments.error ? (
             <LoadError what="os segmentos" onRetry={p.segments.onRetry} />
           ) : p.segments.items.length === 0 ? (
@@ -609,9 +608,7 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
   if (!p.channelChosen) return <p className="d4-ag-hint">Escolha o canal de envio, logo abaixo, para ver os templates.</p>;
   if (p.templates.loading)
     return (
-      <p className="d4-ag-hint" role="status">
-        Carregando templates…
-      </p>
+      <D4ListSkeleton rows={3} label="Carregando templates…" />
     );
   if (p.templates.error)
     return (
@@ -666,9 +663,7 @@ function AutomationList({ p, errors }: { p: NewCampaignD4Props; errors: StepErro
   const shown = needle ? active.filter((a) => a.name.toLowerCase().includes(needle)) : active;
   if (p.automations.loading)
     return (
-      <p className="d4-ag-hint" role="status">
-        Carregando automações…
-      </p>
+      <D4ListSkeleton rows={3} label="Carregando automações…" />
     );
   if (p.automations.error) return <LoadError what="as automações" onRetry={p.automations.onRetry} />;
   return (
@@ -713,9 +708,7 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
     <fieldset className="d4-cn-opts" id="d4cn-channel" aria-describedby={chErr ? "d4cn-ch-err" : undefined}>
       <legend className="d4-flabel">Canal de envio</legend>
       {p.channels.loading ? (
-        <p className="d4-ag-hint" role="status">
-          Carregando canais…
-        </p>
+        <D4ListSkeleton rows={3} label="Carregando canais…" />
       ) : (
         <>
           <Opt

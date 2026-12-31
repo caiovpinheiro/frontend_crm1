@@ -39,7 +39,7 @@ import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { apiUrl } from "@/lib/api";
 import { describeFilters } from "@/features/campaigns/describe-filters";
@@ -211,14 +211,14 @@ export function SegmentsD4(p: SegmentsD4Props) {
         <div className="d4-k1-sg" aria-busy="true" aria-label="Carregando segmentos">
           <div className="d4-k1-sg-list">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="d4-k1-sg-skrow" />
+              <D4Skeleton key={i} className="d4-k1-sg-skrow" />
             ))}
           </div>
           <div className="d4-scard">
-            <Skeleton className="d4-k1-sg-sk1" />
-            <Skeleton className="d4-k1-sg-sk2" />
-            <Skeleton className="d4-k1-sg-sk2" />
-            <Skeleton className="d4-k1-sg-sk3" />
+            <D4Skeleton className="d4-k1-sg-sk1" />
+            <D4Skeleton className="d4-k1-sg-sk2" />
+            <D4Skeleton className="d4-k1-sg-sk2" />
+            <D4Skeleton className="d4-k1-sg-sk3" />
           </div>
         </div>
       </>

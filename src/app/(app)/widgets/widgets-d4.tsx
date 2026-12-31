@@ -26,7 +26,7 @@ import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4Badge, D4State } from "@/components/crm/d4";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useDistributionSettings, useUpdateDistributionSettings } from "@/features/distribution/hooks";
 import type { WidgetDto } from "@/features/widgets/types";
 
@@ -69,7 +69,7 @@ export function WidgetsD4(p: WidgetsD4Props) {
     body = (
       <div className="d4-ag-cards" aria-hidden>
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="d4-k1-wd-sk" />
+          <D4Skeleton key={i} className="d4-k1-wd-sk" />
         ))}
       </div>
     );

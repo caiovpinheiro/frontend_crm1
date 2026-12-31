@@ -3064,11 +3064,7 @@ function BoardStateD4({
     );
   }
   if (loading) {
-    return (
-      <div role="status" className="contents">
-        <D4State kind="loading" title="Carregando o funil…" />
-      </div>
-    );
+    return <D4State kind="loading" title="Carregando o funil…" />;
   }
   return (
     <D4State

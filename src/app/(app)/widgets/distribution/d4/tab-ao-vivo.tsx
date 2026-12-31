@@ -34,6 +34,7 @@ import { EditResponsibleDialog } from "@/features/distribution/edit-responsible-
 import { useDistributionLogsFeed, usePendingDistributions, useRetryPending } from "@/features/distribution/hooks";
 import { BLOCK_REASON_LABELS, type DistributionResponsibleDto } from "@/features/distribution/types";
 import { colorForQueueDepartment, pendingToQueueItem } from "@/lib/distribution-data";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import {
   DeptTag,
@@ -280,9 +281,7 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
         </div>
       </header>
       {loading ? (
-        <p className="d4-meta" role="status">
-          Carregando a fila…
-        </p>
+        <D4ListSkeleton rows={3} label="Carregando a fila…" />
       ) : error ? (
         <D4State
           kind="error"
@@ -492,9 +491,7 @@ function FeedCard({ ctx }: { ctx: DistTabContext }) {
         <span className="d4-meta d4-dist-cmeta">Últimos 10 registros</span>
       </header>
       {logs.isLoading ? (
-        <p className="d4-meta" role="status">
-          Carregando…
-        </p>
+        <D4ListSkeleton rows={3} />
       ) : logs.error ? (
         <D4State
           kind="error"

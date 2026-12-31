@@ -26,7 +26,7 @@ import {
 
 import { D4Avatar, D4Callout, D4ChannelChip, D4Kpi, D4State } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import type {
   FunnelRow,
@@ -62,12 +62,12 @@ export function ReportsKpiSkeleton() {
     <>
       <div className="d4-ag-kpis d4-rp-kpis" aria-hidden>
         {[1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="d4-ag-sk" />
+          <D4Skeleton key={i} className="d4-ag-sk" />
         ))}
       </div>
       <div className="d4-rp-bento" aria-hidden>
-        <Skeleton className="d4-ag-sk d4-ag-sk-card" />
-        <Skeleton className="d4-ag-sk d4-ag-sk-card" />
+        <D4Skeleton className="d4-ag-sk d4-ag-sk-card" />
+        <D4Skeleton className="d4-ag-sk d4-ag-sk-card" />
       </div>
     </>
   );
@@ -131,7 +131,7 @@ export function Chart<T>({
   if (q.loading)
     return (
       <div aria-busy="true" className="d4-rp-ld">
-        <Skeleton className="d4-ag-sk d4-ag-sk-card" />
+        <D4Skeleton className="d4-ag-sk d4-ag-sk-card" />
         <span className="d4-sr" role="status">
           Carregando o gráfico…
         </span>

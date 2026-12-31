@@ -17,7 +17,7 @@ import { D4State } from "@/components/crm/d4";
 import { D4SectionTabs } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments";
 import {
   DIST_PENDING_TOTAL_KEY,
@@ -74,10 +74,10 @@ function PanelSkeleton() {
     <div className="d4-ag-body" aria-hidden>
       <div className="d4-ag-kpis d4-dist-kpis">
         {[1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="d4-ag-sk" />
+          <D4Skeleton key={i} className="d4-ag-sk" />
         ))}
       </div>
-      <Skeleton className="d4-ag-sk d4-ag-sk-card" />
+      <D4Skeleton className="d4-ag-sk d4-ag-sk-card" />
     </div>
   );
 }

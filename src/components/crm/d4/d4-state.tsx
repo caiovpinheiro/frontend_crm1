@@ -9,6 +9,8 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
+import { D4ListSkeleton } from "./d4-skeleton";
+
 export type D4StateKind = "empty" | "noresults" | "success" | "error" | "denied" | "loading";
 
 export type D4StateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
@@ -61,6 +63,8 @@ export function D4State({
         {clearLabel}
       </button>
     ) : null;
+  // Carregando em painel ou cartão é esqueleto, não texto; o leitor de tela ouve o título.
+  if (kind === "loading") return <D4ListSkeleton rows={3} label={title} />;
   return (
     <div className="d4-state" data-d4-kind={kind} role={kind === "error" ? "alert" : undefined}>
       <div className="d4-state-icon" aria-hidden>

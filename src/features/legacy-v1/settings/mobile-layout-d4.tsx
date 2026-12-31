@@ -70,9 +70,7 @@ export function MobileLayoutD4({
       <div className="d4-s1-stack">
         <D4SettingsCard icon={IconLayoutNavbar} title="Barra inferior do app">
           {status === "loading" ? (
-            <div role="status">
-              <D4State kind="loading" title="Carregando o layout salvo…" headingLevel={3} />
-            </div>
+            <D4State kind="loading" title="Carregando o layout salvo…" headingLevel={3} />
           ) : (
             <D4State
               kind="error"

@@ -27,7 +27,7 @@ import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { Button } from "@/components/ui/button";
 import { FormDialog, formDialogPrimaryClass } from "@/components/ui/form-dialog";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useCan } from "@/hooks/use-my-permissions";
 import {
   useCompaniesSearch,
@@ -104,7 +104,7 @@ export function JobOpeningsD4(p: JobOpeningsD4Props) {
           {p.loading ? (
             <div className="d4-k1-lg-sk" aria-hidden>
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="d4-k1-jb-sk" />
+                <D4Skeleton key={i} className="d4-k1-jb-sk" />
               ))}
             </div>
           ) : p.denied ? (
@@ -247,8 +247,8 @@ function CandidatesD4({ id, jobId, pipelineId }: { id: string; jobId: string; pi
       </div>
       {isLoading ? (
         <div className="d4-k1-lg-sk" aria-label="Carregando candidatos">
-          <Skeleton className="d4-k1-jb-sk2" />
-          <Skeleton className="d4-k1-jb-sk2" />
+          <D4Skeleton className="d4-k1-jb-sk2" />
+          <D4Skeleton className="d4-k1-jb-sk2" />
         </div>
       ) : isLoadingError ? (
         <D4LoadError error={error} onRetry={() => void refetch()} headingLevel={4} />

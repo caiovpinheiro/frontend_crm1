@@ -23,6 +23,7 @@ import { useActivities } from "@/features/directory-v2/hooks";
 import type { ActivityListItemDto } from "@/features/directory-v2/api";
 import { useCallsWidget } from "@/features/softphone/hooks/use-calls-widget";
 import { useDealDial } from "@/features/softphone/hooks/use-deal-dial";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 interface DealTaskTarget {
   dealId: string;
@@ -221,7 +222,7 @@ export function D4DealNextAction({
   return (
     <D4FichaBlock title="Próxima ação" icon={next ? <IconCalendarEvent /> : <IconCalendarPlus />} className="d4-ficha-nx">
       {query.isLoading ? (
-        <p className="d4-ficha-none">Carregando…</p>
+        <D4NextSkeleton />
       ) : query.isError && !query.data ? (
         <p className="d4-ficha-none">Não foi possível carregar as tarefas.</p>
       ) : next ? (
@@ -294,5 +295,16 @@ export function D4DealCompanyName({ dealId }: { dealId: string }) {
       {main.company.name}
       {more > 0 ? ` +${more}` : ""}
     </span>
+  );
+}
+
+/** Próxima ação carregando: título e data, na altura do bloco pronto. */
+function D4NextSkeleton() {
+  return (
+    <div className="d4-skel-lines" role="status" aria-busy="true">
+      <span className="sr-only">Carregando…</span>
+      <D4Skeleton width="70%" height={16} />
+      <D4Skeleton width="45%" height={12} />
+    </div>
   );
 }

@@ -495,9 +495,16 @@ function RequiredFieldsForm({ stage, pipelineId, onClose }: { stage: FunnelStage
       ) : fields.isError ? (
         <D4State kind="error" icon={IconListCheck} title="Não deu para carregar os campos" text="Tente de novo em instantes." headingLevel={3} />
       ) : list.length === 0 ? (
-        <p className="d4-meta">
-          Nenhum campo de negócio cadastrado. <Link href="/settings/custom-fields">Criar campo</Link>
-        </p>
+        <D4State
+          icon={IconListCheck}
+          title="Nenhum campo de negócio cadastrado"
+          headingLevel={3}
+          actions={
+            <Link className="d4-btn" href="/settings/custom-fields">
+              Criar campo
+            </Link>
+          }
+        />
       ) : (
         <div className="d4-j2-checks">
           {list.map((f) => {
@@ -591,7 +598,7 @@ function ChannelsCard({ p, channels, loading, failed }: { p: PipelineSettingsD4P
       ) : failed ? (
         <D4State kind="error" icon={IconArrowDownRight} title="Não deu para carregar os canais" headingLevel={3} />
       ) : channels.length === 0 ? (
-        <p className="d4-meta">Nenhum canal conectado ainda.</p>
+        <D4State icon={IconArrowDownRight} title="Nenhum canal conectado ainda" headingLevel={3} />
       ) : (
         <ul className="d4-j2-chl">
           {channels.map((c) => {
@@ -672,7 +679,7 @@ function TriggersCard(p: PipelineSettingsD4Props) {
       ) : p.triggersFailure ? (
         <D4LoadError {...p.triggersFailure} />
       ) : p.stages.length === 0 ? (
-        <p className="d4-meta">Nenhuma etapa neste funil.</p>
+        <D4State icon={IconBolt} title="Nenhuma etapa neste funil" headingLevel={3} />
       ) : (
         <div className="d4-j2-dpcols" tabIndex={0} role="group" aria-label="Etapas e seus gatilhos">
           {p.stages.map((s, i) => {

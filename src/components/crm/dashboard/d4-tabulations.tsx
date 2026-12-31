@@ -42,6 +42,7 @@ import {
   tabulationWhoText,
 } from "@/features/dashboard-v2/tabulation-view";
 import type { TabulationAnalyticsResponse } from "@/features/dashboard-v2/use-tabulation-analytics";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 const TOP_LIMIT = 8;
 const USER_LIMIT = 10;
@@ -378,9 +379,7 @@ export function D4TabulationLog({
       }
     >
       {isLoading ? (
-        <p className="d4-meta" role="status">
-          Carregando…
-        </p>
+        <D4ListSkeleton rows={5} />
       ) : !items.length ? (
         <PainelEmpty
           embedded

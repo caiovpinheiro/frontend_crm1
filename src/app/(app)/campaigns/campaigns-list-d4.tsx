@@ -54,7 +54,7 @@ import type { CardsTableView } from "@/components/automations/view-toggle";
 import { D4Badge, D4Kpi, D4Menu, D4State } from "@/components/crm/d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
-import { Skeleton } from "@/components/ui/skeleton";
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useOrganization } from "@/hooks/use-organization";
 import type { CampaignListItem, CampaignStatus } from "@/features/campaigns/types";
@@ -275,7 +275,7 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
     body = (
       <div className="d4-ag-cards d4-cpn-cards" aria-hidden>
         {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
+          <D4Skeleton key={i} className="d4-ag-sk d4-ag-sk-card" />
         ))}
       </div>
     );

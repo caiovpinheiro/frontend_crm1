@@ -33,6 +33,7 @@ import {
   type CoverageAgent,
 } from "@/features/settings/coverage/schedule-data";
 import { WEEKDAYS } from "@/features/settings/schedules/schedule-shared";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 import { deptWindow, hourCells, hourShort, trackSegments } from "./cobertura-derive";
 import { DeptTag, num } from "./dist-parts";
@@ -270,9 +271,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
       </div>
 
       {cov.isLoading ? (
-        <p className="d4-meta" role="status">
-          Carregando os expedientes…
-        </p>
+        <D4ListSkeleton rows={6} label="Carregando os expedientes…" />
       ) : cov.isError ? (
         <D4State
           kind="error"
