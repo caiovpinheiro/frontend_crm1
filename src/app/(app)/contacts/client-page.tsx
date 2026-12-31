@@ -1523,7 +1523,16 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
           Contatos com o mesmo telefone ou e-mail são exibidos abaixo. Escolha qual manter — os outros serão mesclados nele (conversas, negócios e notas são preservados).
         </p>}
 
-        {isLoading ? (
+        {d4 && isLoading ? (
+          <D4ListSkeleton rows={3} label="Analisando contatos…" />
+        ) : d4 && groups.length === 0 ? (
+          <D4State
+            kind="success"
+            title="Nenhuma duplicata encontrada"
+            text="Todos os contatos têm telefone e e-mail únicos."
+            headingLevel={3}
+          />
+        ) : isLoading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[var(--text-muted)]">
             <IconLoader2 size={20} className="animate-spin" />
             <span className="font-body text-[13px]">Analisando contatos…</span>

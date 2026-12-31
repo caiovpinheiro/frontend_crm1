@@ -1368,7 +1368,24 @@ function CallsMiniDash({ stats }: { stats: CallsStatsSnapshot | undefined }) {
   );
 }
 
-function CallsNotEnabledState() {
+export function CallsNotEnabledState() {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <section className="d4-scard">
+        <D4State
+          icon={IconPhone}
+          title="Módulo de Telefonia não habilitado"
+          text="O histórico de chamadas, o softphone integrado e o botão de ligar nos cards fazem parte do widget de Telefonia. Ative-o na Central de Widgets para liberar esta área."
+          actions={
+            <Link href="/widgets" className="d4-btn d4-btn-primary">
+              Ir para a Central de Widgets
+            </Link>
+          }
+        />
+      </section>
+    );
+  }
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-12 text-center shadow-[var(--glass-shadow-sm)] backdrop-blur-md">
       <IconPhone size={36} className="text-[var(--text-muted)]" />

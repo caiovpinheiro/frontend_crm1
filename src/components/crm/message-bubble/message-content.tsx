@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { IconDownload, IconFile, IconPhotoOff, IconPlayerPlay, IconStarFilled } from "@tabler/icons-react"
+import { IconDownload, IconFile, IconMessageOff, IconPhotoOff, IconPlayerPlay, IconStarFilled } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
@@ -183,6 +183,7 @@ export function MessageContent({
   isOutgoing: boolean
   metaReserve?: ReactNode
 }) {
+  const d4 = useUiD4Active()
   const kind = detectMediaKind(message.messageType, message.mediaUrl)
   const url = resolveMediaUrl(message.mediaUrl)
   const content = message.content ?? ""
@@ -283,6 +284,25 @@ export function MessageContent({
     message.messageType === "unsupported" || /^\s*\[unsupported\]\s*$/i.test(content)
       ? content.replace(/^\s*\[unsupported\]\s*$/i, "Tipo de mensagem não suportado pela API da Meta")
       : null
+  // D4: tipo sem suporte (ou mensagem sem conteúdo nenhum) não vira bolha só
+  // com a hora — mostra o motivo, no padrão da mensagem apagada (`.bub-del`).
+  const d4Empty =
+    d4 &&
+    !content.trim() &&
+    !message.buttons?.length &&
+    !message.referral &&
+    !message.replyTo?.snippet
+  if (d4 && (unsupportedText != null || d4Empty)) {
+    return (
+      <span className="d4-bub-txt">
+        <span className="d4-bub-del" data-message-text>
+          <IconMessageOff aria-hidden />
+          {unsupportedText?.trim() || "Mensagem não suportada"}
+        </span>
+        {metaReserve}
+      </span>
+    )
+  }
   if (unsupportedText) {
     return (
       <TextWithMeta

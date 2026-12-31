@@ -61,6 +61,31 @@ export function SystemEventRow({
   const text = systemEventBody(body)
   const change = parseNumberChange(text)
 
+  if (change && d4) {
+    // D4 (protótipo `.th-sys`): pílula de aviso com o número antigo → novo.
+    return (
+      <div role="status" data-chat-system-event="number-change" className={cn("d4-th-row d4-th-num", className)}>
+        <p className="d4-th-sys" data-d4-tone="warning">
+          <IconDeviceMobile className="d4-th-ic" aria-hidden />
+          <span>
+            Cliente trocou de número: <span className="d4-sr">de </span>
+            <s>{formatPhoneDisplay(change.from)}</s>
+            <IconArrowRight className="d4-th-arrow" aria-hidden />
+            <span className="d4-sr"> para </span>
+            <strong>{formatPhoneDisplay(change.to)}</strong>
+            {time ? (
+              <>
+                {" · "}
+                <time>{time}</time>
+              </>
+            ) : null}
+          </span>
+        </p>
+        <p className="d4-th-sub">Histórico preservado · Cadastro atualizado automaticamente</p>
+      </div>
+    )
+  }
+
   if (change) {
     return (
       <div
@@ -136,12 +161,15 @@ const CONSENT_META: Record<
     sub: string
     tone: string
     card: string
+    /** D4: tom do ícone da pílula (`data-d4-tone`); sem tom = neutro. */
+    d4Tone?: "success" | "danger"
   }
 > = {
   granted_perm: {
     Icon: IconShieldCheck,
     label: "Permissão de ligação concedida",
     sub: "Sem expiração · ligações permanentes",
+    d4Tone: "success",
     tone: "text-[var(--color-success)]",
     card: "border-[color-mix(in_srgb,var(--color-success)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_10%,var(--glass-bg-base))]",
   },
@@ -149,6 +177,7 @@ const CONSENT_META: Record<
     Icon: IconShieldCheck,
     label: "Permissão de ligação concedida",
     sub: "Válida por 7 dias",
+    d4Tone: "success",
     tone: "text-[var(--color-success)]",
     card: "border-[color-mix(in_srgb,var(--color-success)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_10%,var(--glass-bg-base))]",
   },
@@ -156,6 +185,7 @@ const CONSENT_META: Record<
     Icon: IconPhoneOff,
     label: "Permissão de ligação recusada",
     sub: "A Meta bloqueia novo pedido por 24h",
+    d4Tone: "danger",
     tone: "text-[var(--color-danger)]",
     card: "border-[color-mix(in_srgb,var(--color-danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-danger)_10%,var(--glass-bg-base))]",
   },
@@ -179,6 +209,26 @@ export function ConsentEventRow({
 }) {
   const meta = CONSENT_META[verdict] ?? CONSENT_META.unknown
   const Icon = meta.Icon
+  const d4 = useUiD4Active()
+  if (d4) {
+    // D4 (protótipo `.th-sys`): pílula com o tom no ícone, como "Ligação recebida".
+    return (
+      <div role="status" data-chat-consent={verdict} className={cn("d4-th-row", className)}>
+        <p className="d4-th-sys" data-d4-tone={meta.d4Tone}>
+          <Icon className="d4-th-ic" aria-hidden />
+          <span>
+            {meta.label} · {meta.sub}
+            {time ? (
+              <>
+                {" · "}
+                <time>{time}</time>
+              </>
+            ) : null}
+          </span>
+        </p>
+      </div>
+    )
+  }
   return (
     <div
       role="status"

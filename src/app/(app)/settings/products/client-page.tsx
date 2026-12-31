@@ -92,6 +92,7 @@ export default function ProductsV2ClientPage() {
     >
       {tabs.length === 0 ? (
         <RestrictedScreen
+          inShell
           title="Acesso restrito"
           description="Você não tem permissão para ver estas seções."
         />

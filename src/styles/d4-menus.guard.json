@@ -263,12 +263,6 @@
    "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
- "src/components/companies/company-tasks.tsx": {
-  "semdica": [
-   1,
-   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
-  ]
- },
  "src/components/contacts/lead-info-panel.tsx": {
   "popover": [
    1,
@@ -317,7 +311,7 @@
  },
  "src/components/crm/chat-area.tsx": {
   "semdica": [
-   3,
+   2,
    "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },
@@ -812,12 +806,6 @@
  "src/features/inbox-v2/extras/composer/pending-attachments.tsx": {
   "semdica": [
    2,
-   "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
-  ]
- },
- "src/features/inbox-v2/extras/composer/reply-preview-bar.tsx": {
-  "semdica": [
-   1,
    "Contagem de partida: ainda sem dica (não apareceu na varredura de telas ou só existe na interface atual). Só pode baixar."
   ]
  },

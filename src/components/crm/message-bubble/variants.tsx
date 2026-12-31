@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { PhoneIncoming, PhoneOff, PhoneOutgoing, ShoppingBag } from "lucide-react"
-import { IconChevronDown, IconClipboardList } from "@tabler/icons-react"
+import { IconChevronDown, IconClipboardList, IconForms, IconShoppingBag } from "@tabler/icons-react"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 import { EventRow } from "@/components/crm/chat-timeline"
 import type { Message } from "./types"
@@ -23,7 +24,58 @@ export function CatalogOrderBubble({
   time: string
   className?: string
 }) {
+  const d4 = useUiD4Active()
   const lineTotal = (price: number, qty: number) => price * qty
+  if (d4) {
+    // D4: sem par no protótipo — bolha recebida com o cabeçalho de `.bub-file`
+    // (ladrilho + título), itens sem corte e o horário no rodapé (`.bub-foot`).
+    return (
+      <div className={cn("d4-bub-row", className)} data-dir="in">
+        <div className="d4-bub d4-bub-ord" data-dir="in">
+          <div className="d4-bub-file d4-bub-ord-h">
+            <span className="d4-bub-tile" aria-hidden="true">
+              <IconShoppingBag />
+            </span>
+            <span className="d4-bub-file-tx">
+              <strong>Pedido do catálogo</strong>
+            </span>
+          </div>
+          {order.text ? <p className="d4-bub-ord-tx">{order.text}</p> : null}
+          <ul className="d4-bub-ord-l">
+            {order.items.map((item) => (
+              <li key={`${item.productRetailerId}-${item.productId ?? "x"}`}>
+                {item.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={item.imageUrl} alt="" className="d4-bub-ord-th" />
+                ) : (
+                  <span className="d4-bub-ord-th" aria-hidden="true">
+                    {item.productId ? "SKU" : "?"}
+                  </span>
+                )}
+                <div className="d4-bub-ord-m">
+                  <strong>{item.name}</strong>
+                  <span>
+                    {item.quantity} × {formatOrderMoney(item.itemPrice, item.currency)}
+                    {!item.productId ? ` · ${item.productRetailerId}` : ""}
+                  </span>
+                </div>
+                <span className="d4-bub-ord-v">
+                  {formatOrderMoney(lineTotal(item.itemPrice, item.quantity), item.currency)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="d4-bub-ord-tot">
+            <span>Total</span>
+            <strong>{formatOrderMoney(order.total, order.currency)}</strong>
+          </p>
+          <span data-bub-meta="" className="d4-bub-foot">
+            {time}
+          </span>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className={cn("flex w-full justify-start", className)}>
       <div className="w-full max-w-[22rem] overflow-hidden rounded-xl border border-border bg-card text-foreground shadow-sm">
@@ -73,6 +125,48 @@ export function FormBubble({ message, className }: { message: Message; className
   const [open, setOpen] = useState(false)
   const fields = message.formFields!
   const count = fields.length
+  const d4 = useUiD4Active()
+
+  if (d4) {
+    // D4 (protótipo `.bub-file.bub-flow`): ladrilho + título + contagem; o
+    // cabeçalho continua abrindo os campos e o horário vai no rodapé.
+    return (
+      <div className={cn("d4-bub-row", className)} data-dir="in">
+        <div className="d4-bub" data-dir="in">
+          <button
+            type="button"
+            className="d4-bub-file d4-bub-flow"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="d4-bub-tile" aria-hidden="true">
+              <IconForms />
+            </span>
+            <span className="d4-bub-file-tx">
+              <strong className="d4-bub-file-full">{message.formTitle || "Resposta"}</strong>
+              <span>
+                Formulário · {count} {count === 1 ? "campo" : "campos"}
+              </span>
+            </span>
+            <IconChevronDown className="d4-bub-file-ic d4-bub-flow-chev" aria-hidden="true" />
+          </button>
+          {open ? (
+            <dl className="d4-bub-flow-dl">
+              {fields.map((f, i) => (
+                <div key={i}>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <span data-bub-meta="" className="d4-bub-foot">
+            {message.time}
+          </span>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={cn("flex max-w-[72%] flex-col gap-1", className)}>

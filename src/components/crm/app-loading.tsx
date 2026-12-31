@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 
 import { BWIPO_MARK_LOADER_SRC } from "@/components/bwipo/bwipo-logo";
 import { D4LoadingSkeleton, type D4LoadingKind } from "@/components/crm/d4/d4-loading-skeleton";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { isUiD4ToggleEnabled } from "@/lib/ui-variant";
 import { cn } from "@/lib/utils";
 
@@ -128,7 +130,26 @@ function Body({
   skeleton?: D4LoadingKind;
   skeletonHead?: boolean;
 }) {
+  const d4 = useUiD4Active();
   if (message) {
+    const retry = onRetry ?? (() => window.location.reload());
+    const retryLabel = onRetry ? "Tentar novamente" : "Recarregar";
+    if (d4) {
+      // O D4State de erro já é o alerta para leitores de tela.
+      return (
+        <div data-app-loading-state="error">
+          <D4State
+            kind="error"
+            title={message}
+            actions={
+              <button type="button" className="d4-btn d4-btn-primary" onClick={retry}>
+                {retryLabel}
+              </button>
+            }
+          />
+        </div>
+      );
+    }
     return (
       <div
         className="flex flex-col items-center gap-3 text-center"
@@ -141,10 +162,10 @@ function Body({
         </p>
         <button
           type="button"
-          onClick={onRetry ?? (() => window.location.reload())}
+          onClick={retry}
           className="rounded-full bg-primary px-4 py-1.5 text-[12px] font-semibold text-primary-foreground transition-opacity hover:opacity-90"
         >
-          {onRetry ? "Tentar novamente" : "Recarregar"}
+          {retryLabel}
         </button>
       </div>
     );

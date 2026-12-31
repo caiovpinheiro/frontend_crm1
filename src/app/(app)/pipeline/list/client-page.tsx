@@ -76,6 +76,7 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4State } from "@/components/crm/d4";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 import { ListStatusTabsD4, listTabCounts } from "./list-status-tabs-d4";
 import { useDealListRowActionsD4 } from "./list-row-actions-d4";
 import { useStuckTimeout } from "@/hooks/use-stuck-timeout";
@@ -879,7 +880,7 @@ function buildDealDupeGroups(items: DealListItemDto[]): DupeGroup[] {
   return groups.sort((a, b) => b.deals.length - a.deals.length);
 }
 
-function DealDuplicatesSheet({
+export function DealDuplicatesSheet({
   open,
   onOpenChange,
   pipelineId,
@@ -894,6 +895,7 @@ function DealDuplicatesSheet({
   enabled: boolean;
   onOpenDeal: (id: string, number?: number | null) => void;
 }) {
+  const d4 = useUiD4Active();
   const query = useDealsList({
     pipelineId: pipelineId ?? undefined,
     status,
@@ -917,12 +919,44 @@ function DealDuplicatesSheet({
       size="lg"
     >
       <div className="flex flex-col gap-4">
-        <p className="font-body text-[13px] leading-relaxed text-[var(--text-muted)]">
+        <p className={d4 ? "d4-meta" : "font-body text-[13px] leading-relaxed text-[var(--text-muted)]"}>
           Negócios com o mesmo contato ou o mesmo título (até 200 registros do filtro atual).
           Abra cada um para revisar — a mesclagem automática ainda não está disponível para negócios.
         </p>
 
-        {query.isLoading ? (
+        {d4 ? (
+          query.isLoading ? (
+            <D4ListSkeleton rows={3} label="Analisando negócios…" />
+          ) : groups.length === 0 ? (
+            <D4State kind="success" title="Nenhum possível duplicado encontrado neste recorte." headingLevel={3} />
+          ) : (
+            groups.map((g) => (
+              <section key={g.key} className="d4-est-group" aria-label={g.label}>
+                <h3 className="d4-est-group-t">{g.label}</h3>
+                <p className="d4-meta">{g.reason}</p>
+                <ul className="d4-ct-rows d4-est-rows">
+                  {g.deals.map((d) => (
+                    <li key={d.id}>
+                      <button
+                        type="button"
+                        className="d4-ct-row"
+                        onClick={() => {
+                          onOpenChange(false);
+                          onOpenDeal(d.id, d.number);
+                        }}
+                      >
+                        <span className="d4-ct-row-main">
+                          <span className="d4-ct-row-title">{d.title || `Negócio #${d.number ?? d.id.slice(0, 4)}`}</span>
+                          <span className="d4-ct-row-meta">{d.stage?.name ?? "—"}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )
+        ) : query.isLoading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[var(--text-muted)]">
             <IconLoader2 size={20} className="animate-spin" />
             Analisando negócios…

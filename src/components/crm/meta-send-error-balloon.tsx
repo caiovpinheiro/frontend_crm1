@@ -8,6 +8,7 @@
 import { useState } from "react"
 import { IconAlertTriangle, IconCheck, IconCopy } from "@tabler/icons-react"
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 import {
   extractMetaErrorCode,
@@ -29,6 +30,40 @@ export function MetaSendErrorBalloon({
   const body = summarizeSendErrorBody(sendError)
   const code = extractMetaErrorCode(sendError)
   const fullText = translateSendError(sendError)
+  const d4 = useUiD4Active()
+
+  if (d4) {
+    // D4: mesmo conteúdo e "Copiar erro", com as cores de erro dos tokens (claro e escuro).
+    return (
+      <div role="alert" className={cn("d4-senderr", className)}>
+        <span className="d4-senderr-ic" aria-hidden>
+          <IconAlertTriangle />
+        </span>
+        <div className="d4-senderr-m">
+          <p className="d4-senderr-t">Erro no envio (Meta)</p>
+          <p className="d4-senderr-b">{body}</p>
+          <div className="d4-senderr-f">
+            <button
+              type="button"
+              className="d4-senderr-copy"
+              onClick={(e) => {
+                e.stopPropagation()
+                void navigator.clipboard.writeText(fullText).then(() => {
+                  setCopied(true)
+                  onCopied?.()
+                  setTimeout(() => setCopied(false), 1500)
+                })
+              }}
+            >
+              {copied ? <IconCheck aria-hidden /> : <IconCopy aria-hidden />}
+              {copied ? "Copiado" : "Copiar erro"}
+            </button>
+            {code != null ? <span className="d4-senderr-c">cód. {code}</span> : null}
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
