@@ -458,7 +458,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
     [setNodes],
   )
 
-  // Atalhos de teclado: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola, Backspace/Delete apaga
+  // Atalhos de teclado: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola; na nova interface, Backspace/Delete apaga
   const copySelected = useCallback(() => {
     const node = nodes.find((n) => n.id === selectedNodeId)
     if (node) clipboardRef.current = node
@@ -469,7 +469,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
     return true
   }, [pasteNode])
   const deleteSelected = useDeleteSelected()
-  useFlowKeys({ onCopy: copySelected, onPaste: pasteCopied, onDelete: canEdit ? deleteSelected : undefined })
+  useFlowKeys({ onCopy: copySelected, onPaste: pasteCopied, onDelete: d4 && canEdit ? deleteSelected : undefined })
 
   // Passo atual da simulação: na nova interface o card ganha o contorno
   // verde do protótipo (d4-fx-simnode) em vez de ficar selecionado.
@@ -890,8 +890,8 @@ function InnerEditor({ automationId }: { automationId: string }) {
         }}
         onDragOver={onDragOver}
         onDrop={onDrop}
-        // Backspace/Delete ficam em useFlowKeys: o da biblioteca age também com uma janela aberta por cima.
-        deleteKeyCode={null}
+        // Nova interface: Backspace/Delete ficam em useFlowKeys, porque o da biblioteca age também com uma janela aberta por cima.
+        deleteKeyCode={canEdit && !d4 ? ["Backspace", "Delete"] : null}
         nodesDraggable={canEdit}
         nodesConnectable={canEdit}
         elementsSelectable

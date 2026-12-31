@@ -6,8 +6,8 @@ import { useReactFlow, useStoreApi } from "@xyflow/react"
 import { isFlowShortcutBlocked } from "@/components/automations/flow-shortcut-scope"
 
 /**
- * Atalhos do desenho do fluxo: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola e Backspace/Delete apaga.
- * Nada age com o foco num campo ou com uma janela aberta por cima do desenho.
+ * Atalhos do desenho do fluxo: Ctrl/Cmd+C copia, Ctrl/Cmd+V cola e, na nova interface, Backspace/Delete apaga
+ * (na clássica quem apaga é a tecla da biblioteca). Nada age com o foco num campo nem, na nova, com uma janela aberta por cima.
  */
 export function useFlowKeys({
   onCopy,
@@ -17,13 +17,13 @@ export function useFlowKeys({
   onCopy: () => void
   /** Devolve `false` quando não há nada copiado: a tecla segue o caminho normal do navegador. */
   onPaste: () => boolean
-  /** Sem permissão de editar, não passar. */
+  /** Sem permissão de editar, ou na clássica, não passar. */
   onDelete?: () => void
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target
-      if (t instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return
+      if (t instanceof HTMLElement && (/^(INPUT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable)) return
       if (isFlowShortcutBlocked(t)) return
       const mod = e.ctrlKey || e.metaKey
       const key = e.key.toLowerCase()

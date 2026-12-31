@@ -48,13 +48,16 @@ beforeAll(() => {
     this.removeAttribute("open");
   };
 });
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  document.documentElement.classList.add("ui-d4");
+});
 afterEach(() => {
   cleanup();
   document.documentElement.classList.remove("ui-d4");
 });
 
-describe("teclas do fluxo com janela aberta", () => {
+describe("teclas do fluxo com janela aberta (nova interface)", () => {
   it("sem janela, tudo segue funcionando no desenho", () => {
     render(<Fluxo />);
     teclas(screen.getByTestId("passo"));
@@ -88,7 +91,6 @@ describe("teclas do fluxo com janela aberta", () => {
   });
 
   it("Escolher template: foco na linha", () => {
-    document.documentElement.classList.add("ui-d4");
     render(
       <Fluxo>
         <TemplateStepPickerD4
@@ -107,21 +109,17 @@ describe("teclas do fluxo com janela aberta", () => {
   });
 
   it("Adicionar passo: foco no botão da lista e foco perdido na página", async () => {
-    for (const d4 of [true, false]) {
-      document.documentElement.classList.toggle("ui-d4", d4);
-      const { unmount } = render(
-        <Fluxo>
-          <StepPickerModal open onClose={vi.fn()} onSelect={vi.fn()} />
-        </Fluxo>,
-      );
-      // Na junção a janela passou a ser a peça comum (<dialog> aberto por showModal).
-      const janela = () => document.querySelector<HTMLElement>('dialog[open], [role="dialog"]');
-      await waitFor(() => expect(janela()).toBeTruthy());
-      teclas(janela()!.querySelector("button")!);
-      teclas(document.body);
-      nadaAgiu();
-      unmount();
-    }
+    render(
+      <Fluxo>
+        <StepPickerModal open onClose={vi.fn()} onSelect={vi.fn()} />
+      </Fluxo>,
+    );
+    // Na junção a janela passou a ser a peça comum (<dialog> aberto por showModal).
+    const janela = () => document.querySelector<HTMLElement>('dialog[open], [role="dialog"]');
+    await waitFor(() => expect(janela()).toBeTruthy());
+    teclas(janela()!.querySelector("button")!);
+    teclas(document.body);
+    nadaAgiu();
   });
 
   it("janela comum (registros, prévia, inspeção) e painel de simulação", async () => {
@@ -182,5 +180,78 @@ describe("teclas do fluxo com janela aberta", () => {
     fireEvent.keyDown(document.body, { key: "Delete" });
     await waitFor(() => expect(ids()).toBe("b"));
     vi.unstubAllGlobals();
+  });
+});
+
+/** O ouvinte de Ctrl+C e Ctrl+V que a produção tinha dentro do editor (231fa5f99), palavra por palavra. */
+const producao = (copiar: () => void, colar: () => boolean) => (e: KeyboardEvent) => {
+  const t = e.target as HTMLElement | null;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === "c") copiar();
+  else if (mod && e.key.toLowerCase() === "v") {
+    if (colar()) e.preventDefault();
+  }
+};
+
+describe("teclas do fluxo na clássica: iguais às da produção", () => {
+  beforeEach(() => document.documentElement.classList.remove("ui-d4"));
+
+  it("editor atual: em cada alvo e tecla, age e segura a tecla como o ouvinte antigo", () => {
+    for (const temCopia of [true, false]) {
+      const novo = { onCopy: vi.fn(), onPaste: vi.fn(() => temCopia) };
+      const velho = { onCopy: vi.fn(), onPaste: vi.fn(() => temCopia) };
+      const Tela = () => {
+        useFlowKeys(novo);
+        return (
+          <>
+            <div data-alvo tabIndex={0} />
+            <input data-alvo />
+            <textarea data-alvo />
+            <select data-alvo />
+            <div className="nokey"><button data-alvo type="button" /></div>
+            <div role="menu"><button data-alvo type="button" /></div>
+            <div role="listbox"><button data-alvo type="button" /></div>
+            <div role="dialog" aria-modal="true"><button data-alvo type="button" /></div>
+          </>
+        );
+      };
+      const { unmount } = render(<Tela />);
+      const ouvinteAntigo = producao(velho.onCopy, velho.onPaste);
+      const alvos = [document.body, ...document.querySelectorAll("[data-alvo]")];
+      expect(alvos).toHaveLength(9);
+      for (const alvo of alvos)
+        for (const key of ["c", "C", "v", "V", "d", "Backspace", "Delete"])
+          for (const mod of [{}, { ctrlKey: true }, { metaKey: true }, { ctrlKey: true, shiftKey: true }]) {
+            const evento = () => new KeyboardEvent("keydown", { key, ...mod, bubbles: true, cancelable: true });
+            const e = evento();
+            alvo.dispatchEvent(e);
+            const antes = evento();
+            Object.defineProperty(antes, "target", { value: alvo });
+            ouvinteAntigo(antes);
+            expect(e.defaultPrevented).toBe(antes.defaultPrevented);
+            expect(novo.onCopy).toHaveBeenCalledTimes(velho.onCopy.mock.calls.length);
+            expect(novo.onPaste).toHaveBeenCalledTimes(velho.onPaste.mock.calls.length);
+          }
+      expect(velho.onCopy).toHaveBeenCalled();
+      unmount();
+    }
+  });
+
+  it("canvas antigo: o foco em painel .nokey, menu, lista ou janela não muda as teclas", () => {
+    render(
+      <Fluxo>
+        <div className="nokey"><button type="button">painel</button></div>
+        <div role="menu"><button type="button">menu</button></div>
+        <div role="listbox"><button type="button">lista</button></div>
+        <div role="dialog" aria-modal="true"><button type="button">janela</button></div>
+      </Fluxo>,
+    );
+    for (const nome of ["painel", "menu", "lista", "janela"]) {
+      vi.clearAllMocks();
+      teclas(screen.getByText(nome));
+      expect(antigo.onStepsChange).toHaveBeenCalledTimes(2);
+      expect(antigo.removeSteps).toHaveBeenCalledTimes(2);
+    }
   });
 });
