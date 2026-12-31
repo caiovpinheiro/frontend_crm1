@@ -322,7 +322,6 @@ export function TasksD4({
           title="Tarefas"
           hint={dayText}
           standard={{
-            narrowSplit: true, // protótipo: d4.html:2197
             phoneGap: 8,
             phoneSubtitle: `${dayText} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`,
             summary:

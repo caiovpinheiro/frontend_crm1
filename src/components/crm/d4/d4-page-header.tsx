@@ -50,11 +50,6 @@ export interface D4HeaderStandard {
   menu?: React.ReactNode;
   /** Só no celular: respiro (px) embaixo da linha do título, o mesmo que a tela tinha antes do cabeçalho padrão. */
   phoneGap?: 8 | 16;
-  /**
-   * Janela com menos de 1360: busca e filtros numa segunda linha quando não cabem folgados, em vez de recolher. Só para
-   * tela cujo protótipo tem essa faixa.
-   */
-  narrowSplit?: boolean;
   /** Abas de seção (`D4SectionTabs`): faixa própria embaixo do cabeçalho. */
   tabs?: React.ReactNode;
 }
@@ -154,24 +149,21 @@ function BackLink({ back }: { back: NonNullable<D4PageHeaderProps["back"]> }) {
 }
 
 /** Mede e aperta o cabeçalho padrão (d4-page-header-layout.ts). No celular não age: lá quem arruma é o CSS. */
-function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolean, narrowSplit: boolean) {
+function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolean) {
   const observer = React.useRef<ResizeObserver | null>(null);
   const seen = React.useRef(new WeakSet<Element>());
   const lead = React.useRef(leadOnly);
-  const split = React.useRef(narrowSplit);
   const lines = React.useRef<1 | 2 | undefined>(undefined);
   // a cada desenho: o conteúdo (número, nome do funil, contagem de filtros) pode ter mudado de largura
   React.useLayoutEffect(() => {
     const root = ref.current;
     if (!root || typeof ResizeObserver === "undefined") return;
     lead.current = leadOnly;
-    split.current = narrowSplit;
     const fit = () => {
       if (!root.clientWidth || window.innerWidth <= 760) return;
       lines.current = d4HeaderLines(window.innerWidth, root.clientWidth, {
         need: () => d4HeaderNeed(root),
         fitsTight: (spare) => d4HeaderFitsTight(root, spare),
-        narrowSplit: split.current,
         was: lines.current,
       });
       fitD4Header(root, { lines: lines.current, leadOnly: lead.current });
@@ -195,10 +187,10 @@ function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolea
 }
 
 function StandardHeader({ title, hint, back, standard, as: Tag = "div", className, sticky = true }: D4PageHeaderProps & { standard: D4HeaderStandard }) {
-  const { selector, summary, phoneSubtitle, search, filters, shortcuts, views, refresh, secondary, primary, menu, tabs, phoneGap, narrowSplit } = standard;
+  const { selector, summary, phoneSubtitle, search, filters, shortcuts, views, refresh, secondary, primary, menu, tabs, phoneGap } = standard;
   const ref = React.useRef<HTMLDivElement>(null);
   usePublishStickyChromeHeight(ref);
-  useHeaderFit(ref, Boolean(summary?.leadOnly), Boolean(narrowSplit));
+  useHeaderFit(ref, Boolean(summary?.leadOnly));
   const [row, setRow] = React.useState<HTMLElement | null>(null);
   const stickyAttr = sticky ? { [PAGE_HEADER_STICKY_ATTR]: "" } : {};
   const items = summary?.items.filter(has) ?? [];

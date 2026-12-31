@@ -583,6 +583,7 @@ export default function V2ContactsClientPage() {
   const segChips = (head: boolean) => (
     <D4SegmentChips
               label="Segmentos"
+              header={head}
               chips={[
                 { id: "todos", label: "Todos", count: head ? undefined : statsQuery.data?.total, active: segment == null || segment === "todos", onSelect: () => setSegment(null) },
                 { id: "meus", label: head ? "Meus" : "Meus contatos", active: false, pending: true, onSelect: () => undefined },
@@ -801,7 +802,6 @@ export default function V2ContactsClientPage() {
           d4Slots={{
             // O período mora no painel Filtros.
             standard: {
-              narrowSplit: true, // protótipo: d4-b.css:1192
               summary: contactsTotal != null ? { items: [<><strong>{contactsTotal.toLocaleString("pt-BR")}</strong> {contactsTotal === 1 ? "contato" : "contatos"}</>] } : undefined,
               phoneSubtitle: contactsTotal != null ? `${contactsTotal.toLocaleString("pt-BR")} contatos na base` : undefined,
               search: searchBar,

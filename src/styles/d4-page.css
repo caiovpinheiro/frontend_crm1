@@ -276,7 +276,7 @@
   .ui-d4 .d4-std .d4-hchips { display: flex; flex: none; }
   .ui-d4 .d4-std .d4-hchips > .d4-hchips-m { display: none; }
   .ui-d4 .d4-std[data-d4-chips="menu"] .d4-hchips > .d4-hchips-m { display: inline-flex; }
-  .ui-d4 .d4-std[data-d4-chips="menu"] .d4-hchips > .d4-ph-group { display: none; }
+  .ui-d4 .d4-std[data-d4-chips="menu"] .d4-hchips > :is(.d4-ph-group, .d4-chips) { display: none; }
   .ui-d4 .d4-std .d4-hchips-m > svg:last-child { width: 16px; height: 16px; }
   .ui-d4 .d4-std[data-d4-tight~="1"] .d4-hchips-m > svg:last-child { display: none; }
   /* arrumação "duas": a busca geral é um campo, e é ela que cede primeiro */

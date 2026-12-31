@@ -1,18 +1,18 @@
 /**
  * Arrumação do cabeçalho padrão da nova interface: ÚNICO lugar que decide.
- * - "uma": uma linha sempre que couber, nem que seja recolhendo (resumo → menu de atalhos → filtros, visões e secundárias
- *   em ícone); duas só quando nem recolhido cabe com o texto da ação principal, ou, em janela estreita, nas telas que
- *   pedem (`narrowSplit`: o protótipo delas tem a faixa de busca e filtros embaixo do título).
+ * - "uma": em janela de 1280 para cima, sempre uma linha: o que não cabe recolhe, nesta ordem: resumo → menu de atalhos →
+ *   filtros em ícone → visões e secundárias em ícone → ação principal em ícone. Mais estreito que isso, uma linha se couber
+ *   sem tirar o texto da ação principal; senão, duas.
  * - "duas": sempre duas linhas, com a busca geral em campo.
  */
 export type D4HeaderLayout = "uma" | "duas";
 
 export const D4_HEADER_LAYOUT: D4HeaderLayout = "uma";
 
-/** Daqui para cima é uma linha até o último aperto (ação principal em ícone); abaixo, vale o `narrowSplit` (protótipo). */
-export const D4_HEADER_MIN_WINDOW = 1360;
-/** Largura mínima do próprio cabeçalho para isso: a que ele tem em 1360 com a barra lateral recolhida, menos a folga da rolagem. */
-export const D4_HEADER_MIN_WIDTH = 1230;
+/** Daqui para cima é sempre uma linha, até o último aperto (ação principal em ícone). */
+export const D4_HEADER_MIN_WINDOW = 1280;
+/** Largura mínima do próprio cabeçalho para isso: a que ele tem em 1280 com a barra lateral recolhida (1170), menos a folga da rolagem. Em 1440 com a lateral aberta ele tem 1200. */
+export const D4_HEADER_MIN_WIDTH = 1150;
 
 /** Folga entre passar para uma linha e voltar para duas: 1 px a mais ou a menos não troca a arrumação. */
 export const D4_HEADER_HOLD = 24;
@@ -178,15 +178,13 @@ export function d4HeaderLines(
   {
     need,
     fitsTight = () => false,
-    narrowSplit = false,
     was,
     layout = D4_HEADER_LAYOUT,
-  }: { need: () => number; fitsTight?: (spare: number) => boolean; narrowSplit?: boolean; was?: 1 | 2; layout?: D4HeaderLayout },
+  }: { need: () => number; fitsTight?: (spare: number) => boolean; was?: 1 | 2; layout?: D4HeaderLayout },
 ): 1 | 2 {
   if (layout === "duas") return 2;
   const hold = was === 1 ? D4_HEADER_HOLD : 0;
   if (windowWidth >= D4_HEADER_MIN_WINDOW - hold && headerWidth >= D4_HEADER_MIN_WIDTH - hold) return 1;
   if (need() + D4_HEADER_HOLD - hold <= headerWidth) return 1;
-  if (narrowSplit && windowWidth < D4_HEADER_MIN_WINDOW - hold) return 2;
   return fitsTight(D4_HEADER_HOLD - hold) ? 1 : 2;
 }

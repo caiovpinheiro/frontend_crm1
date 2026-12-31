@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /** Cabeçalho padrão: ordem dos lugares nas duas arrumações e a regra de falta de espaço. */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -20,6 +20,7 @@ vi.mock("./d4-page-header-layout", async (original) => {
 
 import { D4PageHeader, type D4HeaderStandard } from "./d4-page-header";
 import { D4HeaderChips, D4SectionTabs } from "./d4-header-parts";
+import { D4SegmentChips } from "./d4-segment-chips";
 import { d4HeaderFitsTight, d4HeaderLines, d4HeaderNeed, fitD4Header } from "./d4-page-header-layout";
 
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
@@ -72,21 +73,23 @@ describe("D4PageHeader padrão", () => {
 
   it("não cabe folgado, mas cabe recolhido: uma linha em qualquer largura; duas só se nem assim cabe", () => {
     const need = () => 3000;
-    expect(d4HeaderLines(1280, 1170, { need, fitsTight: () => true })).toBe(1);
-    expect(d4HeaderLines(1440, 1200, { need, fitsTight: () => true })).toBe(1);
-    expect(d4HeaderLines(1280, 1170, { need, fitsTight: () => false })).toBe(2);
+    expect(d4HeaderLines(1100, 990, { need, fitsTight: () => true })).toBe(1);
+    expect(d4HeaderLines(1280, 1040, { need, fitsTight: () => true })).toBe(1);
+    expect(d4HeaderLines(1100, 990, { need, fitsTight: () => false })).toBe(2);
     // a folga para entrar numa linha some depois que já está nela
     const fitsTight = vi.fn(() => true);
-    d4HeaderLines(1280, 1170, { need, fitsTight, was: 2 });
-    d4HeaderLines(1280, 1170, { need, fitsTight, was: 1 });
+    d4HeaderLines(1100, 990, { need, fitsTight, was: 2 });
+    d4HeaderLines(1100, 990, { need, fitsTight, was: 1 });
     expect(fitsTight.mock.calls).toEqual([[24], [0]]);
   });
 
-  it("tela com faixa própria no protótipo: abaixo de 1360 quebra em vez de recolher; se cabe folgada, uma linha", () => {
-    const o = { need: () => 3000, fitsTight: () => true, narrowSplit: true };
-    expect(d4HeaderLines(1359, 1170, o)).toBe(2);
-    expect(d4HeaderLines(1440, 1200, o)).toBe(1);
-    expect(d4HeaderLines(1280, 1170, { ...o, need: () => 900 })).toBe(1);
+  it("trava: em 1280 e 1440, com a lateral recolhida ou aberta, nunca quebra em duas, por mais cheio que esteja", () => {
+    const o = { need: () => 9999, fitsTight: () => false };
+    for (const was of [undefined, 1, 2] as const) {
+      expect(d4HeaderLines(1280, 1170, { ...o, was })).toBe(1);
+      expect(d4HeaderLines(1440, 1330, { ...o, was })).toBe(1);
+      expect(d4HeaderLines(1440, 1200, { ...o, was })).toBe(1);
+    }
   });
 
   it("a prova do recolhido aperta tudo menos a ação principal, com a folga pedida", () => {
@@ -100,22 +103,22 @@ describe("D4PageHeader padrão", () => {
 
   it("o que não cabe folgado: uma linha só com janela e cabeçalho largos; na arrumação duas, sempre duas", () => {
     const need = () => 3000;
-    expect(d4HeaderLines(1360, 1250, { need })).toBe(1);
-    expect(d4HeaderLines(1359, 1250, { need })).toBe(2);
-    expect(d4HeaderLines(1440, 1200, { need })).toBe(2);
+    expect(d4HeaderLines(1280, 1150, { need })).toBe(1);
+    expect(d4HeaderLines(1279, 1150, { need })).toBe(2);
+    expect(d4HeaderLines(1440, 1149, { need })).toBe(2);
     layout.value = "duas";
     expect(d4HeaderLines(1920, 1800, { need })).toBe(2);
   });
 
   it("se tudo cabe, uma linha em qualquer largura", () => {
-    expect(d4HeaderLines(1440, 1200, { need: () => 900 })).toBe(1);
+    expect(d4HeaderLines(1200, 1090, { need: () => 900 })).toBe(1);
     expect(d4HeaderLines(1024, 914, { need: () => 890 })).toBe(1);
     expect(d4HeaderLines(1024, 914, { need: () => 915 })).toBe(2);
   });
 
   it.each([
     ["pela largura do conteúdo", 900, 1024, (d: number) => [1024, 920 + d]],
-    ["pela janela", 3000, 1360, (d: number) => [1356 + d, 1300]],
+    ["pela janela", 3000, 1280, (d: number) => [1276 + d, 1300]],
   ] as const)("1 px a mais e a menos não troca a arrumação (%s)", (_, need, __, at) => {
     let was: 1 | 2 | undefined;
     let trocas = 0;
@@ -195,6 +198,26 @@ describe("peças do cabeçalho", () => {
     fireEvent.click(botao);
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Todas" }));
     expect(on).toHaveBeenCalledWith("");
+  });
+
+  it("segmentos (Contatos e Empresas) no cabeçalho: as mesmas pílulas e, sem espaço, a mesma lista em menu; o que falta na API fica desligado", () => {
+    const on = vi.fn();
+    render(
+      <D4SegmentChips
+        header
+        label="Segmentos"
+        chips={[
+          { id: "todos", label: "Todos", active: true, onSelect: vi.fn() },
+          { id: "vip", label: "VIP", active: false, pending: true, onSelect: vi.fn() },
+          { id: "leads", label: "Leads", active: false, onSelect: on },
+        ]}
+      />,
+    );
+    expect(within(screen.getByRole("group", { name: "Segmentos" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Todos", "VIP", "Leads"]);
+    fireEvent.click(screen.getByRole("button", { name: "Segmentos: Todos" }));
+    expect((screen.getByRole("menuitemradio", { name: /^VIP/ }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Leads" }));
+    expect(on).toHaveBeenCalledTimes(1);
   });
 
   it("atualizar: dica própria e desligado", () => {

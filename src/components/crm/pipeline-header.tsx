@@ -227,7 +227,6 @@ export function PipelineHeader({
         className="d4-pipe-head"
         title="Pipeline"
         standard={{
-          narrowSplit: true, // protótipo: d4-b.css:1154
           selector:
             titleAccessory || pipelineNameSlot || settingsSlot ? (
               <>

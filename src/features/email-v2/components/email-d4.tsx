@@ -152,7 +152,6 @@ export function EmailD4(p: EmailD4Props) {
       title="E-mail"
       hint={who}
       standard={{
-        narrowSplit: true, // protótipo: d4.html:2172
         phoneGap: 8,
         phoneSubtitle: loadingAccounts ? "Carregando contas…" : subtitle,
         summary: p.accounts.length

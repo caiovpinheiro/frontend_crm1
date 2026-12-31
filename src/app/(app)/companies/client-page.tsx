@@ -512,6 +512,7 @@ export default function V2CompaniesClientPage() {
   const segChips = d4 ? (
     <D4SegmentChips
       label="Segmentos"
+      header={!phone}
       chips={SEGMENTS.map((seg) => ({
         id: seg.id,
         label: seg.label,
@@ -606,7 +607,6 @@ export default function V2CompaniesClientPage() {
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
             standard: {
-              narrowSplit: true, // protótipo: d4-b.js:1292
               summary: statsQuery.data?.total != null
                 ? {
                     items: [

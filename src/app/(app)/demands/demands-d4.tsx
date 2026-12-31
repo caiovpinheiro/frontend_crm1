@@ -398,7 +398,6 @@ export function DemandsD4(props: DemandsD4Props) {
           title="Demandas"
           hint={about}
           standard={{
-            narrowSplit: true, // protótipo: d4-m3.js:312
             phoneGap: 8,
             phoneSubtitle: subtitle,
             summary: board

@@ -6,11 +6,14 @@ import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
+
+const PENDING_FILTER = "Este filtro ainda não está disponível.";
 
 /** Chip sem filtro no backend: dica D4 "Dado pendente" (o chip segue focável, com aria-disabled). */
 function PendingTip({ pending, children }: { pending?: boolean; children: React.ReactElement<{ title?: string }> }) {
-  return pending ? <D4Tip label="Este filtro ainda não está disponível.">{children}</D4Tip> : children;
+  return pending ? <D4Tip label={PENDING_FILTER}>{children}</D4Tip> : children;
 }
 
 export type D4SegmentChip = {
@@ -27,9 +30,10 @@ export type D4SegmentChip = {
 /**
  * Segmentos da lista (protótipo `.b-chips` > `.chip[aria-pressed]`): pílulas numa linha
  * que rola no celular. Clicar no chip ativo não desmarca; "Todos" é o chip sem filtro.
+ * `header`: no cabeçalho padrão (`standard.shortcuts`), viram um botão com a mesma lista em menu quando não cabem.
  */
-export function D4SegmentChips({ chips, label, className, trailing }: { chips: D4SegmentChip[]; label: string; className?: string; trailing?: ReactNode }) {
-  return (
+export function D4SegmentChips({ chips, label, className, trailing, header }: { chips: D4SegmentChip[]; label: string; className?: string; trailing?: ReactNode; header?: boolean }) {
+  const pills = (
     <div className={cn("d4-chips", className)} role="group" aria-label={label}>
       {chips.map((c) => (
         <PendingTip key={c.id} pending={c.pending}>
@@ -50,6 +54,16 @@ export function D4SegmentChips({ chips, label, className, trailing }: { chips: D
       ))}
       {trailing}
     </div>
+  );
+  if (!header) return pills;
+  return (
+    <D4HeaderChips
+      label={label}
+      pills={pills}
+      options={chips.map((c) => ({ id: c.id, label: c.label, count: typeof c.count === "number" ? c.count : undefined, pending: c.pending ? PENDING_FILTER : undefined }))}
+      value={chips.find((c) => c.active)?.id ?? null}
+      onChange={(id) => chips.find((c) => c.id === id)?.onSelect()}
+    />
   );
 }
 

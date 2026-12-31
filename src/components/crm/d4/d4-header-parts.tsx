@@ -82,6 +82,8 @@ export interface D4HeaderChip<T extends string> {
   countLabel?: string;
   /** Cor do ícone pelo tipo (`data-tc`, ex.: tipos de tarefa). */
   tone?: string;
+  /** Filtro que a API ainda não tem: no menu fica desligado, com o selo e esta explicação. */
+  pending?: string;
 }
 
 /**
@@ -94,6 +96,7 @@ export function D4HeaderChips<T extends string>({
   value,
   onChange,
   tourId,
+  pills,
 }: {
   /** Nome do grupo para leitor de tela. */
   label: string;
@@ -103,6 +106,8 @@ export function D4HeaderChips<T extends string>({
   onChange: (id: T) => void;
   /** Alvo do passeio guiado (`data-tour`). */
   tourId?: string;
+  /** Pílulas já montadas (`D4SegmentChips`), no lugar das daqui. */
+  pills?: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLButtonElement>(null);
@@ -111,20 +116,22 @@ export function D4HeaderChips<T extends string>({
   const n = (v: number) => v.toLocaleString("pt-BR");
   return (
     <div className="d4-hchips" data-tour={tourId}>
-      <div className="d4-ph-group" role="group" aria-label={label}>
-        {options.map((o) => (
-          <button key={o.id} type="button" className="d4-tchip" data-tc={o.tone} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
-            {o.icon ? <o.icon aria-hidden /> : null}
-            {o.label}
-            {o.count === undefined ? null : (
-              <>
-                {" "}
-                <span className="d4-ag-n" aria-label={o.countLabel}>{n(o.count)}</span>
-              </>
-            )}
-          </button>
-        ))}
-      </div>
+      {pills ?? (
+        <div className="d4-ph-group" role="group" aria-label={label}>
+          {options.map((o) => (
+            <button key={o.id} type="button" className="d4-tchip" data-tc={o.tone} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
+              {o.icon ? <o.icon aria-hidden /> : null}
+              {o.label}
+              {o.count === undefined ? null : (
+                <>
+                  {" "}
+                  <span className="d4-ag-n" aria-label={o.countLabel}>{n(o.count)}</span>
+                </>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       <button
         ref={ref}
         type="button"
@@ -148,6 +155,8 @@ export function D4HeaderChips<T extends string>({
             icon: o.icon,
             checked: o.id === value,
             radio: true,
+            disabled: Boolean(o.pending),
+            pending: o.pending,
             onSelect: () => onChange(o.id),
           }))}
           onClose={(refocus) => {
