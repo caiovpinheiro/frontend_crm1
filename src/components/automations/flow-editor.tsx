@@ -31,7 +31,11 @@ import { STEP_GROUPS, stepIcon } from "./add-step-node"
 import { stepTypeLabel, defaultStepConfig } from "@/lib/automation-workflow"
 import { automationExportToCanvas, type FlowAnalysis } from "./automation-graph"
 import { FLOW_FIXTURES, FLOW_FIXTURE_OPTIONS, type FlowFixtureKey } from "./fixtures"
+import { IconPencil } from "@tabler/icons-react"
+import { D4SearchField } from "@/components/crm/d4/d4-controls-switch"
+import { D4Switch } from "@/components/crm/d4/d4-field-controls"
 import { DropdownGlass } from "@/components/crm/dropdown-glass"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome"
 
 /** Família de cor do ícone/acento por tipo de ação (espelha o HTML DS v2). */
@@ -519,6 +523,7 @@ function EditorInner() {
     closeCtx()
   }, [ctx, setNodes, setEdges, closeCtx])
 
+  const d4 = useUiD4Active()
   const filteredGroups = useMemo(() => groupsFor(blockQuery), [blockQuery])
   const pickerGroups = useMemo(() => groupsFor(pickerQuery), [pickerQuery])
 
@@ -544,12 +549,18 @@ function EditorInner() {
           </div>
           <h1 className="flow-name">
             {flowName}
+            {d4 ? (
+              <button type="button" className="d4-btn" data-variant="icon" aria-label="Renomear automação">
+                <IconPencil aria-hidden />
+              </button>
+            ) : (
             <span className="edit" role="button" tabIndex={0} aria-label="Renomear automação">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
               </svg>
             </span>
+            )}
           </h1>
         </div>
 
@@ -566,6 +577,12 @@ function EditorInner() {
               triggerClassName="!min-w-[200px]"
             />
           </div>
+          {d4 ? (
+            <span className="d4-fe0-on">
+              <span id="fe0-on">{active ? "Ativa" : "Pausada"}</span>
+              <D4Switch checked={active} onCheckedChange={setActive} aria-labelledby="fe0-on" />
+            </span>
+          ) : (
           <button
             type="button"
             className={`switch-wrap${active ? "" : " off"}`}
@@ -577,23 +594,24 @@ function EditorInner() {
             <span className="lbl">{active ? "ATIVA" : "PAUSADA"}</span>
             <span className={`switch${active ? "" : " off"}`} />
           </button>
+          )}
 
           <span className="tb-sep" aria-hidden="true" />
 
           <div className="tb-group">
-            <button type="button" className="btn btn-ghost" onClick={onAutoLayout}>
+            <button type="button" className={d4 ? "d4-btn" : "btn btn-ghost"} onClick={onAutoLayout}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12h7M3 6h12M3 18h9" />
               </svg>
               Auto alinhar
             </button>
-            <button type="button" className="btn btn-ghost" onClick={onExport}>
+            <button type="button" className={d4 ? "d4-btn" : "btn btn-ghost"} onClick={onExport}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
               </svg>
               Exportar JSON
             </button>
-            <button type="button" className="btn btn-ghost">
+            <button type="button" className={d4 ? "d4-btn" : "btn btn-ghost"}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <path d="M14 2v6h6M8 13h8M8 17h5" />
@@ -605,7 +623,7 @@ function EditorInner() {
           <span className="tb-sep" aria-hidden="true" />
 
           <div className="tb-group">
-            <button type="button" className="btn btn-primary">
+            <button type="button" className={d4 ? "d4-btn d4-btn-primary" : "btn btn-primary"}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                 <path d="M17 21v-8H7v8M7 3v5h8" />
@@ -624,6 +642,9 @@ function EditorInner() {
               <h2>Blocos</h2>
               <p>Arraste para o canvas</p>
             </div>
+            {d4 ? (
+              <D4SearchField className="d4-fe0-search" value={blockQuery} onChange={(e) => setBlockQuery(e.target.value)} placeholder="Buscar bloco..." aria-label="Buscar bloco" />
+            ) : (
             <div className="blocks-search">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
               <input
@@ -634,6 +655,7 @@ function EditorInner() {
                 aria-label="Buscar bloco"
               />
             </div>
+            )}
             <div className="blocks-list">
               {filteredGroups.length === 0 && <div className="blocks-empty">Nenhum bloco encontrado.</div>}
               {filteredGroups.map((group) => (
@@ -659,7 +681,7 @@ function EditorInner() {
           <div className="canvas" ref={wrapRef} onDrop={onDrop} onDragOver={onDragOver}>
             {analysis && (
               <div className={`flow-diag${diagOpen ? "" : " collapsed"}`}>
-                <button type="button" className="flow-diag-toggle" onClick={() => setDiagOpen((v) => !v)}>
+                <button type="button" className={d4 ? "d4-btn d4-fe0-diag" : "flow-diag-toggle"} data-variant={d4 ? "ghost" : undefined} onClick={() => setDiagOpen((v) => !v)}>
                   <span>
                     Preview — {analysis.reachableFromEntry}/{analysis.stepCount} no fluxo ativo · {analysis.edgeCount}{" "}
                     arestas
@@ -761,6 +783,9 @@ function EditorInner() {
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                     </button>
                   </div>
+                  {d4 ? (
+                    <D4SearchField className="d4-fe0-search" autoFocus value={pickerQuery} onChange={(e) => setPickerQuery(e.target.value)} placeholder="Buscar bloco..." aria-label="Buscar bloco" />
+                  ) : (
                   <div className="blocks-search">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
                     <input
@@ -772,6 +797,7 @@ function EditorInner() {
                       aria-label="Buscar bloco"
                     />
                   </div>
+                  )}
                   <div className="blocks-list">
                     {pickerGroups.length === 0 && <div className="blocks-empty">Nenhum bloco encontrado.</div>}
                     {pickerGroups.map((group) => (
