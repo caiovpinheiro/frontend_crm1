@@ -200,7 +200,7 @@ describe("peças do cabeçalho", () => {
     expect(on).toHaveBeenCalledWith("");
   });
 
-  it("segmentos (Contatos e Empresas) no cabeçalho: as mesmas pílulas e, sem espaço, a mesma lista em menu; o que falta na API fica desligado", () => {
+  it("segmentos (Contatos e Empresas) no cabeçalho: as mesmas pílulas e, sem espaço, a mesma lista em menu", () => {
     const on = vi.fn();
     render(
       <D4SegmentChips
@@ -208,14 +208,13 @@ describe("peças do cabeçalho", () => {
         label="Segmentos"
         chips={[
           { id: "todos", label: "Todos", active: true, onSelect: vi.fn() },
-          { id: "vip", label: "VIP", active: false, pending: true, onSelect: vi.fn() },
+          { id: "vip", label: "VIP", active: false, onSelect: vi.fn() },
           { id: "leads", label: "Leads", active: false, onSelect: on },
         ]}
       />,
     );
     expect(within(screen.getByRole("group", { name: "Segmentos" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Todos", "VIP", "Leads"]);
     fireEvent.click(screen.getByRole("button", { name: "Segmentos: Todos" }));
-    expect((screen.getByRole("menuitemradio", { name: /^VIP/ }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Leads" }));
     expect(on).toHaveBeenCalledTimes(1);
   });

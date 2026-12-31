@@ -5,7 +5,6 @@ import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
-  IconAdjustmentsHorizontal,
   IconAlertTriangle,
   IconBuilding,
   IconBuildingCommunity,

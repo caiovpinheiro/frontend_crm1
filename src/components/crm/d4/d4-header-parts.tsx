@@ -82,8 +82,6 @@ export interface D4HeaderChip<T extends string> {
   countLabel?: string;
   /** Cor do ícone pelo tipo (`data-tc`, ex.: tipos de tarefa). */
   tone?: string;
-  /** Filtro que a API ainda não tem: no menu fica desligado, com o selo e esta explicação. */
-  pending?: string;
 }
 
 /**
@@ -155,8 +153,6 @@ export function D4HeaderChips<T extends string>({
             icon: o.icon,
             checked: o.id === value,
             radio: true,
-            disabled: Boolean(o.pending),
-            pending: o.pending,
             onSelect: () => onChange(o.id),
           }))}
           onClose={(refocus) => {

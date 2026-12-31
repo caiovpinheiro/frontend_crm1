@@ -84,7 +84,6 @@
 }
 
 /* Fim da lista: colunas que ainda não recebem dado. */
-.ui-d4 .d4-pend-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 
 /* ═══ Lista (Contatos e Empresas): a canônica (d4-lista.css); aqui, só o conteúdo das células ═══ */
 .ui-d4 .d4-ct-list > .d4-stbl-r > [data-d4-col] { overflow: hidden; }

@@ -182,8 +182,6 @@
 /* Dashboard: o canto arredondado do invólucro do card cortava o "I" de "Indicadores". */
 .ui-d4 .d4-dz-flow > div > div:has(> div > .d4-dz-kpis) { border-radius: 0; }
 
-/* Selo "Dado pendente" ao lado do rótulo. */
-.ui-d4 .d4-jan-pend { display: inline-flex; margin-left: 6px; vertical-align: middle; }
 
 .ui-d4 .d4-jan-unlink { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); }
 .ui-d4 .d4-jan-unlink:hover { background: var(--color-secondary); color: var(--color-destructive); }

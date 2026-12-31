@@ -6,10 +6,8 @@ import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
-  IconAdjustmentsHorizontal,
   IconAlertTriangle,
   IconArrowMerge,
-  IconBuilding,
   IconCheck,
   IconColumns,
   IconDots,
@@ -31,7 +29,6 @@ import {
   IconUserPlus,
   IconUsers,
   IconUsersGroup,
-  IconX,
 } from "@tabler/icons-react";
 import { Pencil, Search, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
