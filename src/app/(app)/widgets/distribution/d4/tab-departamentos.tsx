@@ -89,7 +89,7 @@ function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext
           <D4Badge tone={on ? "success" : "neutral"}>{on ? "Ligada" : "Desligada"}</D4Badge>
         )}
       </header>
-      <dl className="d4-dist-dstats">
+      <dl className="d4-ag-stats d4-dist-dstats">
         <div>
           <dt>Distribuídos</dt>
           <dd>{stat ? num(stat.distributed) : "—"}</dd>
@@ -203,7 +203,7 @@ function RuleCard({ dept, rulesEnabled, serverNow }: { dept: LeadsDepartmentSumm
         </div>
         <D4Badge tone={state.tone}>{state.text}</D4Badge>
       </header>
-      <dl className="d4-dist-dstats" data-cols="4">
+      <dl className="d4-ag-stats d4-dist-dstats" data-cols="4">
         <div>
           <dt>Consultores</dt>
           <dd>{num(dept.totalMembers)}</dd>

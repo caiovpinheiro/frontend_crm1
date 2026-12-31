@@ -100,10 +100,10 @@
 .ui-d4 .d4-cj-ch-t { display: grid; flex: 1 1 140px; gap: 2px; min-width: 0; }
 .ui-d4 .d4-cj-ch-t .d4-meta { margin: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-cj-ch-name { margin: 0; color: var(--foreground); font: var(--d-type-section); overflow-wrap: anywhere; }
-.ui-d4 .d4-cj-ch-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--card); }
-.ui-d4 .d4-cj-ch-facts > div { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-cj-ch-facts dt { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 4px 6px; color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-cj-ch-facts dd { margin: 0; color: var(--foreground); font: var(--d-type-label); overflow-wrap: anywhere; }
+/* Peça .d4-ag-stats; a linha do canal já é cinza, então o painel fica branco. */
+.ui-d4 .d4-ag-stats.d4-cj-ch-facts { background: var(--card); }
+.ui-d4 .d4-cj-ch-facts dt { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 4px 6px; }
+.ui-d4 .d4-cj-ch-facts dd { color: var(--foreground); overflow-wrap: anywhere; }
 .ui-d4 .d4-cj-ch-warn { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--status-danger-soft); color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cj-ch-warn > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--status-danger-fg); }
 .ui-d4 .d4-cj-ch-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
@@ -115,7 +115,7 @@
 }
 @media (max-width: 767px) {
   .ui-d4 .d4-cj-ch { padding: 16px; }
-  .ui-d4 .d4-cj-ch-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ui-d4 .d4-ag-stats.d4-cj-ch-facts { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-cj-ch-facts > div { display: flex; justify-content: space-between; gap: 12px; }
   .ui-d4 .d4-cj-ch-act > .d4-btn:not(.d4-cj-ch-more) { flex: 1 1 auto; }
 }

@@ -6,7 +6,7 @@
 .ui-d4 .d4-k1-num { font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-k1-menuwrap { position: relative; display: inline-flex; }
 .ui-d4 .d4-k1-primary { height: var(--d-control); padding: 0 18px; gap: 8px; background: var(--primary); box-shadow: var(--elev-1); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-decoration: none; }
-.ui-d4 .d4-k1-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-k1-primary:hover { background: var(--primary-hover); }
 .ui-d4 .d4-k1-primary > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-k1-sbtn { height: 32px; padding: 0 12px; gap: 6px; background: var(--d-field); box-shadow: none; font: 500 0.8125rem/1.125rem var(--font-sans); text-decoration: none; }
 .ui-d4 .d4-k1-sbtn:hover { background: var(--d-field-hover); }
@@ -38,7 +38,7 @@
 .ui-d4 .d4-k1-lg-fill { justify-content: center; }
 .ui-d4 .d4-k1-lg-sk { display: flex; flex-direction: column; gap: 12px; }
 .ui-d4 .d4-k1-lg-sk-title { width: 160px; height: 16px; border-radius: 8px; }
-.ui-d4 .d4-k1-lg-sk-row { width: 100%; height: 72px; border-radius: 20px; }
+.ui-d4 .d4-k1-lg-sk-row { width: 100%; height: 72px; border-radius: var(--radius-card); }
 .ui-d4 .d4-k1-lg-day { gap: 8px; }
 .ui-d4 .d4-k1-lg-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-k1-lg-log { min-width: 0; }
@@ -273,7 +273,7 @@
 .ui-d4 .d4-k1-wr-state { display: grid; flex: 1 1 auto; place-items: center; min-height: 280px; padding: 24px; }
 .ui-d4 .d4-k1-wr-frame { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
 .ui-d4 .d4-k1-wr-over { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 24px; background: var(--d-card-bg); }
-.ui-d4 .d4-k1-wr-iframe { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: white; }
+.ui-d4 .d4-k1-wr-iframe { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: var(--d-paper); }
 
 /* ───── Analytics (/analytics e /analytics/inbox: moldura de Relatórios) ───── */
 .ui-d4 .d4-k1-an-h { margin: 0; color: var(--foreground); font: var(--d-type-section, 600 1rem/1.375rem var(--font-sans)); }
@@ -316,7 +316,14 @@
 .ui-d4 .d4-k1-dv-ep[data-open] .d4-k1-dv-chev { transform: rotate(90deg); }
 .ui-d4 .d4-k1-dv-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 12px 12px; }
 .ui-d4 .d4-k1-dv-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-.ui-d4 .d4-k1-dv-block .border-slate-700 { color: #94a3b8; }
+/* Exemplo de código: bloco claro da nova interface, sem borda. */
+.ui-d4 .d4-k1-dv-cb { position: relative; min-width: 0; border-radius: var(--radius-control); background: var(--d-work); color: var(--foreground); }
+.ui-d4 .d4-k1-dv-cbl { padding: 10px 12px 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-k1-dv-cb pre { margin: 0; padding: 8px 12px 12px; font: 400 0.75rem/1.25rem var(--font-mono, ui-monospace, monospace); }
+.ui-d4 .d4-k1-dv-copy { display: grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0 6px; border: 0; border-radius: var(--radius-tag); background: transparent; color: var(--muted-foreground); font: var(--d-type-meta); cursor: pointer; }
+.ui-d4 .d4-k1-dv-copy:hover { background: var(--d-chrome-hover); color: var(--foreground); }
+.ui-d4 .d4-k1-dv-copy:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-k1-dv-copy > span { color: var(--status-success-fg); }
 /* Exemplo de código quebra a linha: sem rolagem lateral que o teclado não alcança. */
 .ui-d4 .d4-k1-dv-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ui-d4 .d4-k1-dv-l { margin: 0; color: var(--muted-foreground); font: var(--d-type-label); }

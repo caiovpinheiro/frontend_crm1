@@ -56,11 +56,6 @@
 /* Progresso de operação em massa. */
 .ui-d4 .d4-progress.d4-jan-progress { max-width: none; }
 .ui-d4 .d4-jan-eta { min-height: 16px; margin: 0; text-align: right; }
-.ui-d4 .d4-jan-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.ui-d4 .d4-jan-stats > div { display: grid; gap: 2px; padding: 12px; border-radius: 16px; background: var(--d-work); }
-.ui-d4 .d4-jan-stats > div > dt { color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-jan-stats > div > dd { margin: 0; color: var(--foreground); font: 700 1.25rem/1.75rem var(--font-sans); font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-jan-stats > div[data-tone="danger"] > dd { color: var(--status-danger-fg); }
 .ui-d4 .d4-jan-errors { padding: 12px 16px; border-radius: 16px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-jan-errors > summary { min-height: 24px; font: var(--d-type-label); cursor: pointer; }
 .ui-d4 .d4-jan-errors > ul { display: grid; gap: 6px; max-height: 160px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; overflow-wrap: anywhere; }

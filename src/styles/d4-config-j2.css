@@ -419,7 +419,7 @@
 .ui-d4 .d4-j2-badge[data-tone="warning"] { background: var(--status-warning-soft); color: var(--status-warning-fg); }
 .ui-d4 .d4-j2-badge[data-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
 .ui-d4 .d4-j2-badge[data-tone="neutral"] { background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
-.ui-d4 .d4-j2-tplbody { margin: 0; padding: 12px 14px; border-radius: 18px; border-bottom-right-radius: 6px; background: var(--card); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-tplbody { margin: 0; padding: 12px 14px; border-radius: var(--d-radius-bubble); border-bottom-right-radius: 6px; background: var(--card); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ui-d4 .d4-j2-reason { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--status-danger-soft); }
 .ui-d4 .d4-j2-reason > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--status-danger-fg); }
 .ui-d4 .d4-j2-reason > div { display: grid; gap: 2px; min-width: 0; font: var(--d-type-body); }

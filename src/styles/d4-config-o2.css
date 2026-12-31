@@ -63,9 +63,9 @@
 .ui-d4 .d4-o2-act > .d4-btn[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
 
 /* Dentro da seção recolhível o fundo já é cinza: campos e linhas ficam brancos no claro e um tom acima no escuro */
-.ui-d4 .d4-sec-body .d4-o2-row { background: color-mix(in oklab, white 6%, var(--card)); }
-.ui-d4 .d4-o2-form .d4-sec-body .d4-fld-ctl, .ui-d4 .d4-o2-form .d4-sec-body .d4-fld-row, .ui-d4 .d4-o2-form .d4-sec-body .d4-sel, .ui-d4 .d4-o2-form .d4-sec-body .d4-file-item { background: color-mix(in oklab, white 6%, var(--card)); }
-.ui-d4 .d4-o2-form .d4-sec-body .d4-o2-act > .d4-btn { background: color-mix(in oklab, white 6%, var(--card)); }
+.ui-d4 .d4-sec-body .d4-o2-row { background: var(--d-card-raised); }
+.ui-d4 .d4-o2-form .d4-sec-body .d4-fld-ctl, .ui-d4 .d4-o2-form .d4-sec-body .d4-fld-row, .ui-d4 .d4-o2-form .d4-sec-body .d4-sel, .ui-d4 .d4-o2-form .d4-sec-body .d4-file-item { background: var(--d-card-raised); }
+.ui-d4 .d4-o2-form .d4-sec-body .d4-o2-act > .d4-btn { background: var(--d-card-raised); }
 
 /* Imagem do produto, prévia da mensagem e textos longos */
 .ui-d4 .d4-o2-img { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--d-field); }

@@ -28,12 +28,12 @@
 
 /* Cartão principal + resumo */
 .ui-d4 .d4-cn-wz { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--d-gap, 20px); align-items: start; }
-.ui-d4 .d4-cn-main { display: grid; gap: 20px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--elev-1); }
+.ui-d4 .d4-cn-main { display: grid; gap: 20px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
 .ui-d4 .d4-cn-title { margin: 0; border-radius: var(--radius-tag); font: 600 var(--text-title)/var(--text-title-lh) var(--font-sans); outline-offset: 4px; }
 .ui-d4 .d4-cn-title:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); }
 .ui-d4 .d4-cn-body[hidden] { display: none; }
 .ui-d4 .d4-cn-body { display: grid; gap: 20px; min-width: 0; }
-.ui-d4 .d4-cn-sum { position: sticky; top: 0; display: grid; gap: 16px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--elev-1); }
+.ui-d4 .d4-cn-sum { position: sticky; top: 0; display: grid; gap: 16px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
 .ui-d4 .d4-cn-sum-t { margin: 0; font: 600 var(--text-title-sm)/var(--text-title-sm-lh) var(--font-sans); overflow-wrap: anywhere; }
 .ui-d4 .d4-cn-sum > dl { display: grid; gap: 12px; margin: 0; }
 .ui-d4 .d4-cn-sum > dl > div { display: grid; gap: 2px; min-width: 0; }

@@ -248,7 +248,7 @@ export function ChannelsCardsD4({
                     </span>
                   </p>
                 ) : (
-                  <dl className="d4-cj-ch-facts">
+                  <dl className="d4-ag-stats d4-cj-ch-facts">
                     {PENDING_FACTS.map((f) => {
                       const seeIn = f.label === GREETING && ch.type === "WEBCHAT";
                       return (
