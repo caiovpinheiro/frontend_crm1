@@ -11,17 +11,30 @@ import { describe, expect, it } from "vitest";
 import { UI_D4_CLASS } from "@/lib/ui-variant";
 
 /** Peças da D4: o arquivo principal e os blocos por tela (mesmas regras). */
-const PIECE_FILES = ["d4-overlays.css", "d4-pieces.css", "d4-choices.css", "d4-filters.css", "d4-period.css", "d4-page.css", "d4-reports.css", "d4-campanha-nova.css", "d4-distribution.css", "d4-ficha.css", "d4-ficha-produtos.css", "d4-campos.css", "d4-filtros-salvos.css", "d4-respostas.css", "d4-automacoes.css", "d4-escala-janelas.css", "d4-bolhas.css", "d4-moldura.css", "d4-contatos.css", "d4-pipeline.css", "d4-agentes.css", "d4-automacoes-f.css", "d4-fluxo-f.css", "d4-demandas.css", "d4-ligacoes.css", "d4-email.css", "d4-email-regras.css", "d4-config-j1.css", "d4-config-j2.css", "d4-config-o1.css", "d4-lote-k1.css", "d4-config-s1.css", "d4-save-bar.css", "d4-config-s2.css", "d4-config-o2.css", "d4-flow-editor.css", "d4-janelas-s3.css", "d4-permissoes.css", "d4-config-s1-mobile.css"];
+const PIECE_FILES = ["d4-overlays.css", "d4-pieces.css", "d4-lista.css", "d4-choices.css", "d4-filters.css", "d4-period.css", "d4-page.css", "d4-reports.css", "d4-campanha-nova.css", "d4-distribution.css", "d4-ficha.css", "d4-ficha-produtos.css", "d4-campos.css", "d4-filtros-salvos.css", "d4-respostas.css", "d4-automacoes.css", "d4-escala-janelas.css", "d4-bolhas.css", "d4-moldura.css", "d4-contatos.css", "d4-pipeline.css", "d4-agentes.css", "d4-automacoes-f.css", "d4-fluxo-f.css", "d4-demandas.css", "d4-ligacoes.css", "d4-email.css", "d4-email-regras.css", "d4-config-j1.css", "d4-config-j2.css", "d4-config-o1.css", "d4-lote-k1.css", "d4-config-s1.css", "d4-save-bar.css", "d4-config-s2.css", "d4-config-o2.css", "d4-flow-editor.css", "d4-janelas-s3.css", "d4-permissoes.css", "d4-config-s1-mobile.css"];
 const css = PIECE_FILES.map((f) =>
   readFileSync(join(__dirname, f), "utf8"),
 ).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** Vírgula dentro de `:is(a, b)` não separa seletores. */
+function splitSelectors(sel: string): string[] {
+  let depth = 0;
+  const out = [""];
+  for (const ch of sel) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (ch === "," && depth === 0) out.push("");
+    else out[out.length - 1] += ch;
+  }
+  return out.map((s) => s.trim());
+}
 
 /** Seletores dos blocos de declaração (ignora os cabeçalhos de @media). */
 function selectors(): string[] {
   const out: string[] = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].replace(/^[\s\S]*@media[^{]*$/, "").trim();
-    if (sel) out.push(...sel.split(",").map((s) => s.trim()));
+    if (sel) out.push(...splitSelectors(sel));
   }
   return out;
 }
@@ -123,9 +136,15 @@ describe("d4-pieces.css", () => {
     expect(css).toMatch(/\.ui-d4 \.d4-std \.d4-psum-i\[data-off\] \{ position: absolute;/);
   });
 
-  it("lista com seleção: a coluna abre espaço para \"Selecionar todos\" com regra mais forte que o respiro comum do cabeçalho", () => {
-    // comum: `.d4-ct-list > :first-child > :not(.d4-ct-hmenu):not(.d4-ct-check)` (6 classes); com uma classe a menos a caixa cobre o nome da coluna
-    expect(css).toMatch(/\.ui-d4 \.d4-ct-list\.d4-ct-sel > :first-child > \.d4-ct-check \+ \* \{ padding-left: 52px; \}/);
+  it("lista com seleção: \"Selecionar todos\" tem coluna própria, então a caixa nunca cobre o nome da coluna", () => {
+    for (const f of ["contacts", "companies"]) {
+      const tela = readFileSync(join(__dirname, `../app/(app)/${f}/client-page.tsx`), "utf8");
+      expect(tela, f).toMatch(/"36px"/);
+      expect(tela, f).toMatch(/"d4-stbl-ck"/);
+    }
+    // a caixa fica no fluxo da grade: só no celular vai para o canto do cartão
+    const antesDoCelular = css.slice(css.indexOf(".ui-d4 .d4-stbl-ck {"), css.indexOf(".ui-d4 .d4-stbl-wrap { overflow-x: visible; }"));
+    expect(antesDoCelular).not.toMatch(/\.d4-stbl-ck[^{}]*\{[^}]*position: absolute/);
   });
 
   it("celular: a regra que esconde o nome do segmento não pesa mais que a das telas que o mostram (Tarefas, Dashboard, Empresas)", () => {

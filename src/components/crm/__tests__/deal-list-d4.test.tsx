@@ -44,7 +44,7 @@ describe("DealListTable D4", () => {
     const html = renderStatic(<DealListTable deals={[deal]} statusTab="todos" />);
     expect(html).toMatch(/class="[^"]*\bd4-dl\b/);
     const style = styleOf(html);
-    expect(style).toMatch(/--d4-dl-cols:52px minmax\(200px, \d+fr\)/);
+    expect(style).toMatch(/--d4-dl-cols:36px minmax\(200px, \d+fr\)/);
     const tracks = (name: string) =>
       (style.match(new RegExp(`${name}:([^;]*)`))?.[1].match(/minmax/g) ?? []).length;
     expect(tracks("--d4-dl-cols")).toBe(8);

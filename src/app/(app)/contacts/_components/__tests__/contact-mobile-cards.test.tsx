@@ -116,7 +116,7 @@ describe("ContactMobileCards na nova interface", () => {
     document.documentElement.classList.add("ui-d4");
     renderCards();
     const [withPhone, noPhone] = screen.getAllByTestId("contact-mobile-card");
-    expect(withPhone!.className).toBe("d4-mct-row");
+    expect(withPhone!.className).toBe("d4-stbl-r");
     expect(withPhone!.querySelector('.d4-mct-main [data-d4-channel="whatsapp"]')).toBeTruthy();
     expect(noPhone!.querySelector("[data-d4-channel]")).toBeNull();
   });

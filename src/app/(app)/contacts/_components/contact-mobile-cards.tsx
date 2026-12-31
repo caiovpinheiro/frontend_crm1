@@ -1,6 +1,6 @@
 "use client";
 
-import { IconLoader2, IconMessageCircle, IconPencil } from "@tabler/icons-react";
+import { IconLoader2, IconMessageCircle, IconPencil, IconDots } from "@tabler/icons-react";
 
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4Avatar } from "@/components/crm/d4";
@@ -46,53 +46,61 @@ export function ContactMobileCards({
 }) {
   const d4 = useUiD4Active();
   if (d4) {
-    // Nova interface (protótipo no celular): linhas de 64px com avatar (e o selo do canal), nome, e-mail e "Última interação" à direita.
+    // Nova interface: o cartão da lista canônica (d4-lista.css), igual ao das outras telas no celular.
     return (
-      <div className="d4-mct md:hidden" data-testid="contacts-mobile-list">
-        <div className="d4-mct-head">
-          <CheckboxGlass
-            checked={allChecked}
-            indeterminate={!allChecked && someChecked}
-            onChange={onToggleAll}
-            aria-label="Selecionar todos"
-            touchTarget
-          />
-          <span>Contato</span>
-          <span className="d4-mct-r">Última interação</span>
-          <span className="d4-ct-hmenu">{headerMenu}</span>
+      <div className="md:hidden" data-testid="contacts-mobile-list">
+      <div className="d4-stbl d4-stbl-g">
+        <div className="d4-stbl-h">
+          <span className="d4-stbl-ck">
+            <CheckboxGlass
+              checked={allChecked}
+              indeterminate={!allChecked && someChecked}
+              onChange={onToggleAll}
+              aria-label="Selecionar todos"
+              touchTarget
+            />
+          </span>
+          <span className="d4-stbl-allt" aria-hidden>Selecionar tudo</span>
+          <span className="d4-stbl-act">{headerMenu}</span>
         </div>
-        <ul className="d4-mct-list">
+        <ul className="d4-stbl-ul">
           {items.map((c) => {
             const isSelected = selected.has(c.id);
             return (
-              <li key={c.id} data-testid="contact-mobile-card" data-selected={isSelected ? "" : undefined} className="d4-mct-row">
-                <CheckboxGlass
-                  checked={isSelected}
-                  onChange={() => onToggleOne(c.id)}
-                  aria-label={`Selecionar ${c.name}`}
-                  touchTarget
-                />
-                <button type="button" className="d4-mct-main" onClick={() => onEdit(c)} title={c.name}>
+              <li key={c.id} data-testid="contact-mobile-card" data-selected={isSelected ? "" : undefined} className="d4-stbl-r">
+                <span className="d4-stbl-ck">
+                  <CheckboxGlass
+                    checked={isSelected}
+                    onChange={() => onToggleOne(c.id)}
+                    aria-label={`Selecionar ${c.name}`}
+                    touchTarget
+                  />
+                </span>
+                <button type="button" className="d4-stbl-main d4-mct-main" onClick={() => onEdit(c)} title={c.name}>
                   <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? undefined} channel={c.phone ? "whatsapp" : null} srLabel={false} />
                   <span className="d4-mct-t">
                     <span className="d4-mct-name">{c.name}</span>
                     <span className="d4-meta">{(jobTitleFieldId ? c.customFields?.[jobTitleFieldId]?.trim() : "") || c.email || "Sem e-mail"}</span>
                   </span>
                 </button>
-                <span className="d4-meta d4-mct-r" title="Dado pendente: a lista ainda não recebe a última interação.">—</span>
-                <D4Menu
-                  label={`Mais ações de ${c.name}`}
-                  menuLabel={`Ações de ${c.name}`}
-                  align="end"
-                  items={[
-                    { label: "Abrir lead", icon: IconMessageCircle, loading: openingLeadId === c.id, onSelect: () => onOpenLead(c) },
-                    { label: "Editar contato", icon: IconPencil, onSelect: () => onEdit(c) },
-                  ]}
-                />
+                <span data-label="Última interação" title="Dado pendente: a lista ainda não recebe a última interação.">—</span>
+                <span className="d4-stbl-act">
+                  <D4Menu
+                    label={`Mais ações de ${c.name}`}
+                    icon={IconDots}
+                    menuLabel={`Ações de ${c.name}`}
+                    align="end"
+                    items={[
+                      { label: "Abrir lead", icon: IconMessageCircle, loading: openingLeadId === c.id, onSelect: () => onOpenLead(c) },
+                      { label: "Editar contato", icon: IconPencil, onSelect: () => onEdit(c) },
+                    ]}
+                  />
+                </span>
               </li>
             );
           })}
         </ul>
+      </div>
       </div>
     );
   }

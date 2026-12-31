@@ -542,6 +542,7 @@ export default function V2PipelineListClientPage() {
       >
 
         <div className={LIST_PAGE_PANE_CLASS}>
+        <ListPanelD4 active={d4}>
         {d4 ? (
           <ListStatusTabsD4
             value={listStatusTab}
@@ -615,6 +616,7 @@ export default function V2PipelineListClientPage() {
             d4Actions={d4RowActions}
           />
         )}
+        </ListPanelD4>
 
         <PaginationGlass
           total={total}
@@ -1109,5 +1111,16 @@ function ListStateD4({
       title="Nenhum negócio neste funil"
       text="Use “Novo negócio” para criar o primeiro."
     />
+  );
+}
+
+/** Nova interface: abas e tabela no mesmo painel branco das outras listas. A atual segue sem o painel. */
+function ListPanelD4({ active, children }: { active: boolean; children: React.ReactNode }) {
+  return active ? (
+    <section className="d4-scard d4-lst-panel" aria-label="Negócios">
+      {children}
+    </section>
+  ) : (
+    <>{children}</>
   );
 }
