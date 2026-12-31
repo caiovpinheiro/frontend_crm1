@@ -955,15 +955,8 @@
 .ui-d4 .d4-ix-head .d4-ix-take:hover { background: var(--primary-hover); }
 .ui-d4 .d4-ix-own > .d4-avatar { flex: none; }
 .ui-d4 .d4-ix-own > svg, .ui-d4 .d4-ix-resolve > svg, .ui-d4 .d4-ix-side > svg { width: 16px; height: 16px; }
-.ui-d4 .d4-ix-cmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-popover, 50); }
-.ui-d4 .d4-ix-cmenu-sub { position: absolute; top: 0; right: calc(100% + 4px); z-index: 1; max-height: 240px; overflow-y: auto; }
-.ui-d4 .d4-ix-cmenu-dept { position: relative; }
-.ui-d4 .d4-ix-cmenu-dept > .d4-menu-item { white-space: nowrap; }
-.ui-d4 .d4-menu-item > .d4-ix-cmenu-go { width: 16px; height: 16px; margin-left: auto; }
 /* celular: não há espaço ao lado; a lista de departamentos abre dentro do próprio menu */
 /* celular baixo: o menu rola em vez de passar do fim da tela (71 px = onde ele começa) */
-@media (max-width: 760px) { .ui-d4 .d4-ix-cmenu { max-height: calc(100dvh - 83px); overflow-y: auto; } }
-@media (max-width: 760px) { .ui-d4 .d4-ix-cmenu-sub { position: static; max-width: none; padding: 0 0 0 32px; box-shadow: none; } }
 .ui-d4 .d4-ix-find { flex: none; padding: 0 6px 8px; }
 /* Buscar na conversa (protótipo `.b-fl-find`): campo na altura dos controles e o fechar ao lado */
 .ui-d4 .d4-cfind { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1495,7 +1488,6 @@
 .ui-d4 .d4-flq-sortw[data-compact] { flex: none; }
 .ui-d4 .d4-flq-sortw[data-compact] > .d4-flq-sort { height: var(--control-h-md); padding: 0 14px; gap: 8px; }
 .ui-d4 .d4-flq-sort > svg { width: 16px; height: 16px; flex: none; }
-.ui-d4 .d4-menu-item > .d4-flq-check { width: 18px; height: 18px; margin-left: auto; color: var(--primary); }
 .ui-d4 .d4-flq-scroll { flex: 1; min-height: 0; padding: 2px 4px 12px 2px; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .ui-d4 .d4-flq-list { display: flex; flex-direction: column; gap: 8px; }
 .ui-d4 .d4-flq-more { width: 100%; }
@@ -2527,7 +2519,7 @@
 .ui-d4 .d4-cal-side { position: sticky; top: 0; }
 
 /* Janelinha do evento (protótipo .cal-pop) */
-.ui-d4 .d4-tk-pop { display: grid; gap: 12px; font: 400 0.875rem/1.25rem var(--font-sans); width: min(340px, calc((100vw - 16px) / var(--d-scale, 1))); min-width: 0; max-width: none; padding: 16px; border-radius: var(--radius-popover); }
+.ui-d4 .d4-tk-pop { display: grid; gap: 12px; font: 400 0.875rem/1.25rem var(--font-sans); width: min(340px, calc((100vw - 16px) / var(--d-scale, 1))); padding: 16px; }
 .ui-d4 .d4-tk-pop-h { display: flex; align-items: flex-start; gap: 12px; }
 .ui-d4 .d4-tk-pop-h > div { flex: 1; min-width: 0; }
 .ui-d4 .d4-tk-pop-tile { --d4-tc: var(--tag-azul); display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in oklab, var(--d4-tc) 18%, var(--card)); color: var(--foreground); }
