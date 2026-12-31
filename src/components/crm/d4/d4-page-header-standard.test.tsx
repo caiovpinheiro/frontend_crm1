@@ -20,7 +20,7 @@ vi.mock("./d4-page-header-layout", async (original) => {
 
 import { D4PageHeader, type D4HeaderStandard } from "./d4-page-header";
 import { D4HeaderChips, D4SectionTabs } from "./d4-header-parts";
-import { d4HeaderLines, d4HeaderNeed, fitD4Header } from "./d4-page-header-layout";
+import { d4HeaderFitsTight, d4HeaderLines, d4HeaderNeed, fitD4Header } from "./d4-page-header-layout";
 
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
   observe() {}
@@ -68,6 +68,34 @@ describe("D4PageHeader padrão", () => {
     const { container } = render(<D4PageHeader title="Inbox" standard={{ summary: { items: [null, false] } }} />);
     expect(container.querySelector(".d4-psum, .d4-ph-acc, .d4-ph-find, .d4-ph-modes")).toBeNull();
     expect(names(container)).toEqual(["título", "Buscar ou ir para"]);
+  });
+
+  it("não cabe folgado, mas cabe recolhido: uma linha em qualquer largura; duas só se nem assim cabe", () => {
+    const need = () => 3000;
+    expect(d4HeaderLines(1280, 1170, { need, fitsTight: () => true })).toBe(1);
+    expect(d4HeaderLines(1440, 1200, { need, fitsTight: () => true })).toBe(1);
+    expect(d4HeaderLines(1280, 1170, { need, fitsTight: () => false })).toBe(2);
+    // a folga para entrar numa linha some depois que já está nela
+    const fitsTight = vi.fn(() => true);
+    d4HeaderLines(1280, 1170, { need, fitsTight, was: 2 });
+    d4HeaderLines(1280, 1170, { need, fitsTight, was: 1 });
+    expect(fitsTight.mock.calls).toEqual([[24], [0]]);
+  });
+
+  it("tela com faixa própria no protótipo: abaixo de 1360 quebra em vez de recolher; se cabe folgada, uma linha", () => {
+    const o = { need: () => 3000, fitsTight: () => true, narrowSplit: true };
+    expect(d4HeaderLines(1359, 1170, o)).toBe(2);
+    expect(d4HeaderLines(1440, 1200, o)).toBe(1);
+    expect(d4HeaderLines(1280, 1170, { ...o, need: () => 900 })).toBe(1);
+  });
+
+  it("a prova do recolhido aperta tudo menos a ação principal, com a folga pedida", () => {
+    const { container } = render(<D4PageHeader title="Campanhas" standard={all} />);
+    const root = container.querySelector<HTMLElement>(".d4-std")!;
+    expect(d4HeaderFitsTight(root, 24, () => false)).toBe(true);
+    expect([root.dataset.d4Lines, root.dataset.d4Tight, root.querySelectorAll(".d4-psum-i[data-off]").length]).toEqual(["1", "1 2", 2]);
+    expect(root.querySelector<HTMLElement>(".d4-ph-main")!.style.paddingRight).toBe("");
+    expect(d4HeaderFitsTight(root, 24, (main) => (main as HTMLElement).style.paddingRight === "24px")).toBe(false);
   });
 
   it("o que não cabe folgado: uma linha só com janela e cabeçalho largos; na arrumação duas, sempre duas", () => {

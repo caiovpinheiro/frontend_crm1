@@ -801,6 +801,7 @@ export default function V2ContactsClientPage() {
           d4Slots={{
             // O período mora no painel Filtros.
             standard: {
+              narrowSplit: true, // protótipo: d4-b.css:1192
               summary: contactsTotal != null ? { items: [<><strong>{contactsTotal.toLocaleString("pt-BR")}</strong> {contactsTotal === 1 ? "contato" : "contatos"}</>] } : undefined,
               phoneSubtitle: contactsTotal != null ? `${contactsTotal.toLocaleString("pt-BR")} contatos na base` : undefined,
               search: searchBar,

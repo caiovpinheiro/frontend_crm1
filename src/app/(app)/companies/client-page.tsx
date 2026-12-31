@@ -606,6 +606,7 @@ export default function V2CompaniesClientPage() {
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
             standard: {
+              narrowSplit: true, // protótipo: d4-b.js:1292
               summary: statsQuery.data?.total != null
                 ? {
                     items: [

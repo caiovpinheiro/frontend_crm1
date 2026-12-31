@@ -1,14 +1,15 @@
 /**
  * Arrumação do cabeçalho padrão da nova interface: ÚNICO lugar que decide.
- * - "uma": uma linha se tudo cabe nela, em qualquer largura; se não cabe, uma linha apertada só com janela e cabeçalho
- *   largos, e duas abaixo disso.
+ * - "uma": uma linha sempre que couber, nem que seja recolhendo (resumo → menu de atalhos → filtros, visões e secundárias
+ *   em ícone); duas só quando nem recolhido cabe com o texto da ação principal, ou, em janela estreita, nas telas que
+ *   pedem (`narrowSplit`: o protótipo delas tem a faixa de busca e filtros embaixo do título).
  * - "duas": sempre duas linhas, com a busca geral em campo.
  */
 export type D4HeaderLayout = "uma" | "duas";
 
 export const D4_HEADER_LAYOUT: D4HeaderLayout = "uma";
 
-/** Janela mínima para apertar numa linha o que não cabe folgado (protótipo). */
+/** Daqui para cima é uma linha até o último aperto (ação principal em ícone); abaixo, vale o `narrowSplit` (protótipo). */
 export const D4_HEADER_MIN_WINDOW = 1360;
 /** Largura mínima do próprio cabeçalho para isso: a que ele tem em 1360 com a barra lateral recolhida, menos a folga da rolagem. */
 export const D4_HEADER_MIN_WIDTH = 1230;
@@ -74,6 +75,30 @@ export function d4HeaderNeed(root: HTMLElement): number {
   root.dataset.d4Lines = d4Lines;
   root.style.minHeight = minHeight;
   return Math.ceil(need);
+}
+
+/**
+ * Cabe numa linha com tudo recolhido menos a ação principal? `spare` é uma folga a mais, em px. Mexe nos atributos do
+ * cabeçalho e não os devolve: quem chama arruma em seguida com `fitD4Header`.
+ */
+export function d4HeaderFitsTight(root: HTMLElement, spare: number, overflows: (main: Element) => boolean = headerOverflows): boolean {
+  const main = root.querySelector<HTMLElement>(".d4-ph-main");
+  if (!main) return true;
+  const minHeight = root.style.minHeight;
+  root.style.minHeight = `${root.offsetHeight}px`;
+  root.dataset.d4Lines = "1";
+  root.dataset.d4Tight = "1 2";
+  if (root.querySelector(".d4-hchips")) root.dataset.d4Chips = "menu";
+  root.querySelectorAll(".d4-psum-i").forEach((el, i) => el.toggleAttribute("data-off", i > 0));
+  // o número que fica à vista guarda o mesmo lugar da outra medida
+  const [selector, room] = NUMBER_ROOM[0];
+  const n = root.querySelector(selector);
+  const pad = spare + (n ? Math.max(0, room - n.getBoundingClientRect().width) : 0);
+  main.style.paddingRight = `${pad}px`;
+  const fits = !overflows(main);
+  main.style.paddingRight = "";
+  root.style.minHeight = minHeight;
+  return fits;
 }
 
 /**
@@ -144,15 +169,24 @@ export function fitD4Header(
 
 /**
  * Uma ou duas linhas, igual em todas as telas. `need` é a largura de tudo numa linha (`d4HeaderNeed`; só é medida quando
- * decide) e `was`, a arrumação atual: quem já está em uma linha só sai dela quando falta espaço de fato.
+ * decide), `fitsTight` diz se cabe recolhido com a folga pedida (`d4HeaderFitsTight`) e `was` é a arrumação atual: quem
+ * já está em uma linha só sai dela quando falta espaço de fato.
  */
 export function d4HeaderLines(
   windowWidth: number,
   headerWidth: number,
-  { need, was, layout = D4_HEADER_LAYOUT }: { need: () => number; was?: 1 | 2; layout?: D4HeaderLayout },
+  {
+    need,
+    fitsTight = () => false,
+    narrowSplit = false,
+    was,
+    layout = D4_HEADER_LAYOUT,
+  }: { need: () => number; fitsTight?: (spare: number) => boolean; narrowSplit?: boolean; was?: 1 | 2; layout?: D4HeaderLayout },
 ): 1 | 2 {
   if (layout === "duas") return 2;
   const hold = was === 1 ? D4_HEADER_HOLD : 0;
   if (windowWidth >= D4_HEADER_MIN_WINDOW - hold && headerWidth >= D4_HEADER_MIN_WIDTH - hold) return 1;
-  return need() + D4_HEADER_HOLD - hold <= headerWidth ? 1 : 2;
+  if (need() + D4_HEADER_HOLD - hold <= headerWidth) return 1;
+  if (narrowSplit && windowWidth < D4_HEADER_MIN_WINDOW - hold) return 2;
+  return fitsTight(D4_HEADER_HOLD - hold) ? 1 : 2;
 }

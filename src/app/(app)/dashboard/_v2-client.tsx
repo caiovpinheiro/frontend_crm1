@@ -739,6 +739,7 @@ function ManagerHome({
       title="Dashboard"
       hint={d4Sub || undefined}
       standard={{
+        narrowSplit: true, // protótipo: d4-dash.css:419
         search: filterBar,
         filters: (
           <>
