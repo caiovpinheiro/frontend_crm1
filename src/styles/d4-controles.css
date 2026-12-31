@@ -60,3 +60,6 @@
 /* Janela do chat do site: hora e escolha da tela da prévia na largura do conteúdo. */
 .ui-d4 .d4-fld-ctl.d4-fld-time { width: 112px; }
 .ui-d4 .d4-sel.d4-wc-view { width: 168px; }
+
+/* Botão comum que precisa de 44 px no toque (a peça sozinha para em 36). */
+@media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-btn.d4-btn-touch { min-height: 44px; } }
