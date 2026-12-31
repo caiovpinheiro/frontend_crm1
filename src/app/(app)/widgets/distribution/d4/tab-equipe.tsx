@@ -20,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { sortByPresence } from "@/components/crm/system-presence-indicator";
 import {
@@ -174,19 +175,23 @@ function Row({
         <span className="d4-dist-act">
         {ctx.canManage ? (
           <>
-            <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${name}`} onClick={() => onEdit(r)}>
-              <IconPencil aria-hidden />
-            </button>
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="icon"
-              aria-label={`Redistribuir a fila de ${name}`}
-              aria-disabled={!canRedis}
-              onClick={() => canRedis && onRedistribute(r)}
-            >
-              <IconArrowsShuffle aria-hidden />
-            </button>
+            <D4Tip label={`Editar ${name}`}>
+              <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${name}`} onClick={() => onEdit(r)}>
+                <IconPencil aria-hidden />
+              </button>
+            </D4Tip>
+            <D4Tip label={`Redistribuir a fila de ${name}`}>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                aria-label={`Redistribuir a fila de ${name}`}
+                aria-disabled={!canRedis}
+                onClick={() => canRedis && onRedistribute(r)}
+              >
+                <IconArrowsShuffle aria-hidden />
+              </button>
+            </D4Tip>
           </>
         ) : null}
         {canPresence ? (
@@ -304,16 +309,18 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
         ) : null}
         <span className="d4-tk-spacer" />
         {adminCount > 0 ? (
-          <button
-            type="button"
-            className="d4-btn"
-            data-variant="icon"
-            aria-pressed={showAdmins}
-            aria-label={showAdmins ? `Ocultar ${adminCount} administrador(es)` : `Mostrar ${adminCount} administrador(es) oculto(s)`}
-            onClick={() => setShowAdmins((v) => !v)}
-          >
-            {showAdmins ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
-          </button>
+          <D4Tip label={showAdmins ? `Ocultar ${adminCount} administrador(es)` : `Mostrar ${adminCount} administrador(es) oculto(s)`}>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              aria-pressed={showAdmins}
+              aria-label={showAdmins ? `Ocultar ${adminCount} administrador(es)` : `Mostrar ${adminCount} administrador(es) oculto(s)`}
+              onClick={() => setShowAdmins((v) => !v)}
+            >
+              {showAdmins ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
+            </button>
+          </D4Tip>
         ) : null}
         <span className="d4-meta" role="status">
           {num(list.length)} {list.length === 1 ? "consultor" : "consultores"}
