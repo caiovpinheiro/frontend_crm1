@@ -41,6 +41,7 @@ import {
 import { toast } from "sonner";
 
 import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
+import { useToastClearanceMark } from "@/components/crm/d4/d4-toast-clearance";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { EmojiPicker } from "@/components/inbox/emoji-picker";
@@ -180,6 +181,8 @@ export function Composer({
   const imageRef = useRef<HTMLInputElement>(null);
   const stickerFileRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // Os avisos da nova interface sobem para cima do campo de mensagem.
+  useToastClearanceMark(rootRef, d4);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);

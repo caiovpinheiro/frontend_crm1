@@ -77,7 +77,6 @@ import { FilterChip } from "@/components/crm/filter-popover";
 import { FilterSidebarDialog } from "@/components/crm/filter-sidebar-dialog";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import { D4HeaderChips, D4SectionTabs } from "@/components/crm/d4/d4-header-parts";
-import { D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   PeriodCalendarButton,
@@ -930,7 +929,8 @@ export default function LogsClientPage() {
                         onChange={setEntity}
                       />
                     ) : null,
-                    views: (isCalls && callsOn) || isUsage ? <D4ViewSeg value={view} onChange={setView} /> : null,
+                    // A lista tem uma forma só (d4-lista.css): sem "Cartões | Lista", que aqui dava o mesmo resultado.
+                    views: null,
                     refresh: isCalls && callsOn
                       ? {
                           label: "Sincronizar",
@@ -1052,11 +1052,6 @@ export default function LogsClientPage() {
             <div className={`d4-k1-lg-bar d4-k1-lg-tabbar${isCalls ? "" : " d4-k1-lg-perwide"}`}>
               {isCalls ? d4CallsSearch : null}
               {d4PeriodPicker}
-              {isCalls || isUsage ? (
-                <span className="d4-k1-lg-view">
-                  <ViewToggle value={view} onChange={setView} />
-                </span>
-              ) : null}
             </div>
           </div>
         ) : null}

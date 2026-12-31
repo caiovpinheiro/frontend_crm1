@@ -22,8 +22,7 @@ import { UserAvatar } from "@/components/crm/user-avatar";
 import { D4Callout, D4Kpi, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { EmptyState } from "@/components/crm/empty-state";
-import { DataView, DataRow } from "@/components/automations/data-view";
-import { ListHScroll } from "@/components/crm/list-hscroll";
+import { DataCell, DataPanel, DataView, DataRow } from "@/components/automations/data-view";
 import { ListColumnLabel } from "@/components/crm/sortable-header";
 import type { CardsTableView } from "@/components/automations/view-toggle";
 import { cn } from "@/lib/utils";
@@ -38,6 +37,12 @@ import type {
 // Colunas: usuário | ativo agora | último uso | tempo total | sessões | média | interações | expand
 const USAGE_GRID =
   "grid-cols-[minmax(200px,1.7fr)_minmax(96px,0.7fr)_minmax(140px,1fr)_minmax(110px,0.8fr)_minmax(80px,0.5fr)_minmax(110px,0.7fr)_minmax(100px,0.6fr)_36px]";
+
+/** As mesmas colunas na lista canônica da nova interface (margens dentro da célula). */
+const USAGE_COLS_D4 = {
+  "--d4-stbl-cols":
+    "minmax(200px,1.7fr) minmax(130px,0.7fr) minmax(150px,1fr) minmax(125px,0.8fr) minmax(100px,0.5fr) minmax(140px,0.7fr) minmax(120px,0.6fr) 60px",
+} as React.CSSProperties;
 
 function toISO(d: Date | null | undefined): string | null {
   if (!d) return null;
@@ -179,11 +184,12 @@ export function SystemUsageTab({
           />
         </div>
       ) : (
-        <ListHScroll>
+        <DataPanel label="Uso por usuário">
           <DataView
             view={view}
             columnClass={cn("grid items-center gap-3", USAGE_GRID)}
-            className="min-w-[880px]"
+            className={d4 ? "md:min-w-[1030px]" : "min-w-[880px]"}
+            style={d4 ? USAGE_COLS_D4 : undefined}
             header={
               <>
                 <ListColumnLabel>Usuário</ListColumnLabel>
@@ -210,7 +216,7 @@ export function SystemUsageTab({
               />
             ))}
           </DataView>
-        </ListHScroll>
+        </DataPanel>
       )}
     </div>
   );
@@ -235,6 +241,7 @@ function UsageRow({
   fromISO: string;
   toISO: string;
 }) {
+  const d4 = useUiD4Active();
   return (
     <>
       <DataRow
@@ -250,6 +257,7 @@ function UsageRow({
         className="cursor-pointer text-left"
         aria-expanded={expanded}
       >
+        <DataCell className="d4-stbl-main">
         <div className="flex min-w-0 items-center gap-2.5">
           <UserAvatar
             name={row.userName ?? row.userEmail ?? "—"}
@@ -257,32 +265,46 @@ function UsageRow({
             size={28}
           />
           <div className="min-w-0">
-            <p className="truncate font-display text-[13px] font-semibold text-[var(--text-primary)]">
+            <p className={d4 ? "d4-scell-name" : "truncate font-display text-[13px] font-semibold text-[var(--text-primary)]"}>
               {row.userName ?? "Sem nome"}
             </p>
-            <p className="truncate font-body text-[11px] text-[var(--text-muted)]">
+            <p className={d4 ? "d4-meta truncate" : "truncate font-body text-[11px] text-[var(--text-muted)]"}>
               {row.userEmail ?? "—"}
             </p>
           </div>
         </div>
+        </DataCell>
+        <DataCell label="Estado" className="d4-stbl-nolb">
         <div>
           <StateBadge active={row.activeNow} />
         </div>
+        </DataCell>
+        <DataCell label="Último uso">
         <span className="font-mono tabular-nums text-[12px] text-[var(--text-secondary)]">
           {fmtRelative(row.lastActivityAt)}
         </span>
+        </DataCell>
+        <DataCell label="Tempo total" align="right" className="d4-stbl-side">
         <span className="text-right font-display text-[13px] font-bold tabular-nums text-[var(--text-primary)]">
           {fmtDuration(row.totalSeconds)}
         </span>
+        </DataCell>
+        <DataCell label="Sessões" align="right">
         <span className="text-right font-display text-[12px] tabular-nums text-[var(--text-secondary)]">
           {row.sessionCount}
         </span>
+        </DataCell>
+        <DataCell label="Duração média" align="right">
         <span className="text-right font-display text-[12px] tabular-nums text-[var(--text-secondary)]">
           {fmtDuration(row.averageSessionSeconds)}
         </span>
+        </DataCell>
+        <DataCell label="Interações" align="right">
         <span className="text-right font-display text-[12px] tabular-nums text-[var(--text-secondary)]">
           {row.interactionCount.toLocaleString("pt-BR")}
         </span>
+        </DataCell>
+        <DataCell className="d4-stbl-act d4-stbl-act-ic">
         <span className="flex justify-end text-[var(--text-muted)]">
           {expanded ? (
             <IconChevronDown size={16} />
@@ -290,6 +312,7 @@ function UsageRow({
             <IconChevronRight size={16} />
           )}
         </span>
+        </DataCell>
       </DataRow>
 
       {expanded && (

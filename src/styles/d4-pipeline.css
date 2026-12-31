@@ -164,53 +164,20 @@
 .ui-d4 .d4-dl .d4-dl-tags { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; height: 28px; }
 .ui-d4 .d4-dl .d4-dl-tags > .d4-dl-more-one { display: none; }
 .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
-/* "⋯" da linha só no hover, no foco ou com o menu aberto (protótipo `.b-rowact`, só com mouse). */
-@media (hover: hover) and (pointer: fine) {
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > * { opacity: 0; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:hover [data-d4-col="actions"] > *,
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:focus-within [data-d4-col="actions"] > *,
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > [aria-expanded="true"],
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > :has([aria-expanded="true"]) { opacity: 1; }
-}
-
-/* Lista: abas 12 px abaixo da barra e o cabeçalho da tabela 33 px abaixo das abas (protótipo: abas y 120, th y 197 a 1440). */
-@media (min-width: 761px) {
-  .ui-d4 .d4-lst-tabs { margin-top: 12px; }
-  .ui-d4 .d4-dl { padding-top: 28px; }
-}
+/* Abas dentro do painel, coladas na tabela; a linha delas vai de ponta a ponta. */
+/* o cabeçalho do Pipeline não tem respiro embaixo: o painel começa na mesma altura das outras listas */
+.ui-d4 .d4-lst-panel { container: d4lst / inline-size; flex: none; gap: 12px; margin-top: 14px; padding-top: 12px; }
+.ui-d4 .d4-lst-panel > .d4-lst-tabs { margin: 0; }
 /* Contato na linha: nome 14/400 (protótipo `td:nth-child(3) .b-cell-t > span`). */
 .ui-d4 .d4-dl .d4-list-contact .d4-list-title { font-weight: 400; }
-/* Celular (protótipo d4-dl.css): sem a coluna Status (aba Abertos) o "⋯" sobe para a linha da etapa;
-   o "+" das tags ganha 44×36 de toque; as abas ficam 12 px abaixo da busca. */
-@media (max-width: 760px) {
-  .ui-d4 .d4-lst-tabs { margin-top: 12px; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:not(:has(> [data-d4-col="status"])) > [data-d4-col="actions"] { grid-row: 2; }
-  /* tags numa faixa própria sob o título, a 6 px dele; etapa e valor descem uma */
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] > [data-d4-col="tags"]:has(> .d4-dl-tags) { display: block; grid-row: 2; grid-column: 2 / -1; margin-top: -4px; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > .d4-dl-check { grid-row: 1 / span 2; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > [data-d4-col="stageName"],
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > [data-d4-col="status"],
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags):not(:has(> [data-d4-col="status"])) > [data-d4-col="actions"] { grid-row: 3; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags) > [data-d4-col="value"],
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:has(.d4-dl-tags):has(> [data-d4-col="status"]) > [data-d4-col="actions"] { grid-row: 4; }
-  .ui-d4 .d4-dl .d4-dl-tags { height: 36px; }
-  .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
+/* Celular: o "+" das tags ganha 44×36 de toque. */
+@media (max-width: 767px) {
+  .ui-d4 .d4-dl .d4-dl-tags { height: 44px; }
+  .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
 }
-
-/* Lista no computador: tabela (protótipo `.b-tbl-deals[data-view="table"]`), sem vão, raio nem sombra,
-   só a divisória entre as linhas. No celular seguem os cartões. */
+/* Tags na própria linha: encolhem com reticências e o "+" nunca sai da coluna. */
 @media (min-width: 768px) {
-  .ui-d4 .d4-dl { gap: 0; }
-  .ui-d4 .d4-dl > :first-child > [data-d4-col] { padding: 0 12px; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] > [data-d4-col] { padding: 0 12px; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"],
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:hover { border-radius: 0; box-shadow: none; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] + [data-d4-part="list-row"] { border-top: 1px solid var(--d-divider); }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"]:hover { background: color-mix(in oklab, var(--foreground) 4%, var(--d-card-bg)); }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"][data-selected] { background: var(--d-selected); box-shadow: inset 3px 0 0 var(--d-selected-rule); }
-  /* Tags na própria linha: encolhem com reticências e o "+" nunca sai da coluna. */
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] > [data-d4-col="tags"] { container-type: inline-size; padding: 0 8px; }
-  .ui-d4 .d4-dl > :first-child > [data-d4-col="tags"] { padding: 0 8px; }
+  .ui-d4 .d4-dl > .d4-stbl-r > [data-d4-col="tags"] { container-type: inline-size; }
   .ui-d4 .d4-dl .d4-dl-tags > .d4-tag { display: block; flex: 0 1 auto; min-width: 0; line-height: 24px; }
   @container (max-width: 209px) {
     .ui-d4 .d4-dl .d4-dl-tags > .d4-tag + .d4-tag,

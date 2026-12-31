@@ -218,11 +218,11 @@ export function RoutingMapD4({ agents, error, busy, onReload }: { agents: RouteA
                   {a.rows.map((r, i) => (
                     <tr key={i}>
                       <td>{r.kind}</td>
-                      <th scope="row">
+                      <th scope="row" data-label="Nome">
                         {r.name}
                         {r.direct ? <span className="d4-ag-hint"> · passa direto</span> : null}
                       </th>
-                      <td>
+                      <td data-label="Quem recebe">
                         <span className="d4-ag-keyh">
                           {r.to}
                           {r.toKind ? <span className="d4-ag-hint">{r.toKind}</span> : null}

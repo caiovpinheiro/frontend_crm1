@@ -849,6 +849,7 @@ function DealAgents({
                   <InfoHint text={DASHBOARD_HELP_TEXT.agentsOpenToday} />
                 </span>
               ),
+              name: "Em aberto",
               num: true,
               sort: sortOf(5),
             },

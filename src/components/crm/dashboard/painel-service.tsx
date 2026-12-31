@@ -1752,12 +1752,12 @@ function attVal(row: PainelAttendantRow, sort: TableSort): number {
   return row.serviceMeanMs ?? -1;
 }
 
-const D4_METRIC_COLS: { key: TableSort; label: string }[] = [
+const D4_METRIC_COLS: { key: TableSort; label: string; name?: string }[] = [
   { key: "finished", label: "Finalizados" },
   { key: "open", label: "Em aberto" },
-  { key: "response", label: "Tempo médio resposta" },
-  { key: "start", label: "Tempo médio iniciar" },
-  { key: "service", label: "Tempo médio atendimento" },
+  { key: "response", label: "Tempo médio resposta", name: "Resposta" },
+  { key: "start", label: "Tempo médio iniciar", name: "Início" },
+  { key: "service", label: "Tempo médio atendimento", name: "Atendimento" },
 ];
 
 /** Protótipo `wAttendants()`: tabela ordenável pelas colunas (`table(..., {sortable})`). */
@@ -1785,6 +1785,7 @@ function D4MetricsTable({
         { label: "Nome" },
         ...D4_METRIC_COLS.map((c) => ({
           label: c.label,
+          name: c.name,
           num: true,
           sort: { dir: sort === c.key ? dir : null, onSort: () => onToggle(c.key) },
         })),

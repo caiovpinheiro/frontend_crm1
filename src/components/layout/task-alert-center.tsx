@@ -19,6 +19,8 @@ import {
   useSnoozeActivityAlert,
 } from "@/features/directory-v2/hooks";
 import { ACTIVITY_KINDS, type ActivityKind } from "@/lib/activities-data";
+import { D4Notice } from "@/components/crm/d4/d4-notice";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useIdleEnabled } from "@/hooks/use-idle-enabled";
 
@@ -69,6 +71,7 @@ export function TaskAlertCenter() {
   const canFetch = status !== "unauthenticated";
   const router = useRouter();
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
 
   const idle = useIdleEnabled();
   const { data } = useActivityAlert(canFetch && idle);
@@ -126,6 +129,33 @@ export function TaskAlertCenter() {
   }, [alert, busy, handleActionError, snoozeMutation]);
 
   if (!canFetch || !alert) return null;
+
+  if (d4) {
+    return (
+      <D4Notice
+        // Tarefa seguinte entra como aviso novo.
+        key={`${alert.id}-${alert.kind}`}
+        tone={alert.kind === "PRE_DUE" ? "info" : "warning"}
+        icon={<IconClockHour4 aria-hidden />}
+        title={alert.title}
+        description={
+          <>
+            <span className="d4-notice-clip">
+              {headline} · {formatScheduledAt(alert.scheduledAt)} · {typeLabel(alert.type)}
+            </span>
+            {context ? <span className="d4-notice-meta">{context}</span> : null}
+          </>
+        }
+        openLabel={`${headline}: ${alert.title}. Abrir atividades.`}
+        openDisabled={busy}
+        onOpen={() => void runDismiss(true)}
+        action={{ label: "Adiar 10 min", onClick: () => void runSnooze(), disabled: busy }}
+        onClose={() => void runDismiss(false)}
+        closeLabel="Fechar alerta"
+        closeDisabled={busy}
+      />
+    );
+  }
 
   return (
     <div

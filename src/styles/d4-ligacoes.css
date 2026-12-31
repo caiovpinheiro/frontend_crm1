@@ -35,14 +35,12 @@
 .ui-d4 .d4-cl-daytile > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-cl-daytitle { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); }
 .ui-d4 .d4-cl-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.ui-d4 .d4-cl-call { border-top: 1px solid var(--d-divider); min-width: 0; }
-.ui-d4 .d4-cl-call:first-child { border-top: 0; }
+.ui-d4 .d4-cl-call { min-width: 0; }
 .ui-d4 .d4-cl-call[data-open] { border-radius: 16px; border-top-color: transparent; background: var(--d-field); }
 .ui-d4 .d4-cl-call[data-open] + .d4-cl-call { border-top-color: transparent; }
 
 /* linha */
-.ui-d4 .d4-cl-row { display: grid; grid-template-columns: 124px minmax(200px, 1.4fr) 96px minmax(180px, 1fr) 240px; grid-template-areas: "dir who meta res acts"; align-items: center; gap: 10px 16px; padding: 14px 4px; min-width: 0; }
-.ui-d4 .d4-cl-call[data-open] .d4-cl-row { padding-inline: 12px; }
+.ui-d4 .d4-cl-row { display: grid; grid-template-columns: 124px minmax(200px, 1.4fr) 96px minmax(180px, 1fr) 240px; grid-template-areas: "dir who meta res acts"; align-items: center; gap: 10px 16px; min-width: 0; }
 .ui-d4 .d4-cl-dir { grid-area: dir; display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--d4-t-fg, var(--foreground)); font: 600 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-cl-dir:not([data-d4-tone="danger"]):not([data-d4-tone="info"]) { color: var(--muted-foreground); }
 .ui-d4 .d4-cl-dtile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--d4-t-soft, var(--d-tile)); color: var(--d4-t-fg, var(--d-tile-fg)); }
@@ -108,6 +106,9 @@
 .ui-d4 .d4-cl-dock[data-inline] { position: relative; right: auto; bottom: auto; max-width: 100%; }
 .ui-d4 .d4-cl-dock[data-dragging] { cursor: grabbing; user-select: none; }
 .ui-d4 .d4-cl-dockhead { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 12px 12px 6px; background: var(--d4-cl-dock); }
+/* ligação do WhatsApp: sem punho de arrastar; com a do telefone na tela, vai para o outro canto */
+.ui-d4 .d4-cl-dock[data-wa] .d4-cl-dockhead { padding-left: 12px; }
+@media (min-width: 761px) { .ui-d4 .d4-cl-dock:not([data-inline]) ~ .d4-cl-dock[data-wa] { right: auto; left: calc(var(--nav-rail-w, 0px) + 24px); } }
 .ui-d4 .d4-cl-grip { display: grid; flex: none; place-items: center; width: 28px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted-foreground); cursor: grab; touch-action: none; }
 .ui-d4 .d4-cl-grip:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
 .ui-d4 .d4-cl-grip > svg { width: 20px; height: 20px; }
@@ -152,7 +153,7 @@
   .ui-d4 .d4-cl-chip { height: 44px; }
   .ui-d4 .d4-cl-tools .d4-cl-sel { flex: 1 1 160px; width: auto; min-width: 0; height: 44px; }
   .ui-d4 .d4-cl-day { padding: 14px; }
-  .ui-d4 .d4-cl-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who meta" "dir dir" "res res" "acts acts"; padding: 14px 0; }
+  .ui-d4 .d4-cl-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who meta" "dir dir" "res res" "acts acts"; }
   .ui-d4 .d4-cl-dtile { width: 32px; height: 32px; border-radius: 10px; }
   .ui-d4 .d4-cl-acts > .d4-btn { flex: 1; height: 44px; justify-content: center; }
   .ui-d4 .d4-cl-primary { height: 44px; }
@@ -165,6 +166,7 @@
 /* painel da ligação no celular: preso no topo, sem arrastar (d4-m3.css, 760px) */
 @media (max-width: 760px) {
   .ui-d4 .d4-cl-dock:not([data-inline]) { inset: 8px 12px auto 12px !important; width: auto; max-width: none; max-height: calc(100dvh / var(--d-scale, 1) - 160px); }
+  .ui-d4 .d4-cl-dock:not([data-inline]) ~ .d4-cl-dock[data-wa] { inset: auto 12px calc(88px * var(--d-scale, 1) + env(safe-area-inset-bottom, 0px)) 12px !important; }
   .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-grip { display: none; }
   .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-dockhead { padding-left: 12px; }
 }

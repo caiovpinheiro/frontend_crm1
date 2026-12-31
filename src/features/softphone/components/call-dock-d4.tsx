@@ -28,6 +28,7 @@ import {
 
 import { D4Avatar } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { useToastClearanceMark } from "@/components/crm/d4/d4-toast-clearance";
 import { d4Scale } from "@/lib/ui-variant";
 
 const EDGE = 8;
@@ -67,6 +68,7 @@ export function CallDockD4({ state, muted, inbound = false, durationMs, number, 
   const [collapsed, setCollapsed] = React.useState(false);
   const dockRef = React.useRef<HTMLElement>(null);
   const { dragging, style, grip } = useDockDrag(dockRef);
+  useToastClearanceMark(dockRef, !inline);
 
   // Ligação chegando nunca fica recolhida: Atender e Recusar precisam aparecer.
   const incoming = state === "incoming";

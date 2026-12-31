@@ -40,13 +40,11 @@
 .ui-d4 .d4-k1-lg-sk-title { width: 160px; height: 16px; border-radius: 8px; }
 .ui-d4 .d4-k1-lg-sk-row { width: 100%; height: 72px; border-radius: 20px; }
 .ui-d4 .d4-k1-lg-day { gap: 8px; }
-.ui-d4 .d4-k1-lg-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
-.ui-d4 .d4-k1-lg-log { border-top: 1px solid var(--d-divider); min-width: 0; }
-.ui-d4 .d4-k1-lg-log:first-child { border-top: 0; }
+.ui-d4 .d4-k1-lg-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-k1-lg-log { min-width: 0; }
 .ui-d4 .d4-k1-lg-log[data-tone="danger"] { border-radius: 12px; border-top-color: transparent; background: color-mix(in oklab, var(--status-danger-soft) 45%, var(--card)); }
 .ui-d4 .d4-k1-lg-log[data-tone="danger"] + .d4-k1-lg-log { border-top-color: transparent; }
-.ui-d4 .d4-k1-lg-row { display: flex; align-items: center; gap: 12px; padding: 12px 4px; min-width: 0; }
-.ui-d4 .d4-k1-lg-log[data-tone="danger"] .d4-k1-lg-row { padding-inline: 12px; }
+.ui-d4 .d4-k1-lg-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-k1-lg-tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--d-tile); color: var(--d-tile-fg); }
 .ui-d4 .d4-k1-lg-tile[data-tone="ai"] { background: var(--status-ai-soft); color: var(--status-ai-fg); }
 .ui-d4 .d4-k1-lg-tile > svg { width: 16px; height: 16px; }
@@ -191,8 +189,6 @@
   .ui-d4 .d4-k1-tel-grid { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-k1-dc-depts { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-k1-tel-usearch { max-width: none; }
-  .ui-d4 .d4-k1-tel-table .d4-k1-tel-wide { display: none; }
-  .ui-d4 .d4-k1-tel-umeta { display: block; }
   .ui-d4 .d4-k1-tel-tchip, .ui-d4 .d4-k1-tel-chips > .d4-tchip { min-height: 44px; }
   .ui-d4 .d4-k1-wd-card > .d4-scard-foot > .d4-btn { min-height: 44px; min-width: 44px; }
 }
@@ -245,29 +241,15 @@
 .ui-d4 .d4-k1-tel-users { display: flex; flex-direction: column; gap: 12px; }
 .ui-d4 .d4-k1-tel-ubar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .ui-d4 .d4-k1-tel-usearch { flex: 1 1 240px; max-width: 20rem; width: auto; background: var(--d-field); box-shadow: none; }
-.ui-d4 .d4-k1-tel-twrap { min-width: 0; overflow-x: auto; }
-.ui-d4 .d4-k1-tel-table { width: 100%; border-collapse: collapse; font: 400 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-k1-tel-table th { padding: 8px 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-label); text-align: left; white-space: nowrap; }
-.ui-d4 .d4-k1-tel-table th:first-child { border-radius: 12px 0 0 12px; }
-.ui-d4 .d4-k1-tel-table th:last-child { border-radius: 0 12px 12px 0; }
-.ui-d4 .d4-k1-tel-table td { padding: 10px 12px; border-bottom: 1px solid var(--d-divider); vertical-align: middle; }
-.ui-d4 .d4-k1-tel-table tr:last-child > td { border-bottom: 0; }
-.ui-d4 .d4-k1-tel-table td:first-child > span:not(.d4-k1-tel-umeta) { display: block; }
-.ui-d4 .d4-k1-tel-table td:first-child > span + span { margin-top: 2px; }
 /* Telefonia IP: medidas do protótipo (d4-wd.css .wd-dtabs/.wd-copy/.wd-tc, getComputedStyle nos dois lados). */
 .ui-d4 .d4-k1-tel-dlg [data-d4-part="dlg-head"] > div { align-items: center; }
 .ui-d4 .d4-k1-tel-dlg [data-d4-part="dlg-body"] { padding-top: 4px; }
 .ui-d4 .d4-btn.d4-k1-tel-ibtn { width: 40px; min-width: 40px; height: 40px; }
 .ui-d4 .d4-k1-tel-copy { height: 40px; }
-.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c { text-align: center; }
-.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c .d4-k1-tel-uerr { margin-inline: auto; }
-.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c > div { width: fit-content; margin-inline: auto; }
 /* "μ" sem a fonte de reserva da Geist Mono (glifo maior): cai na mono do sistema, como no protótipo. */
 .ui-d4 .d4-k1-tel-chips > * { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-.ui-d4 .d4-k1-tel-uname { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-tel-uerr { display: block; max-width: 160px; margin-top: 4px; color: var(--status-danger-fg); font: var(--d-type-meta); }
-.ui-d4 .d4-k1-tel-umeta { display: none; }
 .ui-d4 .d4-k1-tel-cmeta { display: block; margin-top: 12px; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-tel-empty { margin: 0; padding: 32px 0; color: var(--muted-foreground); text-align: center; }
 
@@ -321,8 +303,6 @@
 .ui-d4 .d4-k1-dv-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; scroll-margin-top: 16px; }
 .ui-d4 .d4-k1-dv-h { margin: 0; color: var(--foreground); font: var(--d-type-section, 600 1rem/1.375rem var(--font-sans)); }
 .ui-d4 .d4-k1-dv-desc { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
-.ui-d4 .d4-k1-dv-content table { width: 100%; border-collapse: collapse; }
-.ui-d4 .d4-k1-dv-content :is(th) { background: var(--d-field); }
 .ui-d4 .d4-k1-dv-eps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-k1-dv-ep { min-width: 0; border-radius: var(--radius-control); background: var(--d-field); }
 .ui-d4 .d4-k1-dv-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); text-align: left; }
@@ -464,7 +444,7 @@
   .ui-d4 .d4-k1-lg-seg > .d4-seg-item { flex: 1; justify-content: center; padding: 0 8px; }
   .ui-d4 .d4-k1-lg-bar .d4-k1-lg-who { flex: 1 1 160px; min-width: 0; min-height: 44px; }
   .ui-d4 .d4-k1-lg-types > .d4-tchip { min-height: 44px; }
-  .ui-d4 .d4-k1-lg-row { flex-wrap: wrap; align-items: flex-start; }
+  .ui-d4 .d4-k1-lg-row { flex-wrap: wrap; align-items: flex-start; column-gap: 8px; }
   .ui-d4 .d4-k1-lg-x { min-height: 44px; margin-left: auto; }
   .ui-d4 .d4-k1-lg-diffhead { display: none; }
   .ui-d4 .d4-k1-lg-diffrow { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-bottom: 6px; }
@@ -514,7 +494,6 @@
 @media (max-width: 767px) {
   /* (estas regras vêm depois das regras base da Telefonia, que ficam acima no arquivo) */
   .ui-d4 .d4-k1-tel-grid { grid-template-columns: minmax(0, 1fr); }
-  .ui-d4 .d4-k1-tel-umeta { display: block; }
   .ui-d4 .d4-k1-tel-usearch { flex-basis: 100%; max-width: none; }
 }
 @media (max-width: 600px) {
@@ -590,9 +569,6 @@
 .ui-d4 .d4-k1-lg-exphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ui-d4 .d4-k1-lg-expbadge { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--status-warning-soft); color: var(--status-warning-fg); font: 600 0.6875rem/1rem var(--font-sans); }
 
-/* Logs: linha de filtros das abas Chamadas, Estatísticas e Uso (o topo é o mesmo da aba Eventos). */
-.ui-d4 .d4-k1-lg-tabbar > .d4-k1-lg-view { margin-left: auto; }
-
 /* Telefonia: "Tentar de novo" é link sublinhado (protótipo .link.wd-retry); ícone do topo 40px (tile data-size="40"). */
 .ui-d4 .d4-k1-tel-retry { padding: 0; border: 0; background: none; color: var(--primary); font: var(--d-type-meta); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
 .ui-d4 .d4-k1-tel-retry:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -621,18 +597,12 @@
 .ui-d4 .d4-k1-an-stage-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-rp-rank.d4-k1-an-rank > li { grid-template-columns: 28px 32px minmax(0, 1fr) auto; gap: 10px; min-height: 44px; }
 .ui-d4 .d4-rp-rank.d4-k1-an-rank > li > strong:last-child { grid-column: auto; }
-.ui-d4 .d4-k1-an-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.ui-d4 .d4-k1-an-sort > svg { width: 14px; height: 14px; opacity: 0.45; }
-.ui-d4 .d4-k1-an-sort > svg[data-on] { opacity: 1; }
-/* O botão já tem a seta em ícone: sem a seta de texto da tabela D4. */
-.ui-d4 .d4-stbl.d4-k1-an-team th[aria-sort] > button::after { content: none; }
 .ui-d4 .d4-k1-an-src { display: grid; gap: 20px; min-width: 0; }
 .ui-d4 .d4-k1-an-donut { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 240px); align-items: center; gap: 24px; }
 .ui-d4 .d4-k1-an-fckpi { margin-bottom: 0; }
 @media (max-width: 767px) {
   .ui-d4 .d4-k1-an-donut { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-k1-an-donut > .d4-k1-an-legend { justify-self: center; width: min(240px, 100%); }
-  .ui-d4 .d4-k1-an-sort { min-height: 44px; }
   .ui-d4 .d4-k1-an-page .d4-rp-card-head { flex-wrap: wrap; }
   /* O título fica ao lado do ícone; só os controles do cartão descem de linha. */
   .ui-d4 .d4-k1-an-page .d4-rp-card-head > div:not(.d4-k1-card-act) { flex: 1 1 0; min-width: 0; }

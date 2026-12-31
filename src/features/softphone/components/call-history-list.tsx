@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   IconChevronDown,
@@ -24,9 +24,8 @@ import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import { AVATAR_SIZE } from "@/lib/avatar";
 import { EmptyState } from "@/components/crm/empty-state";
-import { DataView, DataRow } from "@/components/automations/data-view";
+import { DataCell, DataPanel, DataView, DataRow } from "@/components/automations/data-view";
 import { useCardsTableView, type CardsTableView } from "@/components/automations/view-toggle";
-import { ListHScroll } from "@/components/crm/list-hscroll";
 import { LIST_PAGE_STACK_CLASS, PaginationGlass } from "@/components/crm/pagination-glass";
 import {
   ListColumnLabel,
@@ -46,6 +45,12 @@ import type {
 
 const COLS =
   "grid-cols-[36px_minmax(180px,1.6fr)_minmax(140px,1.1fr)_100px_110px_80px_minmax(140px,1fr)_minmax(120px,240px)]";
+
+/** As mesmas colunas na lista canônica da nova interface (margens dentro da célula). */
+const COLS_D4 = {
+  "--d4-stbl-cols":
+    "60px minmax(200px,1.6fr) minmax(170px,1.1fr) 130px 140px 110px minmax(170px,1fr) minmax(140px,240px)",
+} as CSSProperties;
 
 function formatDuration(sec: number | null) {
   if (!sec) return "—";
@@ -543,6 +548,7 @@ function StandaloneCallHistoryList({
 }: CallHistoryListProps) {
   const [storedView] = useCardsTableView();
   const view = viewProp ?? storedView;
+  const d4 = useUiD4Active();
   const filters = externalFilters ?? { page: 1, perPage: 25, contactId };
   const [playingId, setPlayingId] = useState<string | null>(null);
 
@@ -653,18 +659,19 @@ function StandaloneCallHistoryList({
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {header}
 
-      <ListHScroll>
+      <DataPanel label="Chamadas">
           <DataView
             view={view}
             columnClass={`grid ${COLS} items-center gap-3`}
-            className={cn("min-w-[960px]", LIST_PAGE_STACK_CLASS)}
+            className={d4 ? "md:min-w-[1120px]" : cn("min-w-[960px]", LIST_PAGE_STACK_CLASS)}
+            style={d4 ? COLS_D4 : undefined}
             header={HeadRow}
           >
             {groupingActive
               ? groupByDay(calls).map(([label, rows]) => (
-                  <div key={label}>
+                  <div key={label} className={d4 ? "d4-stbl-day" : undefined}>
                     <div
-                      className={cn(
+                      className={d4 ? "d4-stbl-dayh" : cn(
                         "flex items-center justify-between font-display text-[11px]",
                         view === "tabela"
                           ? "border-t border-border bg-secondary/50 px-5 py-2"
@@ -699,7 +706,7 @@ function StandaloneCallHistoryList({
                   />
                 ))}
           </DataView>
-      </ListHScroll>
+      </DataPanel>
 
       <PaginationGlass
           total={total}
@@ -732,6 +739,7 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
 
   return (
     <DataRow>
+        <DataCell className="d4-stbl-ic">
         {/* Ícone de direção/status — protótipo: ⤫ perdida/falhou (danger),
             ↙ recebida (success), ↗ realizada (brand) */}
         <span
@@ -752,7 +760,8 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
             <IconPhoneOutgoing size={13} />
           )}
         </span>
-
+        </DataCell>
+        <DataCell className="d4-stbl-main">
         {/* Contato — ChatAvatar + nome primário + telefone muted (padrão Contatos). */}
         <div className="flex min-w-0 items-center gap-2.5">
           <ChatAvatar
@@ -792,7 +801,8 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
             )}
           </div>
         </div>
-
+        </DataCell>
+        <DataCell label="Agente" className="d4-stbl-nolb">
         {/* Agente — UserAvatar (gradiente/foto). Sem id resolvido → "—". */}
         {call.agent ? (
           <div className="flex min-w-0 items-center gap-2">
@@ -808,7 +818,8 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
         ) : (
           <span className="font-body text-[13px] text-[var(--text-muted)]">—</span>
         )}
-
+        </DataCell>
+        <DataCell label="Direção" className="d4-stbl-nolb">
         {/* Direção — Recebida = brand-soft; Realizada = azul mais claro
             (mesma família, cinza foi trocado por azul conforme padrão do DS). */}
         <span
@@ -821,22 +832,26 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
         >
           {isInbound ? "Recebida" : "Realizada"}
         </span>
-
+        </DataCell>
+        <DataCell label="Status" className="d4-stbl-nolb">
         {/* Status */}
         <span className={cn("inline-flex w-fit items-center rounded-full px-2.5 py-[3px] font-display text-[11px] font-bold", sColor)}>
           {sLabel}
         </span>
-
+        </DataCell>
+        <DataCell label="Duração" className="d4-stbl-nolb">
         {/* Duração */}
         <span className="font-mono text-[12.5px] tabular-nums text-[var(--text-secondary)]">
           {formatDuration(call.durationSeconds)}
         </span>
-
+        </DataCell>
+        <DataCell label="Data e hora" className="d4-stbl-side">
         {/* Data e hora */}
         <span className="whitespace-nowrap font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
           {formatDate(call.startedAt)}
         </span>
-
+        </DataCell>
+        <DataCell className="d4-stbl-act d4-stbl-act-ic">
         {/* Gravação — botão play; quando ativo, vira um player COMPACTO
             inline (barra menor ao lado do botão), sem expandir abaixo. */}
         <div className="flex min-w-0 items-center justify-end">
@@ -861,6 +876,7 @@ function CallTableRow({ call, isPlaying, onPlay }: CallTableRowProps) {
             <span className="h-8 w-8" />
           )}
         </div>
+        </DataCell>
     </DataRow>
   );
 }

@@ -49,6 +49,7 @@ import { useIdleEnabled } from "@/hooks/use-idle-enabled";
 import { useCallsWidget } from "../hooks/use-calls-widget";
 import { getMyCredentialsOrNull } from "../api/extensions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4Notice } from "@/components/crm/d4/d4-notice";
 import { CallDockLiveD4 } from "./call-dock-live-d4";
 
 function formatDuration(ms: number): string {
@@ -113,11 +114,27 @@ export function SoftphoneWidget() {
     softphone.status === "call_active" ||
     softphone.status === "call_held";
 
-  // Nova interface: o painel da ligação é o do protótipo (o aviso de conexão segue o mesmo).
+  // Nova interface: o painel da ligação é o do protótipo; o aviso de conexão sai no Toaster da D4.
   if (d4 && hasActiveCall) return <CallDockLiveD4 softphone={softphone} />;
 
   const showIdleDetail =
     !hasActiveCall && (softphone.status === "error" || softphone.status === "connecting");
+
+  if (d4) {
+    if (!showIdleDetail) return null;
+    return softphone.status === "error" ? (
+      <D4Notice
+        key="error"
+        tone="error"
+        title={softphone.error ?? "Erro no softphone"}
+        action={{ label: "Reconectar", onClick: () => void softphone.connect() }}
+        onClose={() => setHidden(true)}
+        closeLabel="Esconder até recarregar"
+      />
+    ) : (
+      <D4Notice key="connecting" tone="loading" title="Conectando o telefone…" />
+    );
+  }
 
   return (
     <div

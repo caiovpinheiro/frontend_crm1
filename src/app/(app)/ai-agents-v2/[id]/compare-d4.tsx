@@ -503,11 +503,11 @@ export function RunDetailD4<F extends string>({
                           {a.assunto}
                         </button>
                       </th>
-                      <td>{a.avaliados}</td>
-                      <td>
+                      <td data-label="Pontos">{a.avaliados}</td>
+                      <td data-label="Acertos">
                         {a.resolveuComoHumano} <span className="d4-ag-hint">({pct(a.resolveuComoHumano, a.avaliados)})</span>
                       </td>
-                      <td>{worst ? OUTCOME[worst].label : "—"}</td>
+                      <td data-label="Erro mais comum">{worst ? OUTCOME[worst].label : "—"}</td>
                     </tr>
                   );
                 })}

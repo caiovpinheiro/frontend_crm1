@@ -69,7 +69,7 @@ function Row({
   const action = e?.override ? "Alterar" : e?.eligibleNow ? "Pausar até…" : "Liberar até…";
   return (
     <tr>
-      <td className="d4-dist-who">
+      <td className="d4-stbl-main d4-dist-who">
         <div className="d4-dist-wh">
         <D4Avatar name={name} imageUrl={p.avatarUrl} size="md" srLabel={false} />
         <span className="d4-dist-whon">
@@ -264,7 +264,8 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
           text={needle ? "Mude o texto da busca para ver os consultores do rodízio." : "Adicione consultores e defina o peso (0–5) de cada um para montar o rodízio."}
         />
       ) : (
-        <div className="d4-stbl-wrap d4-dist-wrap">
+        <section className="d4-scard" aria-label="Consultores no rodízio">
+        <div className="d4-stbl-wrap" tabIndex={0} role="group" aria-label="Tabela de consultores">
           <table className="d4-stbl d4-dist-table">
             <caption className="d4-sr">Consultores no rodízio</caption>
             <thead>
@@ -298,6 +299,7 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
             </tbody>
           </table>
         </div>
+        </section>
       )}
 
       {eligTarget ? <EligibilityOverrideDialog key={eligTarget.userId} participant={eligTarget} onClose={() => setEligTarget(null)} /> : null}

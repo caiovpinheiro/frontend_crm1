@@ -280,7 +280,7 @@ export function TeamUsersD4({
                     <td data-label="Função">
                       <D4Badge tone={isAdminUser(u.id) ? "info" : "neutral"}>{roleLabel(u.id)}</D4Badge>
                     </td>
-                    <td className="d4-cj-hide-sm" data-label="Equipe">
+                    <td className="d4-cj-hide-sm" data-label="Equipe" data-d4-void="">
                       <span className="d4-meta">—</span>
                     </td>
                     <td data-label="Status">
@@ -288,7 +288,7 @@ export function TeamUsersD4({
                         Ativo
                       </D4Badge>
                     </td>
-                    <td className="d4-cj-hide-md" data-label="Último acesso">
+                    <td className="d4-cj-hide-md" data-label="Último acesso" data-d4-void={lastAccess(u) ? undefined : ""}>
                       <span className="d4-meta d4-num">{lastAccess(u) ?? "—"}</span>
                     </td>
                     <td className="d4-stbl-act">
@@ -329,16 +329,16 @@ export function TeamUsersD4({
                       </div>
                     </div>
                   </td>
-                  <td data-label="Função">
+                  <td data-label="Função" data-d4-void="">
                     <span className="d4-meta">—</span>
                   </td>
-                  <td className="d4-cj-hide-sm" data-label="Equipe">
+                  <td className="d4-cj-hide-sm" data-label="Equipe" data-d4-void="">
                     <span className="d4-meta">—</span>
                   </td>
                   <td data-label="Status">
                     <D4PendingBadge title={`Dado pendente: ${PENDING_INVITES}`} />
                   </td>
-                  <td className="d4-cj-hide-md" data-label="Último acesso">
+                  <td className="d4-cj-hide-md" data-label="Último acesso" data-d4-void="">
                     <span className="d4-meta">—</span>
                   </td>
                   <td className="d4-stbl-act">

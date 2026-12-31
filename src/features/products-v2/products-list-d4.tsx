@@ -330,7 +330,7 @@ export function ProductsListD4({
                       </span>
                     </td>
                     <td className="d4-o2-void" />
-                    <td data-l="Tipo" className="d4-o2-full">
+                    <td data-l="Tipo">
                       <D4Badge>{kind?.one ?? p.kind}</D4Badge>
                     </td>
                     <td data-l="Preço" data-d4-align="right" className="d4-num">

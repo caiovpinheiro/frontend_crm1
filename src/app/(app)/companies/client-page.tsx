@@ -5,27 +5,28 @@ import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
-  IconBuilding,
-  IconPlus,
-  IconTrash,
+  IconAdjustmentsHorizontal,
   IconAlertTriangle,
-  IconPencil,
-  IconList,
-  IconLayoutGrid,
-  IconPhone,
-  IconMail,
-  IconSettings,
+  IconBuilding,
+  IconBuildingCommunity,
   IconCheck,
   IconColumns,
-  IconRotateClockwise,
-  IconBuildingCommunity,
-  IconMailOff,
-  IconPhoneOff,
-  IconSearch,
-  IconAdjustmentsHorizontal,
+  IconDots,
   IconDownload,
   IconFileImport,
   IconFileSpreadsheet,
+  IconLayoutGrid,
+  IconList,
+  IconMail,
+  IconMailOff,
+  IconPencil,
+  IconPhone,
+  IconPhoneOff,
+  IconPlus,
+  IconRotateClockwise,
+  IconSearch,
+  IconSettings,
+  IconTrash,
 } from "@tabler/icons-react";
 import { Building2 } from "lucide-react";
 import { toast } from "sonner";
@@ -243,6 +244,8 @@ const DEFAULT_COLUMN_KEYS = ["number", "phone", "domain", "city", "state", "cont
 const COLUMNS_STORAGE_KEY = "v2:companies:columns:v1";
 /** Protótipo (#/companies, Lista): Empresa, Cidade, Porte, Contatos, Negócios, Responsável. */
 const DEFAULT_COLUMN_KEYS_D4 = ["city", "porte", "contacts", "deals", "owner"];
+/** Colunas de número da lista da nova interface, alinhadas à direita. */
+const RIGHT_COLS_D4 = new Set(["contacts", "deals"]);
 const COLUMNS_STORAGE_KEY_D4 = "v2:companies:columns:d4:v1";
 const WIDTHS_STORAGE_KEY = "v2:companies:col-widths:v1";
 const NAME_COL_KEY = "__name__";
@@ -1233,7 +1236,16 @@ function CardsView({
   const d4 = useUiD4Active();
   const nameW = getWidth(NAME_COL_KEY, 240);
   const gridTemplate = d4
-    ? ["var(--d4-ct-check, 0px)", "minmax(220px, 2.1fr)", ...columns.map(() => "minmax(0, 1fr)"), "48px"].join(" ")
+    ? [
+        "36px",
+        `minmax(220px, ${((2.1 * nameW) / 240).toFixed(3)}fr)`,
+        // Arrastar o divisor muda a proporção da coluna, como na Lista do funil.
+        ...columns.map((c) => {
+          const base = parseWidthClass(c.width);
+          return `minmax(0, ${(getWidth(c.key, base) / base).toFixed(3)}fr)`;
+        }),
+        "64px",
+      ].join(" ")
     : [
         "32px",
         `minmax(${nameW}px, 1fr)`,
@@ -1243,7 +1255,7 @@ function CardsView({
 
   const header = (
     <>
-        <span className={d4 ? "d4-ct-check" : undefined}>
+        <span className={d4 ? "d4-stbl-ck" : undefined}>
           <CheckboxGlass checked={allChecked} indeterminate={!allChecked && someChecked} onChange={onToggleAll} aria-label="Selecionar todas" />
         </span>
         <div className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
@@ -1253,32 +1265,34 @@ function CardsView({
         {columns.map((col) => {
           const w = getWidth(col.key, parseWidthClass(col.width));
           return (
-            <div key={col.key} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
+            <div key={col.key} data-d4-col={d4 ? col.key : undefined} data-d4-align={d4 && RIGHT_COLS_D4.has(col.key) ? "right" : undefined} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
               {col.sortField ? (
                 <SortableHeader
                   label={col.label}
                   sort={dirFor(col.sortField)}
                   onSort={() => onSort(col.sortField!)}
                 />
+              ) : d4 ? (
+                col.label
               ) : (
-                <ListColumnLabel align={d4 && (col.key === "contacts" || col.key === "deals") ? "right" : "left"}>{col.label}</ListColumnLabel>
+                <ListColumnLabel>{col.label}</ListColumnLabel>
               )}
               <ColumnResizer value={w} onChange={(px) => setWidth(col.key, px)} min={72} max={480} />
             </div>
           );
         })}
-        {d4 ? <span className="d4-sr">Ações</span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
+        {d4 ? <span className="d4-stbl-act"><span className="d4-sr">Ações</span></span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
     </>
   );
 
   const table = (
     <ListHScroll scrollerClassName="pb-1">
     <DataView
-      view={d4 ? "cards" : view}
+      view={view}
       columnClass="grid w-full items-center justify-start gap-4"
       header={header}
-      className={d4 ? cn("w-full min-w-0 d4-ct-list", (allChecked || someChecked) && "d4-ct-sel") : LIST_PAGE_STACK_CLASS}
-      style={{ gridTemplateColumns: gridTemplate }}
+      className={d4 ? "d4-ct-list" : LIST_PAGE_STACK_CLASS}
+      style={d4 ? ({ "--d4-stbl-cols": gridTemplate } as React.CSSProperties) : { gridTemplateColumns: gridTemplate }}
     >
       {items.map((c) => {
         const isSelected = selected.has(c.id);
@@ -1291,10 +1305,10 @@ function CardsView({
             onClick={() => onEdit(c)}
             className={cn(
               "group cursor-pointer",
-              isSelected && "border-primary bg-primary/10",
+              isSelected && !d4 && "border-primary bg-primary/10",
             )}
           >
-            <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
+            <span className={d4 ? "d4-stbl-ck" : undefined} onClick={(e) => e.stopPropagation()}>
               <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} />
             </span>
 
@@ -1340,15 +1354,16 @@ function CardsView({
             )}
 
             {columns.map((col) => (
-              <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
+              <div key={col.key} data-d4-col={d4 ? col.key : undefined} data-d4-align={d4 && RIGHT_COLS_D4.has(col.key) ? "right" : undefined} className="min-w-0">
                 {(d4 ? companyCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}
 
             {d4 ? (
-              <div className="d4-row-more" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+              <div className="d4-stbl-act" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                 <D4Menu
                   label={`Mais ações de ${c.name}`}
+                  icon={IconDots}
                   menuLabel={`Ações de ${c.name}`}
                   align="end"
                   items={companyMenuItemsD4(c, onEdit)}
@@ -1380,9 +1395,9 @@ function CardsView({
   );
 
   if (!d4) return table;
-  // Nova interface: no celular a tabela dá lugar à lista de linhas, como em Contatos.
+  // Nova interface: a lista canônica no painel branco; no celular, os mesmos cartões das outras listas.
   return (
-    <>
+    <section className="d4-scard" aria-label="Empresas">
       <CompanyMobileListD4
         items={items}
         selected={selected}
@@ -1396,7 +1411,7 @@ function CardsView({
         {table}
         <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
       </div>
-    </>
+    </section>
   );
 }
 

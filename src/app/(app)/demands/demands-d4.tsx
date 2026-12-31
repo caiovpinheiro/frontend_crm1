@@ -763,8 +763,9 @@ function DemandListD4({
 }) {
   const rows = board.stages.flatMap((s) => s.items.map((it) => ({ it, stage: s.name })));
   return (
-    <div className="d4-dm-tablewrap">
-      <table className="d4-dm-table">
+    <section className="d4-scard d4-dm-tablewrap" aria-label="Demandas">
+      <div className="d4-stbl-wrap" tabIndex={0} role="group" aria-label="Tabela de demandas">
+      <table className="d4-stbl">
         <thead>
           <tr>
             <th scope="col">Número</th>
@@ -784,19 +785,19 @@ function DemandListD4({
           {rows.map(({ it, stage }) => (
             <tr key={it.id}>
               <td className="d4-dm-num d4-dm-meta">{demandRef(it.number)}</td>
-              <td>
-                <button type="button" className="d4-dm-rowlink" onClick={() => onOpenItem(it.id)}>
+              <td className="d4-stbl-main">
+                <button type="button" className="d4-scell-name d4-dm-rowlink" onClick={() => onOpenItem(it.id)}>
                   {it.title}
                 </button>
               </td>
-              <td>
+              <td data-label="Tipo">
                 <DemandTypeBadge kind={it.kind} />
               </td>
-              <td>{stage}</td>
-              <td className="d4-dm-num">{it.votesCount}</td>
-              <td>{it.assignee?.name ?? "—"}</td>
+              <td data-label="Coluna">{stage}</td>
+              <td className="d4-dm-num" data-label="Votos">{it.votesCount}</td>
+              <td data-label="Responsável">{it.assignee?.name ?? "—"}</td>
               {can.edit ? (
-                <td>
+                <td className="d4-stbl-act">
                   <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>
                     <IconTrash aria-hidden />
                   </button>
@@ -806,6 +807,7 @@ function DemandListD4({
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </section>
   );
 }

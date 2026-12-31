@@ -11,6 +11,9 @@ import { isTabAlertActive, setTabAlert } from "@/lib/tab-badge";
 import { cn } from "@/lib/utils";
 import type { TeamChatMessage } from "@/features/team-chat/types";
 import { d4PortalZoom } from "@/lib/ui-variant";
+import { D4Avatar } from "@/components/crm/d4/d4-avatar";
+import { D4Notice } from "@/components/crm/d4/d4-notice";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export type InboxMessageToastPayload = {
   conversationId?: string;
@@ -289,7 +292,55 @@ function TeamChatToastContent({ payload }: { payload: TeamChatToastPayload }) {
   );
 }
 
-function ToastItem({ toast, onClose }: { toast: Toast; onClose: (id: string) => void }) {
+function formatToastTime(iso?: string | null): string {
+  return iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+}
+
+/** O aviso de mensagem na nova interface: os mesmos dados do clássico, no Toaster da D4. */
+function D4ToastItem({ toast, onOpen, onClose }: { toast: Toast; onOpen: () => void; onClose: () => void }) {
+  let who: string;
+  let avatar: React.ReactNode;
+  let preview: React.ReactNode;
+  let meta: string;
+  if (toast.kind === "team-chat" && toast.teamChatPayload) {
+    const { roomName, roomAvatarUrl, message } = toast.teamChatPayload;
+    who = roomName || "Bwipo Chat";
+    avatar = <D4Avatar size="sm" srLabel={false} name={who} imageUrl={roomAvatarUrl} />;
+    preview = (
+      <>
+        <strong>{message.author?.name || "Bwipo Chat"}:</strong> {formatTeamChatPreview(message)}
+      </>
+    );
+    meta = ["Bwipo Chat", formatToastTime(message.createdAt)].filter(Boolean).join(" · ");
+  } else {
+    const payload = toast.inboxPayload ?? {};
+    const contact = payload.card?.contact;
+    const channel = channelName(payload.card);
+    who = contact?.name || `Contato ${payload.card?.number ?? ""}`.trim();
+    avatar = <D4Avatar size="sm" srLabel={false} name={who} seed={contact?.id} imageUrl={contact?.picture} />;
+    preview = formatInboxPreview(payload);
+    meta = [channel ? `via ${channel}` : "", formatToastTime(payload.timestamp)].filter(Boolean).join(" · ");
+  }
+  return (
+    <D4Notice
+      tone="info"
+      icon={avatar}
+      title={who}
+      openLabel={`${who}: abrir a conversa`}
+      description={
+        <>
+          <span className="d4-notice-clip">{preview}</span>
+          {meta ? <span className="d4-notice-meta">{meta}</span> : null}
+        </>
+      }
+      onOpen={onOpen}
+      onClose={onClose}
+      closeLabel="Fechar notificação"
+    />
+  );
+}
+
+function ToastItem({ toast, onClose, d4 }: { toast: Toast; onClose: (id: string) => void; d4: boolean }) {
   const router = useRouter();
 
   const handleClick = () => {
@@ -306,6 +357,8 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: (id: string) => 
     const timer = setTimeout(() => onClose(toast.id), 6000);
     return () => clearTimeout(timer);
   }, [onClose, toast.id]);
+
+  if (d4) return <D4ToastItem toast={toast} onOpen={handleClick} onClose={() => onClose(toast.id)} />;
 
   return (
     <motion.div
@@ -349,6 +402,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: (id: string) => 
 export function MessageToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [mounted, setMounted] = useState(false);
+  const d4 = useUiD4Active();
   const activeConversationsRef = useRef(new Map<string, number>());
   const activeTeamChatRoomsRef = useRef(new Map<string, number>());
   const recentRef = useRef(new Map<string, number>());
@@ -514,7 +568,9 @@ export function MessageToastProvider({ children }: { children: React.ReactNode }
       <MessageToastContext.Provider value={value}>
         {children}
       </MessageToastContext.Provider>
+      {d4 && toasts.map((toast) => <ToastItem key={toast.id} toast={toast} onClose={close} d4 />)}
       {mounted &&
+        !d4 &&
         createPortal(
           <div
             className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2"
@@ -524,7 +580,7 @@ export function MessageToastProvider({ children }: { children: React.ReactNode }
           >
             <AnimatePresence mode="popLayout">
               {toasts.map((toast) => (
-                <ToastItem key={toast.id} toast={toast} onClose={close} />
+                <ToastItem key={toast.id} toast={toast} onClose={close} d4={false} />
               ))}
             </AnimatePresence>
           </div>,

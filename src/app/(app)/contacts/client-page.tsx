@@ -6,37 +6,38 @@ import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
-  IconUsers,
-  IconPlus,
-  IconUpload,
-  IconArchive,
-  IconList,
-  IconLayoutGrid,
-  IconUser,
-  IconTags,
-  IconForms,
-  IconTrash,
-  IconAlertTriangle,
-  IconPencil,
-  IconBuilding,
-  IconSearch,
-  IconCheck,
-  IconX,
-  IconPhone,
-  IconMail,
-  IconColumns,
-  IconRotateClockwise,
   IconAdjustmentsHorizontal,
+  IconAlertTriangle,
+  IconArchive,
+  IconArrowMerge,
+  IconBuilding,
+  IconCheck,
+  IconColumns,
+  IconDots,
   IconDownload,
   IconFileImport,
-  IconSettings,
-  IconUsersGroup,
-  IconArrowMerge,
+  IconForms,
+  IconLayoutGrid,
+  IconList,
   IconLoader2,
-  IconTrophy,
-  IconUserPlus,
-  IconUserOff,
+  IconMail,
   IconMessageCircle,
+  IconPencil,
+  IconPhone,
+  IconPlus,
+  IconRotateClockwise,
+  IconSearch,
+  IconSettings,
+  IconTags,
+  IconTrash,
+  IconTrophy,
+  IconUpload,
+  IconUser,
+  IconUserOff,
+  IconUserPlus,
+  IconUsers,
+  IconUsersGroup,
+  IconX,
 } from "@tabler/icons-react";
 import { Pencil, Search, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -1773,9 +1774,10 @@ function ContactRowActions({
   const d4 = useUiD4Active();
   if (d4) {
     return (
-      <div className="d4-row-more" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} {...(tour ? { "data-tour": "contacts-row-actions" } : {})}>
+      <div className="d4-stbl-act" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} {...(tour ? { "data-tour": "contacts-row-actions" } : {})}>
         <D4Menu
           label={`Mais ações de ${c.name}`}
+          icon={IconDots}
           menuLabel={`Ações de ${c.name}`}
           align="end"
           items={[
@@ -1909,21 +1911,29 @@ function CardsView({
   const narrow = useMediaQuery("(max-width: 1100px)");
   const columns = d4 && narrow ? allColumns.filter((c) => c.key !== "channel" && c.key !== "tags") : allColumns;
   const nameW = getWidth(NAME_COL_KEY, 240);
-  // Nova interface: a tabela ocupa a largura da página (colunas elásticas, nome quebra linha), sem rolagem horizontal.
+  // Nova interface: a tabela ocupa a largura da página (colunas elásticas), sem rolagem horizontal.
+  // Arrastar o divisor muda a proporção da coluna, como na Lista do funil.
   const COL_FR: Record<string, number> = { company: 1.45, channel: 1, tags: 1.35, assignedTo: 1, lastInteraction: 1.1 };
   const gridTemplate = d4
-    ? ["var(--d4-ct-check, 0px)", "minmax(220px, 2.1fr)", ...columns.map((c) => `minmax(0, ${COL_FR[c.key] ?? 1}fr)`), "48px"].join(" ")
+    ? [
+        "36px",
+        `minmax(220px, ${((2.1 * nameW) / 240).toFixed(3)}fr)`,
+        ...columns.map((c) => {
+          const base = parseWidthClass(c.width);
+          return `minmax(0, ${(((COL_FR[c.key] ?? 1) * getWidth(c.key, base)) / base).toFixed(3)}fr)`;
+        }),
+        "64px",
+      ].join(" ")
     : [
         "32px",
         `minmax(${nameW}px, 1fr)`,
         ...columns.map((c) => `${getWidth(c.key, parseWidthClass(c.width))}px`),
         LIST_ACTIONS_TRACK,
       ].join(" ");
-  const listClass = d4 ? cn("w-full min-w-0 d4-ct-list", (allChecked || someChecked) && "d4-ct-sel") : LIST_PAGE_STACK_CLASS;
 
   const header = (
     <>
-        <span className={d4 ? "d4-ct-check" : undefined}>
+        <span className={d4 ? "d4-stbl-ck" : undefined}>
           <CheckboxGlass checked={allChecked} indeterminate={!allChecked && someChecked} onChange={onToggleAll} aria-label="Selecionar todos" touchTarget />
         </span>
         <div className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
@@ -1933,31 +1943,33 @@ function CardsView({
         {columns.map((col) => {
           const w = getWidth(col.key, parseWidthClass(col.width));
           return (
-            <div key={col.key} data-col={d4 ? col.key : undefined} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
+            <div key={col.key} data-d4-col={d4 ? col.key : undefined} data-d4-align={d4 && col.key === "lastInteraction" ? "right" : undefined} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
               {col.sortField ? (
                 <SortableHeader
                   label={col.label}
                   sort={dirFor(col.sortField)}
                   onSort={() => onSort(col.sortField as SortField)}
                 />
+              ) : d4 ? (
+                col.label
               ) : (
-                <ListColumnLabel align={d4 && col.key === "lastInteraction" ? "right" : "left"}>{col.label}</ListColumnLabel>
+                <ListColumnLabel>{col.label}</ListColumnLabel>
               )}
               <ColumnResizer value={w} onChange={(px) => setWidth(col.key, px)} min={72} max={480} />
             </div>
           );
         })}
-        {d4 ? <span className="d4-ct-hmenu"><span className="d4-sr">Ações</span>{headerMenu}</span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
+        {d4 ? <span className="d4-stbl-act"><span className="d4-sr">Ações</span>{headerMenu}</span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
     </>
   );
 
   const listTable = (
     <DataView
-      view={d4 ? "cards" : view}
+      view={view}
       columnClass="grid w-full items-center justify-start gap-4"
       header={header}
-      className={listClass}
-      style={{ gridTemplateColumns: gridTemplate }}
+      className={d4 ? "d4-ct-list" : LIST_PAGE_STACK_CLASS}
+      style={d4 ? ({ "--d4-stbl-cols": gridTemplate } as React.CSSProperties) : { gridTemplateColumns: gridTemplate }}
     >
       {items.map((c, i) => {
         const isSelected = selected.has(c.id);
@@ -1970,15 +1982,15 @@ function CardsView({
             onClick={() => onEdit(c)}
             className={cn(
               "group cursor-pointer",
-              isSelected && "border-primary bg-primary/10",
+              isSelected && !d4 && "border-primary bg-primary/10",
             )}
           >
-            <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
+            <span className={d4 ? "d4-stbl-ck" : undefined} onClick={(e) => e.stopPropagation()}>
               <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
             </span>
             <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} jobTitleFieldId={jobTitleFieldId} />
             {columns.map((col) => (
-              <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
+              <div key={col.key} data-d4-col={d4 ? col.key : undefined} data-d4-align={d4 && col.key === "lastInteraction" ? "right" : undefined} className="min-w-0">
                 {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}
@@ -1995,8 +2007,7 @@ function CardsView({
     </DataView>
   );
 
-  return (
-    <>
+  const mobileList = (
       <ContactMobileCards
         headerMenu={headerMenu}
         jobTitleFieldId={jobTitleFieldId}
@@ -2010,6 +2021,27 @@ function CardsView({
         onOpenLead={onOpenLead}
         openingLeadId={openingLeadId}
       />
+  );
+
+  if (d4) {
+    // Nova interface: a lista canônica no painel branco; no celular, os mesmos cartões das outras listas.
+    return (
+      <section className="d4-scard" aria-label="Contatos">
+        {mobileList}
+        <div className="hidden min-w-0 md:block">
+          {listTable}
+          <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
+        </div>
+        <div className="md:hidden">
+          <D4PendingNote fields={["Última interação"]} title="A lista ainda não recebe a última interação." />
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      {mobileList}
 
       <div className="relative hidden min-w-0 md:block lg:hidden">
         <div
@@ -2021,59 +2053,9 @@ function CardsView({
 
       <div className="hidden min-w-0 lg:block">
         <ListHScroll scrollerClassName="pb-1">
-          <DataView
-            view={d4 ? "cards" : view}
-            columnClass="grid w-full items-center justify-start gap-4"
-            header={header}
-            className={listClass}
-            style={{ gridTemplateColumns: gridTemplate }}
-          >
-            {items.map((c, i) => {
-              const isSelected = selected.has(c.id);
-              return (
-                <DataRow
-                  key={`${c.id}-lg`}
-                  {...rowButtonProps(() => onEdit(c), d4 ? c.name : undefined)}
-                  data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
-                  data-selected={isSelected ? "" : undefined}
-                  onClick={() => onEdit(c)}
-                  className={cn(
-                    "group cursor-pointer",
-                    isSelected && "border-primary bg-primary/10",
-                  )}
-                >
-                  <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
-                    <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
-                  </span>
-                  <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} jobTitleFieldId={jobTitleFieldId} />
-                  {columns.map((col) => (
-                    <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
-                      {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
-                    </div>
-                  ))}
-                  <ContactRowActions
-                    contact={c}
-                    tour={i === 0}
-                    openingLeadId={openingLeadId}
-                    onOpenLead={onOpenLead}
-                    onEdit={onEdit}
-                  />
-                </DataRow>
-              );
-            })}
-          </DataView>
+          {listTable}
         </ListHScroll>
       </div>
-      {d4 ? (
-        <>
-          <div className="hidden md:block">
-            <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
-          </div>
-          <div className="md:hidden">
-            <D4PendingNote fields={["Última interação"]} title="A lista ainda não recebe a última interação." />
-          </div>
-        </>
-      ) : null}
     </>
   );
 }

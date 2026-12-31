@@ -394,7 +394,7 @@ export function D4TabulationLog({
             { label: "Quando" },
             { label: "Agente" },
             { label: "Contato" },
-            { label: "Tabulação" },
+            { label: "Tabulação", long: true },
             { label: "Depto" },
           ]}
           rows={items.map((row) => ({

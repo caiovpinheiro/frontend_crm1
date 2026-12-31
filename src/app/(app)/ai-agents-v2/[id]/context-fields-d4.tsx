@@ -61,7 +61,7 @@ export function ContextFieldsD4({ groups, masks }: { groups: FieldGroup[]; masks
                     {r.warning ? <span className="d4-ag-warn">{r.warning}</span> : null}
                   </th>
                   {FIELD_PERMISSIONS.map((p) => (
-                    <td key={p.id}>
+                    <td key={p.id} data-label={p.label}>
                       <label className="d4-ag-tick">
                         <input
                           type="checkbox"
@@ -73,7 +73,7 @@ export function ContextFieldsD4({ groups, masks }: { groups: FieldGroup[]; masks
                       </label>
                     </td>
                   ))}
-                  <td>
+                  <td data-label="Mostrar">
                     <Select value={r.mask ?? "none"} onValueChange={(v) => r.group.setMask(r.key, v)}>
                       <SelectTrigger aria-label={`Mostrar: ${r.name}`}>
                         <SelectValue />
@@ -87,7 +87,7 @@ export function ContextFieldsD4({ groups, masks }: { groups: FieldGroup[]; masks
                       </SelectContent>
                     </Select>
                   </td>
-                  <td>
+                  <td className="d4-stbl-act">
                     <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover ${r.name}`} onClick={() => r.group.remove(r.key)}>
                       <IconX aria-hidden />
                     </button>

@@ -76,20 +76,6 @@
   .ui-d4 .d4-scard-acts:has(> .d4-j2-refresh) > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-j2-seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-j2-seg > .d4-seg-item { flex: none; }
-  /* Tabela vira cartões (protótipo .table td[data-l]). */
-  .ui-d4 .d4-j2-tbl .d4-stbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody { display: grid; gap: 8px; }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr[aria-selected="true"] { background: var(--d-selected); }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td { display: block; height: auto; padding: 0; border: 0; background: transparent; }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr:hover > td { background: transparent; }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td[data-d4-l]::before { content: attr(data-d4-l); display: block; margin-bottom: 2px; color: var(--muted-foreground); font: var(--d-type-meta); }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-main { grid-column: 1 / -1; padding-right: 44px; }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-main::before { display: none; }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-ck { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-act { display: flex; grid-column: 1 / -1; width: auto; justify-content: flex-end; gap: 6px; }
-  .ui-d4 .d4-j2-tbl .d4-stbl-act > .d4-btn { height: 44px; }
-  .ui-d4 .d4-j2-tbl .d4-stbl-act > .d4-btn[data-variant="icon"] { width: 44px; }
   /* Campo personalizado (protótipo .s2-item no celular): texto, Obrigatório e ações em linhas. */
   .ui-d4 .d4-j2-field { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px 12px 12px 6px; }
   .ui-d4 .d4-j2-field > .d4-sfield-grip { display: grid; grid-row: 1; width: 36px; }
@@ -406,11 +392,8 @@
 }
 .ui-d4 .d4-j2-cnt { font: var(--d-type-meta); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) {
-  /* Respostas rápidas no celular (protótipo): mensagem na largura toda; Editar sem fundo, no centro, ⋯ à direita */
+  /* Respostas rápidas no celular (protótipo): mensagem na largura toda */
   .ui-d4 .d4-j2-tbl .d4-j2-qr > tbody > tr > td.d4-j2-qrtext { grid-column: 1 / -1; max-width: none; }
-  .ui-d4 .d4-j2-tbl .d4-j2-qr > tbody > tr > td.d4-stbl-act { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-  .ui-d4 .d4-j2-tbl .d4-j2-qr > tbody > tr > td.d4-stbl-act > .d4-btn:first-child { grid-column: 2; background: transparent; box-shadow: none; }
-  .ui-d4 .d4-j2-tbl .d4-j2-qr > tbody > tr > td.d4-stbl-act > :last-child { grid-column: 3; justify-self: end; }
 }
 /* Templates do WhatsApp (protótipo s2-tpl) */
 .ui-d4 .d4-j2-tplmeta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }

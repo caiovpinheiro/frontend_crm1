@@ -608,6 +608,7 @@ function AutomationMenu({
       className="d4-ag-more"
       align="end"
       label={`Mais ações de ${a.name}`}
+      icon={IconDots}
       menuLabel={`Ações de ${a.name}`}
       items={[
         {
@@ -801,13 +802,13 @@ function AutomationsTable({
                       ) : null}
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Fluxo">
                     <Flow automation={a} max={4} />
                   </td>
-                  <td className="d4-num">{successText(a)}</td>
-                  <td className="d4-num">{num(a.runs)}</td>
-                  <td>{a.lastRun}</td>
-                  <td>
+                  <td className="d4-num" data-label="Sucesso hoje">{successText(a)}</td>
+                  <td className="d4-num" data-label="Execuções hoje">{num(a.runs)}</td>
+                  <td data-label="Última hoje">{a.lastRun}</td>
+                  <td data-label="Ativa">
                     {can.edit ? (
                       <ActiveSwitch
                         automation={a}

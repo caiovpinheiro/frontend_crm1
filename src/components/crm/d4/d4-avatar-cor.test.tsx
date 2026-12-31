@@ -58,6 +58,7 @@ const PODE_PASSAR_SEED = [
   "app/(app)/grupos-whatsapp/grupos-whatsapp-d4.tsx: member.jid",
   "features/email-v2/components/email-d4.tsx: email.contact?.id ?? email.fromAddress",
   "features/email-v2/components/email-d4.tsx: m.contact?.id ?? m.fromAddress",
+  "features/inbox-v2/context/message-toast-context.tsx: contact?.id",
   "features/softphone/components/calls-d4.tsx: call.contact?.id ?? call.contactId ?? phone",
   // chat da equipe: id só quando o autor não está na sala (não há nome dele)
   "features/team-chat/message-list.tsx: author ? undefined : (message.authorId ?? authorName)",

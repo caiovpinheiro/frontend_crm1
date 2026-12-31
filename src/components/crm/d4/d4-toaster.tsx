@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 
 import { useAnySheetOpen } from "@/components/crm/d4/d4-sheet-open";
+import { useToastClearance } from "@/components/crm/d4/d4-toast-clearance";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useTopDialogNode } from "@/components/ui/top-dialog";
 
@@ -82,6 +83,7 @@ function usePauseOnFocus(host: HTMLElement | null) {
 /**
  * Sem X (decisão do coordenador, 24/12): o aviso fecha com o dedo (swipe, do sonner), com clique
  * nele ou com Esc quando o foco está nele. O botão de ação continua fazendo só a ação dele.
+ * Aviso de andamento não fecha (como na clássica) e o `D4Notice` só fecha pelo X dele.
  */
 function useDismissByClickOrEsc(host: HTMLElement | null) {
   React.useEffect(() => {
@@ -89,20 +91,23 @@ function useDismissByClickOrEsc(host: HTMLElement | null) {
     const dismiss = (li: HTMLElement) => {
       const title = li.querySelector("[data-title]")?.textContent ?? "";
       const hit = toast.getToasts().find((t) => "title" in t && typeof t.title === "string" && t.title === title);
-      toast.dismiss(hit?.id);
+      // Sem achar o aviso, nada: `dismiss()` sem id apagaria todos.
+      if (hit) toast.dismiss(hit.id);
     };
+    const fixed = (li: HTMLElement) => li.dataset.dismissible === "false" || li.dataset.type === "loading";
     const onClick = (e: MouseEvent) => {
       const t = e.target as Element | null;
       if (!t || t.closest("[data-button], [data-cancel], a, button")) return;
       const li = t.closest<HTMLElement>("[data-sonner-toast]");
-      if (li) dismiss(li);
+      if (li && !fixed(li)) dismiss(li);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const li = (e.target as Element | null)?.closest?.<HTMLElement>("[data-sonner-toast]");
       if (!li) return;
       e.stopPropagation();
-      dismiss(li);
+      if (fixed(li)) li.querySelector<HTMLButtonElement>("[data-close-button]")?.click();
+      else dismiss(li);
     };
     host.addEventListener("click", onClick);
     host.addEventListener("keydown", onKey);
@@ -118,6 +123,9 @@ export function D4Toaster() {
   const top = useTopDialogNode();
   const sheetOpen = useAnySheetOpen();
   const phone = useMediaQuery("(max-width: 760px)");
+  // Mesmo corte da barra de baixo do celular.
+  const tabbar = useMediaQuery("(max-width: 767px)");
+  const occupied = useToastClearance();
   // Celular com janela, painel ou folha aberta: embaixo ficam os botões deles; os avisos vão ao topo (área segura).
   const atTop = phone && (Boolean(top) || sheetOpen);
 
@@ -136,6 +144,10 @@ export function D4Toaster() {
   useDismissByClickOrEsc(host);
 
   if (!host) return null;
+  const above = occupied ? `${occupied + 12}px` : "0px";
+  const bottom = tabbar
+    ? `max(calc(88px * var(--d-scale, 1) + env(safe-area-inset-bottom, 0px)), ${above})`
+    : `max(24px, ${above})`;
   return createPortal(
     <Toaster
       className="d4-toaster"
@@ -143,8 +155,12 @@ export function D4Toaster() {
       theme="light"
       richColors={false}
       closeButton={false}
-      offset={24}
-      mobileOffset={atTop ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)", left: 12, right: 12 } : { bottom: "calc(88px * var(--d-scale, 1))", left: 12, right: 12 }}
+      // Um embaixo do outro, sem empilhar (protótipo #bw-toasts, vão de 8px).
+      expand
+      gap={8}
+      visibleToasts={5}
+      offset={{ top: 24, left: 24, right: 24, bottom }}
+      mobileOffset={atTop ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)", left: 12, right: 12 } : { bottom, left: 12, right: 12 }}
       icons={ICONS}
     />,
     host,

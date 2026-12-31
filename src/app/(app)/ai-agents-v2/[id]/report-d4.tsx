@@ -310,8 +310,8 @@ export function ReplyQualityD4<P extends string, S extends string, K extends str
                         {view.themes.map((t) => (
                           <tr key={t.theme}>
                             <th scope="row">{t.theme}</th>
-                            <td>{t.checked}</td>
-                            <td>
+                            <td data-label="Conferidas">{t.checked}</td>
+                            <td data-label="Com afirmação sem fonte">
                               {t.flagged} <span className="d4-ag-hint">({t.share})</span>
                             </td>
                           </tr>
@@ -594,7 +594,7 @@ export function ActionsReportD4({
       {rows?.length === 0 ? <p className="d4-ag-hint">Nenhuma ação com esses filtros no período.</p> : null}
       {rows && rows.length > 0 ? (
         <div className="d4-stbl-wrap" tabIndex={0} role="region" aria-label="Lista de ações" aria-busy={busy}>
-          <table className="d4-stbl d4-ag-acttbl">
+          <table className="d4-stbl d4-stbl-flow d4-ag-acttbl">
             <thead>
               <tr>
                 <th scope="col">Quando</th>
@@ -615,19 +615,19 @@ export function ActionsReportD4({
                   <React.Fragment key={r.id}>
                     <tr>
                       <td>{r.when}</td>
-                      <td>
+                      <td className="d4-stbl-nolb" data-label="Cliente">
                         <span className="d4-ag-keyh">
                           {r.client}
                           {r.test ? <D4Badge tone="warning">teste</D4Badge> : null}
                         </span>
                       </td>
-                      <td>{r.action}</td>
-                      <td>
+                      <td className="d4-stbl-nolb" data-label="Ação">{r.action}</td>
+                      <td className="d4-stbl-long" data-label="Detalhe">
                         {r.detail || "—"}
                         {r.reason ? <span className="d4-ag-hint">{r.reason}</span> : null}
                       </td>
-                      <td>{r.theme ?? <span className="d4-ag-hint">Sem assunto</span>}</td>
-                      <td>
+                      <td data-label="Assunto" data-d4-void={r.theme ? undefined : ""}>{r.theme ?? <span className="d4-ag-hint">Sem assunto</span>}</td>
+                      <td className="d4-stbl-nolb" data-label="Situação">
                         <D4Badge tone={r.status.tone}>{r.status.label}</D4Badge>
                       </td>
                       <td className="d4-stbl-act">

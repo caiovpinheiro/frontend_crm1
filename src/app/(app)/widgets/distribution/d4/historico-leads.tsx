@@ -123,10 +123,10 @@ export function HistoricoLeads({ ctx }: { ctx: DistTabContext }) {
           <D4State icon={IconSearch} headingLevel={3} title="Nenhum resultado na busca" text="Ajuste a pesquisa para ver outras atribuições." />
         ) : (
           <>
-            <ul className="d4-dist-log">
+            <ul className="d4-dist-log d4-stbl-fl">
               {visible.map((i) => (
                 <li key={i.id} className="d4-dist-lg">
-                  <div className="d4-dist-lgb">
+                  <div className="d4-dist-lgb d4-stbl-fr">
                     <time className="d4-meta d4-dist-num d4-dist-lgt" dateTime={i.createdAt}>
                       {formatDateTime(i.createdAt)}
                     </time>
