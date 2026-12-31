@@ -456,6 +456,7 @@ function LogsSearchFilterBar({
         clearDisabled={draftCount === 0 && activeCount === 0 && !search}
         title="Filtros"
         labelledBy="Filtros de logs"
+        needsApply
       >
         <FilterCategoryColumn title="Resultado" icon={<IconCircleCheck size={16} stroke={2.2} />}>
           {(

@@ -38,7 +38,9 @@ export interface D4FilterPanelProps {
   label?: string
   /** Um cartão só, mas largo (muitas etiquetas). */
   wide?: boolean
-  /** Botões a mais no rodapé (ex.: "Salvar filtro" do funil). */
+  /** A tela só filtra no botão: ele diz "Aplicar". Sem isto cada escolha já vale e ele diz "Concluir". */
+  needsApply?: boolean
+  /** Botões a mais no rodapé, entre "Limpar tudo" e a ação (ex.: "Salvar filtro" do funil). */
   extraFooter?: ReactNode
   /**
    * `cards` (padrão): `children` são `D4FilterCard`.
@@ -47,7 +49,7 @@ export interface D4FilterPanelProps {
   layout?: "cards" | "free"
   /**
    * Rodapé do Funil (protótipo `#dlg-b-filtros`): "N critérios · M negócios neste
-   * funil" à esquerda e os botões Limpar tudo · Salvar filtro · Aplicar.
+   * funil" à esquerda e os botões Limpar tudo · Salvar filtro · Concluir.
    * `matchCount` ausente: só "N critérios".
    */
   funnelFoot?: { matchCount?: number | null }
@@ -62,7 +64,7 @@ export interface D4FilterPanelProps {
   sheet?: boolean
   /**
    * Variante do Dashboard (protótipo `dlg` do d4-dash.js): uma coluna só, grupos sem cartão
-   * (título e dica na mesma linha, etiquetas embaixo), busca no alto e "Limpar" + "Aplicar" no rodapé.
+   * (título e dica na mesma linha, etiquetas embaixo), busca no alto.
    */
   stacked?: boolean
   /** Só `stacked`: campo de busca do alto. */
@@ -89,6 +91,7 @@ export function D4FilterPanel({
   description,
   label,
   wide = false,
+  needsApply = false,
   extraFooter,
   layout = "cards",
   stacked = false,
@@ -102,6 +105,9 @@ export function D4FilterPanel({
   children,
 }: D4FilterPanelProps) {
   const free = layout === "free"
+  // Celular: no rodapé, "Limpar tudo" e a ação dividem a linha. Só nas telas em que o protótipo desenha
+  // o rodapé empilhado (Contatos, Dashboard, Inbox e Funil) a ação ocupa a linha de cima.
+  const pileFoot = stacked || sheet || Boolean(funnelFoot) || Boolean(criteriaFoot)
   const clearOff = clearDisabled ?? count <= 0
   const body = (
     <>
@@ -159,7 +165,6 @@ export function D4FilterPanel({
         ) : countInSubtitle ? null : (
           <p role="status" className="d4-fp-status">{filterCountLabel(count)}</p>
         )}
-        {funnelFoot ? null : extraFooter}
         <ButtonGlass
           type="button"
           variant="glass"
@@ -168,11 +173,11 @@ export function D4FilterPanel({
           aria-disabled={clearOff || undefined}
           onClick={() => { if (!clearOff) onClear() }}
         >
-          {stacked ? "Limpar" : "Limpar tudo"}
+          Limpar tudo
         </ButtonGlass>
-        {funnelFoot ? extraFooter : null}
+        {extraFooter}
         <ButtonGlass type="button" variant="primary" onClick={onDone}>
-          {stacked || funnelFoot ? "Aplicar" : "Concluir"}
+          {needsApply ? "Aplicar" : "Concluir"}
         </ButtonGlass>
       </DialogFooter>
     </>
@@ -183,7 +188,7 @@ export function D4FilterPanel({
         ref={dialogRef}
         aria-label={label}
         size={free && wide ? "2xl" : "md"}
-        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack", windowed && "d4-fp-win", sheet && "d4-fp-sheet")}
+        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack", windowed && "d4-fp-win", sheet && "d4-fp-sheet", pileFoot && "d4-fp-pile")}
         bodyClassName={free ? "d4-fp-full" : undefined}
       >
         {body}
