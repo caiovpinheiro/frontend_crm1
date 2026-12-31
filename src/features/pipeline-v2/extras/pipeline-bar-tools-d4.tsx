@@ -422,7 +422,6 @@ export function SavedFiltersButtonD4({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Filtros salvos"
-        title="Filtros salvos"
         onClick={() => setOpen((v) => !v)}
       >
         <IconStar aria-hidden="true" />
