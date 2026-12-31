@@ -31,6 +31,8 @@ import {
   D4Switch,
   D4Textarea,
 } from "@/components/crm/d4";
+import { D4TemplatePreview } from "@/components/crm/d4/d4-template";
+import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -544,16 +546,11 @@ function MessageDialog({
           {preview ? (
             <div className="d4-fld" role="group" aria-label="Prévia com exemplo">
               <span className="d4-fld-label">Prévia com exemplo</span>
-              <div className="d4-o2-prev" data-testid="buttons-preview">
-                {preview}
-                {buttons
-                  .filter((b) => b.label.trim())
-                  .map((b, i) => (
-                    <span key={i} className="d4-o2-prevbtn">
-                      {b.label}
-                    </span>
-                  ))}
-              </div>
+              <D4TemplatePreview
+                data-testid="buttons-preview"
+                body={formatWhatsapp(preview)}
+                buttons={buttons.map((b) => ({ text: b.label }))}
+              />
             </div>
           ) : null}
         </div>
