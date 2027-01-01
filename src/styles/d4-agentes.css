@@ -42,7 +42,10 @@
 .ui-d4 .d4-cd-foot { display: flex; align-items: center; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
 .ui-d4 .d4-cd-retry { flex: none; height: 40px; padding: 0 16px; background: var(--d-field); box-shadow: none; font: var(--d-type-label); }
 .ui-d4 .d4-cd-page .d4-scard-ic[data-d4-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
-.ui-d4 .d4-cd-replies { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cd-answers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+.ui-d4 .d4-cd-answers > .d4-ag-stats { grid-template-columns: minmax(0, 1fr); }
+.ui-d4 .d4-cd-answers .d4-ag-stats dd.d4-meta { font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-cd-none p { margin: 0 0 4px; }
 .ui-d4 .d4-cd-none { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cd-none > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-cd-msg { display: grid; justify-items: start; gap: 6px; }
@@ -55,8 +58,7 @@
 .ui-d4 .d4-cd-fdata > .d4-stbl-wrap { margin-top: 8px; }
 .ui-d4 .d4-cd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ui-d4 .d4-cd-chips > .d4-tchip:not([aria-pressed="true"]), .ui-d4 .d4-cd-chips > .d4-btn { background: var(--d-field); box-shadow: none; }
-.ui-d4 .d4-cd-chips > .d4-tchip:not([aria-pressed="true"]):not(:disabled):hover, .ui-d4 .d4-cd-chips > .d4-btn:not(:disabled):hover { background: var(--d-field-hover); }
-.ui-d4 .d4-cd-chips > .d4-tchip:disabled { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-cd-chips > .d4-tchip:not([aria-pressed="true"]):hover, .ui-d4 .d4-cd-chips > .d4-btn:not(:disabled):hover { background: var(--d-field-hover); }
 .ui-d4 .d4-cd-st { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .ui-d4 .d4-cd-st > .d4-meta { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-cd-people .d4-cd-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -65,6 +67,7 @@
   .ui-d4 .d4-cd-two { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
+  .ui-d4 .d4-cd-answers { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-cd-fr { grid-template-columns: minmax(0, 1fr) auto; }
   .ui-d4 .d4-cd-fr .d4-cd-ft { grid-column: 1 / -1; grid-row: 2; }
 }

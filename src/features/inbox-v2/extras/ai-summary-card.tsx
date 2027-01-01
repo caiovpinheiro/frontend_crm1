@@ -1,9 +1,17 @@
 "use client";
 
-import { IconChevronRight as ChevronRight, IconCopy as Copy, IconNotes as Notes } from "@tabler/icons-react";
+import {
+  IconChevronDown as ChevronDown,
+  IconChevronRight as ChevronRight,
+  IconCopy as Copy,
+  IconLock as Lock,
+  IconNotes as Notes,
+} from "@tabler/icons-react";
 import * as React from "react";
 import { toast } from "sonner";
 
+import { D4Badge } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { parseSummaryContent } from "@/features/inbox-v2/extras/ai-summary-parse";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +35,8 @@ export function AISummaryCard({
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
+  const d4 = useUiD4Active();
+  const bodyId = React.useId();
   const parsed = React.useMemo(() => parseSummaryContent(content), [content]);
 
   const copy = async () => {
@@ -37,6 +47,55 @@ export function AISummaryCard({
       toast.error("Não foi possível copiar");
     }
   };
+
+  if (d4) {
+    // Nova interface: mesma família da nota interna (cartão na largura da conversa, raio 16), com o roxo da IA.
+    // O protótipo não tem este cartão.
+    return (
+      <section className="d4-aisum" aria-label="Resumo do atendimento">
+        <button
+          type="button"
+          className="d4-aisum-head"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={bodyId}
+        >
+          <span className="d4-aisum-ic" aria-hidden>
+            <Notes />
+          </span>
+          <span className="d4-aisum-main">
+            <span className="d4-aisum-top">
+              <strong className="d4-aisum-title">Resumo do atendimento</strong>
+              <D4Badge tone="ai" icon={<Lock aria-hidden />}>
+                só a equipe vê
+              </D4Badge>
+            </span>
+            {!open ? <span className="d4-aisum-line">{parsed.oneLine}</span> : null}
+          </span>
+          <span className="d4-aisum-meta">{[senderName, time].filter(Boolean).join(" · ")}</span>
+          <ChevronDown className="d4-aisum-chev" aria-hidden />
+        </button>
+        <div id={bodyId} className="d4-aisum-body" hidden={!open}>
+          {parsed.items.length > 0 ? (
+            <dl className="d4-aisum-dl">
+              {parsed.items.map((item) => (
+                <div key={item.label}>
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="d4-aisum-raw">{content}</p>
+          )}
+          <button type="button" className="d4-btn d4-aisum-copy" onClick={copy}>
+            <Copy aria-hidden />
+            Copiar
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="flex w-full justify-center px-2 py-1">

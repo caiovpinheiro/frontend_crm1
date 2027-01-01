@@ -19,7 +19,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconCalendarEvent, IconDots, IconPhone, IconRefresh, IconSettings, IconUsers, IconVolume } from "@tabler/icons-react";
+import { IconCalendarEvent, IconDots, IconPhone, IconRefresh, IconSettings } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { AppLoading } from "@/components/crm/app-loading";
@@ -39,11 +39,9 @@ import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4CardSkeleton, D4Menu, D4State } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import { todayIso, triggerLabel } from "@/components/crm/d4/d4-period-presets";
 import {
-  CALLS_PENDING,
   CALLS_SEGMENTS,
   CallsSearchD4,
   CallsStatusSelectD4,
@@ -54,7 +52,6 @@ import {
 } from "@/features/softphone/components/calls-d4";
 
 const noopSubscribe = () => () => {};
-const DIAL_PENDING = "Ainda não é possível discar por aqui.";
 
 interface CallsClientPageProps {
   navRail?: React.ReactNode;
@@ -185,19 +182,11 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
                       status: "Sincronizando…",
                     },
                   }),
-              primary: (
-                <>
-                  {phone ? <D4PendingBadge title={DIAL_PENDING} /> : null}
-                  <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled title={DIAL_PENDING}>
-                    <IconPhone aria-hidden />
-                    <span>Discar</span>
-                  </button>
-                </>
-              ),
               menu: (
                 <span ref={menuWrapRef} className="d4-cl-menuwrap">
                   <D4Menu
                     label="Mais ações de ligações"
+                    tip
                     menuLabel="Ações de ligações"
                     icon={phone ? undefined : IconDots}
                     align="end"
@@ -223,14 +212,6 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
                           ]
                         : []),
                       { label: "Configurações do softphone", icon: IconSettings, onSelect: () => router.push("/widgets?configure=calls_history") },
-                      // sem dado na API: no celular são botões desligados da barra; no computador ficam aqui
-                      ...(phone
-                        ? []
-                        : [
-                            { label: "Discar", icon: IconPhone, disabled: true, pending: DIAL_PENDING, separated: true },
-                            { label: "Só com gravação", icon: IconVolume, disabled: true, pending: CALLS_PENDING },
-                            { label: "Filtrar por atendente", icon: IconUsers, disabled: true, pending: CALLS_PENDING },
-                          ]),
                     ]}
                   />
                   {phone ? periodPicker(true) : null}

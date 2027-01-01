@@ -380,17 +380,15 @@ describe("ContactAside (D4)", () => {
     expect(within(campos).getByText("Educação")).toBeTruthy();
   });
 
-  it("Dados como o protótipo: sem recolher, Responsável sempre e a barra do score vazia e desligada", () => {
+  it("Dados como o protótipo: sem recolher, Responsável sempre e sem Score de engajamento (o CRM não calcula)", () => {
     render(wrap(<ContactAside contact={contact} />));
     const bloco = screen.getByRole("region", { name: "Dados" });
     expect(bloco.querySelector("h2 button")).toBeNull();
     const labels = Array.from(bloco.querySelectorAll("dt")).map((n) => n.textContent);
     expect(labels).toContain("Responsável");
-    const meter = within(bloco).getByRole("meter", { name: "Score de engajamento" });
-    expect(meter.getAttribute("aria-valuetext")).toBe("Dado pendente");
-    // O selo fica no rótulo; o valor é "—".
-    const pending = within(bloco).getByText("Dado pendente").closest("dt")!;
-    expect(pending.nextElementSibling!.textContent).toBe("—");
+    expect(within(bloco).queryByRole("meter")).toBeNull();
+    expect(within(bloco).queryByText(/Score de engajamento/)).toBeNull();
+    expect(within(bloco).queryByText("Dado pendente")).toBeNull();
   });
 
   it("recolher um bloco esconde só o conteúdo dele", () => {
@@ -468,7 +466,7 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
     expect(titulos.slice(0, 5)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio", "Campos do contato"]);
     const dados = screen.getByRole("region", { name: "Dados" });
     const rotulos = [...dados.querySelectorAll("dt")].map((n) => n.textContent);
-    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa", "Score de engajamento Dado pendente"]);
+    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa"]);
   });
 
   it("ordem com o Chat do site: … → Campos do contato → No site agora", () => {

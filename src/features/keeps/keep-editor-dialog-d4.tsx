@@ -6,8 +6,8 @@
  * e o que o protótipo desenha e o CRM já tem (fixar, arquivar/restaurar, mover para a lixeira, criar
  * nota nova). A clássica continua com `KeepEditorDialog`.
  *
- * Diferenças por falta de dado (dado pendente, desligado): menção @, "Vinculada a", "Só eu/Equipe" e
- * remover um anexo já enviado. O protótipo salva sozinho; o CRM salva no Concluir (fechar com mudança
+ * O CRM não tem menção @, vínculo da nota, visibilidade "Equipe" nem remover um anexo já enviado:
+ * nada disso aparece. O protótipo salva sozinho; o CRM salva no Concluir (fechar com mudança
  * pergunta "Descartar alterações?").
  *
  * O TipTap usa a mesma configuração de `keep-editor.tsx` (links só http/https/mailto/tel via isSafeHref);
@@ -27,8 +27,6 @@ import {
   IconAlertCircle,
   IconArchive,
   IconArrowBackUp,
-  IconAt,
-  IconBriefcase,
   IconCheck,
   IconCircleCheck,
   IconFile,
@@ -37,7 +35,6 @@ import {
   IconList,
   IconListCheck,
   IconListNumbers,
-  IconLock,
   IconMicrophone,
   IconNote,
   IconPaperclip,
@@ -46,12 +43,10 @@ import {
   IconPinFilled,
   IconPlus,
   IconTrash,
-  IconUsers,
   IconX,
 } from "@tabler/icons-react";
 
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { D4Avatar, D4Select } from "@/components/crm/d4";
+import { D4Avatar } from "@/components/crm/d4";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { isSafeHref } from "@/lib/safe-href";
 import { checklistFromDoc, checklistToDoc, type KeepCheckItem } from "./keep-checklist";
@@ -101,11 +96,6 @@ const extensions = [
   TaskItem.configure({ nested: true }),
   Placeholder.configure({ placeholder: PLACEHOLDER }),
 ];
-
-const PENDING_MENTION = "Dado pendente: o Keeps ainda não avisa pessoas da equipe";
-const PENDING_LINK = "Dado pendente: o CRM ainda não vincula notas a negócios ou contatos";
-const PENDING_VIS = "Dado pendente: o CRM ainda não compartilha notas com a equipe";
-const PENDING_ATT_RM = "Dado pendente: o CRM ainda não remove anexos de uma nota";
 
 function newItem(): KeepCheckItem {
   return { id: `li-${Math.random().toString(36).slice(2, 9)}`, text: "", checked: false };
@@ -445,11 +435,6 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
             </button>
           </D4Tip>
           <D4Tip>
-            <button type="button" className="d4-kn-tb-btn" aria-label="Mencionar alguém da equipe" title={PENDING_MENTION} disabled>
-              <IconAt aria-hidden />
-            </button>
-          </D4Tip>
-          <D4Tip>
             <button
               type="button"
               className="d4-kn-tb-btn"
@@ -616,11 +601,6 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
                     )}
                     <span className="d4-kn-meta">{fileSize(a.fileSize)}</span>
                   </span>
-                  <D4Tip>
-                    <button type="button" className="d4-kn-x-sm" aria-label={`Remover ${a.fileName}`} title={PENDING_ATT_RM} disabled>
-                      <IconX aria-hidden />
-                    </button>
-                  </D4Tip>
                 </span>
               );
             })}
@@ -651,40 +631,17 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
 
         {isNew && empty && !list ? (
           <div className="d4-kn-start">
-            <p>Folha em branco. Comece do jeito que preferir:</p>
+            <p>Folha em branco. Escreva ou comece por uma lista:</p>
             <div>
               <button type="button" className="d4-kn-chip" onClick={toggleTaskMode}>
                 <IconListCheck aria-hidden />
                 Lista de tarefas
-              </button>
-              <button type="button" className="d4-kn-chip" disabled title={PENDING_MENTION}>
-                <IconAt aria-hidden />
-                Mencionar alguém <D4PendingBadge title={PENDING_MENTION} />
-              </button>
-              <button type="button" className="d4-kn-chip" disabled title={PENDING_LINK}>
-                <IconBriefcase aria-hidden />
-                Vincular a um negócio <D4PendingBadge title={PENDING_LINK} />
               </button>
             </div>
           </div>
         ) : null}
 
         <div className="d4-kn-metarow">
-          <div className="d4-kn-field">
-            <label className="d4-kn-lbl" htmlFor={`${ids.title}-v`}>
-              <IconLink aria-hidden />
-              Vinculada a
-            </label>
-            <D4Select
-              id={`${ids.title}-v`}
-              className="d4-kn-select"
-              disabled
-              title={PENDING_LINK}
-              value=""
-              options={[{ value: "", label: "Sem vínculo" }]}
-              placeholder="Sem vínculo"
-            />
-          </div>
           <div className="d4-kn-by">
             <D4Avatar name={p.meName || "Você"} size="sm" srLabel={false} />
             <span>
@@ -723,16 +680,6 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
             })}
           </div>
         ) : null}
-        <div className="d4-seg d4-kn-seg" role="group" aria-label="Quem pode ver">
-          <button type="button" className="d4-seg-item" aria-pressed="true" disabled title="Só você vê suas notas">
-            <IconLock aria-hidden />
-            <span>Só eu</span>
-          </button>
-          <button type="button" className="d4-seg-item" aria-pressed="false" disabled title={PENDING_VIS}>
-            <IconUsers aria-hidden />
-            <span>Equipe</span>
-          </button>
-        </div>
         <span className="d4-kn-gap" />
         {!isNew && (p.onRestore || p.onArchive) ? (
           <D4Tip>

@@ -1,0 +1,51 @@
+/* Nova interface: nomes longos encurtam com reticências, nunca saem da caixa nem empilham linhas. */
+
+/* Canal de envio acima do campo de mensagem */
+.ui-d4 .d4-cp-top > div:has(> button[aria-label^="Canal de envio"]) { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.ui-d4 .d4-cp-top button[aria-label^="Canal de envio"] { min-width: 0; max-width: 100%; }
+.ui-d4 .d4-cp-top button[aria-label^="Canal de envio"] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ui-d4 .d4-cp-top button[aria-label^="Canal de envio"] > svg { flex: none; }
+
+/* Etapa no cartão escuro do negócio: uma linha, como já é na lateral da Inbox */
+.ui-d4 .d4-hero .d4-hero-stage button > span:not(.d4-sdot):not(:first-child),
+.ui-d4 .d4-hero .d4-hero-stage-static > span:not(.d4-sdot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tags do cartão escuro: uma linha; quem encolhe é a tag, e o "+N" e o "+" ficam ao lado */
+.ui-d4 .d4-hero-tagrow > .d4-ficha-tags { flex-wrap: nowrap; }
+.ui-d4 .d4-hero-tagrow > .d4-ficha-tags > .d4-tag { flex: 0 1 auto; min-width: 0; line-height: 24px; }
+.ui-d4 .d4-hero-tagrow > .d4-ficha-tags > :not(.d4-tag) { flex: none; }
+
+/* Etapas do Flow */
+.ui-d4 .d4-flr-i > .d4-flr-n { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Contatos: "Sem responsável" em uma linha */
+.ui-d4 .d4-cell-muted { white-space: nowrap; }
+
+/* Demandas: nome da coluna em uma linha */
+.ui-d4 .d4-dm-colname > h2 > .d4-dm-coln { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-dm-colname > h2 > .d4-dm-count { flex: none; }
+
+/* Kanban: a linha que o negócio não tem (aviso ou última mensagem) não deixa mais um vão no meio do cartão */
+.ui-d4 .d4-board .d4-deal:not(:has(> .d4-kc-st)) { --d4-kc-on-st: 0; }
+.ui-d4 .d4-board .d4-deal:not(:has(> .d4-prev)) { --d4-kc-on-prev: 0; }
+.ui-d4 .d4-deal > .d4-tags .d4-tag:not(:has(> *)) { max-width: 152px; }
+
+/* Conversa estreita: "Encerrar" e "Negócio" viram ícone antes de o nome do contato encurtar */
+@container d4conv (max-width: 620px) {
+  .ui-d4 .d4-ix-head .d4-ix-resolve, .ui-d4 .d4-ix-head .d4-ix-side { width: 36px; padding: 0; }
+  .ui-d4 .d4-ix-head .d4-ix-resolve-x, .ui-d4 .d4-ix-head .d4-ix-side-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Distribuição no celular: o relógio já não aparece; o ponto verde sozinho também não */
+@media (max-width: 760px) {
+  .ui-d4 .d4-dist-live > .d4-dist-dot { display: none; }
+}
+
+/* Celular: indicadores de Agentes de IA, Automações e Distribuição em duas colunas compactas, como em Campanhas */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ag-kpis:not([data-cols]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi { padding: 14px; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi-tile { display: none; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi-label { min-height: 0; align-items: flex-start; gap: 8px; }
+  .ui-d4 .d4-ag-kpis:not([data-cols]) .d4-kpi-value { font: 700 1.5rem/1.875rem var(--font-sans); }
+}

@@ -91,3 +91,9 @@
 .driver-popover.bwipo-driver-popover .driver-popover-arrow-side-bottom {
   border-bottom-color: var(--glass-bg-modal);
 }
+
+/* Nova interface no escuro: com o véu das janelas o alvo quase some no fundo; o recorte ganha o contorno de foco. */
+:root.ui-d4.v2-dark .driver-overlay path {
+  stroke: var(--focus-ring-color);
+  stroke-width: var(--focus-ring-width);
+}

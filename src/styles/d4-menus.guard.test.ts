@@ -4,7 +4,9 @@
  *   2. campo de data nativo (use DateInput ou DatePicker; a HORA continua nativa);
  *   3. menu ou popover caseiro: portal próprio ou caixa presa ao gatilho (use D4Menu, D4Layer ou D4ChoiceLayer);
  *   4. caixa de tags fora do D4TagPicker;
- *   5. `title` nativo em botão ou link só com ícone (envolva com `<D4Tip>`).
+ *   5. `title` nativo em botão ou link só com ícone (envolva com `<D4Tip>`);
+ *   6. botão ou link só com ícone sem dica nenhuma (envolva com `<D4Tip label="…">`, o mesmo texto do `aria-label`).
+ *      Caixa de marcar, interruptor e opção de menu não contam; o ⋯ de linha de lista usa `D4Menu` sem `tip`.
  * O que está num ramo só da interface atual (`!d4 && …`, depois de `if (d4) return`, componente `…Classic`) não conta.
  * Exceção nova só com o motivo em uma linha. Se a contagem mudou, ajuste a lista.
  */
@@ -18,13 +20,14 @@ import { describe, expect, it } from "vitest";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
 
-type Rule = "select" | "data" | "popover" | "tags" | "title";
+type Rule = "select" | "data" | "popover" | "tags" | "title" | "semdica";
 const USE: Record<Rule, string> = {
   select: "<select> nativo: use SelectNative, SelectSwitch ou D4Select.",
   data: "data nativa: use DateInput (components/ui/date-input.tsx) ou DatePicker.",
   popover: "menu/popover caseiro: use D4Menu, D4Layer ou D4ChoiceLayer (components/crm/d4).",
   tags: "caixa de tags própria: use D4TagPicker (components/crm/d4/d4-tag-picker.tsx).",
   title: "title nativo em botão de ícone: envolva com <D4Tip>.",
+  semdica: "botão só com ícone sem dica: envolva com <D4Tip label=…>.",
 };
 
 const D4_TEST = /^(d4|d4Ui|isD4|d4Active|variant === "d4")$/;
@@ -72,7 +75,7 @@ function iconOnly(n: ts.Node, sf: ts.SourceFile): boolean {
 }
 
 export function scan(name: string, text: string): Record<Rule, number> {
-  const out: Record<Rule, number> = { select: 0, data: 0, popover: 0, tags: 0, title: 0 };
+  const out: Record<Rule, number> = { select: 0, data: 0, popover: 0, tags: 0, title: 0, semdica: 0 };
   const sf = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const hit = (rule: Rule, n: ts.Node) => {
     if (!classicOnly(n, sf)) out[rule]++;
@@ -94,6 +97,13 @@ export function scan(name: string, text: string): Record<Rule, number> {
         const parent = ts.isJsxElement(n.parent) ? n.parent.openingElement.tagName.getText(sf) : "";
         if (!/Tip/.test(parent)) hit("title", n);
       }
+    }
+    if (open && ts.isJsxElement(n) && /^(button|a|Link|ButtonGlass)$/.test(open.tagName.getText(sf))) {
+      const has = (k: string) => open.attributes.properties.some((a) => ts.isJsxAttribute(a) && a.name.getText(sf) === k);
+      const role = open.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText(sf) === "role")?.getText(sf) ?? "";
+      const inTip = ts.isJsxElement(n.parent) && /Tip|Tooltip/.test(n.parent.openingElement.tagName.getText(sf));
+      const icons = n.children.some((c) => ts.isJsxElement(c) || ts.isJsxSelfClosingElement(c) || (ts.isJsxExpression(c) && c.expression)) && n.children.every((c) => iconOnly(c, sf));
+      if (icons && !inTip && !has("title") && !has("data-auto-tip") && !/checkbox|switch|radio|menuitem|option/.test(role)) hit("semdica", n);
     }
     if (ts.isCallExpression(n) && /(^|\.)createPortal$/.test(n.expression.getText(sf))) hit("popover", n);
     ts.forEachChild(n, visit);
@@ -155,6 +165,10 @@ describe("menus, seletores, datas, tags e dicas da D4", () => {
     expect(scan("a.tsx", tela('<button title="Editar"><IconPencil /></button>')).title).toBe(1);
     expect(scan("a.tsx", tela('<D4Tip><button title="Editar"><IconPencil /></button></D4Tip>')).title).toBe(0);
     expect(scan("a.tsx", tela('<button title="Editar">Editar</button>')).title).toBe(0);
+    expect(scan("a.tsx", tela('<button aria-label="Editar"><IconPencil /></button>')).semdica).toBe(1);
+    expect(scan("a.tsx", tela('<D4Tip label="Editar"><button aria-label="Editar"><IconPencil /></button></D4Tip>')).semdica).toBe(0);
+    expect(scan("a.tsx", tela('<button role="checkbox" aria-label="Concluída"><IconCheck /></button>')).semdica).toBe(0);
+    expect(scan("a.tsx", tela('<button aria-label="Editar">Editar</button>')).semdica).toBe(0);
     expect(scan("a.tsx", "function T() { if (d4) { return <X />; } return <select />; }").select).toBe(0);
   });
 });

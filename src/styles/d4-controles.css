@@ -17,11 +17,6 @@
 .ui-d4 .d4-search.d4-search-field { display: flex; flex: none; width: 100%; background: var(--d-field); box-shadow: none; }
 @media (max-width: 760px) { .ui-d4 .d4-search.d4-search-field > input { font-size: 1rem; } }
 
-/* ── Selo "Dado pendente" (D4PendingBadge): um tamanho só, o do .badge do protótipo (24 px, 12/500).
-      As classes repetidas vencem os tamanhos que cada tela dava; a margem negativa deixa o selo caber na linha
-      do rótulo sem empurrar o campo. ── */
-.ui-d4 .d4-badge.d4-pend.d4-pend.d4-pend.d4-pend { gap: 6px; height: 24px; min-height: 0; margin-block: -3px; padding: 0 10px; font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
-
 /* ── Título de coluna que ordena: o desenho não muda; a área de toque chega a 32 px. ── */
 .ui-d4 button[data-sort], .ui-d4 th[scope="col"] > button { position: relative; }
 .ui-d4 button[data-sort]::before, .ui-d4 th[scope="col"] > button::before { content: ""; position: absolute; inset: calc((100% - 32px) / 2) 0; }

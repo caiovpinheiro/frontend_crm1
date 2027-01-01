@@ -48,13 +48,12 @@ describe("SegmentsD4", () => {
     expect([updatedAgo(undefined), updatedAgo("x")]).toEqual(["", ""]);
   });
 
-  it("abre o primeiro segmento no editor; OU fica desligado com dado pendente", async () => {
+  it("abre o primeiro segmento no editor; sem a opção OU", async () => {
     ui();
     expect(screen.getByRole("heading", { name: "Editar segmento" })).toBeTruthy();
     expect((screen.getByLabelText("Nome do segmento") as HTMLInputElement).value).toBe("Clientes ativos");
-    const ou = screen.getByRole("button", { name: "Qualquer condição (OU)" }) as HTMLButtonElement;
-    expect(ou.disabled).toBe(true);
-    expect(ou.title).toMatch(/^Dado pendente/);
+    expect(screen.getByText("Contatos que atendem a todas as condições")).toBeTruthy();
+    expect(screen.queryByText(/Qualquer condição/)).toBeNull();
   });
 
   // Produção (9d527c29, campaigns-segments.tsx:109-121 e 327): conta só no clique, com os filtros da tela.
@@ -67,16 +66,10 @@ describe("SegmentsD4", () => {
     expect(screen.queryByText(/Marina/)).toBeNull();
     const count = document.querySelector(".d4-k1-sg-count")!;
     expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos. Total da base: Veja em Contatos");
-    expect(count.querySelector(".d4-k1-sg-meter")?.childElementCount).toBe(0);
     expect(count.querySelector(".d4-k1-sg-meta")?.textContent).toContain("bia");
-    // Lista: "—" em cada segmento; os selos ficam só no cabeçalho (Campanhas e Contatos).
-    const rows = Array.from(document.querySelectorAll(".d4-k1-sg-end strong"));
-    expect(rows.length).toBeGreaterThan(0);
-    expect(new Set(rows.map((r) => r.textContent))).toEqual(new Set(["—"]));
-    expect(document.querySelectorAll(".d4-k1-sg-cols [title^='Dado pendente']")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Prévia" }));
     // Produção (campaigns-segments.tsx:331-333): só o número; a API manda nomes, a tela não mostra.
-    // O total da base pediria outra chamada: fica "—" e a barra, vazia.
+    // O total da base pediria outra chamada: aponta para Contatos.
     const total = await screen.findByText("12");
     expect(total.closest("p")?.textContent).toBe("12contatos. Total da base: Veja em Contatos");
     expect(screen.queryByText(/Marina|Por exemplo/)).toBeNull();
@@ -87,16 +80,11 @@ describe("SegmentsD4", () => {
     expect(JSON.parse(String(init.body))).toEqual({ filters: { search: "bia" } });
   });
 
-  it("lista: um selo em cada cabeçalho (Campanhas e Contatos) e \"—\" em cada linha", () => {
+  it("lista: sem as contagens que a API não traz", () => {
     ui();
     const list = screen.getByRole("region", { name: "Segmentos salvos" });
-    const heads = Array.from(list.querySelectorAll(".d4-k1-sg-cols > span"));
-    expect(heads.map((h) => h.textContent)).toEqual(["Campanhas Dado pendente", "Contatos Dado pendente"]);
-    expect(within(list).getAllByText("Dado pendente")).toHaveLength(2);
-    for (const row of within(list).getAllByRole("button")) {
-      expect(row.textContent).toContain("— campanhas");
-      expect(row.textContent).not.toContain("Dado pendente");
-    }
+    expect(within(list).getAllByRole("button").length).toBeGreaterThan(0);
+    expect(list.textContent).not.toMatch(/Campanhas|campanhas|Contatos|—|Dado pendente/);
   });
 
   it("Novo segmento: nome vazio mostra erro; com nome salva com os filtros", async () => {

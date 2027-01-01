@@ -145,11 +145,11 @@
 .ui-d4 .d4-jan-lbname > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-jan-lbhead { display: flex; flex: none; gap: 8px; }
 .ui-d4 .d4-jan-lbhead > .d4-btn { height: 36px; }
-.ui-d4 .d4-jan-stage { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-stage { display: flex; min-width: 0; padding: 12px; border-radius: 16px; background: var(--d-work); }
 .ui-d4 .d4-jan-canvas { display: flex; flex: 1; min-width: 0; height: min(62dvh, 640px); overflow: auto; }
 .ui-d4 .d4-jan-canvas > img { flex: none; max-width: 100%; max-height: 100%; margin: auto; border-radius: 12px; object-fit: contain; transform-origin: center; }
 @media (max-width: 760px) {
-  .ui-d4 .d4-jan-stage { gap: 0; padding: 4px; }
+  .ui-d4 .d4-jan-stage { padding: 4px; }
   .ui-d4 .d4-jan-lbtop.d4-jan-lbtop { padding-bottom: 12px; }
   .ui-d4 .d4-jan-lbname { flex: 1 1 60%; }
   .ui-d4 .d4-jan-lbhead { flex: 1 1 100%; flex-wrap: wrap; }
@@ -182,8 +182,6 @@
 /* Dashboard: o canto arredondado do invólucro do card cortava o "I" de "Indicadores". */
 .ui-d4 .d4-dz-flow > div > div:has(> div > .d4-dz-kpis) { border-radius: 0; }
 
-/* Selo "Dado pendente" ao lado do rótulo. */
-.ui-d4 .d4-jan-pend { display: inline-flex; margin-left: 6px; vertical-align: middle; }
 
 .ui-d4 .d4-jan-unlink { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); }
 .ui-d4 .d4-jan-unlink:hover { background: var(--color-secondary); color: var(--color-destructive); }

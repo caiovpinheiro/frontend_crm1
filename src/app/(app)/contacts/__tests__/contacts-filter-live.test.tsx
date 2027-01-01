@@ -96,6 +96,9 @@ describe("filtro de Contatos", () => {
     await tick()
     expect(busca.value).toBe("vi")
     expect(estado().textContent).toBe("1 filtro ativo")
+    // A API de contatos não filtra por canal, valor nem ação vencida.
+    expect(screen.queryByText(/Canal de origem|Valor mínimo|Só atrasados|Dado pendente/)).toBeNull()
+    expect(etiqueta(/^Sem responsável/)).toBeTruthy()
     fireEvent.click(etiqueta(/^Limpar tudo/))
     await tick()
     expect(d.onClear).toHaveBeenCalledTimes(1)

@@ -137,7 +137,8 @@ describe("Automações (D4)", () => {
     expect(ok.getByText("98%")).toBeTruthy();
     expect(ok.getByText("1.284")).toBeTruthy();
     expect(ok.queryByRole("img", { name: "Fluxo com 4 passos" })).toBeNull();
-    expect(ok.getByText("Dado pendente")).toBeTruthy();
+    expect(screen.queryByText(/Dado pendente/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Rascunhos|^Com erro/ })).toBeNull();
     expect(ok.getByRole("link", { name: "Editar fluxo Boas-vindas" }).getAttribute("href")).toBe("/automations/a1");
     await waitFor(() => expect(kpi("Ativas").textContent).toContain("2 de 4"));
     expect(kpi("Pausadas").textContent).toContain("2");
@@ -247,6 +248,16 @@ describe("Automações (D4)", () => {
     expect(await screen.findByRole("heading", { name: "Nenhuma automação para “zzz”" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Mostrar todas" }));
     await card("Boas-vindas");
+  });
+
+  it("sem espaço no cabeçalho: os filtros viram um botão com a mesma lista em menu", async () => {
+    setup();
+    await card("Boas-vindas");
+    fireEvent.click(await screen.findByRole("button", { name: "Filtrar automações: Todas" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Pausadas (2)" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Boas-vindas" })).toBeNull());
+    expect(sent("GET").some((p) => p.includes("active=false"))).toBe(true);
+    expect(screen.getByRole("button", { name: "Filtrar automações: Pausadas" }).dataset.on).toBe("true");
   });
 
   it("pausar avisa e Desfazer volta", async () => {

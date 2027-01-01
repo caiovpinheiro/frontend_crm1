@@ -31,7 +31,6 @@ import {
 
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   createSavedFilter,
@@ -177,26 +176,16 @@ export function CardFieldsPopoverD4({
               {KC_ROWS.map(([id, label]) => {
                 const on = !off.includes(id);
                 return (
-                  <React.Fragment key={id}>
-                    {/* Protótipo: "Campos personalizados" vem antes de Tags; o quadro ainda não recebe esses campos. */}
-                    {id === "tags" ? (
-                      <label className="d4-menu-item d4-pop-ck" data-off="">
-                        <input type="checkbox" className="d4-sr" checked={false} disabled readOnly />
-                        <span>Campos personalizados</span>
-                        <D4PendingBadge title="Dado pendente: o quadro ainda não recebe os campos personalizados de cada negócio." />
-                      </label>
-                    ) : null}
-                    <label className="d4-menu-item d4-pop-ck">
-                      <input
-                        type="checkbox"
-                        className="d4-sr"
-                        checked={on}
-                        onChange={() => onChange(on ? [...off, id] : off.filter((x) => x !== id))}
-                      />
-                      <span>{label}</span>
-                      {on ? <IconCheck aria-hidden="true" /> : null}
-                    </label>
-                  </React.Fragment>
+                  <label key={id} className="d4-menu-item d4-pop-ck">
+                    <input
+                      type="checkbox"
+                      className="d4-sr"
+                      checked={on}
+                      onChange={() => onChange(on ? [...off, id] : off.filter((x) => x !== id))}
+                    />
+                    <span>{label}</span>
+                    {on ? <IconCheck aria-hidden="true" /> : null}
+                  </label>
                 );
               })}
               <div className="d4-menu-sep" role="separator" />
@@ -422,7 +411,6 @@ export function SavedFiltersButtonD4({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Filtros salvos"
-        title="Filtros salvos"
         onClick={() => setOpen((v) => !v)}
       >
         <IconStar aria-hidden="true" />

@@ -37,26 +37,23 @@ export interface ModuleDef {
   name: string;
   desc: string;
   /**
-   * Células do protótipo. Ausente = não se aplica ("—"). `null` = o protótipo tem,
-   * o CRM ainda não: aparece desligada. Texto = a permissão que a célula liga.
+   * A permissão que cada célula liga. Ausente = o CRM não tem essa ação no módulo ("—").
    */
-  cells: Partial<Record<CellId, string | null>>;
+  cells: Partial<Record<CellId, string>>;
   /** O alcance existe no CRM (é um só para Inbox e Negócios). */
   scope?: boolean;
 }
 
 export const MODULES: readonly ModuleDef[] = [
-  { id: "inbox", name: "Inbox", desc: "Conversas e atendimento", scope: true, cells: { v: "conversation:view", c: null, e: null, d: "conversation:delete_messages" } },
+  { id: "inbox", name: "Inbox", desc: "Conversas e atendimento", scope: true, cells: { v: "conversation:view", d: "conversation:delete_messages" } },
   { id: "contatos", name: "Contatos", desc: "Pessoas e leads", cells: { v: "contact:view", c: "contact:create", e: "contact:edit", d: "contact:delete", x: "contact:export" } },
-  { id: "empresas", name: "Empresas", desc: "Organizações dos contatos", cells: { v: "company:view", c: "company:create", e: "company:edit", d: "company:delete", x: null } },
-  { id: "negocios", name: "Negócios", desc: "Pipeline e propostas", scope: true, cells: { v: "deal:view", c: "deal:create", e: "deal:edit", d: "deal:delete", x: null } },
+  { id: "empresas", name: "Empresas", desc: "Organizações dos contatos", cells: { v: "company:view", c: "company:create", e: "company:edit", d: "company:delete" } },
+  { id: "negocios", name: "Negócios", desc: "Pipeline e propostas", scope: true, cells: { v: "deal:view", c: "deal:create", e: "deal:edit", d: "deal:delete" } },
   { id: "tarefas", name: "Tarefas", desc: "Agenda e follow-ups", cells: { v: "task:view", c: "task:create", e: "task:edit", d: "task:delete" } },
   { id: "automacoes", name: "Automações", desc: "Fluxos e gatilhos", cells: { v: "automation:view", c: "automation:create", e: "automation:edit", d: "automation:delete" } },
-  { id: "campanhas", name: "Campanhas", desc: "Envios em massa", cells: { v: "campaign:view", c: "campaign:create", e: "campaign:edit", d: null, x: null } },
+  { id: "campanhas", name: "Campanhas", desc: "Envios em massa", cells: { v: "campaign:view", c: "campaign:create", e: "campaign:edit" } },
   { id: "relatorios", name: "Relatórios", desc: "Vendas e atendimento", cells: { v: "report:view", x: "report:export" } },
   { id: "agentes", name: "Agentes de IA", desc: "Comportamento e conhecimento", cells: { v: "ai_agent:view", c: "ai_agent:create", e: "ai_agent:edit", d: "ai_agent:delete" } },
-  { id: "config", name: "Configurações da organização", desc: "Canais, funis, campos e usuários", cells: { v: null, e: null } },
-  { id: "faturamento", name: "Faturamento", desc: "Plano, faturas e pagamento", cells: { v: null, e: null, x: null } },
 ];
 
 export const TABLE_KEYS: ReadonlySet<string> = new Set(
@@ -67,11 +64,6 @@ export const TABLE_KEYS: ReadonlySet<string> = new Set(
 export function cellKey(m: ModuleDef, cell: CellId, catalogKeys: ReadonlySet<string>): string | null {
   const key = m.cells[cell];
   return key && catalogKeys.has(key) ? key : null;
-}
-
-/** Ações do protótipo que o CRM ainda não separa neste módulo. */
-export function pendingCells(m: ModuleDef, catalogKeys: ReadonlySet<string>): CellId[] {
-  return CELL_IDS.filter((c) => c in m.cells && !cellKey(m, c, catalogKeys));
 }
 
 /**

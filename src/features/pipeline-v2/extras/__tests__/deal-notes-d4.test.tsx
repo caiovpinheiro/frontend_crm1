@@ -42,14 +42,13 @@ describe("aba Notas (D4)", () => {
     expect(init?.body).toBe(JSON.stringify({ content: "Ligar amanhã" }));
   });
 
-  it("nota com autor; Fixar, Excluir e Só eu vejo desligados", async () => {
+  it("nota com autor; sem Fixar, Excluir, Editor completo e Só eu vejo", async () => {
     setup([NOTE]);
     await screen.findByText("Pediu desconto");
     expect(screen.getByText("Marina Alves")).toBeTruthy();
-    for (const name of ["Fixar", "Excluir", "Editor completo"]) {
-      expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
-    }
-    expect((screen.getByRole("checkbox", { name: "Só eu vejo" }) as HTMLInputElement).disabled).toBe(true);
+    for (const name of ["Fixar", "Excluir", "Editor completo"]) expect(screen.queryByRole("button", { name })).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
   });
 
   it("em <negócio> só nas notas deste negócio, não nas do contato", async () => {

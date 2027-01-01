@@ -2,10 +2,8 @@
 
 /**
  * Respostas rápidas na nova interface (protótipo `#/settings/respostas-rapidas`):
- * cartão com busca, tabela Atalho / Título / Mensagem, Editar e ⋯ (Excluir).
+ * cartão com busca, tabela Título / Mensagem, Editar e ⋯ (Excluir).
  *
- * - Atalho: a API não tem atalho próprio (o "/" da conversa busca pelo título),
- *   então a coluna e o campo ficam como dado pendente; nada é inventado a partir do título.
  * - Grupo e anexo existem só no CRM: ficam em "Mais opções" na janela.
  * - "Importar respostas padrão" (só no CRM) fica no ⋯ do cartão.
  */
@@ -20,8 +18,7 @@ import { D4Section } from "@/components/crm/d4/d4-field-controls";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4TemplatePreview } from "@/components/crm/d4/d4-template";
 import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
-import { D4CfgRefresh, D4CfgSearch, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4CfgRefresh, D4CfgSearch, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
@@ -37,7 +34,6 @@ import {
 } from "@/features/conversations-settings/hooks/use-quick-replies";
 import { DEFAULT_QUICK_REPLIES } from "@/features/inbox-v2/extras/quick-reply-catalog";
 
-export const QR_SHORTCUT_PENDING = pendingTitle("a resposta rápida ainda não tem atalho próprio; o “/” da conversa busca pelo título.");
 const MAX_BODY = 1000;
 /** Mesmos tipos da janela clássica. */
 const MEDIA_ACCEPT_QR = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm";
@@ -110,6 +106,7 @@ export function QuickRepliesD4() {
             <D4CfgRefresh label="Respostas rápidas" onClick={() => void refetch()} busy={isFetching && !isLoading} />
             <D4Menu
               label="Mais ações de respostas rápidas"
+              tip
               menuLabel="Ações de respostas rápidas"
               icon={IconDots}
               align="end"
@@ -169,15 +166,10 @@ export function QuickRepliesD4() {
             }
           />
         ) : (
-          <>
-          <D4PendingBadge title={QR_SHORTCUT_PENDING} text="Atalho: dado pendente" className="d4-o2-pend" mobileOnly />
           <div className="d4-stbl-wrap d4-j2-tbl">
             <table className="d4-stbl d4-j2-qr" aria-label="Respostas rápidas">
               <thead>
                 <tr>
-                  <th scope="col">
-                    Atalho <D4PendingBadge title={QR_SHORTCUT_PENDING} />
-                  </th>
                   <th scope="col">Título</th>
                   <th scope="col">Mensagem</th>
                   <th scope="col">
@@ -188,9 +180,6 @@ export function QuickRepliesD4() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td data-d4-l="Atalho" data-d4-void="">
-                      <span className="d4-meta">—</span>
-                    </td>
                     <td className="d4-stbl-main" data-d4-l="Título">
                       <strong>{r.title}</strong>
                     </td>
@@ -223,7 +212,6 @@ export function QuickRepliesD4() {
               </tbody>
             </table>
           </div>
-          </>
         )}
       </D4SettingsCard>
 
@@ -346,14 +334,9 @@ function QuickReplyDialogD4({ reply, groups, onClose }: { reply: QuickReply | nu
           submit();
         }}
       >
-        <div className="d4-j2-grid2">
-          <D4Field label={<>Atalho <D4PendingBadge title={QR_SHORTCUT_PENDING} className="d4-o2-pend" /></>} disabled hint="Por enquanto, a conversa busca pelo título">
-            <D4Input value="" readOnly disabled title={QR_SHORTCUT_PENDING} />
-          </D4Field>
-          <D4Field label="Título" required error={errors.title}>
-            <D4Input value={d.title} autoComplete="off" autoFocus onChange={(e) => set("title", e.target.value)} />
-          </D4Field>
-        </div>
+        <D4Field label="Título" required error={errors.title}>
+          <D4Input value={d.title} autoComplete="off" autoFocus onChange={(e) => set("title", e.target.value)} />
+        </D4Field>
         <D4Field
           label={
             <>

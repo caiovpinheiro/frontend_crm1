@@ -1,6 +1,5 @@
 "use client";
 
-import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { useEffect, useState } from "react";
 import { IconPencil } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -8,7 +7,6 @@ import { toast } from "sonner";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { InputGlass } from "@/components/crm/input-glass";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
-import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import {
   FormDialog,
@@ -148,18 +146,10 @@ export function EditCompanyDialog({
           <D4Field label="Razão social" required>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
           </D4Field>
-          <D4Field label={<>Nome fantasia<D4Pend why="nome fantasia da empresa" /></>}>
-            <D4Input disabled placeholder="Como a empresa é conhecida" />
-          </D4Field>
           <div className="d4-cf-2">
             <D4Field label="Segmento">
               <D4Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Ex.: Varejo alimentar" autoComplete="off" />
             </D4Field>
-            <D4Field label={<>Porte<D4Pend why="porte da empresa (funcionários)" /></>}>
-              <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
-            </D4Field>
-          </div>
-          <div className="d4-cf-2">
             <div className="d4-fld">
               <span className="d4-fld-label">Cidade e UF</span>
               <div className="d4-jan-cityuf">
@@ -167,13 +157,7 @@ export function EditCompanyDialog({
                 <D4Input aria-label="Estado" value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
               </div>
             </div>
-            <D4Field label={<>Responsável<D4Pend why="responsável pela empresa" /></>}>
-              <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
-            </D4Field>
           </div>
-          <D4Field label={<>Site<D4Pend why="site da empresa" /></>}>
-            <D4Input disabled placeholder="empresa.com.br" />
-          </D4Field>
           <D4Field label="Telefone" optional>
             <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
           </D4Field>

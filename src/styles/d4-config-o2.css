@@ -9,15 +9,6 @@
   .ui-d4 .d4-o2-tbl .d4-stbl-act > .d4-btn:not([data-variant]) { background: var(--d-field); box-shadow: none; }
   .ui-d4 .d4-o2-tbl .d4-stbl-act > .d4-btn:not([data-variant]):hover { background: var(--d-field-hover); }
 }
-@media (max-width: 767px) {
-  .ui-d4 .d4-o2-tbl .d4-stbl > tbody > tr > td.d4-o2-void { display: none; }
-}
-
-/* ── Selo "Dado pendente": um por tela, com o motivo na dica ── */
-.ui-d4 .d4-badge.d4-o2-pend { vertical-align: middle; }
-.ui-d4 .d4-badge.d4-o2-pend[data-d4-mobile] { align-self: flex-start; justify-self: start; }
-.ui-d4 .d4-fld-label > .d4-badge.d4-o2-pend { margin-block: -4px; }
-@media (min-width: 768px) { .ui-d4 .d4-badge.d4-o2-pend[data-d4-mobile] { display: none; } }
 
 /* ── Cabeçalho do cartão no celular (como Tags e Produtos): o botão principal ocupa o resto da linha ── */
 @media (max-width: 767px) {

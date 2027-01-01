@@ -9,8 +9,8 @@
  * ações de escrita somem sem a permissão que o servidor confere em cada rota.
  */
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
 import * as React from "react";
 import Link from "next/link";
@@ -56,8 +56,6 @@ export type AutomationRowD4 = Omit<Automation, "trigger"> & { trigger: string };
 
 type AuditState = { data?: AutomationsAudit; failed: boolean };
 type BrokenAutomation = { id: string; name: string; message: string };
-
-const PENDING_FILTER = "Dado pendente: ainda não dá para filtrar a lista por este estado.";
 
 const num = (n: number) => n.toLocaleString("pt-BR");
 const plural = (n: number, one: string, many: string) =>
@@ -156,12 +154,12 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
     </Link>
   ) : null;
 
-  const errorCount = audit.data ? num(broken.length) : "—";
   const moreMenu = (
   <D4Menu
     align="end"
     icon={phone ? undefined : IconDots}
     label="Mais ações de automações"
+    tip
     menuLabel="Ações de automações"
     items={[
       {
@@ -179,13 +177,6 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             },
           ]
         : []),
-      // No celular estes dois ficam na linha dos atalhos; aqui, no computador.
-      ...(phone
-        ? []
-        : [
-            { label: `Só com erro (${errorCount})`, icon: IconAlertTriangle, disabled: true, separated: true, pending: PENDING_FILTER },
-            { label: "Só rascunhos", icon: IconPencil, disabled: true, pending: PENDING_FILTER },
-          ]),
     ]}
   />
   );
@@ -228,21 +219,6 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
         aria-label="Filtrar automações"
       >
         {filterChips}
-        {[
-          { label: "Com erro", count: errorCount },
-          { label: "Rascunhos", count: "—" },
-        ].map((c) => (
-          <button
-            key={c.label}
-            type="button"
-            className="d4-tchip"
-            aria-pressed={false}
-            disabled
-            title={PENDING_FILTER}
-          >
-            {c.label} <span className="d4-ag-n">{c.count}</span>
-          </button>
-        ))}
       </div>
     </div>
   );
@@ -326,9 +302,15 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
               : {
                   search: searchField,
                   shortcuts: (
-                    <div className="d4-ph-group" role="group" aria-label="Filtrar automações">
-                      {filterChips}
-                    </div>
+                    <D4HeaderChips
+                      label="Filtrar automações"
+                      options={filters.map((f) => ({ id: String(f.id), label: f.label, count: f.count }))}
+                      value={String(filter)}
+                      onChange={(id) => {
+                        const f = filters.find((x) => String(x.id) === id);
+                        if (f) props.onFilterChange(f.id);
+                      }}
+                    />
                   ),
                   views: <D4ViewSeg value={view} onChange={props.onViewChange} />,
                 }),
@@ -734,7 +716,6 @@ function AutomationCardD4({
         </div>
       </dl>
       <div className="d4-scard-foot">
-        <D4PendingBadge title="Quem cuida desta automação ainda não aparece aqui." />
         <span className="d4-tk-spacer" />
         <Link
           href={hrefOf(a.id)}

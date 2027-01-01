@@ -5,8 +5,7 @@
  * Abre pelo ⋯ do campo de mensagem ("Arquivos desta conversa"); o clipe vai direto à escolha do arquivo.
  * "Escolher do computador" e arrastar põem os arquivos no composer, como o clipe da clássica.
  * "Arquivos desta conversa" lista os anexos já enviados na sala (dados das mensagens carregadas):
- * "Ver" abre o arquivo; "Anexar" de novo fica desligado (dado pendente: a API de envio só
- * aceita arquivo novo, enviado pelo upload).
+ * "Ver" abre o arquivo.
  */
 import { useRef, useState } from "react";
 import {
@@ -143,15 +142,6 @@ export function AttachDialogD4({
                       <IconEye aria-hidden />
                       <span>Ver</span>
                     </a>
-                    <button
-                      type="button"
-                      className="d4-btn d4-chat-ax-pick"
-                      disabled
-                      aria-label={`Anexar ${f.name || "arquivo"}`}
-                      title="Dado pendente: ainda não dá para reenviar um arquivo da conversa; só um arquivo novo."
-                    >
-                      Anexar
-                    </button>
                   </span>
                 </li>
               );

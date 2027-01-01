@@ -31,7 +31,6 @@ import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Checkbox, D4Section } from "@/components/crm/d4/d4-field-controls";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4TemplatePreview, D4VarRow, D4VarText } from "@/components/crm/d4/d4-template";
-import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import type { CrmVariableOption } from "@/components/crm/variable-shortcut-input";
@@ -45,7 +44,6 @@ export type TplSlot = { id: string; component: "header" | "body"; key: string };
 
 const MAX_BODY = 1024;
 const MAX_BUTTON = 25;
-const EDIT_PENDING = pendingTitle("o CRM ainda não edita um template que já foi para a Meta; para mudar, duplique e envie outro");
 const META_MANAGER = "https://business.facebook.com/latest/whatsapp_manager/message_templates";
 
 const CAT_HINT: Record<TplCategory, string> = {
@@ -75,7 +73,7 @@ const BTN_PT: Record<string, string> = {
 const NEW_BTN_OPTIONS = [
   { value: "QUICK_REPLY", label: BTN_PT.QUICK_REPLY },
   { value: "URL", label: BTN_PT.URL },
-  { value: "PHONE_NUMBER", label: BTN_PT.PHONE_NUMBER, description: "Dado pendente: só pelo JSON, em Mais opções", disabled: true },
+  { value: "PHONE_NUMBER", label: BTN_PT.PHONE_NUMBER, description: "Pelo JSON, em Mais opções", disabled: true },
 ];
 
 /* ───────── Prévia ───────── */
@@ -917,21 +915,9 @@ export function WaTemplateViewDialogD4({
       title={`Template ${row.name}`}
       description="A Meta analisa cada template antes de liberar o envio."
       footer={
-        pending ? (
-          <ButtonGlass variant="primary" type="button" className={formDialogPrimaryClass} onClick={onClose} autoFocus>
-            Fechar
-          </ButtonGlass>
-        ) : (
-          <>
-            <ButtonGlass variant="glass" type="button" className={formDialogCancelClass} onClick={onClose}>
-              Fechar
-            </ButtonGlass>
-            <ButtonGlass variant="primary" type="button" className={formDialogPrimaryClass} aria-disabled="true" title={EDIT_PENDING}>
-              <IconSend className="size-5" aria-hidden />
-              Enviar para análise<span className="d4-sr"> (indisponível)</span>
-            </ButtonGlass>
-          </>
-        )
+        <ButtonGlass variant="primary" type="button" className={formDialogPrimaryClass} onClick={onClose} autoFocus>
+          Fechar
+        </ButtonGlass>
       }
     >
       {st.key === "Reprovado" ? (

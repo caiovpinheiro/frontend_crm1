@@ -2,17 +2,15 @@
 
 /**
  * Gaveta de detalhe da demanda na nova interface (D4) — protótipo d4-m3.js (`dmDrawerHtml`):
- * número e tipo, título, quem abriu, Coluna/Prioridade/Responsável, descrição, checklist,
- * comentários e histórico; rodapé com voto, Excluir e Arquivar. Só apresentação: a busca e a
- * gravação ficam em `item-drawer.tsx`. Checklist, cliente e Arquivar não existem na API e
- * ficam desligados ("dado pendente"). O Tipo, que o CRM edita e o protótipo não mostra, entra
+ * número e tipo, título, quem abriu, Coluna/Prioridade/Responsável, descrição, comentários e
+ * histórico; rodapé com voto e Excluir. Só apresentação: a busca e a gravação ficam em
+ * `item-drawer.tsx`. Checklist, cliente e Arquivar não existem na API e não aparecem. O Tipo, que o CRM edita e o protótipo não mostra, entra
  * na mesma grade dos campos.
  */
 import * as React from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
-  IconArchive,
   IconArrowsSplit,
   IconCircleCheck,
   IconFolders,
@@ -26,10 +24,9 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Field, D4Input, D4Select, D4State, D4Textarea } from "@/components/crm/d4";
+import { D4Avatar, D4Field, D4Select, D4State, D4Textarea } from "@/components/crm/d4";
 import { D4Panel } from "@/components/crm/d4/d4-panel";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { DEMAND_ARCHIVE_PENDING, DEMAND_PENDING, DemandTypeBadge, DemandVoteChip, demandRef } from "@/app/(app)/demands/demands-d4";
+import { DemandTypeBadge, DemandVoteChip, demandRef } from "@/app/(app)/demands/demands-d4";
 import { D4FormSkeleton } from "@/components/crm/d4/d4-skeleton";
 import { EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "./types";
 
@@ -120,10 +117,6 @@ export function DemandDrawerD4(p: DemandDrawerD4Props) {
           Excluir
         </button>
       ) : null}
-      <button type="button" className="d4-btn d4-dm-tbtn" disabled title={DEMAND_ARCHIVE_PENDING}>
-        <IconArchive aria-hidden />
-        Arquivar
-      </button>
     </div>
   ) : undefined;
 
@@ -182,18 +175,6 @@ export function DemandDrawerD4(p: DemandDrawerD4Props) {
               Descrição
             </h3>
             <p className="d4-dm-text">{item.description || "Sem descrição."}</p>
-          </section>
-
-          <section className="d4-dm-sec" aria-labelledby="d4-dm-h2">
-            <h3 className="d4-dm-sectitle" id="d4-dm-h2">
-              Checklist <D4PendingBadge title="Dado pendente: o CRM ainda não guarda itens de checklist." />
-            </h3>
-            <div className="d4-dm-addline" title={DEMAND_PENDING}>
-              <D4Input type="text" placeholder="Adicionar item e pressionar Enter" aria-label="Novo item do checklist" disabled />
-              <button type="button" className="d4-btn d4-dm-sqbtn" aria-label="Adicionar item" disabled>
-                <IconPlus aria-hidden />
-              </button>
-            </div>
           </section>
 
           <section className="d4-dm-sec" aria-labelledby="d4-dm-h3">

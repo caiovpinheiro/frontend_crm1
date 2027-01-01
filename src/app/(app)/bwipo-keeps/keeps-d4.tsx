@@ -5,8 +5,7 @@
  * Só apresentação: notas, pastas, categorias, arrastar, importar e o editor continuam na página
  * (`client-page.tsx`) com as mesmas chamadas da clássica.
  *
- * O CRM não tem notas da equipe, vínculo com negócio/contato nem link de nota: "Compartilhadas",
- * "Copiar link" e "Compartilhar com a equipe" ficam no lugar do protótipo, desligados (dado pendente).
+ * O CRM não tem notas da equipe, cópia nem link de nota: o que o protótipo desenha disso não aparece.
  * O que o CRM tem e o protótipo não desenha fica perto: Lixeira (chip), Favoritar (no ⋯),
  * filtro de cor, Keeps/Categorias (no cabeçalho; no celular, no ⋯) e Importar (no ⋯ do cabeçalho).
  */
@@ -14,11 +13,9 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import {
   IconArchive,
   IconArrowBackUp,
-  IconCopy,
   IconDots,
   IconFolders,
   IconLayoutGrid,
-  IconLink,
   IconLock,
   IconPalette,
   IconPaperclip,
@@ -29,7 +26,6 @@ import {
   IconSearch,
   IconStar,
   IconTrash,
-  IconUsers,
 } from "@tabler/icons-react";
 
 import { D4Tip } from "@/components/crm/d4/d4-tip";
@@ -87,9 +83,6 @@ export function KeepsNewButtonD4({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** Motivo do "Compartilhadas" desligado (chip no celular, item do ⋯ no computador). */
-export const KEEPS_SHARED_PENDING = "Notas da equipe: dado pendente (o CRM ainda não compartilha notas)";
-
 /** Chips que funcionam, também em pílulas no cabeçalho (computador). */
 export const KEEPS_CHIPS: { id: KeepsChipD4; label: string }[] = [
   { id: "all", label: "Todas" },
@@ -145,40 +138,16 @@ export function KeepsToolbarD4({
   counts: Partial<Record<KeepsChipD4, number>>;
   extra?: ReactNode;
 }) {
-  const chips: { id: KeepsChipD4 | "shared"; label: string }[] = [
-    ...KEEPS_CHIPS.slice(0, 3),
-    { id: "shared", label: "Compartilhadas" },
-    ...KEEPS_CHIPS.slice(3),
-  ];
   return (
     <div className="d4-kp-tools">
       <KeepsSearchD4 q={q} onQ={onQ} />
       <div className="d4-kp-chips" role="group" aria-label="Filtros" data-tour="keeps-folders">
-        {chips.map((c) =>
-          c.id === "shared" ? (
-            <button
-              key={c.id}
-              type="button"
-              className="d4-kp-chip"
-              aria-pressed={false}
-              disabled
-              title={KEEPS_SHARED_PENDING}
-            >
-              {c.label}
-            </button>
-          ) : (
-            <button
-              key={c.id}
-              type="button"
-              className="d4-kp-chip"
-              aria-pressed={chip === c.id}
-              onClick={() => onChip(c.id as KeepsChipD4)}
-            >
-              {c.label}
-              {counts[c.id as KeepsChipD4] !== undefined ? <span className="d4-count">{counts[c.id as KeepsChipD4]}</span> : null}
-            </button>
-          ),
-        )}
+        {KEEPS_CHIPS.map((c) => (
+          <button key={c.id} type="button" className="d4-kp-chip" aria-pressed={chip === c.id} onClick={() => onChip(c.id)}>
+            {c.label}
+            {counts[c.id] !== undefined ? <span className="d4-count">{counts[c.id]}</span> : null}
+          </button>
+        ))}
         {extra}
       </div>
     </div>
@@ -246,9 +215,6 @@ export function KeepCardD4(p: KeepCardD4Props) {
   const moreItems: D4MenuItem[] = [
     { label: "Abrir e editar", icon: IconPencil, onSelect: p.onOpen },
     ...(p.onFavorite ? [{ label: note.favorite ? "Tirar dos favoritos" : "Favoritar", icon: IconStar, onSelect: p.onFavorite }] : []),
-    { label: "Duplicar", icon: IconCopy, pending: "Dado pendente: o CRM ainda não duplica notas", disabled: true },
-    { label: "Copiar link", icon: IconLink, pending: "Dado pendente: a nota ainda não tem endereço próprio", disabled: true },
-    { label: "Compartilhar com a equipe", icon: IconUsers, pending: "Dado pendente: o CRM ainda não compartilha notas", disabled: true },
     ...(p.onTrash ? [{ label: p.trashLabel ?? "Excluir", description: note.trashed ? undefined : "Dá para restaurar pela Lixeira", icon: IconTrash, tone: "danger" as const, separated: true, onSelect: p.onTrash }] : []),
   ];
 

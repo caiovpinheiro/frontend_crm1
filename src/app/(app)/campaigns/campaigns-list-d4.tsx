@@ -27,7 +27,6 @@ import {
   IconChecks,
   IconCircleCheck,
   IconClock,
-  IconCopy,
   IconDots,
   IconEye,
   IconLoader2,
@@ -385,6 +384,7 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
             menu: (
               <D4Menu
                 label={phone ? "Ordem e seção" : "Mais ações"}
+                tip
                 // No celular a lista é sempre em cartões: não há Cartões/Tabela para escolher.
                 menuLabel="Ordem e seção"
                 icon={phone ? undefined : IconDots}
@@ -566,22 +566,10 @@ function CampaignMenu({
   );
 }
 
-/** Ícones do rodapé do cartão (protótipo): Duplicar (sem API: desligado) e Excluir (desligado onde o CRM não permite; a confirmação vem da tela). */
+/** Ícone do rodapé do cartão (protótipo): Excluir (desligado onde o CRM não permite; a confirmação vem da tela). */
 function CardIconActions({ campaign: c, onDelete }: { campaign: CampaignListItem; onDelete: (c: CampaignListItem) => void }) {
   return (
     <>
-      <D4Tip>
-        <button
-          type="button"
-          className="d4-btn"
-          data-variant="icon"
-          disabled
-          aria-label={`Duplicar ${c.name}`}
-          title="Dado pendente: ainda não dá para duplicar uma campanha."
-        >
-          <IconCopy aria-hidden />
-        </button>
-      </D4Tip>
       <D4Tip>
         <button
           type="button"

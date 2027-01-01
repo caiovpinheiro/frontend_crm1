@@ -177,10 +177,9 @@ describe("Nova campanha D4 · corpo do POST", () => {
     // O canal escolhido está conectado: o aviso geral aparece, mas a nota segue a de rascunho.
     expect(screen.queryByText("Reconecte o WhatsApp para continuar.")).toBeNull();
     expect(screen.getByText(/criada como rascunho/)).toBeTruthy();
-    // Selo junto do rótulo, nunca texto solto no lugar do valor.
-    expect(screen.queryByText("dado pendente")).toBeNull();
-    for (const b of screen.getAllByText("Dado pendente")) expect(b.className).toContain("d4-badge");
-    expect(screen.getByRole("heading", { name: /Custo estimado/ }).textContent).toContain("Dado pendente");
+    // O CRM não estima custo nem separa quem fica de fora: nada disso aparece.
+    expect(screen.queryByText(/dado pendente/i)).toBeNull();
+    expect(screen.queryByText(/Custo estimado|Sem opt-in registrado|Vão receber/)).toBeNull();
     // Voltar escrito e a etapa atual.
     expect(screen.getByRole("link", { name: "Voltar para Campanhas" }).textContent).toBe("Campanhas");
     expect(screen.getByText("Etapa 4 de 4 · Revisão")).toBeTruthy();
@@ -210,10 +209,10 @@ describe("Nova campanha D4 · corpo do POST", () => {
     });
   });
 
-  it("segmento escolhido mostra quantos contatos tem; nada de 'dado pendente' solto", () => {
+  it("segmento escolhido mostra quantos contatos tem; sem 'dado pendente'", () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
-    expect(screen.queryByText("dado pendente")).toBeNull();
+    expect(screen.queryByText(/dado pendente/i)).toBeNull();
     fireEvent.click(radio(/Clientes VIP/));
     return waitFor(() => expect(radio(/Clientes VIP/).closest("label")!.textContent).toContain("3 contatos"));
   });
@@ -434,13 +433,10 @@ describe("Nova campanha D4 · navegação e erros", () => {
     expect(before(document.getElementById("d4cn-channel")!, radio(/Texto livre/))).toBe(true);
   });
 
-  it("Salvar rascunho fica desligado, com o selo e o motivo em português simples", () => {
+  it("sem Salvar rascunho: a campanha só é criada no último passo", () => {
     mount();
-    const b = screen.getByRole("button", { name: "Salvar rascunho" }) as HTMLButtonElement;
-    expect(b.disabled).toBe(true);
-    const badge = b.nextElementSibling!;
-    expect(badge.textContent).toBe("Dado pendente");
-    expect(badge.getAttribute("title")).toMatch(/só é criada no último passo/);
+    expect(screen.queryByRole("button", { name: "Salvar rascunho" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Cancelar" })).toBeTruthy();
   });
 
   it("trocar o tipo também limpa o template, mas clicar no tipo já marcado não", () => {

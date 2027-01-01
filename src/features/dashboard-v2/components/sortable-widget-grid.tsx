@@ -73,6 +73,11 @@ const GRID_CONFIG = {
 const D4_GRID_GAP = 20;
 /** Altura salva só vale (D4, pilha) se passar do conteúdo por mais que um degrau de linha da grade. */
 const FLOW_KEEP_SLACK_PX = 24;
+/**
+ * Cards de números: o conteúdo não estica, então a altura salva (medida na interface clássica, que é mais
+ * alta) só deixaria um vão vazio na pilha da nova interface.
+ */
+const FLOW_CONTENT_ONLY: ReadonlySet<string> = new Set(["kpis", "funnel", "tabKpis"]);
 export const D4_GRID_EXTRA_PX = D4_GRID_GAP - DASHBOARD_GRID_MARGIN[1];
 export const D4_GRID_CONFIG = {
   ...GRID_CONFIG,
@@ -581,7 +586,7 @@ export function SortableWidgetGrid({
           const saved = savedById.get(item.i);
           const savedPx = saved ? saved.h * (D4_GRID_CONFIG.rowHeight + D4_GRID_GAP) - D4_GRID_GAP : 0;
           const natural = naturalPx.get(item.i) ?? 0;
-          const keep = natural > 0 && savedPx > natural + FLOW_KEEP_SLACK_PX;
+          const keep = !FLOW_CONTENT_ONLY.has(item.i) && !item.i.startsWith("stage:") && natural > 0 && savedPx > natural + FLOW_KEEP_SLACK_PX;
           return (
             <div
               key={item.i}

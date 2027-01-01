@@ -180,14 +180,6 @@ describe("D4Menu: itens novos", () => {
     expect(copy.querySelector("kbd")?.textContent).toBe("⌘C");
   });
 
-  it("item sem dado: selo ao lado do nome, desligado, com o motivo na dica", () => {
-    openRich([{ label: "Copiar link", icon: IconPencil, pending: "Dado pendente: ainda sem endereço", disabled: true }]);
-    const item = screen.getByRole("menuitem", { name: "Copiar link" });
-    expect(item.hasAttribute("disabled")).toBe(true);
-    expect(item.title).toBe("Dado pendente: ainda sem endereço");
-    expect(within(item).getByText("Dado pendente").className).toContain("d4-badge");
-  });
-
   it("item de perigo vai para o fim, depois de um separador", () => {
     openRich();
     const menu = screen.getByRole("menu");
@@ -314,5 +306,35 @@ describe("D4Menu: dentro de janela e abrindo janela", () => {
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole("menuitem", { name: "Abrir janela" }));
     expect(focusedAtSelect).toBe(trigger);
+  });
+});
+
+describe("dica do ⋯", () => {
+  afterEach(() => document.documentElement.classList.remove("ui-d4"));
+
+  it("com `tip` mostra o nome do botão; sem ele (linha de lista) não há dica", async () => {
+    document.documentElement.classList.add("ui-d4");
+    render(
+      <>
+        <D4Menu tip label="Mais ações de tags" menuLabel="Ações" items={items()} />
+        <D4Menu label="Mais ações de VIP" menuLabel="Ações" items={items()} />
+      </>,
+    );
+    fireEvent.pointerMove(screen.getByRole("button", { name: "Mais ações de VIP" }), { pointerType: "mouse" });
+    await settle();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    const button = screen.getByRole("button", { name: "Mais ações de tags" });
+    fireEvent.pointerMove(button, { pointerType: "mouse" });
+    await settle();
+    expect(screen.getByRole("tooltip").textContent).toContain("Mais ações de tags");
+    // Abrir e fechar no toque: o foco volta ao botão e a dica não fica presa.
+    fireEvent.pointerDown(button, { pointerType: "touch" });
+    fireEvent.click(button);
+    await settle();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    act(() => button.focus());
+    await settle();
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });

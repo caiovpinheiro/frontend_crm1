@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/form-dialog"
 import { TypedSuggestionsD4 } from "@/components/crm/d4/d4-typed-suggestions"
 import { D4Field, D4Input, D4Select, D4Textarea } from "@/components/crm/d4"
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useTeamUsers } from "@/features/pipeline-v2/hooks/use-deal-mutations"
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments"
@@ -60,9 +59,6 @@ interface ActivityComposerProps {
   /** Tipo já marcado ao abrir (ex.: "reuniao" no Agendar reunião). Padrão: tarefa. */
   presetKind?: ActivityKind
 }
-
-const DURATION_PENDING = "Dado pendente: a duração da tarefa ainda não é guardada."
-const LOCATION_PENDING = "Dado pendente: o local da tarefa ainda não é guardado."
 
 const pillOff =
   "border-border bg-card text-muted-foreground hover:bg-secondary"
@@ -671,40 +667,15 @@ export function ActivityComposer({
       )}
 
       {d4 && (
-        <div className={cn("grid gap-3", usesDuration ? "grid-cols-2" : "grid-cols-1")}>
-          <div className="d4-fld">
-            <span className="d4-fld-label">Data</span>
-            <DatePicker
-              value={date}
-              onChange={setDate}
-              shape="soft"
-              placeholder="Escolher data"
-              triggerClassName="d4-fld-ctl"
-            />
-          </div>
-          {/* O servidor não guarda duração nem local: desligados, para ninguém digitar algo que se perde. */}
-          {usesDuration && (
-            <div title={DURATION_PENDING}>
-              <D4Field
-                label={<>Duração (min) <D4PendingBadge title={DURATION_PENDING} /></>}
-                id="ac-dur"
-                disabled
-              >
-                <D4Input type="number" value="" placeholder="—" readOnly />
-              </D4Field>
-            </div>
-          )}
-          {usesLocation && (
-            <div className="col-span-2" title={LOCATION_PENDING}>
-              <D4Field
-                label={<>Local <D4PendingBadge title={LOCATION_PENDING} /></>}
-                id="ac-loc"
-                disabled
-              >
-                <D4Input value="" placeholder="Endereço ou link" readOnly />
-              </D4Field>
-            </div>
-          )}
+        <div className="d4-fld">
+          <span className="d4-fld-label">Data</span>
+          <DatePicker
+            value={date}
+            onChange={setDate}
+            shape="soft"
+            placeholder="Escolher data"
+            triggerClassName="d4-fld-ctl"
+          />
         </div>
       )}
 

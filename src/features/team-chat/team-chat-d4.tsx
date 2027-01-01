@@ -9,7 +9,7 @@
  * O que o CRM tem e o protótipo não desenha fica no lugar mais próximo do padrão D4:
  * busca da lista e o ⋯ (Novo grupo, Mostrar, Minhas pendências) no topo da lista (Nova conversa: no cabeçalho; no celular, no mesmo ⋯);
  * Fixar, Arquivar e Silenciar no ⋯ de cada linha (e no botão direito); Detalhes e Favoritar no
- * cabeçalho da conversa. Cargo do colega ("Gerente comercial") e Thread com respostas: dado pendente.
+ * cabeçalho da conversa.
  */
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -22,8 +22,6 @@ import {
   IconHash,
   IconLayoutSidebarRight,
   IconMessage,
-  IconPhone,
-  IconVideo,
   IconMessagePlus,
   IconPin,
   IconPinnedOff,
@@ -162,7 +160,7 @@ export function TeamChatD4(p: TeamChatD4Props) {
               <D4Skeleton width="40%" height={44} radius={18} className="d4-chat-sk-out" />
               <D4Skeleton width="60%" height={56} radius={18} />
             </div>
-            <D4Skeleton width="100%" height={120} radius={24} />
+            <D4Skeleton width="100%" height={48} radius={24} />
           </div>
         </div>
         <span className="d4-sr">Carregando…</span>
@@ -302,7 +300,7 @@ function ChatListD4(p: TeamChatD4Props & { phone: boolean }) {
           <span className="d4-sr">Buscar conversas</span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar conversas" autoComplete="off" />
         </label>
-        <D4Menu label="Mais opções da lista" menuLabel="Conversas" items={menu} align="end" className="d4-chat-find-more" />
+        <D4Menu label="Mais opções da lista" tip menuLabel="Conversas" items={menu} align="end" className="d4-chat-find-more" />
       </div>
       {pendencies ? (
         <PendenciesD4
@@ -542,18 +540,10 @@ export function ChatHeadD4({
     onSearchChange("");
     searchBtn.current?.focus();
   };
-  const phone = useMediaQuery("(max-width: 760px)");
   const items: D4MenuItem[] = [
     { label: favorited ? "Remover dos favoritos" : "Favoritar", icon: favorited ? IconStarOff : IconStar, onSelect: onToggleFavorite },
   ];
   if (isGroupRoom(room)) items.push({ label: "Editar grupo", icon: IconUsersGroup, onSelect: onAddMembers });
-  // No celular o cabeçalho não comporta tudo: Ligar e Vídeo (desligados, dado pendente) vão para o ⋯.
-  if (phone) {
-    items.push(
-      { label: "Ligar · dado pendente", icon: IconPhone, disabled: true, separated: true, onSelect: () => {} },
-      { label: "Chamada de vídeo · dado pendente", icon: IconVideo, disabled: true, onSelect: () => {} },
-    );
-  }
   const where = isDirect ? "Buscar na conversa" : "Buscar no canal";
 
   return (
@@ -576,21 +566,6 @@ export function ChatHeadD4({
           </div>
         </div>
         <div className="d4-ix-acts">
-          {/* Chamadas internas: o CRM ainda não tem; ficam à vista, desligadas (sem toast). */}
-          {phone ? null : (
-            <>
-              <D4Tip>
-                <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
-                  <IconPhone aria-hidden />
-                </button>
-              </D4Tip>
-              <D4Tip>
-                <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
-                  <IconVideo aria-hidden />
-                </button>
-              </D4Tip>
-            </>
-          )}
           <D4Tip>
             <button
               ref={searchBtn}
@@ -629,7 +604,7 @@ export function ChatHeadD4({
               ) : null}
             </button>
           </D4Tip>
-          <D4Menu label="Mais ações da conversa" menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" />
+          <D4Menu label="Mais ações da conversa" tip menuLabel="Conversa" items={items} align="end" className="d4-ix-tool" />
         </div>
       </header>
       {searchOpen ? (

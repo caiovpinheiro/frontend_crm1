@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { D4Tip } from "@/components/crm/d4/d4-tip";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconExternalLink, IconMessageCircle, IconPhoto, IconX } from "@tabler/icons-react";
+import { IconDownload, IconExternalLink, IconPhoto, IconX } from "@tabler/icons-react";
 
 import {
   Dialog,
@@ -107,29 +106,15 @@ export function ImageLightbox({
                 <IconExternalLink size={16} aria-hidden />
                 <span>Abrir em nova aba</span>
               </a>
-              <button type="button" className="d4-btn" disabled title="Dado pendente: a imagem aberta não informa a mensagem de origem">
-                <IconMessageCircle size={16} aria-hidden />
-                <span>Abrir na conversa</span>
-              </button>
             </div>
           </DialogHeader>
           <DialogClose />
           <div className="d4-jan-stack" onClick={(e) => e.stopPropagation()}>
             <div className="d4-jan-stage">
-              <D4Tip>
-                <button type="button" className="d4-jan-icbtn" disabled aria-label="Arquivo anterior" title="Dado pendente: lista de arquivos da conversa">
-                  <IconChevronLeft size={20} />
-                </button>
-              </D4Tip>
               <div className="d4-jan-canvas" tabIndex={0} role="group" aria-label="Imagem ampliável">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={src} alt={alt || "Imagem"} />
               </div>
-              <D4Tip>
-                <button type="button" className="d4-jan-icbtn" disabled aria-label="Próximo arquivo" title="Dado pendente: lista de arquivos da conversa">
-                  <IconChevronRight size={20} />
-                </button>
-              </D4Tip>
             </div>
           </div>
         </DialogContent>

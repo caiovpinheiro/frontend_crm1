@@ -10,7 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
   send: vi.fn(),
+  d4: false,
 }));
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }));
 
 vi.mock("sonner", () => ({ toast: h.toast }));
 vi.mock("@/features/inbox-v2/hooks", () => ({
@@ -41,6 +43,7 @@ import { AudioRecorderButton } from "../audio-recorder-button";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.d4 = false;
   vi.stubGlobal("MediaRecorder", FakeRecorder);
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
@@ -107,5 +110,42 @@ describe("AudioRecorderButton com destino próprio (grupos WhatsApp)", () => {
     await waitFor(() => expect(sendFile).toHaveBeenCalled());
     expect(sendFile.mock.calls[0]![1]).toMatch(/^audio-\d+\./);
     expect(h.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("AudioRecorderButton na nova interface (D4)", () => {
+  it("gravação e prévia usam a barra da D4; parar, ouvir, descartar e enviar seguem iguais", async () => {
+    h.d4 = true;
+    h.send.mockResolvedValue({ message: { id: "m1" } });
+    const { container } = render(
+      <TooltipProvider>
+        <AudioRecorderButton conversationId="conv-1" channelId="canal-cliente" />
+      </TooltipProvider>,
+    );
+    fireEvent.click(screen.getAllByRole("button")[0]!);
+    const stop = await screen.findByRole("button", { name: "Parar gravação" });
+    expect(container.querySelector(".d4-cp-rec[role='status'] .d4-chat-rec-dot")).toBeTruthy();
+    expect(container.querySelector(".d4-cp-rec > .d4-chat-rec-t")?.textContent).toMatch(/^\d+:\d{2}$/);
+    expect(stop.getAttribute("data-kind")).toBe("go");
+    expect(screen.getByRole("button", { name: "Descartar gravação" }).getAttribute("data-kind")).toBe("danger");
+    fireEvent.click(stop);
+    const send = await screen.findByRole("button", { name: "Enviar áudio" });
+    expect(send.closest(".d4-cp-rec")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reproduzir" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Descartar áudio" })).toBeTruthy();
+    fireEvent.click(send);
+    await waitFor(() => expect(h.send).toHaveBeenCalled());
+    expect(h.send.mock.calls[0]![0]).toMatchObject({ channelId: "canal-cliente" });
+  });
+
+  it("na interface atual a barra segue sem classe da D4", async () => {
+    const { container } = render(
+      <TooltipProvider>
+        <AudioRecorderButton conversationId="conv-1" />
+      </TooltipProvider>,
+    );
+    fireEvent.click(screen.getAllByRole("button")[0]!);
+    await screen.findByRole("button", { name: "Parar gravação" });
+    expect(container.querySelector("[class*='d4-']")).toBeNull();
   });
 });

@@ -27,7 +27,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconDeviceMobile, IconFingerprint as Fingerprint, IconId, IconInfoCircle as Info, IconLoader2 as Loader2, IconLanguage, IconLock, IconMail, IconMessage2, IconTrash, IconRefresh as RefreshCw, IconSparkles as Sparkles, IconUpload, IconUserCircle } from "@tabler/icons-react";
+import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconDeviceMobile, IconFingerprint as Fingerprint, IconId, IconInfoCircle as Info, IconLoader2 as Loader2, IconLock, IconMessage2, IconTrash, IconRefresh as RefreshCw, IconSparkles as Sparkles, IconUpload, IconUserCircle } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -36,8 +36,7 @@ import { InputGlass } from "@/components/crm/input-glass";
 import { Label } from "@/components/ui/label";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Textarea } from "@/components/ui/textarea";
-import { D4Badge, D4Select, D4SettingsCard, D4State, D4Textarea } from "@/components/crm/d4";
-import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { D4SettingsCard, D4State } from "@/components/crm/d4";
 import { useCanOpenSecurityD4 } from "@/app/(app)/settings/_components/settings-nav-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipHost } from "@/components/ui/tooltip";
@@ -91,8 +90,6 @@ type Profile = {
  * flag (evita ligar o cadeado sem confirmar que a biometria funciona no
  * aparelho). Desligar não exige nada (ver AGENT.md § Biometria no APK).
  */
-const BIO_LOCK_PENDENTE = "Dado pendente: o tempo para bloquear o app ainda não pode ser escolhido.";
-
 export function BiometricLockField({ d4 = false, layout }: { d4?: boolean; layout?: "security" }) {
   const [native, setNative] = React.useState(false);
   const [enabled, setEnabled] = React.useState(false);
@@ -174,26 +171,7 @@ export function BiometricLockField({ d4 = false, layout }: { d4?: boolean; layou
             </span>
           </div>
         </div>
-        <div className="d4-sform-2">
-          <div className="d4-sfld">
-            <label htmlFor="d4-bio-lock">
-              Bloquear o app depois de{" "}
-              <span className="d4-cj-pendbadge" title={BIO_LOCK_PENDENTE}>
-                <D4Badge tone="warning" className="d4-pend">Dado pendente</D4Badge>
-                <span className="sr-only">: {BIO_LOCK_PENDENTE.replace(/^Dado pendente: /, "")}</span>
-              </span>
-            </label>
-            <D4Select
-              id="d4-bio-lock"
-              value=""
-              onValueChange={() => {}}
-              disabled
-              placeholder="—"
-              options={[]}
-            />
-            <p className="d4-shint">A biometria fica no celular: o Bwipo não guarda seu rosto nem sua digital.</p>
-          </div>
-        </div>
+        <p className="d4-shint">A biometria fica no celular: o Bwipo não guarda seu rosto nem sua digital.</p>
         {native && !checking && !available ? (
           <div className="d4-callout" data-d4-tone="warning">
             <Info aria-hidden />
@@ -544,30 +522,6 @@ export default function ProfilePage() {
   );
 }
 
-/* ── Nova interface: o que o protótipo tem e o backend ainda não (aparece desligado) ── */
-const PENDING_ROLE = "o CRM ainda não guarda o cargo de cada pessoa.";
-const PENDING_EMAIL_SIG = "o CRM ainda não guarda assinatura de e-mail por pessoa.";
-const PENDING_LOCALE = "o CRM ainda não guarda idioma, fuso horário e formato de data por pessoa.";
-
-function PendingBadge({ why }: { why: string }) {
-  return (
-    <span className="d4-badge d4-pend" data-d4-tone="warning" title={`Dado pendente: ${why}`}>
-      <span>Dado pendente</span>
-    </span>
-  );
-}
-
-function PendingSelect({ id, label, why }: { id: string; label: string; why: string }) {
-  return (
-    <div className="d4-sfld">
-      <label htmlFor={id}>{label}</label>
-      <D4Tip label={`Dado pendente: ${why}`} hold>
-        <D4Select id={id} disabled options={[]} value={null} placeholder="Sem valor" />
-      </D4Tip>
-    </div>
-  );
-}
-
 /* ────────────────────────────────────────────────────────────────
    CARD ESQUERDO — Dados do seu perfil
    ──────────────────────────────────────────────────────────── */
@@ -752,33 +706,15 @@ function ProfileCard({
             </div>
           </div>
           <div className="d4-sform">
-            <div className="d4-sform-2">
-              <div className="d4-sfld">
-                <label htmlFor="name">Nome completo</label>
-                <InputGlass
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  autoComplete="name"
-                />
-              </div>
-              <div className="d4-sfld">
-                <span className="d4-cj-pendlabel">
-                  <label htmlFor="profile-role">Cargo</label>
-                  <PendingBadge why={PENDING_ROLE} />
-                </span>
-                <InputGlass
-                  id="profile-role"
-                  value=""
-                  disabled
-                  title={`Dado pendente: ${PENDING_ROLE}`}
-                  aria-describedby="profile-role-h"
-                />
-                <p className="d4-shint" id="profile-role-h">
-                  Aparece abaixo do seu nome, como em “Comercial”.
-                </p>
-              </div>
+            <div className="d4-sfld">
+              <label htmlFor="name">Nome completo</label>
+              <InputGlass
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                autoComplete="name"
+              />
             </div>
             <div className="d4-sform-2">
               <div className="d4-sfld">
@@ -807,76 +743,6 @@ function ProfileCard({
                   autoComplete="tel"
                 />
               </div>
-            </div>
-          </div>
-        </D4SettingsCard>
-
-        <D4SettingsCard
-          icon={IconMail}
-          title="Assinatura de e-mail"
-          meta="Vai no fim dos e-mails que você envia pelo Bwipo"
-        >
-          <div className="d4-sopt">
-            <div className="d4-sopt-t">
-              <span className="d4-cj-pendlabel">
-                <span className="d4-sopt-title" id="d4-esig-l">
-                  Incluir assinatura nos meus e-mails
-                </span>
-                <PendingBadge why={PENDING_EMAIL_SIG} />
-              </span>
-              <span className="d4-meta">Vale para e-mails novos e respostas</span>
-            </div>
-            <div className="d4-sopt-c">
-              <button
-                type="button"
-                role="switch"
-                className="d4-sw"
-                aria-checked={false}
-                aria-labelledby="d4-esig-l"
-                disabled
-                title={`Dado pendente: ${PENDING_EMAIL_SIG}`}
-              />
-            </div>
-          </div>
-          <div className="d4-cj-sig">
-            <div className="d4-sfld">
-              <span className="d4-cj-pendlabel">
-                <label htmlFor="d4-esig">Texto da assinatura</label>
-                <PendingBadge why={PENDING_EMAIL_SIG} />
-              </span>
-              <D4Textarea
-                id="d4-esig"
-                rows={4}
-                value=""
-                disabled
-                title={`Dado pendente: ${PENDING_EMAIL_SIG}`}
-                aria-describedby="d4-esig-h"
-              />
-              <p className="d4-shint" id="d4-esig-h">
-                Até 400 caracteres. Uma informação por linha fica mais fácil de ler.
-              </p>
-            </div>
-            <div className="d4-cj-sig-prev" aria-label="Prévia da assinatura">
-              <span className="d4-meta">Prévia</span>
-              <p className="d4-cj-pending">A assinatura de e-mail ainda não existe no CRM: seus e-mails saem sem ela.</p>
-            </div>
-          </div>
-        </D4SettingsCard>
-
-        <D4SettingsCard
-          icon={IconLanguage}
-          title="Idioma e fuso"
-          meta="Valem só para você, em todos os seus dispositivos"
-          actions={<PendingBadge why={PENDING_LOCALE} />}
-        >
-          <div className="d4-sform">
-            <div className="d4-sform-2">
-              <PendingSelect id="d4-lang" label="Idioma" why={PENDING_LOCALE} />
-              <PendingSelect id="d4-tz" label="Fuso horário" why={PENDING_LOCALE} />
-            </div>
-            <div className="d4-sform-2">
-              <PendingSelect id="d4-datefmt" label="Formato de data e hora" why={PENDING_LOCALE} />
-              <PendingSelect id="d4-week" label="Primeiro dia da semana" why={PENDING_LOCALE} />
             </div>
           </div>
         </D4SettingsCard>

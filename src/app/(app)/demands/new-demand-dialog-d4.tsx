@@ -2,9 +2,8 @@
 
 /**
  * "Nova demanda" na nova interface (D4) — protótipo d4-m3.js (`openNewDemand`): Título, Tipo em
- * chips de escolha, Descrição com dica, Prioridade e Coluna, Responsável e Cliente relacionado.
- * A gravação é a mesma da clássica (`onSubmit` de `CreateItemDialog`). "Cliente relacionado" não
- * existe na API e fica desligado (dado pendente).
+ * chips de escolha, Descrição com dica, Prioridade e Coluna, e Responsável.
+ * A gravação é a mesma da clássica (`onSubmit` de `CreateItemDialog`).
  */
 import * as React from "react";
 
@@ -13,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { KIND_LABEL, PRIORITY_LABEL, type DemandItemKind, type DemandPriority } from "@/features/demands/types";
-import { DEMAND_PENDING, KIND_META, KIND_ORDER } from "./demands-d4";
+import { KIND_META, KIND_ORDER } from "./demands-d4";
 
 const PRIOS: DemandPriority[] = ["URGENT", "HIGH", "MEDIUM", "LOW", "NONE"];
 
@@ -174,18 +173,13 @@ function NewDemandForm({
           <D4Select value={col} onValueChange={setCol} options={stages.map((s) => ({ value: s.id, label: s.name }))} />
         </D4Field>
       </div>
-      <div className="d4-dm-form2">
-        <D4Field label="Responsável">
-          <D4Select
-            value={owner}
-            onValueChange={setOwner}
-            options={[{ value: "", label: "Definir depois" }, ...users.map((u) => ({ value: u.id, label: u.name }))]}
-          />
-        </D4Field>
-        <D4Field label="Cliente relacionado" optional>
-          <D4Select value="" disabled title={DEMAND_PENDING} onValueChange={() => undefined} options={[{ value: "", label: "Nenhum" }]} />
-        </D4Field>
-      </div>
+      <D4Field label="Responsável">
+        <D4Select
+          value={owner}
+          onValueChange={setOwner}
+          options={[{ value: "", label: "Definir depois" }, ...users.map((u) => ({ value: u.id, label: u.name }))]}
+        />
+      </D4Field>
     </form>
   );
 }

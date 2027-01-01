@@ -3,9 +3,9 @@
 /**
  * Seção "Contatos" do detalhe da campanha na nova interface (D4) — protótipo d4-m2.js
  * `vCampaign` (people): mesma consulta, exportação e paginação do relatório clássico.
- * Chips Todos, Responderam, Lidos, Falhas (e Na fila, quando há) e, depois deles, os outros
- * filtros da interface atual: Sucesso (entregue) e Enviados. "Responderam" e
- * "Ver conversa" ficam desligados: a API não filtra por resposta nem devolve a conversa.
+ * Chips Todos, Lidos, Falhas (e Na fila, quando há) e, depois deles, os outros filtros da
+ * interface atual: Sucesso (entregue) e Enviados. A API não filtra por resposta nem devolve a
+ * conversa: sem chip "Responderam", e toda linha abre o contato.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -64,7 +64,7 @@ export interface CampaignRecipientsD4Props {
   page: number;
   onPageChange: (page: number) => void;
   enabled: boolean;
-  counts: { total: number; delivered: number; pending: number; failed: number; sent: number; read: number; replied?: number };
+  counts: { total: number; delivered: number; pending: number; failed: number; sent: number; read: number };
 }
 
 export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilterChange, page, onPageChange, enabled, counts }: CampaignRecipientsD4Props) {
@@ -73,9 +73,8 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
   const rows = q.data?.items ?? [];
   const total = q.data?.total ?? 0;
   const pages = Math.max(1, q.data?.totalPages ?? 1);
-  const chips: { value: string; label: string; n: number; off?: boolean }[] = [
+  const chips: { value: string; label: string; n: number }[] = [
     { value: "", label: "Todos", n: counts.total },
-    { value: "replied", label: "Responderam", n: counts.replied ?? 0, off: true },
     { value: "READ", label: "Lidos", n: counts.read },
     { value: "FAILED", label: "Falhas", n: counts.failed },
     ...(counts.pending > 0 ? [{ value: "PENDING", label: "Na fila", n: counts.pending }] : []),
@@ -119,9 +118,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
             key={f.value || "all"}
             type="button"
             className="d4-tchip"
-            aria-pressed={!f.off && filter === f.value}
-            disabled={f.off}
-            title={f.off ? "Dado pendente: ainda não dá para filtrar quem respondeu." : undefined}
+            aria-pressed={filter === f.value}
             onClick={() => onFilterChange(f.value)}
           >
             {f.label} <span className="d4-ag-n">{nf(f.n)}</span>
@@ -184,15 +181,9 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                   </td>
                   <td className="d4-cd-when" data-label="Atualizado">{shortWhen(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
                   <td className="d4-stbl-act d4-stbl-top">
-                    {r.repliedAt ? (
-                      <button type="button" className="d4-btn" data-variant="ghost" disabled title="Dado pendente: ainda não recebemos qual é a conversa da resposta.">
-                        Ver conversa
-                      </button>
-                    ) : (
-                      <Link href={`/contacts/${r.contact.id}`} className="d4-btn" data-variant="ghost">
-                        Abrir contato
-                      </Link>
-                    )}
+                    <Link href={`/contacts/${r.contact.id}`} className="d4-btn" data-variant="ghost">
+                      Abrir contato
+                    </Link>
                   </td>
                 </tr>
               ))}

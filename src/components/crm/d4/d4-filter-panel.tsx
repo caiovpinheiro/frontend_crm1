@@ -206,7 +206,7 @@ export function D4FilterCard({
   children,
 }: {
   title: string
-  /** Selo ao lado do título (ex.: `D4PendingBadge`). */
+  /** Selo ao lado do título. */
   badge?: ReactNode
   hint?: string
   icon?: ReactNode

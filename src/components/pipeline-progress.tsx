@@ -21,7 +21,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Layer } from "@/components/crm/d4/d4-layer";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4State } from "@/components/crm/d4/d4-state";
 import { EmptyState } from "@/components/crm/empty-state";
 import { D4DashTable, D4TableToggle } from "@/components/crm/dashboard/d4-dash-pieces";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -201,9 +201,6 @@ function FlowList({
 
 type FlowOpen = false | "hover" | "pinned";
 
-const EXITED_PENDING_TITLE = "Dado pendente: ainda não recebemos quantos negócios saíram de cada etapa.";
-const SENT_PENDING_TITLE = "Dado pendente: ainda não recebemos quantos negócios foram enviados para Perdido no período.";
-
 const POPOVER_WIDTH = 264;
 const POPOVER_GAP = 6;
 
@@ -344,11 +341,7 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
             <span className="d4-fn-in" data-zero={entered > 0 ? undefined : ""} title={ENTERED_TITLE}>
               {`${entered > 0 ? `+${formatCount(entered)}` : "0"} ${entered === 1 ? "entrou" : "entraram"}`}
             </span>
-            {stage.exited == null ? (
-              <span className="d4-fn-out" data-pending title={EXITED_PENDING_TITLE}>
-                — saíram
-              </span>
-            ) : (
+            {stage.exited == null ? null : (
               <span className="d4-fn-out">
                 {`${exited > 0 ? `−${formatCount(exited)}` : "0"} ${exited === 1 ? "saiu" : "saíram"}`}
               </span>
@@ -564,9 +557,6 @@ function D4StageColumn({ stage }: { stage: PipelineProgressStage }) {
                 ? `${stage.passThrough.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% passagem`
                 : "0 entraram"}
           </span>
-          <span className="d4-fn-out" data-pending title={EXITED_PENDING_TITLE}>
-            — saíram
-          </span>
           <MetricLink href={stage.href} className="d4-fn-lost" >
             <span data-zero={lost > 0 ? undefined : ""}>{`${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`}</span>
           </MetricLink>
@@ -598,9 +588,7 @@ function D4SummaryColumn({ summary }: { summary: PipelineProgressSummary }) {
           {summary.lostIsStock ? (
             <>
               <span className="d4-meta">na etapa hoje</span>
-              {summary.lostSentInPeriod == null ? (
-                <span className="d4-meta" data-pending title={SENT_PENDING_TITLE}>— enviados no período</span>
-              ) : (
+              {summary.lostSentInPeriod == null ? null : (
                 <span className="d4-meta">{`+${formatCount(sent)} ${sent === 1 ? "enviado" : "enviados"} no período`}</span>
               )}
             </>
@@ -890,7 +878,7 @@ export function PipelineProgress({
 
   const subtitle = (
     <>
-      {hasFlow || d4
+      {hasFlow
         ? "Estoque aberto, entradas e saídas por etapa"
         : "Estoque aberto, entradas e perdas por etapa"}
       {period?.label ? (
@@ -914,12 +902,6 @@ export function PipelineProgress({
     // à direita a salsicha e as colunas por etapa, com Ganhos e Perdidos no fim.
     // Os criados no período ficam embaixo da lista de funis (sidebar).
     const total = stages.reduce((sum, st) => sum + Math.max(0, st.count), 0);
-    // Um selo só no cartão; cada etapa sem o dado mostra "—".
-    const pending = [
-      stages.some((st) => st.exited == null) ? EXITED_PENDING_TITLE : null,
-      summary.lostIsStock && summary.lostSentInPeriod == null ? SENT_PENDING_TITLE : null,
-      summary.lostCount == null ? "Dado pendente: ainda não recebemos quantos negócios estão na etapa Perdido." : null,
-    ].filter(Boolean);
     return (
       <section className="d4-scard d4-dz-card" aria-labelledby={labelId}>
         <header className="d4-scard-head">
@@ -929,7 +911,6 @@ export function PipelineProgress({
           <div className="d4-scard-t">
             <h2 id={labelId} className="d4-scard-title">
               Funil e progresso
-              {pending.length > 0 ? <D4PendingBadge className="ml-2 align-middle" title={pending.join(" ")} /> : null}
             </h2>
             <p className="d4-meta">{subtitle}</p>
           </div>
@@ -989,11 +970,11 @@ export function PipelineProgress({
               </div>
             ) : null}
             {stages.length === 0 ? (
-              <EmptyState
-                icon={<IconFilter size={24} />}
+              <D4State
+                icon={IconFilter}
                 title="Sem etapas neste funil"
-                description="Selecione outro pipeline ou cadastre etapas."
-                className="py-10"
+                text="Selecione outro pipeline ou cadastre etapas."
+                headingLevel={3}
               />
             ) : (
               <div className="d4-fn-scroll">
@@ -1074,7 +1055,7 @@ export function PipelineProgress({
             Funil e progresso
           </h2>
           <p className="mt-0.5 font-body text-[11px] text-[var(--pipeline-text-muted)]">
-            {hasFlow || d4
+            {hasFlow
               ? "Estoque aberto, entradas e saídas por etapa"
               : "Estoque aberto, entradas e perdas por etapa"}
             {period?.label ? (

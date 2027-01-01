@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 /**
  * Janela "Transferir conversa" da nova interface: mesma chamada da interface clássica,
- * botão desligado sem escolha, campos sem dado desligados com selo, clássica sem a janela.
+ * botão desligado sem escolha, nada que o CRM não faz, clássica sem a janela.
  */
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
@@ -102,14 +102,14 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(inDialog().getByRole("searchbox", { ...q, name: "Buscar pessoa" }).hasAttribute("data-autofocus")).toBe(true);
   });
 
-  it("linha de pessoa: responsável primeiro, papel sob o nome, presença na dica do selo e carga sem número", () => {
+  it("linha de pessoa: responsável primeiro, papel sob o nome, presença na dica do selo e sem barra de carga", () => {
     openFromMenu();
     const [first, second] = inDialog().getAllByRole("radio", q);
     expect(first.textContent).toContain("Thiago Souza");
     expect(first.querySelector('[data-d4-tone="info"]')!.getAttribute("title")).toBe("Nunca acessou");
     expect(second.querySelector("b + span")!.textContent).toBe("Gestor");
     expect(first.querySelector("b + span")!.textContent).toBe("—");
-    expect(second.querySelector(".d4-xfd-load")!.textContent).toBe("—");
+    expect(second.querySelector(".d4-xfd-load")).toBeNull();
   });
 
   it("pessoa: mesma chamada da clássica e o nome do escolhido vai no rótulo do botão", () => {
@@ -189,13 +189,11 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(inDialog().getAllByRole("radio", q)[1].getAttribute("aria-checked")).toBe("true");
   });
 
-  it("nota interna e aviso ao cliente: desligados, com selo e explicação", () => {
+  it("sem nota interna nem aviso ao cliente: a transferência não grava nem envia", () => {
     openFromMenu();
-    expect(dialog().querySelector("textarea")!.disabled).toBe(true);
-    expect(dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.disabled).toBe(true);
-    const why = [...dialog().querySelectorAll('[data-d4-tone="warning"][title]')].map((b) => b.getAttribute("title"));
-    expect(why).toHaveLength(2);
-    expect(why.join(" ")).toContain("Nenhuma mensagem é enviada");
+    expect(dialog().querySelector("textarea")).toBeNull();
+    expect(dialog().querySelector('input[type="checkbox"]')).toBeNull();
+    expect(dialog().textContent).not.toMatch(/Nota interna|Avisar|Dado pendente/);
   });
 
   it("depois de um erro o foco volta ao botão de confirmar", () => {
@@ -253,12 +251,13 @@ describe("Janela Transferir conversa (D4)", () => {
   });
 
 
-  it("fila de cada pessoa: leva a Distribuição; por departamento o dado ainda não existe", () => {
+  it("fila de cada pessoa: leva a Distribuição; por departamento a linha não aparece", () => {
     openFromMenu();
     const cap = () => dialog().querySelector(".d4-xfd-cap")!;
     expect(cap().textContent).toBe("Fila de conversas de cada pessoaVeja em Distribuição");
     expect(cap().querySelector("a")?.getAttribute("href")).toBe("/widgets/distribution");
     fireEvent.click(inDialog().getByRole("button", { ...q, name: "Departamento" }));
-    expect(cap().textContent).toContain("Dado pendente");
+    expect(cap()).toBeNull();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
   });
 });

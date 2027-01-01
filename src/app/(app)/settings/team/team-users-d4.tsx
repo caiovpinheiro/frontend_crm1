@@ -6,7 +6,6 @@ import {
   IconCalendarTime,
   IconDots,
   IconKey,
-  IconMail,
   IconPencil,
   IconRefresh,
   IconSearch,
@@ -18,7 +17,6 @@ import {
 
 import { D4Avatar, D4Badge, D4Callout, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
 import { D4LoadError, type D4LoadFailure } from "@/components/crm/d4/d4-error-state";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4SelectHint, useD4SelectMode } from "../_components/d4-select-mode";
@@ -35,9 +33,7 @@ export type TeamUserD4 = {
   lastSeenAt?: string | null;
 };
 
-const PENDING_LAST = "a lista de usuários ainda não traz o último acesso.";
-const PENDING_INVITES = "ainda não dá para ver nem reenviar os convites por aqui.";
-/** `null` quando a API não manda presença nem último acesso (selo no cabeçalho); "—" para quem nunca entrou. */
+/** `null` quando a API não manda presença nem último acesso; "—" para quem nunca entrou. */
 function lastAccess(u: TeamUserD4): string | null {
   if (u.systemOnline) return "Online agora";
   if (u.lastSeenAt === undefined) return null;
@@ -48,10 +44,9 @@ function lastAccess(u: TeamUserD4): string | null {
 
 /**
  * Usuários e equipes na nova interface (protótipo d4-b.js `usersHtml`): a
- * tabela Usuário (com presença) · Função · Equipe · Status · Último acesso · ⋯,
- * a linha dos convites pendentes (só administrador) e o rodapé. Trocar função e telefonia fica na
- * janela de editar; senha e excluir, no ⋯. O que a API não traz aparece como
- * "Dado pendente". Não busca nem grava nada: a tela passa os dados e os handlers.
+ * tabela Usuário (com presença) · Função · Equipe · Status · Último acesso · ⋯
+ * e o rodapé. Trocar função e telefonia fica na janela de editar; senha e
+ * excluir, no ⋯. Não busca nem grava nada: a tela passa os dados e os handlers.
  */
 export function TeamUsersD4({
   rows,
@@ -115,7 +110,6 @@ export function TeamUsersD4({
 }) {
   const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
   const showChecks = isAdmin && selecting && rows.length > 0;
-  const noAccess = rows.some((u) => lastAccess(u) === null);
   const meta = (
     <>
       {`${totalUsers.toLocaleString("pt-BR")} ${totalUsers === 1 ? "usuário" : "usuários"}`}
@@ -133,6 +127,7 @@ export function TeamUsersD4({
     <D4Menu
       icon={IconDots}
       label="Mais ações de usuários e equipes"
+      tip
       menuLabel="Usuários e equipes"
       align="end"
       items={[
@@ -232,9 +227,7 @@ export function TeamUsersD4({
                   Equipe <span className="d4-cj-thn"><D4SeeIn screen="Departamentos" onSelect={onOpenDepartments} /></span>
                 </th>
                 <th scope="col">Status</th>
-                <th scope="col" className="d4-cj-hide-md">
-                  Último acesso{noAccess ? <> <span className="d4-cj-thn"><D4PendingBadge title={`Dado pendente: ${PENDING_LAST}`} /></span></> : null}
-                </th>
+                <th scope="col" className="d4-cj-hide-md">Último acesso</th>
                 <th scope="col">
                   <span className="d4-sr">Ações</span>
                 </th>
@@ -315,46 +308,6 @@ export function TeamUsersD4({
                   </tr>
                 );
               })}
-              {isAdmin && !hasFilters ? (
-                <tr className="d4-cj-invite">
-                  {showChecks ? <td className="d4-stbl-ck" /> : null}
-                  <td className="d4-stbl-main">
-                    <div className="d4-team-user">
-                      <span className="d4-cj-tile" aria-hidden>
-                        <IconMail />
-                      </span>
-                      <div className="d4-team-who">
-                        <span className="d4-team-name">Convites pendentes</span>
-                        <span className="d4-meta">Quem ainda não aceitou o convite aparece aqui.</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td data-label="Função" data-d4-void="">
-                    <span className="d4-meta">—</span>
-                  </td>
-                  <td className="d4-cj-hide-sm" data-label="Equipe" data-d4-void="">
-                    <span className="d4-meta">—</span>
-                  </td>
-                  <td data-label="Status">
-                    <D4PendingBadge title={`Dado pendente: ${PENDING_INVITES}`} />
-                  </td>
-                  <td className="d4-cj-hide-md" data-label="Último acesso" data-d4-void="">
-                    <span className="d4-meta">—</span>
-                  </td>
-                  <td className="d4-stbl-act">
-                    <button
-                      type="button"
-                      className="d4-btn"
-                      data-d4-pending=""
-                      aria-disabled="true"
-                      title={`Dado pendente: ${PENDING_INVITES}`}
-                      onClick={(e) => e.preventDefault()}
-                    >
-                      Reenviar
-                    </button>
-                  </td>
-                </tr>
-              ) : null}
             </tbody>
           </table>
         </div>

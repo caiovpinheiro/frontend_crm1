@@ -53,9 +53,9 @@ it("tipo, provedor e nome, um passo por vez, sem nada marcado ao abrir", () => {
   expect(screen.getByText("Como conectar o WhatsApp")).toBeTruthy();
   pick(/QR Code/);
   expect(screen.getByLabelText("Nome do canal")).toBeTruthy();
-  // Do protótipo, desligados: o servidor não guarda equipe por canal, e o número vem na conexão.
+  // O número vem na conexão; equipe por canal o servidor não guarda, então não aparece.
   expect((screen.getByLabelText("Número com DDD") as HTMLInputElement).disabled).toBe(true);
-  expect(screen.getByText("Dado pendente")).toBeTruthy();
+  for (const t of [/Equipe padrão/, "Dado pendente"]) expect(screen.queryByText(t)).toBeNull();
   fireEvent.click(btn("Voltar"));
   expect(screen.getByText("Como conectar o WhatsApp")).toBeTruthy();
   fireEvent.click(btn("Voltar"));

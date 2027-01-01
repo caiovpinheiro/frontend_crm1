@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import * as RadixTooltip from "@radix-ui/react-tooltip";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -15,6 +16,25 @@ import { cn } from "@/lib/utils";
  * Sem `label`, a dica é o `title` do próprio filho: `<D4Tip><button title="Editar">…`
  * segue igual na interface atual e perde só o `title` nativo na nova.
  */
+/** Último gesto na página: dedo ou mouse que apertou, ou tecla. Uma escuta só para todas as dicas. */
+let lastInput: "pointer" | "key" | null = null;
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => { lastInput = "pointer"; }, true);
+  document.addEventListener("keydown", () => { lastInput = "key"; }, true);
+}
+
+const LAYER = '[role="menu"], [role="listbox"], [role="dialog"], dialog, .d4-layer, .d4-menu-layer';
+
+/**
+ * O foco que chega ao botão não é de quem anda pelo teclado: veio de um toque ou clique, ou é a volta ao
+ * gatilho quando o menu ou a janela fecha. A dica abriria sozinha e, no celular, ficaria presa.
+ */
+function quietFocus(e: React.FocusEvent<HTMLElement>): boolean {
+  if (lastInput === "pointer") return true;
+  const from = e.relatedTarget instanceof Element ? e.relatedTarget.closest(LAYER) : null;
+  return Boolean(from && !from.contains(e.currentTarget));
+}
+
 /** Há texto escrito dentro (visível ou só para leitor de tela)? */
 function hasText(node: React.ReactNode): boolean {
   if (typeof node === "string" || typeof node === "number") return String(node).trim() !== "";
@@ -45,6 +65,15 @@ export function D4Tip({
   const d4 = useUiD4Active();
   const [open, setOpen] = React.useState(false);
   const label = given ?? children.props.title;
+  // Esc: a dica sai antes de o Radix ver a tecla. Senão ele a consome e a janela por baixo só fecha no segundo Esc.
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") flushSync(() => setOpen(false));
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
   if (!d4 && (given === undefined || !label)) return children;
   if (!d4) {
     return hold ? (
@@ -68,8 +97,17 @@ export function D4Tip({
       : children;
   return (
     <RadixTooltip.Provider delayDuration={0} skipDelayDuration={0}>
-      <Tooltip onOpenChange={setOpen}>
-        <TooltipTrigger>
+      <Tooltip open={open} onOpenChange={setOpen}>
+        <TooltipTrigger
+          // `preventDefault` aqui só impede o Radix de abrir a dica; o foco e o ponteiro seguem normais.
+          onFocus={(e) => {
+            if (quietFocus(e)) e.preventDefault();
+          }}
+          onPointerMove={(e) => {
+            // Com o menu do botão aberto não há dica.
+            if (e.currentTarget.getAttribute("aria-expanded") === "true") e.preventDefault();
+          }}
+        >
           {hold ? (
             <span className={cn("d4-tip-hold", holdClassName)} tabIndex={0}>
               {child}
@@ -78,7 +116,7 @@ export function D4Tip({
             child
           )}
         </TooltipTrigger>
-        {label ? (
+        {label && open ? (
           <TooltipContent side={side} sideOffset={8} arrow={false}>
             {label}
           </TooltipContent>

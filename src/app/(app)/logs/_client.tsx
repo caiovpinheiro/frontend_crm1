@@ -10,7 +10,6 @@ import { ClipboardList } from "lucide-react";
 import {
   IconActivity,
   IconAdjustmentsHorizontal,
-  IconBolt,
   IconArrowsExchange,
   IconBrandFacebook,
   IconBrandInstagram,
@@ -19,12 +18,10 @@ import {
   IconBriefcase,
   IconBuildingCommunity,
   IconCalendarEvent,
-  IconCheck,
   IconChecklist,
   IconClipboardList,
   IconCopy,
   IconExternalLink,
-  IconKey,
   IconLink,
   IconList,
   IconMail,
@@ -36,8 +33,6 @@ import {
   IconPhoneOutgoing,
   IconDots,
   IconRefresh,
-  IconRotateClockwise,
-  IconSearch,
   IconSettings,
   IconShieldCheck,
   IconTag,
@@ -115,7 +110,6 @@ import { SystemUsagePeriodD4 } from "@/features/system-usage/system-usage-period
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { LogsStatsTab } from "./_stats-tab";
 import {
-  LogsExportD4,
   LOGS_VERB_D4,
   LogsFeedD4,
   LogsPeriodSegD4,
@@ -309,12 +303,9 @@ const ENTITY_LINK_D4: Record<string, string> = {
   ACTIVITY: "Abrir tarefa",
 };
 
-const LOGS_TYPE_PENDING = "Dado pendente: ainda não dá para filtrar os eventos por este tipo.";
-
 /**
- * Chips de tipo na ordem do protótipo (Todos, Negócios, Conversas, Ligações, Contatos,
- * Automações, Configurações, Acesso). Os que a API não filtra ficam desligados; os tipos que só o
- * CRM tem (Mensagens, Tarefas, Notas) vêm depois.
+ * Chips de tipo na ordem do protótipo (Todos, Negócios, Conversas, Contatos), só os que a API
+ * filtra; os tipos que só o CRM tem (Mensagens, Tarefas, Notas) vêm depois.
  */
 function logsTypeChipsD4(counts: Record<string, number> | null): LogsTypeChip[] {
   const n = (k: string) => (counts ? (counts[k] ?? 0) : null);
@@ -322,11 +313,7 @@ function logsTypeChipsD4(counts: Record<string, number> | null): LogsTypeChip[] 
     { value: "ALL", label: "Todos", icon: IconList },
     { value: "DEAL", label: "Negócios", icon: IconBriefcase, count: n("DEAL") },
     { value: "CONVERSATION", label: "Conversas", icon: IconMessageCircle, count: n("CONVERSATION") },
-    { value: "__calls", label: "Ligações", icon: IconPhone, pending: LOGS_TYPE_PENDING },
     { value: "CONTACT", label: "Contatos", icon: IconUsers, count: n("CONTACT") },
-    { value: "__auto", label: "Automações", icon: IconBolt, pending: LOGS_TYPE_PENDING },
-    { value: "__config", label: "Configurações", icon: IconSettings, pending: LOGS_TYPE_PENDING },
-    { value: "__access", label: "Acesso", icon: IconKey, pending: LOGS_TYPE_PENDING },
     { value: "MESSAGE", label: "Mensagens", icon: IconMail, count: n("MESSAGE") },
     { value: "ACTIVITY", label: "Tarefas", icon: IconChecklist, count: n("ACTIVITY") },
     { value: "NOTE", label: "Notas", icon: IconClipboardList, count: n("NOTE") },
@@ -751,7 +738,6 @@ export default function LogsClientPage() {
           .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR"))
           .map((u) => ({ value: u.id, label: u.name || "Sem nome" })),
         { value: "__sys", label: "Automações e sistema", description: "Veja em Mais filtros › Ator" },
-        { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: ainda não dá para filtrar os eventos feitos por contatos." },
       ]}
     />
   );
@@ -923,9 +909,7 @@ export default function LogsClientPage() {
                     shortcuts: d4Feed ? (
                       <D4HeaderChips
                         label="Tipo de evento"
-                        options={d4Types
-                          .filter((t) => !t.pending)
-                          .map((t) => ({ id: t.value, label: t.label, icon: t.icon, count: t.value === "ALL" ? undefined : (t.count ?? undefined) }))}
+                        options={d4Types.map((t) => ({ id: t.value, label: t.label, icon: t.icon, count: t.value === "ALL" ? undefined : (t.count ?? undefined) }))}
                         value={entity}
                         onChange={setEntity}
                       />
@@ -941,11 +925,11 @@ export default function LogsClientPage() {
                         }
                       : undefined,
                   }),
-              primary: d4Feed ? <LogsExportD4 summary={d4PeriodSummary} /> : undefined,
               menu: d4Feed ? (
                 <span ref={d4MenuWrapRef} className="d4-k1-menuwrap">
                   <D4Menu
                     label="Mais ações de logs"
+                    tip
                     menuLabel="Ações de logs"
                     icon={IconDots}
                     align="end"
@@ -954,10 +938,6 @@ export default function LogsClientPage() {
                       { label: "Mais filtros", icon: IconAdjustmentsHorizontal, description: "Ator, responsáveis e fase do funil", separated: phone, onSelect: () => setD4FiltersOpen(true) },
                       { label: "Limpar filtros", icon: IconX, disabled: !hasFilters, onSelect: clearFeedFilters },
                       { label: "Modo demonstração", icon: IconTestPipe, checked: demo, separated: true, onSelect: () => setDemo((d) => !d) },
-                      // tipos sem filtro na API: no celular são pílulas desligadas; no computador ficam aqui
-                      ...(phone
-                        ? []
-                        : d4Types.filter((t) => t.pending).map((t) => ({ group: "Tipo de evento", label: t.label, icon: t.icon, disabled: true, pending: t.pending }))),
                     ]}
                   />
                   {phone ? (
@@ -979,6 +959,7 @@ export default function LogsClientPage() {
                 // Mesmas ações do menu clássico de Chamadas, no menu D4 e com o mesmo ⋯ de Eventos.
                 <D4Menu
                   label="Mais ações de chamadas"
+                  tip
                   menuLabel="Ações de chamadas"
                   icon={IconDots}
                   align="end"
@@ -1366,7 +1347,24 @@ function CallsMiniDash({ stats }: { stats: CallsStatsSnapshot | undefined }) {
   );
 }
 
-function CallsNotEnabledState() {
+export function CallsNotEnabledState() {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <section className="d4-scard">
+        <D4State
+          icon={IconPhone}
+          title="Módulo de Telefonia não habilitado"
+          text="O histórico de chamadas, o softphone integrado e o botão de ligar nos cards fazem parte do widget de Telefonia. Ative-o na Central de Widgets para liberar esta área."
+          actions={
+            <Link href="/widgets" className="d4-btn d4-btn-primary">
+              Ir para a Central de Widgets
+            </Link>
+          }
+        />
+      </section>
+    );
+  }
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-12 text-center shadow-[var(--glass-shadow-sm)] backdrop-blur-md">
       <IconPhone size={36} className="text-[var(--text-muted)]" />

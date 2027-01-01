@@ -41,7 +41,7 @@ import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4Var } from "@/components/crm/d4/d4-template";
-import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { apiUrl } from "@/lib/api";
@@ -63,9 +63,6 @@ export type WaTplRowD4 = {
 type StatusKey = "Aprovado" | "Em análise" | "Reprovado";
 type Filter = "all" | StatusKey;
 type Cat = "all" | "UTILITY" | "MARKETING" | "AUTHENTICATION";
-
-const FIX_PENDING = pendingTitle("o CRM ainda não edita um template que já foi para a Meta; para corrigir, crie outro.");
-const AUTO_PENDING = pendingTitle("nenhuma automação usa este template, ou o CRM não conseguiu saber qual");
 
 const DOCS = [
   { label: "API de templates (Meta)", href: "https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account/message_templates/" },
@@ -257,6 +254,7 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
             <D4CfgRefresh label="Templates do WhatsApp" onClick={p.onRefresh} busy={p.fetching && !p.loading} />
             <D4Menu
               label="Mais ações de templates"
+              tip
               menuLabel="Ações de templates"
               icon={IconDots}
               align="end"
@@ -324,20 +322,13 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
                   : (reasonOf(bad) ?? "Revise o texto conforme as políticas da Meta.")}
               </p>
             </div>
-            <div className="d4-j2-calla">
-              {badAuto ? (
+            {badAuto ? (
+              <div className="d4-j2-calla">
                 <a className="d4-btn" data-variant="ghost" href={`/automations/${encodeURIComponent(badAuto.id)}`}>
                   Ver automação
                 </a>
-              ) : (
-                <button type="button" className="d4-btn" data-variant="ghost" aria-disabled="true" title={AUTO_PENDING} onClick={(e) => e.preventDefault()}>
-                  Ver automação<span className="d4-sr"> (indisponível)</span>
-                </button>
-              )}
-              <button type="button" className="d4-btn" aria-disabled="true" title={FIX_PENDING} onClick={(e) => e.preventDefault()}>
-                Corrigir<span className="d4-sr"> (indisponível)</span>
-              </button>
-            </div>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -476,17 +467,10 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
                     ) : null}
                     {crm.length ? <p className="d4-meta d4-j2-tplcrm">{crm.join(" · ")}</p> : null}
                     <div className="d4-j2-tplact">
-                      {st.key === "Reprovado" ? (
-                        <button type="button" className="d4-btn d4-btn-primary" aria-disabled="true" aria-label={`Corrigir e reenviar ${r.name} (indisponível)`} title={FIX_PENDING} onClick={(e) => e.preventDefault()}>
-                          <IconPencil aria-hidden />
-                          Corrigir e reenviar
-                        </button>
-                      ) : (
-                        <button type="button" className="d4-btn" onClick={() => p.onOpen(r)}>
-                          <IconEye aria-hidden />
-                          Abrir<span className="d4-sr"> {r.name}</span>
-                        </button>
-                      )}
+                      <button type="button" className="d4-btn" onClick={() => p.onOpen(r)}>
+                        <IconEye aria-hidden />
+                        Abrir<span className="d4-sr"> {r.name}</span>
+                      </button>
                       <span className="d4-j2-spacer" />
                       <D4Menu
                         label={`Mais ações de ${r.name}`}
@@ -494,7 +478,6 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
                         icon={IconDots}
                         align="end"
                         items={[
-                          ...(st.key === "Reprovado" ? [{ label: "Abrir", icon: IconEye, onSelect: () => p.onOpen(r) }] : []),
                           {
                             label: "Duplicar",
                             description: r.components?.length ? "Abre uma cópia para mudar e enviar" : "A Meta não devolveu o conteúdo",

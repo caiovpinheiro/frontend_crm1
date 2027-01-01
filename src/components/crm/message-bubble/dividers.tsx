@@ -2,6 +2,7 @@ import { IconArrowsExchange } from "@tabler/icons-react"
 import { EventRow } from "@/components/crm/chat-timeline"
 import { ChannelTypeIcon } from "@/components/inbox/channel-type-icon"
 import { channelTypeLabel } from "@/lib/connection-label"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 /** `"messenger"`/`"meta"` → tipo do enum (`FACEBOOK`/`WHATSAPP`) p/ ícone e rótulo. */
@@ -25,6 +26,21 @@ export function MessageChannelSeal({
 }) {
   const type = channelStringToType(channel)
   const label = channelTypeLabel(type)
+  const d4 = useUiD4Active()
+  if (d4) {
+    // D4: selo discreto no tom da pílula de evento (`.th-sys`), alinhado à bolha.
+    return (
+      <span
+        className="d4-bub-seal"
+        data-dir={align}
+        title={`Mensagens via ${label}`}
+        data-testid="message-channel-seal"
+      >
+        <ChannelTypeIcon type={type} size={12} />
+        {label === "Canal" ? channel : label}
+      </span>
+    )
+  }
   return (
     <span
       className={cn(
@@ -52,6 +68,18 @@ interface ConnectionDividerProps {
  * muda em relação à anterior.
  */
 export function ConnectionDivider({ label }: ConnectionDividerProps) {
+  const d4 = useUiD4Active()
+  if (d4) {
+    // D4 (protótipo `.th-sys`): troca de conexão é uma pílula de evento.
+    return (
+      <div className="d4-th-row">
+        <p className="d4-th-sys" data-d4-tone="info">
+          <IconArrowsExchange className="d4-th-ic" aria-hidden />
+          <span>via {label}</span>
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="my-1 flex items-center justify-center gap-2 self-center">
       <span className="h-px w-6 bg-[var(--glass-border)]" />

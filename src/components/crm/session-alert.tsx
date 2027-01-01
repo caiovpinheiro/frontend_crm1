@@ -1,5 +1,7 @@
 "use client"
 
+import { D4Callout } from "@/components/crm/d4/d4-callout"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 import { IconAlertTriangle, IconMessageCode } from "@tabler/icons-react"
 
@@ -18,6 +20,27 @@ export function SessionAlert({
   body = "Para continuar, utilize um template aprovado pelo WhatsApp.",
   actionLabel = "Usar Template",
 }: SessionAlertProps) {
+  const d4 = useUiD4Active()
+  if (d4) {
+    // D4 (protótipo `.callout`): aviso de perigo com a ação à direita.
+    return (
+      <D4Callout
+        tone="danger"
+        icon={IconAlertTriangle}
+        role="status"
+        title={title}
+        className={cn("d4-ix-sess", className)}
+        actions={
+          <button type="button" className="d4-btn" onClick={onUseTemplate}>
+            <IconMessageCode aria-hidden />
+            <span>{actionLabel}</span>
+          </button>
+        }
+      >
+        {body}
+      </D4Callout>
+    )
+  }
   return (
     <div
       className={cn(

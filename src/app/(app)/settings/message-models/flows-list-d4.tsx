@@ -166,6 +166,7 @@ export function FlowsListD4() {
             <D4CfgRefresh label="Flows" onClick={() => void refetch()} busy={isFetching && !isLoading} />
             <D4Menu
               label="Mais ações de flows"
+              tip
               menuLabel="Ações de flows"
               icon={IconDots}
               align="end"

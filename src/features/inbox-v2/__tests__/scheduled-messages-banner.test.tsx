@@ -28,6 +28,9 @@ vi.mock("@/hooks/use-document-visible", () => ({
   useDocumentVisible: () => true,
 }));
 
+const ui = vi.hoisted(() => ({ d4: false }));
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => ui.d4 }));
+
 import {
   ScheduledMessagesBanner,
   formatScheduledAt,
@@ -59,6 +62,7 @@ function renderBanner(conversationId: string | null = "conv-1") {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  ui.d4 = false;
 });
 
 describe("helpers", () => {
@@ -135,5 +139,31 @@ describe("ScheduledMessagesBanner", () => {
     const { container } = renderBanner();
     await waitFor(() => expect(api.listScheduledMessages).toHaveBeenCalled());
     expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("ScheduledMessagesBanner na nova interface (D4)", () => {
+  it("linhas da D4 com o resumo à vista; cancelar faz a mesma chamada", async () => {
+    ui.d4 = true;
+    api.listScheduledMessages.mockResolvedValue({ items: ITEMS });
+    api.cancelScheduledMessage.mockResolvedValue(undefined);
+    const { container } = renderBanner();
+
+    expect(await screen.findAllByText(/Agendada para/)).toHaveLength(2);
+    expect(container.querySelector(".d4-cp-scheds[role='status']")).toBeTruthy();
+    expect(container.querySelectorAll(".d4-cp-sched")).toHaveLength(2);
+    expect(container.querySelector(".d4-cp-sched-m > span")?.textContent).toBe("Bom dia!");
+    expect(container.querySelector(".d4-cp-sched-more")?.textContent).toMatch(/\+1 outro\(s\)/);
+    const [first] = screen.getAllByRole("button", { name: /Cancelar agendamento de/ });
+    expect(first!.className).toBe("d4-btn");
+    fireEvent.click(first!);
+    await waitFor(() => expect(api.cancelScheduledMessage.mock.calls[0]?.[0]).toBe("s1"));
+  });
+
+  it("na interface atual o aviso segue sem classe da D4", async () => {
+    api.listScheduledMessages.mockResolvedValue({ items: ITEMS });
+    const { container } = renderBanner();
+    await screen.findAllByText(/Agendada para/);
+    expect(container.querySelector("[class*='d4-']")).toBeNull();
   });
 });

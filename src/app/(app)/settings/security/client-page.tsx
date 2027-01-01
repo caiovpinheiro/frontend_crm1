@@ -20,10 +20,6 @@ import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
 import { SettingsHeaderNav, type SettingsTab } from "../_components/settings-tabs";
 import { PermissionsPanel, type Selection } from "../permissions/client-page";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { useCan } from "@/hooks/use-my-permissions";
-import { useUserRole } from "@/hooks/use-user-role";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { D4SettingsCard } from "@/components/crm/d4";
 import { SecurityAccountD4 } from "./security-account-d4";
 import { BiometricLockField } from "@/features/legacy-v1/settings/profile";
 
@@ -65,18 +61,6 @@ const FLAG_LABELS: Record<string, { label: string; warning?: string }> = {
   },
 };
 
-/**
- * Nova interface: só a opção que existe no servidor, em português comum. `permissions_v2_enabled`
- * não existe no backend (os papéis já valem sempre), então não aparece.
- */
-const FLAGS_D4 = [
-  {
-    key: "rbac_granular_scope_v1",
-    label: "Acesso detalhado por pessoa e por campo",
-    text: "Ligada, vale o que está em Permissões sobre quem vê cada funil, quem vê e envia mensagens em cada canal e quais campos ficam escondidos ou só para leitura. Confira as permissões antes de ligar.",
-  },
-];
-
 function selectionFromSearch(params: { get: (key: string) => string | null }): Selection {
   const role = params.get("role");
   if (role) return { kind: "role", id: role === "new" ? "new" : role };
@@ -93,7 +77,7 @@ const TABS: SettingsTab[] = [
 
 /**
  * Só na nova interface: a aba "Conta" abre primeiro, como a Segurança do
- * protótipo (senha, verificação em duas etapas e sessões). As outras abas
+ * protótipo (senha e sessões). As outras abas
  * continuam iguais.
  */
 const TABS_D4: SettingsTab[] = [{ id: "account", label: "Conta", icon: IconUserShield }, ...TABS];
@@ -137,8 +121,6 @@ export function SecurityClientPage() {
       router.replace(`/settings/permissions${qs ? `?${qs}` : ""}`);
     } else if (requestedTab === "api") {
       router.replace("/settings/api-tokens");
-    } else if (requestedTab === "flags") {
-      document.getElementById("d4-sec-advanced")?.scrollIntoView({ block: "start" });
     }
   }, [d4, requestedTab, roleParam, userParam, router]);
 
@@ -167,14 +149,13 @@ export function SecurityClientPage() {
       <SettingsV2Shell
         back={SETTINGS_HUB_BACK}
         title="Segurança"
-        description="Senha, verificação em duas etapas e sessões"
+        description="Senha, sessões e biometria"
         icon={<IconShield size={22} />}
       >
         <div className="d4-cj-stack">
           <SecurityAccountD4 />
           {/* Protótipo d4-s1: "Biometria no app" é o quarto cartão; no navegador, desligado. */}
           <BiometricLockField d4 layout="security" />
-          <AdvancedCardD4 />
         </div>
       </SettingsV2Shell>
     );
@@ -200,54 +181,6 @@ export function SecurityClientPage() {
       {active === "api" && <OldApiTokensPage />}
       {active === "flags" && <FeatureFlagsPanel />}
     </SettingsV2Shell>
-  );
-}
-
-const PENDENTE_FLAGS = "Dado pendente: esta opção da organização ainda não pode ser alterada por aqui.";
-
-/**
- * Nova interface: as feature flags no fim da Segurança, só para quem já via a
- * aba (ADMIN + settings:security). A rota que a aba clássica chama
- * (/api/settings/feature-flags) não existe no backend atual, então aqui nada é
- * buscado: as flags conhecidas no código aparecem desligadas, como dado pendente.
- */
-function AdvancedCardD4() {
-  const { role, isSuperAdmin } = useUserRole();
-  const can = useCan("settings:security");
-  if (!(isSuperAdmin || (role === "ADMIN" && can))) return null;
-  return (
-    <section id="d4-sec-advanced" aria-label="Avançado">
-      <D4SettingsCard
-        icon={IconAdjustments}
-        title="Avançado · só administradores"
-        meta="Opções da organização inteira"
-        actions={<D4PendingBadge title={PENDENTE_FLAGS} />}
-      >
-        <p className="d4-meta">Esta opção ainda não pode ser alterada por aqui.</p>
-        {FLAGS_D4.map(({ key, label, text }) => (
-          <div key={key} className="d4-sopt">
-            <div className="d4-sopt-t">
-              <span className="d4-sopt-title" id={`d4-flag-${key}`}>
-                {label}
-              </span>
-              <span className="d4-meta">{text}</span>
-            </div>
-            <div className="d4-sopt-c">
-              <span title={PENDENTE_FLAGS}>
-                <button
-                  type="button"
-                  role="switch"
-                  className="d4-sw"
-                  aria-checked={false}
-                  aria-labelledby={`d4-flag-${key}`}
-                  disabled
-                />
-              </span>
-            </div>
-          </div>
-        ))}
-      </D4SettingsCard>
-    </section>
   );
 }
 

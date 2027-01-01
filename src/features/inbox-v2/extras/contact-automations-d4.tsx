@@ -14,7 +14,7 @@
  * - GET  /api/automations/:id                  → nomes dos passos (chips)
  * Reexecutar: no Histórico, na última execução de cada automação que não está
  * rodando, como no painel do robô (`active-bots-button.tsx`): um clique dispara.
- * No cartão "Rodando agora" ele fica desabilitado, como Pausar/Retomar.
+ * No cartão "Rodando agora" ele fica desabilitado, com a dica que aponta para o Histórico.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -61,7 +61,6 @@ import {
 import { D4FormSkeleton, D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
 
 const MIN = 60_000;
-const SOON = "Dado pendente: esta ação ainda não está disponível.";
 
 /**
  * Rótulo que o servidor manda em `stepLabel` para cada tipo de passo
@@ -526,17 +525,6 @@ function RunCard({
           </>
         ) : (
           <>
-            <button
-              type="button"
-              className="d4-cau-btn" data-size="sm"
-              data-variant="secondary"
-              aria-disabled="true"
-              title={SOON}
-              onClick={(e) => e.preventDefault()}
-            >
-              {paused ? <IconPlayerPlay aria-hidden /> : <IconPlayerPause aria-hidden />}
-              <span>{paused ? "Retomar" : "Pausar"}</span>
-            </button>
             <button
               type="button"
               className="d4-cau-btn" data-size="sm"

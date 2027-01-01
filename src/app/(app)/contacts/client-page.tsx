@@ -6,17 +6,13 @@ import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
-  IconAdjustmentsHorizontal,
   IconAlertTriangle,
-  IconArchive,
   IconArrowMerge,
-  IconBuilding,
   IconCheck,
   IconColumns,
   IconDots,
   IconDownload,
   IconFileImport,
-  IconForms,
   IconLoader2,
   IconMail,
   IconMessageCircle,
@@ -26,16 +22,13 @@ import {
   IconRotateClockwise,
   IconSearch,
   IconSettings,
-  IconTags,
   IconTrash,
   IconTrophy,
   IconUpload,
-  IconUser,
   IconUserOff,
   IconUserPlus,
   IconUsers,
   IconUsersGroup,
-  IconX,
 } from "@tabler/icons-react";
 import { Pencil, Search, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -139,10 +132,6 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
-import { D4Select } from "@/components/crm/d4/d4-select";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
-import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
 import { useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
@@ -228,8 +217,6 @@ interface ColumnDef {
   key: string;
   label: string;
   width: string;
-  /** Só existe na nova interface (colunas do protótipo que a API ainda não alimenta). */
-  d4Only?: boolean;
   sortField?: SortField;
   cell: (c: ContactListItemDto) => React.ReactNode;
 }
@@ -281,10 +268,6 @@ function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | un
       ) : (
         <span className="d4-cell-muted">Sem empresa</span>
       );
-    case "channel":
-    case "lastInteraction":
-      // A lista de contatos da API não traz canal nem última interação (dado pendente).
-      return <span className="d4-meta d4-ct-time" title="Dado pendente: a lista ainda não recebe este dado.">—</span>;
     case "createdAt":
     case "updatedAt": {
       const iso = key === "createdAt" ? c.createdAt : c.updatedAt;
@@ -315,15 +298,15 @@ const NATIVE_COLUMNS: ColumnDef[] = [
     ),
   },
   { key: "assignedTo", label: "Responsável", width: "w-[170px]", cell: (c) => txtCell(c.assignedTo?.name ?? "—") },
-  { key: "channel", label: "Canal", width: "w-[140px]", d4Only: true, cell: () => txtCell("—") },
-  { key: "lastInteraction", label: "Última interação", width: "w-[150px]", d4Only: true, cell: () => txtCell("—") },
   { key: "createdAt", label: "Criado em", width: "w-[130px]", sortField: "createdAt", cell: (c) => txtCell(fmtDateBR(c.createdAt)) },
   { key: "updatedAt", label: "Modificado em", width: "w-[130px]", sortField: "updatedAt", cell: (c) => txtCell(fmtDateBR(c.updatedAt)) },
 ];
 
 const DEFAULT_COLUMN_KEYS = ["phone", "company", "tags", "createdAt"];
-/** Nova interface: colunas do protótipo (Contato, Empresa, Canal, Tags, Responsável, Última interação). */
-const DEFAULT_COLUMN_KEYS_D4 = ["company", "channel", "tags", "assignedTo", "lastInteraction"];
+/** Nova interface: só colunas que a API de contatos preenche. */
+const DEFAULT_COLUMN_KEYS_D4 = ["phone", "company", "tags", "assignedTo", "createdAt"];
+/** Padrão antigo, com colunas que saíram (sem dado na API): quem o tem salvo passa para o novo. */
+const OLD_DEFAULT_D4 = JSON.stringify(["company", "channel", "tags", "assignedTo", "lastInteraction"]);
 const COLUMNS_STORAGE_KEY_D4 = "v2:contacts:columns:d4:v1";
 /** Bump v2: garante Tags no header da lista Cards/Tabela. */
 const COLUMNS_STORAGE_KEY = "v2:contacts:columns:v2";
@@ -474,7 +457,7 @@ export default function V2ContactsClientPage() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(columnsStorageKey);
-      if (raw) {
+      if (raw && !(d4 && raw === OLD_DEFAULT_D4)) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.every((k) => typeof k === "string")) {
           // Tags sempre presentes no header (pedido de produto).
@@ -579,16 +562,15 @@ export default function V2ContactsClientPage() {
       }}
     />
   ) : null;
-  // No cabeçalho do computador o total está na pílula: "Todos" vai sem número e "Meus contatos" encurta.
+  // No cabeçalho do computador o total está na pílula: "Todos" vai sem número.
   const segChips = (head: boolean) => (
     <D4SegmentChips
               label="Segmentos"
+              header={head}
               chips={[
                 { id: "todos", label: "Todos", count: head ? undefined : statsQuery.data?.total, active: segment == null || segment === "todos", onSelect: () => setSegment(null) },
-                { id: "meus", label: head ? "Meus" : "Meus contatos", active: false, pending: true, onSelect: () => undefined },
                 { id: "leads", label: "Leads", active: segment === "leads", onSelect: () => setSegment("leads") },
                 { id: "clientes", label: "Clientes", active: segment === "clientes", onSelect: () => setSegment("clientes") },
-                { id: "vip", label: "VIP", active: false, pending: true, onSelect: () => undefined },
               ]}
             />
   );
@@ -603,11 +585,10 @@ export default function V2ContactsClientPage() {
     () => (fieldDefsQuery.data ?? []).find((f) => /^(cargo|job.?title|fun[cç][aã]o)$/i.test(f.name.trim()) || /^(cargo|fun[cç][aã]o)$/i.test(f.label.trim()))?.id,
     [fieldDefsQuery.data],
   );
-  const nativeColumnsForUi = useMemo(() => (d4 ? NATIVE_COLUMNS : NATIVE_COLUMNS.filter((c) => !c.d4Only)), [d4]);
   // Todas as colunas opcionais disponíveis (nativas + customizadas).
   const allOptionalColumns = useMemo(
-    () => [...nativeColumnsForUi, ...customColumns],
-    [customColumns, nativeColumnsForUi],
+    () => [...NATIVE_COLUMNS, ...customColumns],
+    [customColumns],
   );
   // Colunas ativas, na ordem escolhida, ignorando chaves que não existem mais.
   const activeColumns = useMemo(
@@ -1071,10 +1052,6 @@ export default function V2ContactsClientPage() {
             onSelectAll={toggleAll}
             allSelected={allChecked}
             actions={[
-              // Ações do protótipo sem rota ainda (dado pendente): ficam à vista, desligadas.
-              { key: "owner", label: "Responsável", icon: IconUser, disabled: true, hint: "Dado pendente" },
-              { key: "tags", label: "Tags", icon: IconTags, disabled: true, hint: "Dado pendente" },
-              { key: "fields", label: "Editar campos", icon: IconForms, disabled: true, hint: "Dado pendente" },
               {
                 key: "delete",
                 label: "Excluir",
@@ -1112,7 +1089,7 @@ export default function V2ContactsClientPage() {
       <ColumnsDialog
         open={columnsOpen}
         onOpenChange={setColumnsOpen}
-        nativeColumns={nativeColumnsForUi}
+        nativeColumns={NATIVE_COLUMNS}
         customColumns={customColumns}
         activeKeys={activeColumnKeys}
         onToggle={toggleColumn}
@@ -1306,18 +1283,8 @@ export function ContactsSearchFilterBar({
         labelledBy="Filtros de contatos"
       >
         {d4 ? (
-          <FilterCategoryColumn plain title="Responsável" badge={<D4PendingBadge title="Ainda não dá para filtrar por uma pessoa." />} hint="Só “sem responsável” filtra hoje." count={segment === "sem-resp" ? 1 : 0} onClear={() => onSegment?.(null)}>
+          <FilterCategoryColumn plain title="Responsável" count={segment === "sem-resp" ? 1 : 0} onClear={() => onSegment?.(null)}>
             <FilterChip selected={segment === "sem-resp"} onClick={() => onSegment?.(segment === "sem-resp" ? null : "sem-resp")}>Sem responsável</FilterChip>
-            <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Qualquer responsável" }]} value="" />
-          </FilterCategoryColumn>
-        ) : null}
-        {d4 ? (
-          <FilterCategoryColumn plain title="Canal de origem" badge={<D4PendingBadge title="Ainda não dá para filtrar contatos por canal." />}>
-            <div className="d4-pending" aria-disabled="true" title="Dado pendente">
-              {["WhatsApp", "Instagram", "E-mail", "Webchat"].map((n) => (
-                <FilterChip key={n} selected={false} onClick={() => undefined}>{n}</FilterChip>
-              ))}
-            </div>
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
@@ -1388,18 +1355,6 @@ export function ContactsSearchFilterBar({
         {d4 && periodNode ? (
           <FilterCategoryColumn plain title="Período" hint="Criação e modificação" count={periodActive ? 1 : 0}>
             {periodNode}
-          </FilterCategoryColumn>
-        ) : null}
-        {d4 ? (
-          <FilterCategoryColumn plain title="Valor mínimo (R$)" badge={<D4PendingBadge title="O valor dos negócios ainda não filtra contatos." />}>
-            <input className="d4-fld-ctl" disabled placeholder="Qualquer valor" aria-label="Valor mínimo em reais" title="Dado pendente" inputMode="decimal" />
-          </FilterCategoryColumn>
-        ) : null}
-        {d4 ? (
-          <FilterCategoryColumn plain title="Só atrasados" badge={<D4PendingBadge title="Ainda não dá para filtrar contatos por ação vencida." />} hint="Negócios com próxima ação vencida">
-            <div className="d4-pending" aria-disabled="true" title="Dado pendente">
-              <FilterChip selected={false} onClick={() => undefined}>Só atrasados</FilterChip>
-            </div>
           </FilterCategoryColumn>
         ) : null}
         <FilterCategoryColumn plain title="Ordenar">
@@ -1522,7 +1477,16 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
           Contatos com o mesmo telefone ou e-mail são exibidos abaixo. Escolha qual manter — os outros serão mesclados nele (conversas, negócios e notas são preservados).
         </p>}
 
-        {isLoading ? (
+        {d4 && isLoading ? (
+          <D4ListSkeleton rows={3} label="Analisando contatos…" />
+        ) : d4 && groups.length === 0 ? (
+          <D4State
+            kind="success"
+            title="Nenhuma duplicata encontrada"
+            text="Todos os contatos têm telefone e e-mail únicos."
+            headingLevel={3}
+          />
+        ) : isLoading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[var(--text-muted)]">
             <IconLoader2 size={20} className="animate-spin" />
             <span className="font-body text-[13px]">Analisando contatos…</span>
@@ -1919,7 +1883,7 @@ function CardsView({
         `minmax(220px, ${((2.1 * nameW) / 240).toFixed(3)}fr)`,
         ...columns.map((c) => {
           const base = parseWidthClass(c.width);
-          return `minmax(0, ${(((COL_FR[c.key] ?? 1) * getWidth(c.key, base)) / base).toFixed(3)}fr)`;
+          return `minmax(${c.key === "phone" ? "172px" : "0"}, ${(((COL_FR[c.key] ?? 1) * getWidth(c.key, base)) / base).toFixed(3)}fr)`;
         }),
         "64px",
       ].join(" ")
@@ -2029,10 +1993,6 @@ function CardsView({
         {mobileList}
         <div className="hidden min-w-0 md:block">
           {listTable}
-          <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
-        </div>
-        <div className="md:hidden">
-          <D4PendingNote fields={["Última interação"]} title="A lista ainda não recebe a última interação." />
         </div>
       </section>
     );
@@ -2093,35 +2053,7 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
         ]}
         icon={<IconTrash size={24} stroke={2} />}
         extra={
-          <>
-            <p className="d4-meta">Os negócios ficam no funil, sem contato.</p>
-            {one ? (
-              <fieldset className="d4-del-deals" disabled aria-describedby="d4-del-pend">
-                <legend>O que fazer com os negócios?</legend>
-                <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
-                <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
-                <p id="d4-del-pend"><D4PendingBadge title="Ainda não dá para escolher: hoje os negócios sempre ficam no funil." /></p>
-              </fieldset>
-            ) : (
-              <p className="d4-del-csv">
-                <span>Quer guardar uma cópia?</span>{" "}
-                <D4Tip label="Dado pendente: a exportação ainda não aceita só os selecionados." hold>
-                  <button type="button" className="d4-link" disabled>
-                    Exportar os {n} contatos em CSV
-                  </button>
-                </D4Tip>
-              </p>
-            )}
-          </>
-        }
-        footerExtra={
-          one ? (
-            <D4Tip label="Dado pendente: ainda não dá para arquivar contatos.">
-              <ButtonGlass type="button" variant="glass" aria-disabled>
-                <IconArchive size={16} /> Arquivar
-              </ButtonGlass>
-            </D4Tip>
-          ) : undefined
+          <p className="d4-meta">Os negócios ficam no funil, sem contato.</p>
         }
         confirmLabel={one ? "Excluir contato" : `Excluir ${n} contatos`}
         pendingLabel="Excluindo…"
@@ -2327,11 +2259,6 @@ export function ContactFormDialog({
               <span className="d4-fld-label">Empresa</span>
               <CompanyPicker valueId={companyId} valueName={companyName} onChange={(id, nm) => { setCompanyId(id); setCompanyName(nm); }} />
             </div>
-            <D4Field label="Cargo" optional badge={<D4PendingBadge title="O cargo ainda não é guardado." />}>
-              <D4Input disabled placeholder="Ex.: Gerente de compras" />
-            </D4Field>
-          </div>
-          <div className="d4-cf-2">
             <D4Field label="Responsável">
               <D4PersonSelect
                 aria-label="Responsável"
@@ -2341,9 +2268,6 @@ export function ContactFormDialog({
                 value={ownerId ?? D4_NO_PERSON}
                 onValueChange={(v) => setOwnerId(v === D4_NO_PERSON ? null : v)}
               />
-            </D4Field>
-            <D4Field label="Canal preferido" badge={<D4PendingBadge title="O canal preferido ainda não é guardado." />}>
-              <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
           </div>
           <ContactTagsD4 availableTags={availableTags} selectedIds={selectedTagIds} onChange={setSelectedTagIds} />

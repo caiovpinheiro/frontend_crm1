@@ -43,6 +43,8 @@ describe("Excluir contatos na nova interface", () => {
     ]);
     expect(screen.getByText("Os negócios ficam no funil, sem contato.")).toBeTruthy();
     expect(dialogText()).not.toMatch(/vínculo|servidor|\bAPI\b/);
+    // O CRM não arquiva, não exporta só os selecionados nem deixa escolher o destino dos negócios.
+    expect(dialogText()).not.toMatch(/Dado pendente|Arquivar|CSV|O que fazer com os negócios/);
   });
 
   it("vários contatos: as mesmas frases no plural", async () => {
@@ -53,6 +55,8 @@ describe("Excluir contatos na nova interface", () => {
     ]);
     expect(screen.getByText("Os negócios ficam no funil, sem contato.")).toBeTruthy();
     expect(dialogText()).not.toMatch(/vínculo|servidor|\bAPI\b/);
+    // O CRM não arquiva, não exporta só os selecionados nem deixa escolher o destino dos negócios.
+    expect(dialogText()).not.toMatch(/Dado pendente|Arquivar|CSV|O que fazer com os negócios/);
   });
 
   // Produção (9d527c29, contacts/client-page.tsx:1802): a janela pergunta e o botão já vale, sem digitar nada.

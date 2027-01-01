@@ -12,7 +12,7 @@ test("Distribuição (D4): abre, troca as 5 abas, abre e fecha Simular e Editar"
 
   // As cinco abas: cada uma mostra o seu painel.
   const abas: { nome: string; marca: () => ReturnType<typeof page.locator> }[] = [
-    { nome: "Departamentos", marca: () => page.getByText("Tipo de distribuição").first() },
+    { nome: "Departamentos", marca: () => page.getByText("Pela Bwipo IA").first() },
     { nome: "Equipe", marca: () => page.getByRole("table", { name: "Consultores na distribuição" }) },
     { nome: "Cobertura", marca: () => page.getByRole("list", { name: "Legenda" }) },
     { nome: "Histórico", marca: () => page.getByLabel("Buscar por contato, telefone, responsável ou departamento") },

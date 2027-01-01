@@ -8,15 +8,20 @@ import {
   IconChevronRight,
   IconHourglassHigh,
   IconMessage,
+  type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
 import { EmptyState } from "@/components/crm/empty-state";
 import { StatCard } from "@/components/crm/stat-card";
+import { D4Kpi } from "@/components/crm/d4/d4-kpi";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { PainelCard } from "@/components/crm/dashboard/painel-block";
 import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 import { ChartCard } from "@/components/crm/chart-card";
 import { formatNumber, textMatchesQuery } from "@/features/dashboard-v2/format";
 import type { DashboardMeData, DashboardMeInboundDeal, DashboardMeItem } from "@/features/dashboard-v2/api";
 import type { OperatorWidgetId } from "@/features/dashboard-v2/use-dashboard-widget-order";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export function OperatorDashboardWidget({
   id,
@@ -27,6 +32,7 @@ export function OperatorDashboardWidget({
   data: DashboardMeData;
   search: string;
 }) {
+  const d4 = useUiD4Active();
   const q = search;
   const conversations = data.conversations.items.filter(
     (item) =>
@@ -49,6 +55,36 @@ export function OperatorDashboardWidget({
 
   switch (id) {
     case "kpis":
+      if (d4) {
+        return (
+          <div className="d4-dz-kpi-grid" data-cols="3">
+            <Link href="/inbox?tab=esperando" className="d4-est-kpi">
+              <D4Kpi
+                icon={<IconMessage />}
+                label="Aguardando você"
+                value={formatNumber(data.conversations.total)}
+                hint="conversas sem resposta"
+              />
+            </Link>
+            <Link href="/activities" className="d4-est-kpi">
+              <D4Kpi
+                icon={<IconChecklist />}
+                label="Tarefas"
+                value={formatNumber(data.activities.overdue + data.activities.today)}
+                hint={`${formatNumber(data.activities.overdue)} atrasadas · ${formatNumber(data.activities.today)} hoje`}
+              />
+            </Link>
+            <Link href="/pipeline" className="d4-est-kpi">
+              <D4Kpi
+                icon={<IconHourglassHigh />}
+                label="Parados com você"
+                value={formatNumber(data.stalled.total)}
+                hint="negócios sem movimento"
+              />
+            </Link>
+          </div>
+        );
+      }
       return (
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           <KpiLink href="/inbox?tab=esperando">
@@ -88,7 +124,7 @@ export function OperatorDashboardWidget({
           href="/inbox?tab=esperando"
           emptyTitle="Nada aguardando"
           emptyHint="Quando um contato responder, aparece aqui."
-          icon={<IconMessage size={24} />}
+          icon={IconMessage}
           items={conversations}
         />
       );
@@ -100,7 +136,7 @@ export function OperatorDashboardWidget({
           href="/activities"
           emptyTitle="Sem tarefas pendentes"
           emptyHint="Sua fila de hoje está limpa."
-          icon={<IconChecklist size={24} />}
+          icon={IconChecklist}
           items={tasks}
         />
       );
@@ -112,7 +148,7 @@ export function OperatorDashboardWidget({
           href="/pipeline"
           emptyTitle="Nenhum negócio parado"
           emptyHint="Seus cards estão dentro do prazo."
-          icon={<IconBriefcase size={24} />}
+          icon={IconBriefcase}
           items={stalled}
         />
       );
@@ -142,6 +178,7 @@ function InboundByStageCard({
   rows: DashboardMeInboundDeal[];
   search: string;
 }) {
+  const d4 = useUiD4Active();
   const [stageId, setStageId] = useState("all");
   const stages = useMemo(() => {
     const map = new Map<string, string>();
@@ -161,22 +198,56 @@ function InboundByStageCard({
     );
   });
 
+  const stageFilter =
+    stages.length > 1 ? (
+      <SelectSwitch
+        aria-label="Filtrar etapa"
+        value={selected}
+        onValueChange={setStageId}
+        className="h-8 max-w-[14rem] rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-2.5 font-body text-[11px] text-[var(--text-primary)]"
+        d4ClassName="d4-sel-sm"
+        options={[{ value: "all", label: "Todas as etapas" }, ...stages.map((stage) => ({ value: stage.id, label: stage.label }))]}
+      />
+    ) : null;
+
+  if (d4) {
+    return (
+      <PainelCard
+        className="d4-ct-card"
+        icon={IconMessage}
+        title="Mensagens recebidas"
+        subtitle="Sem resposta sua, só nos seus negócios"
+        action={stageFilter}
+      >
+        {visible.length === 0 ? (
+          <D4State
+            icon={IconMessage}
+            title="Nenhuma mensagem sem resposta"
+            text="Quando um cliente falar e você ainda não responder, o negócio aparece aqui."
+            headingLevel={3}
+          />
+        ) : (
+          <ul className="d4-ct-rows d4-est-rows">
+            {visible.map((row) => (
+              <RowD4
+                key={row.id}
+                href={`/pipeline?deal=${row.number}`}
+                title={`#${row.number} · ${row.title}`}
+                sub={`${row.pipelineName} · ${row.stageName}${row.waitingSince ? ` · ${waitingLabel(row.waitingSince)}` : ""}`}
+                end={<strong className="d4-ct-num">{formatNumber(row.count)}</strong>}
+              />
+            ))}
+          </ul>
+        )}
+      </PainelCard>
+    );
+  }
+
   return (
     <ChartCard
       title="Mensagens recebidas"
       subtitle="Sem resposta sua, só nos seus negócios"
-      action={
-        stages.length > 1 ? (
-          <SelectSwitch
-            aria-label="Filtrar etapa"
-            value={selected}
-            onValueChange={setStageId}
-            className="h-8 max-w-[14rem] rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-2.5 font-body text-[11px] text-[var(--text-primary)]"
-            d4ClassName="d4-sel-sm"
-            options={[{ value: "all", label: "Todas as etapas" }, ...stages.map((stage) => ({ value: stage.id, label: stage.label }))]}
-          />
-        ) : null
-      }
+      action={stageFilter}
       bodyClassName="p-0"
     >
       {visible.length === 0 ? (
@@ -216,6 +287,24 @@ function InboundByStageCard({
   );
 }
 
+/** Linha de lista da nova interface: a mesma da ficha do contato (protótipo `.row`). */
+function RowD4({ href, title, sub, end }: { href: string; title: string; sub?: string | null; end?: React.ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className="d4-ct-row">
+        <span className="d4-ct-row-main">
+          <span className="d4-ct-row-title">{title}</span>
+          {sub ? <span className="d4-ct-row-meta">{sub}</span> : null}
+        </span>
+        <span className="d4-ct-row-end">
+          {end}
+          <IconChevronRight aria-hidden="true" />
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function KpiLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link href={href} className="block min-w-0 rounded-xl outline-none ring-primary focus-visible:ring-2">
@@ -230,7 +319,7 @@ function WorkList({
   href,
   emptyTitle,
   emptyHint,
-  icon,
+  icon: Icon,
   items,
 }: {
   title: string;
@@ -238,9 +327,41 @@ function WorkList({
   href: string;
   emptyTitle: string;
   emptyHint: string;
-  icon: React.ReactNode;
+  icon: TablerIcon;
   items: DashboardMeItem[];
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <PainelCard
+        className="d4-ct-card"
+        icon={Icon}
+        title={title}
+        subtitle={subtitle}
+        action={
+          <Link href={href} className="d4-btn" data-variant="ghost">
+            Ver tudo
+          </Link>
+        }
+      >
+        {items.length === 0 ? (
+          <D4State icon={Icon} title={emptyTitle} text={emptyHint} headingLevel={3} />
+        ) : (
+          <ul className="d4-ct-rows d4-est-rows">
+            {items.map((item) => (
+              <RowD4
+                key={item.id}
+                href={item.href}
+                title={item.number != null ? `#${item.number} · ${item.title}` : item.title}
+                sub={item.subtitle}
+                end={item.meta ? <span className="d4-meta">{item.meta}</span> : null}
+              />
+            ))}
+          </ul>
+        )}
+      </PainelCard>
+    );
+  }
   return (
     <ChartCard
       title={title}
@@ -256,7 +377,7 @@ function WorkList({
       bodyClassName="p-0"
     >
       {items.length === 0 ? (
-        <EmptyState icon={icon} title={emptyTitle} description={emptyHint} className="py-10" />
+        <EmptyState icon={<Icon size={24} />} title={emptyTitle} description={emptyHint} className="py-10" />
       ) : (
         <ul className="divide-y divide-[var(--glass-border-subtle)]">
           {items.map((item) => (

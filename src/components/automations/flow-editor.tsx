@@ -34,6 +34,7 @@ import { FLOW_FIXTURES, FLOW_FIXTURE_OPTIONS, type FlowFixtureKey } from "./fixt
 import { IconPencil } from "@tabler/icons-react"
 import { D4SearchField } from "@/components/crm/d4/d4-controls-switch"
 import { D4Switch } from "@/components/crm/d4/d4-field-controls"
+import { D4Tip } from "@/components/crm/d4/d4-tip"
 import { DropdownGlass } from "@/components/crm/dropdown-glass"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome"
@@ -550,9 +551,11 @@ function EditorInner() {
           <h1 className="flow-name">
             {flowName}
             {d4 ? (
-              <button type="button" className="d4-btn" data-variant="icon" aria-label="Renomear automação">
-                <IconPencil aria-hidden />
-              </button>
+              <D4Tip label="Renomear automação">
+                <button type="button" className="d4-btn" data-variant="icon" aria-label="Renomear automação">
+                  <IconPencil aria-hidden />
+                </button>
+              </D4Tip>
             ) : (
             <span className="edit" role="button" tabIndex={0} aria-label="Renomear automação">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

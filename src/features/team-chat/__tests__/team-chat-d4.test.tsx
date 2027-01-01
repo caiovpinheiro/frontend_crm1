@@ -180,6 +180,8 @@ describe("Bwipo Chat D4 — conversa", () => {
         onAddMembers={vi.fn()}
       />,
     );
+    // Chamadas internas não existem no CRM.
+    expect(screen.queryByRole("button", { name: /Ligar|vídeo/i })).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "comercial" })).toBeTruthy();
     expect(screen.getByText("6 membros")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Detalhes da conversa, 2 itens" })).toBeTruthy();
@@ -272,6 +274,125 @@ describe("Bwipo Chat D4 — conversa", () => {
     expect(screen.queryByRole("heading", { name: "Anexar arquivo" })).toBeNull();
     fireEvent.change(opened[0], { target: { files: [new File(["x"], "Contrato.pdf", { type: "application/pdf" })] } });
     expect(within(screen.getByRole("list", { name: "Anexos desta mensagem" })).getByText(/Contrato\.pdf/)).toBeTruthy();
+  });
+
+  describe("caixa de escrever: a barra da Inbox", () => {
+    const abre = (over: Partial<Parameters<typeof Composer>[0]> = {}) =>
+      render(<Composer variant="d4" roomId="r-com" placeholder="Mensagem" label="Mensagem para #comercial" onSend={onSend} {...over} />);
+    const campo = () => screen.getByRole("textbox", { name: "Mensagem para #comercial" }) as HTMLTextAreaElement;
+    const enviar = () => screen.getByRole("button", { name: "Enviar mensagem" }) as HTMLButtonElement;
+
+    it("em repouso é uma linha: ferramentas dentro do campo, à direita do texto, e enviar ao lado", () => {
+      const { container } = abre();
+      const row = container.querySelector(".d4-cp.d4-chat-cp > .d4-cp-row")!;
+      expect(container.querySelector(".d4-chat-cp")!.querySelectorAll(":scope > :not(input)")).toHaveLength(1);
+      expect([...row.children].map((e) => e.className)).toEqual(["d4-cp-field", "d4-cp-send"]);
+      const field = row.firstElementChild!;
+      expect([...field.querySelectorAll("textarea, button")].map((e) => e.getAttribute("aria-label") ?? "texto")).toEqual([
+        "texto",
+        "Inserir emoji",
+        "Anexar arquivo",
+        "Mais opções",
+      ]);
+      expect(campo().hasAttribute("data-d4-cp-text")).toBe(true);
+      expect(campo().style.height).toBe("44px");
+      expect(enviar().disabled).toBe(true);
+    });
+
+    it("cresce com o texto até 140 px e volta a uma linha ao enviar", async () => {
+      abre();
+      Object.defineProperty(campo(), "scrollHeight", { configurable: true, value: 88 });
+      fireEvent.change(campo(), { target: { value: "a\nb\nc" } });
+      expect(campo().style.height).toBe("88px");
+      Object.defineProperty(campo(), "scrollHeight", { configurable: true, value: 500 });
+      fireEvent.change(campo(), { target: { value: "a\nb\nc\nd\ne\nf\ng\nh" } });
+      expect(campo().style.height).toBe("140px");
+      await act(async () => {
+        fireEvent.click(enviar());
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+      });
+      expect(onSend).toHaveBeenCalledTimes(1);
+      expect(campo().value).toBe("");
+      expect(campo().style.height).toBe("44px");
+    });
+
+    it("o + guarda as ações de sempre", () => {
+      const onCreateWorkItem = vi.fn();
+      abre({ onCreateWorkItem });
+      const abreMais = () => fireEvent.click(screen.getByRole("button", { name: "Mais opções" }));
+      abreMais();
+      expect(screen.getAllByRole("menuitem").map((e) => e.textContent?.replace(/⌘.$/, ""))).toEqual([
+        "Enviar imagem",
+        "Arquivos desta conversa",
+        "Figurinha",
+        "Gravar áudio",
+        "Negrito",
+        "Itálico",
+        "Destacar texto",
+        "Checklist",
+        "Reunião",
+      ]);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Checklist" }));
+      expect(onCreateWorkItem).toHaveBeenCalledWith("checklist");
+      abreMais();
+      fireEvent.click(screen.getByRole("menuitem", { name: "Figurinha" }));
+      expect(screen.getByRole("dialog", { name: "Figurinhas" })).toBeTruthy();
+    });
+
+    it("menção: escolher completa o texto; resposta: aparece, cancela e vai junto no envio", async () => {
+      const onClearQuote = vi.fn();
+      abre({ mentionPeople: [rafael], quote: { author: "Beatriz", text: "Fechou?" }, onClearQuote });
+      expect(screen.getByText("Respondendo a Beatriz")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Cancelar resposta" }));
+      expect(onClearQuote).toHaveBeenCalledTimes(1);
+      fireEvent.change(campo(), { target: { value: "Oi @raf" } });
+      fireEvent.click(within(screen.getByRole("listbox", { name: "Menções" })).getByRole("option", { name: "@Rafael Costa" }));
+      expect(campo().value).toBe("Oi @Rafael Costa ");
+      await act(async () => {
+        fireEvent.keyDown(campo(), { key: "Enter" });
+      });
+      expect(onSend).toHaveBeenCalledWith({ content: "> Beatriz: Fechou?\n\nOi @Rafael Costa", attachments: [] });
+    });
+
+    it("imagem colada entra como anexo, liga o Enviar e pode ser removida", () => {
+      URL.createObjectURL = vi.fn(() => "blob:foto");
+      URL.revokeObjectURL = vi.fn();
+      abre();
+      fireEvent.paste(campo(), { clipboardData: { files: [new File(["x"], "print.png", { type: "image/png" })], items: [] } });
+      expect(within(screen.getByRole("list", { name: "Anexos desta mensagem" })).getByText("print.png")).toBeTruthy();
+      expect(enviar().disabled).toBe(false);
+      fireEvent.click(screen.getByRole("button", { name: "Remover print.png" }));
+      expect(screen.queryByRole("list", { name: "Anexos desta mensagem" })).toBeNull();
+      expect(enviar().disabled).toBe(true);
+    });
+
+    it("gravar áudio: fica dentro do campo, sem Enviar; descartar devolve o rascunho", async () => {
+      const track = { stop: vi.fn() };
+      vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [track] }) } }));
+      class Rec {
+        static isTypeSupported = () => true;
+        ondataavailable = null;
+        onstop: (() => void) | null = null;
+        start() {}
+        stop() {
+          this.onstop?.();
+        }
+      }
+      vi.stubGlobal("MediaRecorder", Rec);
+      const { container } = abre();
+      fireEvent.change(campo(), { target: { value: "rascunho" } });
+      fireEvent.click(screen.getByRole("button", { name: "Mais opções" }));
+      await act(async () => {
+        fireEvent.click(screen.getByRole("menuitem", { name: "Gravar áudio" }));
+      });
+      expect(container.querySelector(".d4-cp-row > .d4-cp-field.d4-chat-rec")?.textContent).toContain("Gravando…");
+      expect(screen.getByRole("button", { name: "Parar gravação" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Enviar mensagem" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Descartar gravação" }));
+      expect(track.stop).toHaveBeenCalled();
+      expect(campo().value).toBe("rascunho");
+      vi.unstubAllGlobals();
+    });
   });
 
   it("arquivo da conversa: tipo, tamanho e quando", () => {

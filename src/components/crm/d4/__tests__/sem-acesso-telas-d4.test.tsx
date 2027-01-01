@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /**
- * Nova interface, 403 na consulta PRINCIPAL da tela: "Você não tem acesso…", com "Pedir acesso" desligado e o Perfil.
+ * Nova interface, 403 na consulta PRINCIPAL da tela: "Você não tem acesso…", com o Perfil e sem "Pedir acesso".
  * 500 na principal, ou 403 num pedaço, não pode virar "sem acesso". Na clássica o estado novo não aparece.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -97,7 +97,7 @@ describe.each(TELAS)("%s", (_nome, Tela, path, to) => {
   it("403 na consulta principal: sem acesso, sem mensagem crua", async () => {
     mount(Tela, path, 403);
     expect(await screen.findByRole("heading", { name: `Você não tem acesso ${to}` })).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Pedir acesso" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Pedir acesso" })).toBeNull();
     expect(screen.getByRole("link", { name: "Ir para o meu perfil" }).getAttribute("href")).toBe("/settings/profile");
     expect(document.body.textContent).not.toContain("P2024");
   });

@@ -47,7 +47,6 @@ import {
   num,
   waitLabel,
 } from "./dist-parts";
-import { QueueActionsPending, QueueRowActions } from "./queue-actions";
 import type { DistTabContext } from "./tabs";
 import { useNow } from "./use-now";
 
@@ -275,7 +274,6 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
           Aguardando distribuição
         </h2>
         {total !== undefined ? <span className="d4-count">{num(total)}</span> : null}
-        {items.length > 0 ? <QueueActionsPending /> : null}
         <div className="d4-scard-acts">
           <button type="button" className="d4-btn d4-btn-field" aria-disabled={!canRetry} onClick={doRetry}>
             <IconRefresh aria-hidden />
@@ -344,7 +342,6 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
                     <D4Badge tone={tone} icon={<IconClock aria-hidden />}>
                       Esperando {waitLabel(q.waitingMin)}
                     </D4Badge>
-                    <QueueRowActions p={p} q={q} />
                   </div>
                 </li>
               );
@@ -402,9 +399,11 @@ function LoadRow({
         <StatusBadge r={r} />
       </span>
       {ctx.canManage ? (
-        <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${name}`} onClick={() => onEdit(r)}>
-          <IconPencil aria-hidden />
-        </button>
+        <D4Tip label={`Editar ${name}`}>
+          <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${name}`} onClick={() => onEdit(r)}>
+            <IconPencil aria-hidden />
+          </button>
+        </D4Tip>
       ) : null}
     </li>
   );

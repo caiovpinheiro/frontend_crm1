@@ -2153,7 +2153,14 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   },
   {
     test: (u) => /^\/api\/companies\/[^/]+$/.test(u.pathname),
-    handler: (u) => COMPANIES.find((c) => c.id === u.pathname.split("/")[3]) ?? COMPANIES[0],
+    // Como a API: o detalhe traz os contatos vinculados.
+    handler: (u) => {
+      const company = COMPANIES.find((c) => c.id === u.pathname.split("/")[3]) ?? COMPANIES[0];
+      return {
+        ...company,
+        contacts: [{ id: "ct-1", name: "Ana Beatriz Costa", email: "ana@example.com", phone: "+5511999990007" }],
+      };
+    },
   },
   {
     test: (u) => u.pathname === "/api/activities",

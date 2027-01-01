@@ -225,9 +225,7 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     expect(screen.getByLabelText("Arrastar seção Contato")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Organizar seções desta lateral" }));
     const ban = screen.getByRole("group", { name: "Organizar seções" });
-    expect((within(ban).getByRole("button", { name: "Restaurar padrão" }) as HTMLButtonElement).disabled).toBe(true);
-    // O selo fica só para "Restaurar padrão"; mostrar e esconder existe em outro lugar.
-    expect(within(ban).getByText("Dado pendente").getAttribute("title") ?? "").not.toMatch(/esconder/);
+    expect(within(ban).queryByText("Dado pendente")).toBeNull();
     expect(ban.textContent).toContain("Veja em Configurar campos");
     expect(within(ban).queryByRole("button", { name: "Configurar campos" })).toBeNull();
     expect((screen.getByRole("switch", { name: "Mostrar Contato" }) as HTMLButtonElement).disabled).toBe(true);
@@ -238,6 +236,9 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     const saved = JSON.parse(window.localStorage.getItem(key)!) as string[];
     expect(saved.indexOf("contato")).toBeLessThan(saved.indexOf("campos"));
     expect(screen.getByRole("button", { name: "Subir Contato" }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(within(ban).getByRole("button", { name: "Restaurar padrão" }));
+    expect(window.localStorage.getItem(key)).toBeNull();
+    expect(screen.getByRole("button", { name: "Subir Negócio" }).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(within(ban).getByRole("button", { name: "Concluir" }));
     expect(screen.queryByRole("group", { name: "Organizar seções" })).toBeNull();
     window.localStorage.clear();
@@ -314,12 +315,10 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     renderPanel({ deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
     const block = screen.getByRole("region", { name: /^Negócio/ });
     const labels = [...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Valor", "Probabilidade", "Tempo na etapa Dado pendente", "Empresa", "Criado em"]);
+    expect(labels).toEqual(["Valor", "Probabilidade", "Empresa", "Criado em"]);
     expect(within(block).getByText("02/12")).toBeTruthy();
-    // Sem a data de entrada na etapa (API): selo no rótulo e "—" no valor.
-    const pending = within(block).getByText("Dado pendente");
-    expect(pending.className).toContain("d4-badge");
-    expect(pending.closest("dt")!.nextElementSibling!.textContent).toBe("—");
+    // Sem a data de entrada na etapa (API), a linha não aparece.
+    expect(within(block).queryByText("Dado pendente")).toBeNull();
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
     expect([...campos.querySelectorAll(".d4-ficha-fld > dt")].map((n) => n.textContent)).toEqual(["Segmento", "Observação"]);
     expect(campos.querySelector(".d4-ficha-kv")).toBeNull();

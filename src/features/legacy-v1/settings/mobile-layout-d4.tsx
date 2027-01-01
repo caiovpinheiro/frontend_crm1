@@ -120,12 +120,16 @@ export function MobileLayoutD4({
                       <span className="d4-meta">{desc.description}</span>
                     </div>
                     <div className="d4-stbl-act">
-                      <button type="button" className="d4-btn" data-variant="icon" disabled={idx === 0} aria-label={`Mover ${desc.label} para cima`} onClick={() => onMove(d.id, -1)}>
-                        <IconChevronUp aria-hidden />
-                      </button>
-                      <button type="button" className="d4-btn" data-variant="icon" disabled={idx === count - 1} aria-label={`Mover ${desc.label} para baixo`} onClick={() => onMove(d.id, 1)}>
-                        <IconChevronDown aria-hidden />
-                      </button>
+                      <D4Tip label={`Mover ${desc.label} para cima`}>
+                        <button type="button" className="d4-btn" data-variant="icon" disabled={idx === 0} aria-label={`Mover ${desc.label} para cima`} onClick={() => onMove(d.id, -1)}>
+                          <IconChevronUp aria-hidden />
+                        </button>
+                      </D4Tip>
+                      <D4Tip label={`Mover ${desc.label} para baixo`}>
+                        <button type="button" className="d4-btn" data-variant="icon" disabled={idx === count - 1} aria-label={`Mover ${desc.label} para baixo`} onClick={() => onMove(d.id, 1)}>
+                          <IconChevronDown aria-hidden />
+                        </button>
+                      </D4Tip>
                       {desc.required ? (
                         <span className="d4-s1-lock" role="img" aria-label="Fixo no app" title="Inbox é fixo no app — não pode ser removido.">
                           <IconLock aria-hidden />

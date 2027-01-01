@@ -295,6 +295,11 @@ export function toConversationCard(
       row.lastMessage?.preview ??
       row.lastMessagePreview?.content ??
       "";
+  const ownText = answered
+    ? toPlainCardPreview(
+        prettifyChatMessageBody(row.lastMessage?.preview ?? row.lastMessagePreview?.content ?? ""),
+      )
+    : "";
   const previewText = toPlainCardPreview(prettifyChatMessageBody(previewSource));
   const lastMessageType = inferLastMessageType(
     previewText,
@@ -330,6 +335,13 @@ export function toConversationCard(
     ),
     preview: previewText,
     previewIsOurs: previewIsOurs && previewText.length > 0,
+    // Já respondida: o cartão clássico fica sem prévia; a nova interface mostra a nossa última, apagada.
+    ...(answered
+      ? {
+          answeredPreview: ownText,
+          answeredType: inferLastMessageType(ownText, row.lastMessagePreview?.messageType ?? null),
+        }
+      : null),
     assignee: ownerLabel(row.assignedTo?.name, row.assignedTo?.type),
     // unreadCount alimenta o UnreadCountPill (pílula lilás) + rodapé "aguardando resposta".
     // `urgent` permanece para filtros/tabs (ex.: coluna "urgentes").

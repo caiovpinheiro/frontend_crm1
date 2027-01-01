@@ -46,8 +46,8 @@ export function D4S2Search({
   );
 }
 
-/** ⋯ de um cartão ou de uma linha. */
-export function D4S2Menu({ name, items }: { name: string; items: D4MenuItem[] }) {
+/** ⋯ de um cartão (com `tip`) ou de uma linha (sem dica). */
+export function D4S2Menu({ name, items, tip }: { name: string; items: D4MenuItem[]; tip?: boolean }) {
   if (!items.length) return null;
   return (
     <D4Menu
@@ -56,6 +56,7 @@ export function D4S2Menu({ name, items }: { name: string; items: D4MenuItem[] })
       items={items}
       icon={IconDots}
       align="end"
+      tip={tip}
     />
   );
 }

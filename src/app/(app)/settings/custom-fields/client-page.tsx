@@ -9,7 +9,6 @@ import {
   IconArrowLeft,
   IconDots,
   IconBriefcase,
-  IconBuilding,
   IconChevronDown,
   IconChevronUp,
   IconUsers,
@@ -78,7 +77,7 @@ import { d4DragStyle } from "@/lib/d4-drag-style";
 import { D4Checkbox, D4Section, D4Switch } from "@/components/crm/d4/d4-field-controls";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
-import { D4CfgRefresh, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4CfgRefresh, D4CfgSeg, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
 
 import {
   SETTINGS_HUB_BACK,
@@ -527,22 +526,14 @@ function CustomFieldsPage() {
   const entitySeg = (
     <D4CfgSeg
       label="Entidade"
-      value={activeEntity as EntityTab | "company"}
+      value={activeEntity}
       onChange={(v) => {
-        if (v === "company") return;
         setActiveEntity(v);
         resetFilters();
       }}
       items={[
         { value: "deal", label: "Negócios", icon: <IconBriefcase aria-hidden />, count: entityCount("deal") },
         { value: "contact", label: "Contatos", icon: <IconUsers aria-hidden />, count: entityCount("contact") },
-        {
-          value: "company",
-          label: "Empresas",
-          icon: <IconBuilding aria-hidden />,
-          disabled: true,
-          title: pendingTitle("ainda não dá para personalizar os dados de empresas."),
-        },
       ]}
     />
   );
@@ -570,6 +561,7 @@ function CustomFieldsPage() {
           actions={
             <D4Menu
               label="Mais ações de grupos"
+              tip
               menuLabel="Ações de grupos"
               icon={IconDots}
               align="end"
@@ -630,6 +622,7 @@ function CustomFieldsPage() {
               <D4CfgRefresh label="Campos personalizados" onClick={() => void refetch()} busy={isFetching} />
               <D4Menu
                 label="Mais ações de campos"
+                tip
                 menuLabel="Ações de campos"
                 icon={IconDots}
                 align="end"

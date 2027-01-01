@@ -156,48 +156,18 @@
 .ui-d4 .d4-react:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-react-n { font-variant-numeric: tabular-nums; }
 
-/* ═══ Composer (.composer: cartão r24, pd 12, gap 8; textarea 44; barra com clipe, emoji e enviar 44) ═══ */
-.ui-d4 .d4-chat-cp { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; flex: none; min-width: 0; padding: 12px; border-radius: 24px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
-.ui-d4 .d4-chat-cp:focus-within { outline: var(--focus-ring-width) solid color-mix(in oklab, var(--focus-ring-color) 55%, transparent); outline-offset: 0; }
-.ui-d4 .d4-chat-cp[data-drag] { outline: 2px dashed color-mix(in oklab, var(--primary) 45%, transparent); outline-offset: -2px; }
-.ui-d4 .d4-chat-cp-field { position: relative; display: flex; min-width: 0; }
-.ui-d4 .d4-chat-cp-field > textarea { width: 100%; min-height: 44px; max-height: 160px; padding: 8px 8px 0; border: 0; background: transparent; color: var(--foreground); resize: none; font: var(--d-type-message); outline: 0; }
-.ui-d4 .d4-chat-cp-field > textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
-.ui-d4 .d4-chat-cp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
-.ui-d4 .d4-chat-cp-bar > .d4-btn, .ui-d4 .d4-chat-cp-more > .d4-btn { width: 40px; height: 40px; min-width: 40px; color: var(--muted-foreground); }
-.ui-d4 .d4-chat-cp-bar > .d4-btn:hover, .ui-d4 .d4-chat-cp-more > .d4-btn:hover, .ui-d4 .d4-chat-cp-bar > .d4-btn[aria-expanded="true"], .ui-d4 .d4-chat-cp-more > .d4-btn[aria-expanded="true"] { background: var(--d-field-hover); color: var(--foreground); }
-.ui-d4 .d4-chat-cp-bar > .d4-btn > svg, .ui-d4 .d4-chat-cp-more > .d4-btn > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-chat-cp-more { display: inline-flex; }
-.ui-d4 .d4-chat-send { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); box-shadow: var(--elev-1); cursor: pointer; }
-.ui-d4 .d4-chat-send:hover { background: var(--primary-hover); }
-.ui-d4 .d4-chat-send:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-.ui-d4 .d4-chat-send:disabled { opacity: 0.55; cursor: progress; }
-.ui-d4 .d4-chat-send[aria-disabled="true"] { cursor: default; }
-.ui-d4 .d4-chat-send > svg { width: 20px; height: 20px; }
-/* anexos escolhidos, resposta, gravação de áudio, menções e formatação */
-.ui-d4 .d4-chat-cp-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0 4px; list-style: none; }
-.ui-d4 .d4-chat-cp-files > li { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 240px; padding: 4px 4px 4px 6px; border-radius: 12px; background: var(--d-field); }
-.ui-d4 .d4-chat-cp-files img { width: 32px; height: 32px; flex: none; border-radius: 8px; object-fit: cover; }
-.ui-d4 .d4-chat-cp-fic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 8px; background: var(--d-tile); color: var(--d-tile-fg); }
-.ui-d4 .d4-chat-cp-fic > svg { width: 18px; height: 18px; }
-.ui-d4 .d4-chat-cp-fn { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.ui-d4 .d4-chat-cp-fn > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 0.75rem / 1rem var(--font-sans); }
-.ui-d4 .d4-chat-cp-fn > span { font: 500 0.6875rem / 0.875rem var(--font-sans); color: var(--muted-foreground); }
-.ui-d4 .d4-chat-cp-files .d4-btn { flex: none; width: 28px; height: 28px; color: var(--muted-foreground); }
-.ui-d4 .d4-chat-cp-files .d4-btn > svg { width: 14px; height: 14px; }
-.ui-d4 .d4-chat-cp-quote { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 8px 4px 8px 12px; border-radius: 14px; background: var(--d-field); }
-.ui-d4 .d4-chat-cp-quote > svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--primary-text, var(--primary)); }
-.ui-d4 .d4-chat-cp-quote > div { display: flex; flex-direction: column; flex: 1; min-width: 0; padding-left: 8px; border-left: 3px solid var(--primary); }
-.ui-d4 .d4-chat-cp-quote strong { font: 600 0.75rem / 1rem var(--font-sans); color: var(--primary-text, var(--primary)); }
-.ui-d4 .d4-chat-cp-quote span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-meta); color: var(--muted-foreground); }
-.ui-d4 .d4-chat-cp-quote > .d4-btn { flex: none; width: 28px; height: 28px; color: var(--muted-foreground); }
-.ui-d4 .d4-chat-cp-quote > .d4-btn > svg { width: 14px; height: 14px; }
-.ui-d4 .d4-chat-rec { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px 4px; }
+/* ═══ Composer: a barra da Inbox (`.d4-cp` em d4-pieces.css); aqui só o lugar na coluna e o que é do chat ═══ */
+.ui-d4 .d4-chat-cp { position: relative; z-index: 2; flex: none; }
+.ui-d4 .d4-chat-cp > .d4-cp-row { position: relative; }
+/* sem o cadeado de nota no começo do campo, o texto precisa do respiro da curva */
+.ui-d4 .d4-chat-cp .d4-cp-field:not(.d4-chat-rec) { padding-left: 14px; }
+.ui-d4 .d4-chat-cp[data-drag] .d4-cp-field { outline: 2px dashed color-mix(in oklab, var(--primary) 45%, transparent); outline-offset: -2px; }
+.ui-d4 .d4-chat-cp .d4-cp-field > .d4-btn { width: 44px; height: 44px; }
+.ui-d4 .d4-chat-cp .d4-cp-field > .d4-btn:hover, .ui-d4 .d4-chat-cp .d4-cp-field > button[aria-expanded="true"] { background: var(--d-field-hover); color: var(--foreground); }
+/* gravação de áudio (dentro do campo), menções e formatação */
+.ui-d4 .d4-chat-rec { align-items: center; gap: 8px; }
 .ui-d4 .d4-chat-rec > audio { flex: 1; min-width: 0; height: 40px; }
-.ui-d4 .d4-chat-rec > .d4-btn { flex: none; width: 40px; height: 40px; color: var(--foreground); }
-.ui-d4 .d4-chat-rec > .d4-btn[data-kind="danger"] { color: var(--status-danger-fg); }
-.ui-d4 .d4-chat-rec > .d4-btn > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-chat-rec > .d4-chat-send { margin-left: 0; }
+.ui-d4 .d4-chat-cp .d4-chat-rec > button[data-kind="danger"] { color: var(--status-danger-fg); }
 .ui-d4 .d4-chat-rec-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--status-danger); }
 .ui-d4 .d4-chat-rec-t { font: 500 0.8125rem / 1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-chat-rec-l { flex: 1; font: var(--d-type-dense); color: var(--muted-foreground); }
@@ -243,8 +213,6 @@
 .ui-d4 .d4-chat-ax-acts > .d4-btn { height: 32px; background: transparent; box-shadow: none; text-decoration: none; }
 .ui-d4 .d4-chat-ax-acts > .d4-btn > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-chat-ax-acts > a.d4-btn:hover { background: var(--d-field-hover); }
-.ui-d4 .d4-chat-ax-acts > .d4-chat-ax-pick { background: var(--d-field); }
-.ui-d4 .d4-chat-ax-acts > .d4-chat-ax-pick:disabled { opacity: 0.6; cursor: not-allowed; }
 .ui-d4 .d4-chat-ax-close { height: 40px; padding: 0 18px; background: transparent; box-shadow: none; font: 500 0.875rem / 1.25rem var(--font-sans); }
 .ui-d4 .d4-chat-ax-close:hover { background: var(--d-field-hover); }
 
@@ -279,10 +247,9 @@
 
 /* ═══ Toque: alvos de 44px; o ⋯ da mensagem fica à vista (o toque longo também abre) ═══ */
 @media (pointer: coarse) {
-  .ui-d4 .d4-chat-cp-bar > .d4-btn, .ui-d4 .d4-chat-cp-more > .d4-btn { width: 44px; height: 44px; min-width: 44px; }
   .ui-d4 .d4-cm-more > .d4-btn, .ui-d4 .d4-ch-more > .d4-btn { width: 44px; height: 44px; }
   .ui-d4 .d4-react { min-height: 44px; }
-  .ui-d4 .d4-chat-cp-files .d4-btn, .ui-d4 .d4-chat-cp-quote > .d4-btn, .ui-d4 .d4-chat-pins-m li > .d4-btn { width: 44px; height: 44px; }
+  .ui-d4 .d4-chat-pins-m li > .d4-btn { width: 44px; height: 44px; }
   .ui-d4 .d4-chat-ax-acts > .d4-btn { min-height: 44px; }
 }
 

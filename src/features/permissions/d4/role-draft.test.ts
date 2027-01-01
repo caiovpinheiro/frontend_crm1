@@ -211,7 +211,8 @@ describe("clique numa célula (protótipo): ação liga Ver, tirar Ver limpa a l
 
   it("célula desligada não muda nada, e o que o servidor não conhece fica como veio", () => {
     expect(cellChanges(mod("inbox"), "c", true, SET)).toEqual({});
-    expect(cellChanges(mod("config"), "v", false, SET)).toEqual({});
+    // Módulos que o servidor não controla não estão na tabela.
+    expect(MODULES.some((m) => ["config", "faturamento"].includes(m.id))).toBe(false);
     // O papel guarda uma permissão da tabela que o servidor deixou de oferecer: a célula aparece desligada.
     const semExportar = new Set(KEYS.filter((k) => k !== "contact:export"));
     expect(cellChanges(mod("contatos"), "v", false, semExportar)).not.toHaveProperty("contact:export");

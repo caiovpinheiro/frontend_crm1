@@ -281,7 +281,7 @@ describe("ReportsD4", () => {
 });
 
 describe("ReportsD4 — abas do protótipo", () => {
-  it("abre em Vendas e troca de aba com as setas; Financeiro guarda o 'dado pendente'", () => {
+  it("abre em Vendas e troca de aba com as setas; Financeiro sem o cartão de comissões", () => {
     render(<Page />);
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((t) => t.textContent)).toEqual(["Vendas", "Atendimento", "Financeiro"]);
@@ -289,15 +289,13 @@ describe("ReportsD4 — abas do protótipo", () => {
     fireEvent.keyDown(tabs[0].parentElement!, { key: "ArrowRight" });
     expect(screen.getByRole("tab", { name: "Atendimento" }).getAttribute("aria-selected")).toBe("true");
     fireEvent.click(screen.getByRole("tab", { name: "Financeiro" }));
-    expect(screen.getByText("Comissões e margem")).toBeTruthy();
-    expect(screen.getAllByText("Dado pendente").length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "Indicadores de custo" })).toBeTruthy();
+    for (const t of ["Comissões e margem", "Dado pendente"]) expect(screen.queryByText(t)).toBeNull();
   });
 
-  it("o escopo fica visível e desligado (a API só entrega a organização inteira)", () => {
+  it("sem seletor de escopo: a API só entrega a organização inteira", () => {
     render(<Page />);
-    const scope = screen.getByRole("combobox", { name: /Escopo dos dados/ });
-    expect((scope as HTMLButtonElement).disabled).toBe(true);
-    expect(scope.textContent).toContain("Toda a organização");
+    expect(screen.queryByRole("combobox", { name: /Escopo dos dados/ })).toBeNull();
   });
 });
 
@@ -339,23 +337,27 @@ describe("ReportsD4 — indicadores e gráficos como no protótipo", () => {
     team: q([]),
   });
 
-  it("SLA e Satisfação: valor '—' e selo ao lado do nome, nunca no lugar do valor", () => {
+  it("Atendimento só com o que a API mede: sem SLA, Satisfação nem tempo dia a dia", () => {
     const { container } = render(
       <Page
         initialTab="atendimento"
         service={{
-          inbox: q({ totalConversations: 3, openConversations: 1, resolvedConversations: 2, avgFirstResponseMinutes: 4, byAgent: [], byChannel: [] }) as never,
+          inbox: q({
+            totalConversations: 3,
+            openConversations: 1,
+            resolvedConversations: 2,
+            avgFirstResponseMinutes: 4,
+            byAgent: [{ userId: "u1", userName: "Ana Lima", conversations: 3, avgResponseMinutes: 4 }],
+            byChannel: [{ channel: "whatsapp", count: 3 }],
+          }) as never,
         }}
       />,
     );
-    for (const nome of ["SLA cumprido", "Satisfação"]) {
-      const kpi = [...container.querySelectorAll(".d4-kpi")].find((k) => k.querySelector(".d4-kpi-l")?.textContent === nome)!;
-      expect(kpi.querySelector(".d4-kpi-value")!.textContent).toBe("—");
-      expect(kpi.querySelector(".d4-kpi-label .d4-badge")!.textContent).toBe("Dado pendente");
-      expect(kpi.querySelector(".d4-kpi-label .d4-badge")!.getAttribute("title")).toBeTruthy();
-      expect(kpi.querySelector(".d4-kpi-foot")).toBeNull();
-    }
-    expect(container.textContent).not.toMatch(/A API|backend|protótipo/);
+    const kpis = screen.getByRole("region", { name: "Indicadores de atendimento" });
+    expect([...kpis.querySelectorAll(".d4-kpi-l")].map((k) => k.textContent)).toEqual(["Conversas atendidas", "Primeira resposta (média)"]);
+    expect(container.textContent).not.toMatch(/SLA|[Ss]atisfação|Tempo de primeira resposta|Dado pendente|A API|backend|protótipo/);
+    // Os dois cartões que sobram dividem a linha.
+    expect([...container.querySelectorAll(".d4-rp-bento > section")].map((s) => s.getAttribute("data-span"))).toEqual(["c6", "c6"]);
   });
 
   it("taxa de conversão varia em pontos; os outros, em %", () => {

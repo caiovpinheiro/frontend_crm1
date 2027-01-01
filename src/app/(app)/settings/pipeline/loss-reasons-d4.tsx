@@ -15,13 +15,11 @@ import {
 
 import { D4Field, D4Input, D4Menu, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
-import { D4CfgRefresh, pendingTitle } from "@/components/crm/d4/d4-config-j2";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4CfgRefresh } from "@/components/crm/d4/d4-config-j2";
 import { usePipelines } from "@/features/pipeline-v2/hooks";
 
 import { useLostStageReasons, type PipelineLossMeta } from "./lost-stage-reasons";
 
-const USES_PENDING = pendingTitle("ainda não recebemos quantos negócios foram perdidos por motivo.");
 const SECTION = "Motivos de perda";
 
 function plural(n: number, one: string, many: string) {
@@ -160,7 +158,7 @@ function LossReasonsCard({
         }}
         options={pipelines.map((p) => ({ value: p.id, label: p.name, description: p.isDefault ? "Padrão" : undefined }))}
       />
-      <D4Menu label="Mais opções dos motivos" menuLabel="Opções dos motivos" icon={IconDots} align="end" items={menu} />
+      <D4Menu label="Mais opções dos motivos" tip menuLabel="Opções dos motivos" icon={IconDots} align="end" items={menu} />
     </>
   );
 
@@ -191,12 +189,7 @@ function LossReasonsCard({
       className="d4-j2-losscard"
       icon={IconCircleX}
       title={SECTION}
-      meta={
-        <>
-          {plural(list.length, "motivo", "motivos")} · Uso de cada motivo{" "}
-          <D4PendingBadge title={USES_PENDING} className="d4-o2-pend" />
-        </>
-      }
+      meta={plural(list.length, "motivo", "motivos")}
       actions={actions}
       foot={<p className="d4-j2-lossfoot">A ordem daqui é a que aparece ao marcar um negócio como perdido. Coloque os mais comuns no topo.</p>}
     >

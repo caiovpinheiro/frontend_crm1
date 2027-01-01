@@ -27,7 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { ResolveOptionsD4, ResolveOutcomePendingD4, ResolvePendingD4 } from "./resolve-d4";
+import { ResolveOptionsD4, ResolveOutcomePendingD4 } from "./resolve-d4";
 
 /** Toggle visível só para ADMIN no encerramento de conversa. */
 export function SkipAutomationsCheckbox({
@@ -129,7 +129,6 @@ export function ResolveConfirmDialog({
           </DialogHeader>
           <DialogClose />
           <ResolveOutcomePendingD4 />
-          <ResolvePendingD4 />
           <ResolveOptionsD4
             mode={mode}
             onMode={setMode}

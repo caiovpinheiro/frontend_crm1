@@ -32,12 +32,11 @@ afterEach(() => {
 });
 
 describe("Nova tarefa (D4)", () => {
-  it("Duração e Local ficam à vista, desligados, com o selo e o motivo", () => {
+  it("Duração e Local não aparecem: o CRM não guarda", () => {
     open(true);
-    expect(field("ac-dur").disabled).toBe(true);
-    expect(field("ac-loc").disabled).toBe(true);
-    expect(screen.getAllByText("Dado pendente")).toHaveLength(2);
-    expect(document.querySelectorAll('[title^="Dado pendente: o local"]').length).toBeGreaterThan(0);
+    expect(field("ac-dur")).toBeNull();
+    expect(field("ac-loc")).toBeNull();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
   });
 
   it("o rótulo do título é o do protótipo, sem asterisco, e o campo segue obrigatório", () => {
@@ -51,7 +50,7 @@ describe("Nova tarefa (D4)", () => {
 
   it("ordem do protótipo: o quê, horário, contato, negócio e só depois o resto", () => {
     open(true);
-    const ids = ["ac-title", "ac-time", "ac-deal", "ac-dur", "ac-loc", "ac-notes"].map(field);
+    const ids = ["ac-title", "ac-time", "ac-deal", "ac-notes"].map(field);
     for (let i = 1; i < ids.length; i++) {
       expect(ids[i - 1].compareDocumentPosition(ids[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }

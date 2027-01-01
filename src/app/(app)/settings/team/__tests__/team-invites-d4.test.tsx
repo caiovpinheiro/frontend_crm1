@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-/** Convites pendentes na nova interface: à vista e desligado, sem buscar nem reenviar, como na produção. */
+/** Usuários na nova interface: sem a linha de convites (a tela não lista nem reenvia) e com a Equipe apontando para Departamentos. */
 import { readFileSync } from "node:fs";
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -13,7 +13,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("Reenviar fica desligado, com o selo, e não chama nada", () => {
+it("não mostra Convites pendentes nem Reenviar, e não busca nada", () => {
   const fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
   const props = {
@@ -28,10 +28,8 @@ it("Reenviar fica desligado, com o selo, e não chama nada", () => {
     isAdminUser: () => true,
   };
   render(<TeamUsersD4 {...(props as unknown as ComponentProps<typeof TeamUsersD4>)} />);
-  const button = screen.getByRole("button", { name: "Reenviar", hidden: true });
-  expect(button.getAttribute("aria-disabled")).toBe("true");
-  fireEvent.click(button);
-  expect(button.closest("tr")!.querySelector(".d4-badge")!.textContent).toBe("Dado pendente");
+  expect(screen.getByText("Bia")).toBeTruthy();
+  for (const t of ["Convites pendentes", "Reenviar", "Dado pendente"]) expect(screen.queryByText(t)).toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
 });
 

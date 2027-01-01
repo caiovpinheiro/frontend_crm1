@@ -13,11 +13,6 @@ import { cn } from "@/lib/utils";
  * CSS em `styles/d4-config-j2.css`.
  */
 
-/** Texto do `title` de um controle desligado por falta de dado do servidor. */
-export function pendingTitle(what: string): string {
-  return `Dado pendente: ${what}`;
-}
-
 /** Linha de ferramentas do cartão (busca, filtros). */
 export function D4CfgToolbar({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("d4-j2-toolbar", className)}>{children}</div>;

@@ -6,9 +6,9 @@
  * e as abas embaixo, e o corpo em cartões. Os números e as chamadas são os da clássica.
  */
 import * as React from "react";
-import { IconDots, IconDownload } from "@tabler/icons-react";
+import { IconDots } from "@tabler/icons-react";
 
-import { D4Badge, D4Kpi, D4Menu, D4Period, D4Select, type D4PeriodValue, type D4Tone } from "@/components/crm/d4";
+import { D4Kpi, D4Menu, D4Period, D4Select, type D4PeriodValue, type D4Tone } from "@/components/crm/d4";
 import { METRICS, type DashboardMetrics } from "@/components/analytics/metric-cards";
 import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
 import { D4SectionTabs } from "@/components/crm/d4/d4-header-parts";
@@ -17,8 +17,6 @@ import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 
 import { periodLong } from "./reports-d4";
-
-export const ANALYTICS_PENDING_EXPORT = "Dado pendente: a exportação desta tela ainda não existe.";
 
 export interface AnalyticsD4Tab {
   id: string;
@@ -41,18 +39,13 @@ export interface AnalyticsD4Props {
   /** Itens extras do ⋯ (atalhos que o D4Period não tem, como "Este ano"). */
   menuItems?: React.ComponentProps<typeof D4Menu>["items"];
   selector?: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; disabled?: boolean };
-  /** Exportar da clássica sem ação: fica visível e desligado. */
-  exportPending?: boolean;
   children: React.ReactNode;
 }
 
 export function AnalyticsD4(p: AnalyticsD4Props) {
   // O corte do CSS do cabeçalho: até aqui abas, período e funil ficam na barra de baixo.
   const phone = useMediaQuery("(max-width: 760px)");
-  const menuItems = [
-    ...(p.menuItems ?? []),
-    ...(p.exportPending && !phone ? [{ label: "Exportar relatório", icon: IconDownload, disabled: true, pending: ANALYTICS_PENDING_EXPORT, separated: Boolean(p.menuItems?.length) }] : []),
-  ];
+  const menuItems = p.menuItems ?? [];
   const tabs =
     p.tabs.length > 1 ? (
       <D4SectionTabs
@@ -98,40 +91,12 @@ export function AnalyticsD4(p: AnalyticsD4Props) {
             phoneSubtitle: periodLong(p.period.from, p.period.to),
             selector: phone ? null : selector,
             filters: phone ? null : period,
-            primary: p.exportPending ? (
-              // Desligado mas focável, com o motivo. O selo escrito fica no ⋯ (computador) ou embaixo da data (celular).
-              <button
-                type="button"
-                className="d4-btn d4-tk-new"
-                aria-disabled="true"
-                title={ANALYTICS_PENDING_EXPORT}
-                aria-describedby="d4-k1-an-why"
-                onClick={(e) => e.preventDefault()}
-              >
-                <IconDownload aria-hidden />
-                <span>
-                  Exportar relatório<span className="d4-sr"> (indisponível)</span>
-                </span>
-              </button>
-            ) : undefined,
             menu: menuItems.length ? (
               <D4Menu label="Mais ações" menuLabel="Mais ações do relatório" align="end" icon={IconDots} items={menuItems} />
             ) : undefined,
             tabs: phone ? null : tabs,
           }}
         />
-        {p.exportPending ? (
-          <>
-            <span className="d4-sr" id="d4-k1-an-why">
-              {ANALYTICS_PENDING_EXPORT}
-            </span>
-            {phone ? (
-              <span className="d4-k1-an-why" title={ANALYTICS_PENDING_EXPORT}>
-                <D4Badge tone="warning">Exportar relatório: dado pendente</D4Badge>
-              </span>
-            ) : null}
-          </>
-        ) : null}
         {phone ? (
           <div className="d4-rp-bar">
             {tabs}

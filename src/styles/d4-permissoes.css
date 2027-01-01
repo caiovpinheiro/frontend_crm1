@@ -3,11 +3,6 @@
 .ui-d4 .d4-pm { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .ui-d4 .d4-pm .d4-callout { margin: 0; border-radius: 16px; }
 .ui-d4 .d4-pm .d4-scard-foot > p { margin: 0; }
-/* Selo "Dado pendente": o motivo vai em title e em texto só para leitor de tela. */
-.ui-d4 .d4-pm-pend { position: relative; display: inline-flex; flex: none; white-space: nowrap; cursor: help; }
-@media (min-width: 761px) {
-  .ui-d4 .d4-pm-pend[data-mobile] { display: none; }
-}
 /* Janela de aviso: quadrado laranja do protótipo. */
 .ui-d4 [data-d4-part="confirm-ic"][data-d4-tone="warning"] { background: var(--status-warning-soft); color: var(--status-warning-fg); }
 .ui-d4 .d4-pm .d4-scard-acts > .d4-btn { height: 32px; padding: 0 12px; box-shadow: none; }
@@ -119,17 +114,10 @@
 .ui-d4 .d4-pm-eff dd { margin: 0; font: var(--d-type-body); overflow-wrap: anywhere; }
 .ui-d4 .d4-pm-denied { min-height: 380px; }
 .ui-d4 .d4-pm-denied .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; text-decoration: none; }
-.ui-d4 .d4-pm-ask { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-/* Mesmo tamanho e fundo do protótipo; desligado, só o texto fica mais claro. */
-.ui-d4 .d4-pm .d4-pm-ask > .d4-btn { gap: 8px; height: var(--d-control); padding: 0 18px; background: var(--d-field); box-shadow: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); opacity: 1; }
-.ui-d4 .d4-pm-ask > .d4-btn > svg { width: 20px; height: 20px; }
 
 /* Sem acesso em qualquer tela (D4DeniedState): o mesmo desenho de Permissões. */
 .ui-d4 .d4-denied { display: flex; min-height: 380px; }
 .ui-d4 .d4-denied .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; text-decoration: none; }
-.ui-d4 .d4-ask { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-.ui-d4 .d4-denied .d4-ask > .d4-btn { gap: 8px; height: var(--d-control); padding: 0 18px; background: var(--d-field); box-shadow: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); opacity: 1; }
-.ui-d4 .d4-ask > .d4-btn > svg { width: 20px; height: 20px; }
 
 /* Coluna do módulo estreita: o selo encolhe para caber ao lado do nome. */
 @media (max-width: 1420px) {
@@ -141,7 +129,7 @@
 
 /* Celular: cada módulo vira um cartão com pílulas (protótipo, ≤760px) */
 @media (max-width: 760px) {
-  .ui-d4 .d4-pm .d4-pm-ask > .d4-btn, .ui-d4 .d4-pm-denied .d4-state-actions > .d4-btn, .ui-d4 .d4-denied .d4-ask > .d4-btn, .ui-d4 .d4-denied .d4-state-actions > .d4-btn { height: 44px; }
+  .ui-d4 .d4-pm-denied .d4-state-actions > .d4-btn, .ui-d4 .d4-denied .d4-state-actions > .d4-btn { height: 44px; }
   .ui-d4 .d4-pm .d4-scard-acts { width: 100%; margin-left: 0; }
   .ui-d4 .d4-pm .d4-scard-acts > .d4-btn { height: 44px; }
   .ui-d4 .d4-pm .d4-btn.d4-pm-new, .ui-d4 .d4-pm .d4-btn.d4-pm-addb, .ui-d4 .d4-pm .d4-btn.d4-pm-savep, .ui-d4 .d4-pm-add > .d4-btn { height: 44px; }

@@ -48,11 +48,10 @@ describe("Destinatários da campanha (D4)", () => {
     expect(screen.getByText("Pendente").closest(".d4-badge")?.querySelector("svg")).toBeTruthy();
     expect(screen.getByText("+55 (11) 98765-0001")).toBeTruthy();
     expect(screen.getByText("Mostrando 2 de 2")).toBeTruthy();
-    // quem respondeu: "Ver conversa" desligado (a API não devolve a conversa); os outros abrem o contato
-    expect(screen.getByRole("button", { name: "Ver conversa" }).hasAttribute("disabled")).toBe(true);
-    expect(screen.getByRole("link", { name: "Abrir contato" }).getAttribute("href")).toBe("/contacts/k2");
-    // "Responderam" não tem filtro na API
-    expect(screen.getByRole("button", { name: /Responderam/ }).hasAttribute("disabled")).toBe(true);
+    // a API não devolve a conversa nem filtra por resposta: toda linha abre o contato, sem chip "Responderam"
+    expect(screen.queryByRole("button", { name: "Ver conversa" })).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Abrir contato" }).map((a) => a.getAttribute("href"))).toEqual(["/contacts/k1", "/contacts/k2"]);
+    expect(screen.queryByRole("button", { name: /Responderam/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Na fila/ }));
     expect(onFilter).toHaveBeenCalledWith("PENDING");
     fireEvent.click(screen.getByRole("button", { name: /Falhas/ }));

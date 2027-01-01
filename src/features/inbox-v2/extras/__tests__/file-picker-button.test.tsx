@@ -51,4 +51,12 @@ describe("FilePickerButton com sendFile", () => {
     const { getByRole } = render(<FilePickerButton conversationId={null}>anexar</FilePickerButton>);
     expect((getByRole("button") as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("com `tip` (nova interface) o botão só com ícone ganha nome; sem ele nada muda", () => {
+    const { getByRole, unmount } = render(<FilePickerButton conversationId={null} sendFile={vi.fn()} tip="Anexar arquivo"><svg aria-hidden /></FilePickerButton>);
+    expect(getByRole("button", { name: "Anexar arquivo" })).toBeTruthy();
+    unmount();
+    const plain = render(<FilePickerButton conversationId={null} sendFile={vi.fn()}><svg aria-hidden /></FilePickerButton>);
+    expect(plain.getByRole("button").hasAttribute("aria-label")).toBe(false);
+  });
 });

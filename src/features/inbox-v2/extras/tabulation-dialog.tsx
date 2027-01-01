@@ -29,7 +29,7 @@ import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
 import { DialogClose } from "@/components/ui/dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { ResolveOptionsD4, ResolvePendingD4 } from "./resolve-d4";
+import { ResolveOptionsD4 } from "./resolve-d4";
 import { ResolveModeToggle, type ResolveMode } from "./resolve-mode-toggle";
 
 function normalizeSearch(s: string) {
@@ -401,7 +401,6 @@ export function TabulationDialog({
               </div>
             )}
           </div>
-          <ResolvePendingD4 />
           <ResolveOptionsD4
             mode={mode}
             onMode={setMode}

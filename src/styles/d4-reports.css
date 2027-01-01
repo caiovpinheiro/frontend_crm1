@@ -190,7 +190,7 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-rp-acts .d4-btn { flex: 1 1 auto; justify-content: center; }
   /* Indicadores 2×2 compactos, como nas outras telas D4 no celular */
-  .ui-d4 .d4-rp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ui-d4 .d4-rp-kpis, .ui-d4 .d4-rp-kpis[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ui-d4 .d4-rp-kpis .d4-kpi { padding: 14px; }
   .ui-d4 .d4-rp-kpis .d4-kpi-tile { display: none; }
   .ui-d4 .d4-rp-kpis .d4-kpi-label { justify-content: flex-start; }
@@ -208,14 +208,14 @@
 .ui-d4 .d4-rp-tabs > .d4-stab[aria-selected="true"]::after { bottom: 0; }
 .ui-d4 .d4-rp-ask { height: 40px; padding: 0 20px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-rp-ask:hover { background: var(--d-field-hover); }
+/* Só dois indicadores: ocupam a linha inteira. */
+.ui-d4 .d4-rp-kpis[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ui-d4 .d4-rp-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--d-gap); }
 .ui-d4 .d4-rp-bento > * { grid-column: span 12; min-width: 0; }
 .ui-d4 .d4-rp-bento > [data-span="c6"] { grid-column: span 6; }
 .ui-d4 .d4-rp-bento > [data-span="c8"] { grid-column: span 8; }
 .ui-d4 .d4-rp-bento > [data-span="c4"] { grid-column: span 4; }
 .ui-d4 .d4-rp-ld { display: grid; gap: 8px; }
-.ui-d4 .d4-rp-pend { align-self: start; display: grid; gap: 4px; padding: 16px; border-radius: 16px; background: var(--d-field); }
-.ui-d4 .d4-rp-pend > p { margin: 0; }
 .ui-d4 .d4-num { font-variant-numeric: tabular-nums; }
 
 /* Funil de conversão (protótipo .funnel) */
@@ -270,12 +270,11 @@
   .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li > .d4-avatar { display: none; }
   .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li > strong:last-child { white-space: nowrap; }
   .ui-d4 .d4-rp-scope { width: auto; flex: 1 1 100%; }
-  /* protótipo: "Este mês" e "Toda a organização" escritos, lado a lado, à esquerda */
+  /* protótipo: "Este mês" escrito, à esquerda */
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-rp-per { width: auto; min-width: 152px; height: 44px; padding: 0 14px; justify-content: space-between; border-radius: 14px; background: var(--card); box-shadow: none; }
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-rp-per > span { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-rp-per > svg { display: none; }
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-rp-per::after { content: ""; flex: none; width: 0; height: 0; margin-left: 8px; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; }
-  .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-scope { height: 44px; padding: 0 14px; border-radius: 14px; background: var(--card); box-shadow: none; opacity: 1; color: var(--muted-foreground); font: var(--d-type-body); }
   /* "Exportar CSV" com o texto, como no protótipo */
   .ui-d4 .d4-rp-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn { width: auto; min-width: 0; height: 44px; padding: 0 16px; }
   .ui-d4 .d4-rp-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
@@ -284,7 +283,6 @@
 
 /* Sincronizar Meta fica na aba Financeiro (o protótipo não tem a ação no cabeçalho) */
 .ui-d4 .d4-rp-syncrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.ui-d4 .d4-rp-scope-tip { display: inline-flex; flex: none; }
 
 /* Cartões (protótipo .card-head): título e, à direita na mesma linha, o complemento */
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head { align-items: center; }
@@ -296,6 +294,4 @@
 @media (min-width: 761px) {
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-kpis .d4-kpi-vs { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
 }
-/* Selo "Dado pendente" ao lado do nome do cartão e do indicador */
-.ui-d4 .d4-rp-tt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .ui-d4 .d4-rp-kpis .d4-kpi-label { flex-wrap: wrap; row-gap: 4px; }

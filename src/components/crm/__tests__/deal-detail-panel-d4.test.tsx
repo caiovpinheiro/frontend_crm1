@@ -111,12 +111,17 @@ afterEach(() => {
 });
 
 describe("DealDetailPanel (D4) — página do negócio", () => {
-  it("cabeçalho de página: Voltar, título h1, legenda K05 e Mais ações", () => {
+  it("cabeçalho de página: Voltar, título h1, bolha K05 e Mais ações", () => {
     const onClose = renderPanel();
     const head = document.querySelector(".d4-dws-head")!;
     expect(head).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Implantação CRM Acme" })).toBeTruthy();
-    expect(head.querySelector(".d4-dws-sub")?.textContent).toContain("#101 · Vendas B2B · Etapa 2 de 3");
+    // mesma bolha do resumo do Pipeline: número, funil e etapa ao lado do nome
+    expect([...head.querySelectorAll(".d4-psum > .d4-psum-i")].map((n) => n.textContent)).toEqual([
+      "#101",
+      "Vendas B2B",
+      "Etapa 2 de 3",
+    ]);
     expect(head.querySelector(".d4-dws-more [aria-label='Mais ações']")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Voltar para o Pipeline" }));
     expect(onClose).toHaveBeenCalledTimes(1);

@@ -274,14 +274,16 @@ export function InboxFilesViewD4({ files, now }: { files: readonly D4FileItem[];
         {files.map((f) => (
           <li key={f.id} className="d4-ficha-frow">
             {f.kind === "audio" ? (
-              <button
-                type="button"
-                className="d4-ficha-fplay"
-                aria-label={playing === f.id ? "Pausar áudio" : `Reproduzir ${f.name}`}
-                onClick={() => toggle(f)}
-              >
-                {playing === f.id ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
-              </button>
+              <D4Tip label={playing === f.id ? "Pausar áudio" : `Reproduzir ${f.name}`}>
+                <button
+                  type="button"
+                  className="d4-ficha-fplay"
+                  aria-label={playing === f.id ? "Pausar áudio" : `Reproduzir ${f.name}`}
+                  onClick={() => toggle(f)}
+                >
+                  {playing === f.id ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
+                </button>
+              </D4Tip>
             ) : (
               <span className="d4-ficha-ftile" aria-hidden>
                 <D4FileIcon kind={f.kind} />
@@ -355,6 +357,7 @@ export function InboxTagsD4({
       <span className="d4-ficha-tags-add">
         <D4Menu
           label="Adicionar tag"
+          tip
           menuLabel="Adicionar tag"
           icon={IconPlus}
           align="end"

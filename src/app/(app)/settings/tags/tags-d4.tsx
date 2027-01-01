@@ -7,7 +7,6 @@ import {
   IconAdjustmentsHorizontal,
   IconChecks,
   IconDots,
-  IconGitBranch,
   IconPencil,
   IconPlus,
   IconSearch,
@@ -23,7 +22,6 @@ import {
   D4CfgSearch,
   D4CfgSeg,
   D4CfgToolbar,
-  pendingTitle,
 } from "@/components/crm/d4/d4-config-j2";
 
 export type TagRowD4 = {
@@ -115,16 +113,12 @@ export function tagUsageText(t: TagRowD4): string {
   return parts.length ? parts.join(" · ") : "Sem uso";
 }
 
-/** "Mesclar tags" do protótipo: a API não junta tags (ponto de backend). */
-export const TAG_MERGE_PENDING = pendingTitle("ainda não dá para juntar duas tags em uma.");
-
 /**
  * Tags na nova interface (protótipo d4-s2.js `tagsHtml`/`tagRows`): cartão com
  * "N tags · N sem uso", Atualizar e "Nova tag"; busca no cartão; tabela com
  * Tag, Cor, Uso (contatos · negócios e a barra proporcional) e as ações
- * Renomear, Mesclar e ⋯. Da tela atual ficam a seleção em massa, a ordenação,
- * o filtro por uso e "Limpar sem uso". Mesclar aparece desligado: a API não
- * junta tags.
+ * Renomear e ⋯. Da tela atual ficam a seleção em massa, a ordenação, o filtro
+ * por uso e "Limpar sem uso".
  */
 export function TagsListD4({
   failure,
@@ -216,6 +210,7 @@ export function TagsListD4({
           <D4CfgRefresh label="Tags" onClick={onRefresh} busy={refreshing} />
           <D4Menu
             label="Mais ações de tags"
+            tip
             menuLabel="Ações de tags"
             icon={IconDots}
             align="end"
@@ -362,16 +357,6 @@ export function TagsListD4({
                       <button type="button" className="d4-btn" onClick={() => onEdit(t)}>
                         <IconPencil aria-hidden />
                         Renomear<span className="d4-sr"> {t.name}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        aria-disabled="true"
-                        title={TAG_MERGE_PENDING}
-                        onClick={(e) => e.preventDefault()}
-                      >
-                        <IconGitBranch aria-hidden />
-                        Mesclar<span className="d4-sr"> {t.name} (indisponível)</span>
                       </button>
                       <D4Menu
                         label={`Mais ações de ${t.name}`}

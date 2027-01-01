@@ -132,15 +132,14 @@ describe("ContactAutomationsDialogD4", () => {
     expect(screen.getByRole("option", { name: "Proposta", hidden: true })).toBeTruthy();
     expect(screen.queryByRole("option", { name: "Boas-vindas", hidden: true })).toBeNull();
     expect(screen.getByText("Só aparecem automações ativas que ainda não rodam para este contato.")).toBeTruthy();
-    // Pausar e Reexecutar: presentes, desabilitados
-    expect(screen.getByRole("button", { name: "Pausar", hidden: true }).getAttribute("aria-disabled")).toBe("true");
+    // Pausar não existe no CRM; Reexecutar aponta para o Histórico.
+    expect(screen.queryByRole("button", { name: /Pausar|Retomar/, hidden: true })).toBeNull();
     expect(screen.getByRole("button", { name: "Reexecutar", hidden: true }).getAttribute("aria-disabled")).toBe("true");
     // A dica aponta para o Histórico, que vem depois do cartão na janela.
     const again = screen.getByRole("button", { name: "Reexecutar", hidden: true });
     expect(again.getAttribute("title")).toBe("Para reexecutar, use o Histórico, abaixo.");
     const past = screen.getByRole("heading", { name: "Histórico", hidden: true });
     expect(again.compareDocumentPosition(past) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Pausar", hidden: true }).getAttribute("title")).not.toBe(again.getAttribute("title"));
     expect(screen.getByRole("link", { name: "Editar", hidden: true }).getAttribute("href")).toBe("/automations/a1");
   });
 

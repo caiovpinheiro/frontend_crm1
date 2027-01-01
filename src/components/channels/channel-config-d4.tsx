@@ -6,12 +6,10 @@ import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { D4Field, D4Input } from "@/components/crm/d4";
-import { ChannelGreetingPendingD4, ChannelTeamPendingD4 } from "./channel-pending-d4";
 
 /**
- * Configurar canal (protótipo d4-s2.js `configDialog`): Nome do canal, Equipe padrão e
- * Saudação automática vêm primeiro; o resto do que o CRM configura vem depois.
- * `greeting` troca a saudação desligada pela que o canal tem de verdade (Webchat).
+ * Configurar canal (protótipo d4-s2.js `configDialog`): o Nome do canal vem primeiro; o resto do
+ * que o CRM configura vem depois. `greeting` é a saudação do canal que tem uma (Webchat).
  */
 export function ChannelConfigTopD4({
   id,
@@ -29,8 +27,7 @@ export function ChannelConfigTopD4({
       <D4Field id={id} label="Nome do canal">
         <D4Input value={name} autoComplete="off" onChange={(e) => onName(e.target.value)} />
       </D4Field>
-      <ChannelTeamPendingD4 id={`${id}-team`} hint="Conversas novas deste canal entram na fila desta equipe." />
-      {greeting ?? <ChannelGreetingPendingD4 />}
+      {greeting}
     </>
   );
 }

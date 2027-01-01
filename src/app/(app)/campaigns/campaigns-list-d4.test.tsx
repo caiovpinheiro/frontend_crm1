@@ -181,13 +181,13 @@ describe("Campanhas (D4)", () => {
     expect(cardOf(failed).getByRole("link", { name: "Ver o que falhou" })).toBeTruthy();
   });
 
-  it("rodapé: Duplicar desligado e Excluir só onde o CRM permite", () => {
+  it("rodapé: sem Duplicar, e Excluir só onde o CRM permite", () => {
     const sending = camp("SENDING");
     const draft = camp("DRAFT");
     const p = setup({ rows: [sending, draft] });
 
     const s = cardOf(sending);
-    expect((s.getByRole("button", { name: `Duplicar ${sending.name}` }) as HTMLButtonElement).disabled).toBe(true);
+    expect(s.queryByRole("button", { name: /Duplicar/ })).toBeNull();
     expect((s.getByRole("button", { name: `Excluir ${sending.name}` }) as HTMLButtonElement).disabled).toBe(true);
     const d = cardOf(draft);
     const del = d.getByRole("button", { name: `Excluir ${draft.name}` }) as HTMLButtonElement;

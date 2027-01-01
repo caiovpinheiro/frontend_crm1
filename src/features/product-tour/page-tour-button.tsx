@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CircleHelp, Play } from "lucide-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   pageActionsMenuItemClass,
   pageActionsMenuPanelClass,
@@ -40,21 +41,25 @@ export function PageTourButton({
     ? "Fazer tour do Keeps"
     : "Fazer tour desta página";
 
+  const trigger = (
+    <DropdownMenuTrigger
+      aria-label="Ajuda desta página"
+      data-variant={d4 ? "icon" : undefined}
+      className={d4 ? "d4-btn" : cn(
+        "flex shrink-0 items-center justify-center rounded-full border transition-colors",
+        size === "sm" ? "size-8" : "size-10",
+        open
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-card text-muted-foreground hover:text-foreground",
+      )}
+    >
+      <CircleHelp className="size-4" aria-hidden="true" />
+    </DropdownMenuTrigger>
+  );
+
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger
-        aria-label="Ajuda desta página"
-        data-variant={d4 ? "icon" : undefined}
-        className={d4 ? "d4-btn" : cn(
-          "flex shrink-0 items-center justify-center rounded-full border transition-colors",
-          size === "sm" ? "size-8" : "size-10",
-          open
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border bg-card text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <CircleHelp className="size-4" aria-hidden="true" />
-      </DropdownMenuTrigger>
+      {d4 ? <D4Tip label="Ajuda desta página">{trigger}</D4Tip> : trigger}
       <DropdownMenuContent
         align="end"
         className={cn(pageActionsMenuPanelClass, "w-max min-w-[12.5rem] p-0 py-1.5")}

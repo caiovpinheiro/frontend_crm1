@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-/** Janela Novo e-mail (D4): o que ainda não funciona fica à vista, desligado e com o selo ao lado. */
+/** Janela Novo e-mail (D4): o que o CRM não faz não aparece. */
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -31,20 +31,15 @@ const from = () => screen.getByRole("combobox", { name: "De", hidden: true }) as
 afterEach(cleanup);
 
 describe("Novo e-mail (D4)", () => {
-  it("Cc e Cco juntos, Modelo e Agendar envio: desligados, com selo e motivo sem texto técnico", () => {
+  it("sem Cc/Cco, Modelo, assinatura, rascunho nem Agendar envio", () => {
     open([acc("a1")]);
-    expect(button("Cc").parentElement).toBe(button("Cco").parentElement);
-    const rows = [button("Cc").parentElement!, screen.getByRole("combobox", { name: "Modelo", hidden: true }).closest(".d4-em-tplrow")!, button("Agendar envio").parentElement!];
-    for (const row of rows) {
-      const badge = row.querySelector(".d4-badge")!;
-      expect(badge.textContent).toBe("Dado pendente");
-      expect(badge.getAttribute("title")).toMatch(/^Ainda não/);
-      expect(badge.getAttribute("title")).not.toMatch(/servidor|API/);
-    }
-    for (const name of ["Cc", "Cco", "Agendar envio"]) expect(button(name).disabled).toBe(true);
+    for (const name of ["Cc", "Cco", "Agendar envio", /Minimizar/]) expect(screen.queryByRole("button", { name, hidden: true })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Modelo", hidden: true })).toBeNull();
+    expect(screen.queryByText(/Dado pendente|Rascunho automático|Incluir assinatura/)).toBeNull();
+    expect(button("Enviar").disabled).toBe(false);
   });
 
-  it("De não é dado pendente: só trava com uma conta, e diz por quê", () => {
+  it("De: só trava com uma conta, e diz por quê", () => {
     open([acc("a1")]);
     expect(from().disabled).toBe(true);
     expect(from().closest("[title]")?.getAttribute("title")).toMatch(/Só há uma conta/);

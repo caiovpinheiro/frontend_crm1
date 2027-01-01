@@ -20,7 +20,6 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Select, D4State } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { inboxConversationHref } from "@/features/distribution/access";
 import { useDistributionDepartmentStats, useDistributionLogs } from "@/features/distribution/hooks";
@@ -204,17 +203,6 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
           onValueChange={setDepartment}
           options={[{ value: "all", label: "Todos os departamentos" }, ...deptOptions.map((o) => ({ value: o.value, label: o.label }))]}
         />
-        <span className="d4-dist-pend">
-          <D4Select
-            className="d4-sel-sm"
-            aria-label="Consultor"
-            value="all"
-            disabled
-            onValueChange={() => undefined}
-            options={[{ value: "all", label: "Todos os consultores" }]}
-          />
-          <D4PendingBadge title="Ainda não dá para filtrar por consultor: o histórico chega aos poucos, e o filtro esconderia registros que ainda não vieram." />
-        </span>
         <D4Select
           className="d4-sel-sm"
           aria-label="Origem"

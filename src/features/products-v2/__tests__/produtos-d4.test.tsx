@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 /**
  * Nova interface: a janela Novo/Editar produto manda o mesmo pedido de antes, a
- * ordem dos campos é a do protótipo, Cobrança fica desligada, e o menu da linha
+ * ordem dos campos é a do protótipo, Cobrança não aparece, e o menu da linha
  * diz "Arquivar" (o servidor só desativa).
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -52,15 +52,12 @@ afterEach(() => {
 });
 
 describe("janela Novo produto (D4)", () => {
-  it("campos na ordem do protótipo, com Cobrança desligada", async () => {
+  it("campos na ordem do protótipo, sem Cobrança", async () => {
     wrap(<ProductDialog open onOpenChange={() => {}} productId={null} />);
     await screen.findByLabelText("Nome");
     const labels = [...document.querySelectorAll(".d4-o2-form .d4-fld-label")].map((e) => e.textContent?.replace(/\s*\(?opcional\)?/i, "").trim());
-    expect(labels.slice(0, 5)).toEqual(["Nome", "Preço", "Cobrança Dado pendente", "Código", "Descrição"]);
-    const billing = screen.getByRole("combobox", { name: "Cobrança", hidden: true }) as HTMLButtonElement;
-    expect(billing.disabled || billing.getAttribute("aria-disabled") === "true").toBe(true);
-    expect(billing.textContent).not.toContain("Dado pendente");
-    expect(document.querySelector('.d4-fld-label [title^="Dado pendente: "]')?.textContent).toBe("Dado pendente");
+    expect(labels.slice(0, 4)).toEqual(["Nome", "Preço", "Código", "Descrição"]);
+    expect(document.body.textContent).not.toMatch(/Cobrança|Dado pendente/);
     expect((screen.getByRole("button", { name: "Criar produto", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -111,7 +108,6 @@ describe("arquivar produto (D4)", () => {
   });
 
   const find = (v: string) => fireEvent.change(screen.getByPlaceholderText("Buscar produto"), { target: { value: v } });
-  const count = () => within(screen.getByRole("group", { name: "Filtrar por cobrança" })).getByRole("button", { name: /^Todos/ }).textContent;
   const bySearch = async (input: RequestInfo | URL) => json(String(input).includes("search=") ? { products: [], total: 0 } : { products: [row], total: 1 });
 
   it("busca sem resultado não diz que o catálogo está vazio, e Limpar busca traz a lista de volta", async () => {
@@ -121,7 +117,7 @@ describe("arquivar produto (D4)", () => {
     find("zzzz");
     expect(await screen.findByText("Nenhum produto encontrado")).toBeTruthy();
     expect(screen.queryByText("Nenhum produto ainda")).toBeNull();
-    expect(count()).toBe("Todos1");
+    expect(document.body.textContent).not.toMatch(/Cobrança|Recorrentes|Dado pendente/);
     // Uma lista ao abrir e uma da busca: o total do catálogo não custa outra chamada.
     expect(h.fetch.mock.calls.filter(([u]) => /\/api\/products\?/.test(String(u))).map(([u]) => /search=/.test(String(u)))).toEqual([false, true]);
     fireEvent.click(screen.getByText("Limpar busca", { selector: ".d4-btn" }));

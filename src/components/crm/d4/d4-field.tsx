@@ -55,7 +55,7 @@ export type D4FieldProps = {
   required?: boolean;
   /** Mostra "(opcional)" junto do rótulo. */
   optional?: boolean;
-  /** Selo ao lado do rótulo (ex.: `D4PendingBadge`). */
+  /** Selo ao lado do rótulo. */
   badge?: ReactNode;
   /** Desliga o controle de dentro (`D4Input`, `D4Textarea`…). */
   disabled?: boolean;

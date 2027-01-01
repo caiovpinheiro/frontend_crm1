@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useDocumentVisible } from "@/hooks/use-document-visible";
 import {
   IconClock,
@@ -438,18 +439,20 @@ export function ExpedienteTab({
                           </button>
                         </td>
                         <td data-label="Ligações WhatsApp">
-                          <button
-                            type="button"
-                            role="switch"
-                            className="d4-sw"
-                            aria-checked={voiceOn}
-                            aria-label={`Ligações WhatsApp de ${agent.name}`}
-                            title="Disponível para receber ligações WhatsApp (requer Online + horário)"
-                            disabled={voiceMutation.isPending}
-                            onClick={() =>
-                              voiceMutation.mutate({ userId: agent.id, availableForVoiceCalls: !voiceOn })
-                            }
-                          />
+                          <D4Tip>
+                            <button
+                              type="button"
+                              role="switch"
+                              className="d4-sw"
+                              aria-checked={voiceOn}
+                              aria-label={`Ligações WhatsApp de ${agent.name}`}
+                              title="Disponível para receber ligações WhatsApp (requer Online + horário)"
+                              disabled={voiceMutation.isPending}
+                              onClick={() =>
+                                voiceMutation.mutate({ userId: agent.id, availableForVoiceCalls: !voiceOn })
+                              }
+                            />
+                          </D4Tip>
                         </td>
                         <td data-label="Expediente" className="d4-num">
                           {sched ? `${sched.startTime} – ${sched.endTime}` : <span className="d4-meta">—</span>}

@@ -77,13 +77,14 @@ export const ConversationCardD4 = memo(function ConversationCardD4({
   const isActive = active ?? conversation.active
   const unread = conversation.resolved ? 0 : Number(conversation.unreadCount) || 0
   const justArrived = useJustArrived(conversation.id, conversation.contactId)
-  const type = conversation.lastMessageType
+  const ours = conversation.previewIsOurs || conversation.answeredPreview != null
+  const type = conversation.answeredPreview != null ? conversation.answeredType : conversation.lastMessageType
   const TypeIcon = type && type !== "text" ? TYPE_ICON[type] ?? null : null
   const typeLabel = type && type !== "text" ? TYPE_LABEL[type] ?? null : null
   const failed =
     conversation.lastMessageDirection === "out" &&
     conversation.lastMessageStatus === "failed"
-  const last = typeLabel ?? conversation.preview
+  const last = typeLabel ?? (conversation.answeredPreview || conversation.preview)
   const name = conversation.name
 
   return (
@@ -138,7 +139,7 @@ export const ConversationCardD4 = memo(function ConversationCardD4({
         <span className="d4-cvi-mid">
           <span
             className="d4-cvi-last"
-            data-ours={conversation.previewIsOurs ? "" : undefined}
+            data-ours={ours ? "" : undefined}
           >
             {TypeIcon ? <TypeIcon aria-hidden /> : null}
             <span>{last || "Sem mensagens"}</span>

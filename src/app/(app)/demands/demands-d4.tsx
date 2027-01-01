@@ -5,15 +5,13 @@
  * cabeçalho padrão com busca e filtros, atalhos do teclado na dica do cartão e quadro de colunas (uma por vez no
  * celular, com abas). Só apresentação: dados, permissões e gravação vêm de `client-page.tsx`.
  *
- * O que a API ainda não devolve fica desligado com "dado pendente": descrição da coluna,
- * checklist, contagem de comentários no cartão e Arquivar. Trocar de board, nova fase, novo
+ * O que a API não devolve não aparece (checklist, contagem de comentários no cartão, Arquivar). Trocar de board, nova fase, novo
  * board, excluir board e a visão em lista (funções do CRM sem lugar no protótipo) moram no ⋯.
  */
 import * as React from "react";
 import {
   IconAlertCircle,
   IconAlertTriangle,
-  IconArchive,
   IconArrowsSplit,
   IconBulb,
   IconCalendarEvent,
@@ -65,8 +63,6 @@ import {
 
 /** Atalhos com o foco no cartão (dica do título). */
 export const CARD_KEYS_TIP = "M abre “Mover para…” · Alt + ← → troca de coluna";
-export const DEMAND_ARCHIVE_PENDING = "Dado pendente: o CRM ainda não arquiva demandas.";
-export const DEMAND_PENDING = "Dado pendente: esta opção ainda não está disponível.";
 
 export const KIND_META: Record<DemandItemKind, { tone: D4Tone; icon: TablerIcon }> = {
   BUG: { tone: "danger", icon: IconAlertCircle },
@@ -447,7 +443,7 @@ export function DemandsD4(props: DemandsD4Props) {
                   },
                 }),
             primary: newButton,
-            menu: menuItems.length > 0 ? <D4Menu className="d4-dm-more" label="Mais ações de demandas" menuLabel="Ações de demandas" items={menuItems} align="end" /> : undefined,
+            menu: menuItems.length > 0 ? <D4Menu className="d4-dm-more" label="Mais ações de demandas" tip menuLabel="Ações de demandas" items={menuItems} align="end" /> : undefined,
           }}
         />
         {phone ? (
@@ -594,8 +590,7 @@ function Board(props: BoardProps) {
             : { label: "Assumir como responsável", icon: IconUserPlus, onSelect: () => props.onAssign(item, props.meId) },
         ]
       : []),
-    { label: "Arquivar", pending: DEMAND_ARCHIVE_PENDING, icon: IconArchive, disabled: true, separated: true },
-    ...(can.edit ? [{ label: "Excluir…", icon: IconTrash, tone: "danger" as const, onSelect: () => props.onDelete(item) }] : []),
+    ...(can.edit ? [{ label: "Excluir…", icon: IconTrash, tone: "danger" as const, separated: true, onSelect: () => props.onDelete(item) }] : []),
   ];
 
   const movingItem = moveMenu ? board.stages.flatMap((s) => s.items).find((i) => i.id === moveMenu.id) : undefined;
@@ -649,14 +644,16 @@ function Board(props: BoardProps) {
                 </span>
                 <div className="d4-dm-colname">
                   <h2 id={headId}>
-                    {s.name} <span className="d4-count d4-dm-count">{s.items.length}</span>
+                    <span className="d4-dm-coln" title={s.name}>{s.name}</span> <span className="d4-count d4-dm-count">{s.items.length}</span>
                   </h2>
                   {STAGE_HINT[s.key?.toLowerCase()] ? <p className="d4-dm-colhint">{STAGE_HINT[s.key.toLowerCase()]}</p> : null}
                 </div>
                 {can.create ? (
-                  <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Nova demanda em ${s.name}`} onClick={() => props.onNew(s.id)}>
-                    <IconPlus aria-hidden />
-                  </button>
+                  <D4Tip label={`Nova demanda em ${s.name}`}>
+                    <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Nova demanda em ${s.name}`} onClick={() => props.onNew(s.id)}>
+                      <IconPlus aria-hidden />
+                    </button>
+                  </D4Tip>
                 ) : null}
               </header>
               {s.items.length ? (
@@ -847,9 +844,11 @@ function DemandListD4({
               <td data-label="Responsável" data-d4-void={it.assignee ? undefined : ""}>{it.assignee?.name ?? "—"}</td>
               {can.edit ? (
                 <td className="d4-stbl-act">
-                  <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>
-                    <IconTrash aria-hidden />
-                  </button>
+                  <D4Tip label={`Excluir ${demandRef(it.number)}`}>
+                    <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>
+                      <IconTrash aria-hidden />
+                    </button>
+                  </D4Tip>
                 </td>
               ) : null}
             </tr>

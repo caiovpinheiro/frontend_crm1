@@ -19,33 +19,24 @@ import {
   IconChevronDown,
   IconChevronUp,
   IconCopy,
-  IconDownload,
   IconExternalLink,
-  IconFileText,
   IconLink,
   IconList,
-  IconMail,
   IconMinus,
   IconPlug,
   IconPlus,
   IconSearch,
   IconSettings,
   IconSparkles,
-  IconTable,
   IconX,
   type TablerIcon,
 } from "@tabler/icons-react";
 
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
-import { D4Avatar, D4MenuPopup, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4State } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { callDayLabel } from "@/features/softphone/components/calls-d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-
-export const LOGS_PENDING_EXPORT = "Dado pendente: a exportação de Logs ainda não existe";
-/** Selo único no topo do menu Exportar. */
-export const LOGS_PENDING_BADGE = "Dado pendente";
 
 /**
  * Frase do protótipo ("Ana Souza criou o negócio Plano Pro — Acme Ltda"): verbo por tipo de evento.
@@ -113,8 +104,6 @@ export interface LogsTypeChip {
   icon: TablerIcon;
   /** Total do período (estatísticas da API); `null` enquanto carrega. */
   count?: number | null;
-  /** Tipo do protótipo que a API ainda não filtra: chip desligado com este texto. */
-  pending?: string;
 }
 
 export interface LogsFeedD4Props {
@@ -170,57 +159,6 @@ export function LogsPeriodSegD4({ value, onChange }: { value: LogsPeriodKey | nu
     </div>
   );
 }
-
-/**
- * "Exportar" do protótipo (d4-m3.js `lgExport`): menu Planilha (CSV) · JSON · Enviar por e-mail.
- * O CRM ainda não exporta os eventos de Logs (nem a API nem a tela clássica): o menu abre e as três
- * opções ficam desligadas, com "Dado pendente".
- */
-/** `summary`: linha do topo ("248 eventos dos últimos 30 dias"), só quando o total já está na tela. */
-export function LogsExportD4({ summary }: { summary?: string } = {}) {
-  const [open, setOpen] = React.useState(false);
-  const ref = React.useRef<HTMLButtonElement>(null);
-  return (
-    <>
-      <button
-        ref={ref}
-        type="button"
-        className="d4-btn d4-k1-lg-export"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <IconDownload aria-hidden />
-        <span>Exportar</span>
-        <IconChevronDown aria-hidden className="d4-k1-lg-chev" />
-      </button>
-      {open ? (
-        <D4MenuPopup
-          anchor={ref}
-          align="end"
-          label="Exportar eventos"
-          className="d4-k1-lg-export-menu"
-          header={
-            <span className="d4-k1-lg-exphead">
-              {summary ? <span>{summary}</span> : null}
-              <D4PendingBadge title={LOGS_PENDING_EXPORT} text={LOGS_PENDING_BADGE} />
-            </span>
-          }
-          items={[
-            { label: "Planilha (CSV)", icon: IconTable, description: "Uma linha por evento, com antes e depois", title: LOGS_PENDING_EXPORT, disabled: true },
-            { label: "JSON", icon: IconFileText, description: "Para auditoria ou integração", title: LOGS_PENDING_EXPORT, disabled: true },
-            { label: "Enviar por e-mail", icon: IconMail, title: LOGS_PENDING_EXPORT, disabled: true, separated: true },
-          ]}
-          onClose={(refocus) => {
-            setOpen(false);
-            if (refocus) ref.current?.focus();
-          }}
-        />
-      ) : null}
-    </>
-  );
-}
-
 
 const ACTOR_TILE: Record<"AI" | "AUTOMATION" | "INTEGRATION" | "SYSTEM", { icon: TablerIcon; tone: "ai" | "neutral" }> = {
   AI: { icon: IconSparkles, tone: "ai" },
@@ -481,13 +419,11 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
                   type="button"
                   className="d4-tchip d4-k1-lg-chip"
                   aria-pressed={p.type === t.value}
-                  disabled={!!t.pending}
-                  title={t.pending}
                   onClick={() => p.onType(t.value)}
                 >
                   <Icon aria-hidden />
                   <span>{t.label}</span>
-                  {t.value !== "ALL" && !t.pending && t.count != null ? (
+                  {t.value !== "ALL" && t.count != null ? (
                     <span className="d4-k1-lg-n d4-k1-num">{t.count.toLocaleString("pt-BR")}</span>
                   ) : null}
                 </button>

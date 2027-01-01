@@ -3,6 +3,8 @@
 import { driver, type DriveStep } from "driver.js";
 import "driver.js/dist/driver.css";
 
+import { isUiD4Now } from "@/lib/ui-variant";
+
 import { applyKeepsTourStep } from "./keeps-tour-bridge";
 import "./product-tour.css";
 import { getTour } from "./tour-registry";
@@ -16,11 +18,20 @@ const PENDING_TOUR_KEY = "product-tour:pending";
 let activeTour: DriverInstance | null = null;
 let activeTourDef: PageTour | null = null;
 
-function overlayColor(): string {
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue("--text-primary")
-    .trim();
-  return raw || "rgb(15 23 42)";
+/** Nova interface no tema escuro: véu das janelas e contorno no recorte (`product-tour.css`). */
+function isD4Dark(): boolean {
+  return isUiD4Now() && document.documentElement.classList.contains("v2-dark");
+}
+
+/** Véu do passeio. A cor do texto escurece no claro; no tema escuro ela é clara, e a D4 usa o véu das janelas. */
+function tourOverlay(): { overlayColor: string; overlayOpacity: number } {
+  const root = document.documentElement;
+  if (isD4Dark()) {
+    // `--backdrop` já traz a transparência.
+    return { overlayColor: "var(--backdrop)", overlayOpacity: 1 };
+  }
+  const raw = getComputedStyle(root).getPropertyValue("--text-primary").trim();
+  return { overlayColor: raw || "rgb(15 23 42)", overlayOpacity: 0.42 };
 }
 
 function readV2Zoom(): number {
@@ -67,8 +78,16 @@ function overlayHolePath(box: Box, padding: number, radius: number): string {
   const y = box.y - padding;
   const innerW = w - rad * 2;
   const innerH = h - rad * 2;
-  return `M${vw},0L0,0L0,${vh}L${vw},${vh}L${vw},0Z
+  // O contorno do recorte é o traço deste desenho: a borda de fora passa da tela para não riscar a janela.
+  const out = isD4Dark() ? 8 : 0;
+  return `M${vw + out},${-out}L${-out},${-out}L${-out},${vh + out}L${vw + out},${vh + out}L${vw + out},${-out}Z
     M${x},${y} h${innerW} a${rad},${rad} 0 0 1 ${rad},${rad} v${innerH} a${rad},${rad} 0 0 1 -${rad},${rad} h-${innerW} a${rad},${rad} 0 0 1 -${rad},-${rad} v-${innerH} a${rad},${rad} 0 0 1 ${rad},-${rad} z`;
+}
+
+/** O driver.js redesenha o recorte dele a cada resize; refaz o nosso depois. */
+function snapAfterResize(): void {
+  const snap = () => snapDriverToElement(activeTour?.getActiveElement() ?? undefined);
+  requestAnimationFrame(() => requestAnimationFrame(snap));
 }
 
 function snapDriverToElement(el: Element | undefined): void {
@@ -481,8 +500,7 @@ export function startPageTour(id: string): void {
     smoothScroll: false,
     allowClose: true,
     disableActiveInteraction: true,
-    overlayColor: overlayColor(),
-    overlayOpacity: 0.42,
+    ...tourOverlay(),
     stagePadding: 4,
     stageRadius: 12,
     popoverOffset: 8,
@@ -517,6 +535,7 @@ export function startPageTour(id: string): void {
       void goToStepIndex((state.activeIndex ?? 1) - 1);
     },
     onDestroyed: () => {
+      window.removeEventListener("resize", snapAfterResize);
       applyKeepsTourStep({});
       removeTourFallbacks();
       for (const el of document.querySelectorAll("[data-tour-cta]")) el.remove();
@@ -524,6 +543,7 @@ export function startPageTour(id: string): void {
       activeTourDef = null;
     },
   });
+  window.addEventListener("resize", snapAfterResize);
   window.setTimeout(() => activeTour?.drive(), 80);
 }
 

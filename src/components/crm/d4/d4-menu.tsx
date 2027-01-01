@@ -14,7 +14,7 @@ import {
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { useSheetOpenMark } from "@/components/crm/d4/d4-sheet-open";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { cn } from "@/lib/utils";
 
 import {
@@ -45,8 +45,6 @@ export interface D4MenuItem {
   radio?: boolean;
   /** Segunda linha, menor, abaixo do nome. Lida como descrição, não como parte do nome. */
   description?: string;
-  /** Item do protótipo que o CRM ainda não faz: selo "Dado pendente" ao lado do nome, com esta explicação na dica. Use com `disabled`. */
-  pending?: string;
   /** Texto do atalho (ex.: "⌘K"), à direita. Só informa: o menu não liga a tecla. */
   shortcut?: string;
   /** `danger`: texto e ícone de perigo. O item vai para o fim da lista, depois de um separador. */
@@ -374,8 +372,8 @@ function MenuPopupInner({
           aria-expanded={hasSub ? shown : undefined}
           aria-disabled={item.loading || undefined}
           aria-busy={item.loading || undefined}
-          aria-labelledby={item.description || item.pending ? labelId : undefined}
-          aria-describedby={item.description || item.pending ? descId : undefined}
+          aria-labelledby={item.description ? labelId : undefined}
+          aria-describedby={item.description ? descId : undefined}
           aria-keyshortcuts={item.shortcut}
           className="d4-menu-item"
           data-tone={item.tone}
@@ -383,7 +381,7 @@ function MenuPopupInner({
           data-d4-label={item.label}
           data-tour={item.tourId}
           disabled={item.disabled}
-          title={item.title ?? item.pending}
+          title={item.title}
           onClick={() => choose(item)}
           onPointerEnter={(e) => {
             if (e.pointerType !== "mouse" || phone || item.disabled) return;
@@ -410,15 +408,10 @@ function MenuPopupInner({
               </span>
             </span>
           ) : (
-            <span id={item.pending ? labelId : undefined} className="d4-menu-l">
+            <span className="d4-menu-l">
               {item.label}
             </span>
           )}
-          {item.pending ? (
-            <span id={descId}>
-              <D4PendingBadge title={item.pending} />
-            </span>
-          ) : null}
           {item.shortcut ? <kbd className="d4-menu-kb">{item.shortcut}</kbd> : null}
           {item.checked ? <IconCheck className="d4-menu-ck" aria-hidden /> : null}
           {hasSub ? <IconChevronRight className="d4-menu-chev" aria-hidden /> : null}
@@ -530,6 +523,7 @@ export function D4Menu({
   icon: TriggerIcon = IconDots,
   align = "start",
   onOpenChange,
+  tip = false,
 }: {
   /** Nome do botão para leitor de tela. */
   label: string;
@@ -540,6 +534,8 @@ export function D4Menu({
   icon?: TablerIcon;
   /** Lado do botão em que o menu se alinha. Padrão: começo. */
   align?: "start" | "end";
+  /** Mostra o nome do botão na dica. Nos ⋯ de linha de lista fica sem dica. */
+  tip?: boolean;
   /** Avisa quando abre e quando fecha (ex.: buscar só com o menu aberto o que um item precisa saber). */
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -550,20 +546,24 @@ export function D4Menu({
     onOpenChange?.(next);
   };
 
+  const trigger = (
+    <button
+      ref={triggerRef}
+      type="button"
+      className={cn("d4-btn", className)}
+      data-variant="icon"
+      aria-haspopup="menu"
+      aria-expanded={open}
+      aria-label={label}
+      onClick={() => setOpen(!open)}
+    >
+      <TriggerIcon aria-hidden />
+    </button>
+  );
+
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={cn("d4-btn", className)}
-        data-variant="icon"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={label}
-        onClick={() => setOpen(!open)}
-      >
-        <TriggerIcon aria-hidden />
-      </button>
+      {tip ? <D4Tip label={label}>{trigger}</D4Tip> : trigger}
       {open ? (
         <D4MenuPopup
           anchor={triggerRef}

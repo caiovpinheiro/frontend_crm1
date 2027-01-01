@@ -6,8 +6,7 @@
  * "Funil de entrega" (com "Ver dados em tabela"), "Falhas por motivo", "Respostas" e
  * "Contatos" (o relatório de destinatários). As datas vão na dica do subtítulo; velocidade
  * e tag, embaixo de Canal e Mensagem. O que a API não devolve (tempo até
- * responder, viraram conversa/negócio, lista de quem respondeu, duplicar) aparece
- * como "Dado pendente".
+ * responder, viraram conversa/negócio, duplicar) não aparece.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -20,7 +19,6 @@ import {
   IconChartFunnel,
   IconCircleCheck,
   IconCircleX,
-  IconCopy,
   IconMessage2,
   IconPencil,
   IconPlayerPause,
@@ -34,7 +32,6 @@ import { D4Badge, D4State } from "@/components/crm/d4";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import type { CampaignAction, CampaignDetail, CampaignStats } from "@/features/campaigns/types";
@@ -182,12 +179,6 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
               </button>
             ) : undefined
           }
-          secondaryAction={
-            <button type="button" className="d4-btn" disabled title="Dado pendente: ainda não dá para duplicar uma campanha.">
-              <IconCopy aria-hidden />
-              <span>Duplicar</span>
-            </button>
-          }
           primary={primary ?? undefined}
         />
 
@@ -236,9 +227,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 </dd>
               </div>
               <div>
-                <dt>
-                  Criada por {c.createdBy?.name ? null : <D4PendingBadge title="Dado pendente: ainda não recebemos quem criou esta campanha." />}
-                </dt>
+                <dt>Criada por</dt>
                 <dd>
                   {c.createdBy?.name ? (
                     <span className="d4-cd-by">
@@ -325,7 +314,6 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                       <IconAlertTriangle />
                     </span>
                     <h2 className="d4-cd-h">Falhas por motivo</h2>
-                    {failed > 0 && reasons.length === 0 ? <D4PendingBadge title="Dado pendente: ainda não recebemos o motivo de cada falha." /> : null}
                     <span className="d4-meta d4-cd-hr">
                       {nf(failed)} de {nf(total)}
                     </span>
@@ -365,40 +353,27 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                     <IconMessage2 />
                   </span>
                   <h2 className="d4-cd-h">Respostas</h2>
-                  <D4PendingBadge title="Dado pendente: ainda não recebemos o tempo até responder nem o que virou conversa ou negócio." />
                   <Link href="/inbox" className="d4-btn d4-cd-hr" data-variant="ghost">
                     <span>Abrir na Inbox</span>
                     <IconArrowRight aria-hidden />
                   </Link>
                 </div>
-                <dl className="d4-ag-stats d4-cpn-stats">
-                  <div>
-                    <dt>Responderam</dt>
-                    <dd>{nf(replied)}</dd>
-                    <dd className="d4-meta">{rate(replied, delivered)}% dos entregues</dd>
-                    <dd>
-                      <D4SeeIn screen="Contatos da campanha" href="#d4-cd-recipients" title="Quem respondeu aparece com “Respondeu” na lista" />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Tempo até responder</dt>
-                    <dd>—</dd>
-                  </div>
-                  <div>
-                    <dt>Viraram conversa</dt>
-                    <dd>—</dd>
-                  </div>
-                  <div>
-                    <dt>Viraram negócio</dt>
-                    <dd>—</dd>
-                  </div>
-                </dl>
-                <ul className="d4-cd-replies" aria-label="Quem respondeu">
-                  <li className="d4-cd-none">
+                <div className="d4-cd-answers">
+                  <dl className="d4-ag-stats">
+                    <div>
+                      <dt>Responderam</dt>
+                      <dd>{nf(replied)}</dd>
+                      <dd className="d4-meta">{rate(replied, delivered)}% dos entregues</dd>
+                    </div>
+                  </dl>
+                  <div className="d4-cd-none">
                     <IconMessage2 aria-hidden />
-                    <span>Quem respondeu e o texto da resposta estão na Inbox.</span>
-                  </li>
-                </ul>
+                    <div>
+                      <p>Quem respondeu e o texto da resposta estão na Inbox.</p>
+                      <D4SeeIn screen="Contatos da campanha" href="#d4-cd-recipients" title="Quem respondeu aparece com “Respondeu” na lista" />
+                    </div>
+                  </div>
+                </div>
               </section>
 
               {p.recipients}

@@ -1,4 +1,4 @@
-import { IconDeviceLaptop, IconMessageCircle } from "@tabler/icons-react";
+import { IconBriefcase, IconDeviceLaptop, IconMessageCircle, IconUser } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4/d4-state";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
@@ -49,10 +49,14 @@ export function EmptyChatArea({ d4 = false }: { d4?: boolean }) {
 }
 
 export function NoDealTab({ message }: { message: string }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return <D4State icon={IconBriefcase} title="Nenhum negócio vinculado" text={message} headingLevel={3} />;
+  }
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-[var(--text-muted)]">
       <div className="font-display text-[13px] font-semibold">
-        {useUiD4Active() ? "Nenhum negócio vinculado" : "Nenhum negocio vinculado"}
+        Nenhum negocio vinculado
       </div>
       <p className="max-w-xs text-[12px]">{message}</p>
     </div>
@@ -60,6 +64,14 @@ export function NoDealTab({ message }: { message: string }) {
 }
 
 export function EmptyAside() {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <aside className="d4-ix-none" aria-label="Detalhes do contato">
+        <D4State icon={IconUser} title="Sem contato selecionado." />
+      </aside>
+    );
+  }
   return (
     <aside
       aria-label="Detalhes do contato"

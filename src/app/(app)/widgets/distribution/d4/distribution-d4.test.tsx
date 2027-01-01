@@ -301,19 +301,11 @@ describe("Distribuição D4 — Ao vivo", () => {
     expect(m.retry).toHaveBeenCalled();
   });
 
-  it("Distribuir e Escolher pessoa ficam à vista, desligados e com o selo", () => {
+  it("a fila não mostra Distribuir nem Escolher pessoa, que o CRM não faz por conversa", () => {
     render(<DistributionEntry />);
-    for (const name of ["Distribuir Sérgio Paiva #5124", "Escolher pessoa para Sérgio Paiva #5124"]) {
-      const button = screen.getByRole("button", { name }) as HTMLButtonElement;
-      expect(button.disabled).toBe(true);
-      fireEvent.click(button);
-    }
-    expect(document.querySelector("dialog")).toBeNull();
-    // O selo fica junto do título da fila, não ao lado de "Reprocessar agora", que funciona.
-    const pending = screen.getByText("Dado pendente");
-    expect(pending.title).toBe("Distribuir e Escolher pessoa ainda não estão disponíveis.");
-    expect(pending.closest(".d4-scard-acts")).toBeNull();
-    expect(pending.closest("header")!.querySelector("h2")!.textContent).toBe("Aguardando distribuição");
+    expect(screen.getByText(/Esperando 40 min/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Distribuir|^Escolher pessoa/ })).toBeNull();
+    expect(screen.queryByText("Dado pendente")).toBeNull();
   });
 
   it("Pausar atualização para o polling e o tempo real; retomar volta", () => {
@@ -356,6 +348,17 @@ describe("Distribuição D4 — Equipe", () => {
     const table = screen.getByRole("table", { name: "Consultores na distribuição" });
     expect(within(table).getAllByRole("row")).toHaveLength(5);
     expect(screen.getByText("4 consultores")).toBeTruthy();
+  });
+
+  it.each([
+    [1, "Mostrar 1 administrador oculto", "Ocultar 1 administrador"],
+    [2, "Mostrar 2 administradores ocultos", "Ocultar 2 administradores"],
+  ])("botão dos administradores no singular e no plural (%i)", (n, mostrar, ocultar) => {
+    const dto = m.resp.data as { responsibles: DistributionResponsibleDto[] };
+    m.resp = { ...m.resp, data: { ...dto, responsibles: dto.responsibles.map((r, i) => ({ ...r, role: i < n ? "ADMIN" : "MEMBER" })) } };
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getByRole("button", { name: mostrar }));
+    expect(screen.getByRole("button", { name: ocultar }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("filtra por presença e mostra estado vazio com Limpar filtros", () => {

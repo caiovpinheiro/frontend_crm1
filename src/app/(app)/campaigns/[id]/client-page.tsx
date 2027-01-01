@@ -18,6 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { IconSpeakerphone } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -44,6 +45,8 @@ import {
 import type { CampaignAction, CampaignDetail } from "@/features/campaigns/types";
 import { nf, rate } from "@/features/campaigns/viz";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4State } from "@/components/crm/d4/d4-state";
 
 import { cancelCampaignPrompt } from "./campaign-cancel-d4";
 import { CampaignDetailD4 } from "./campaign-detail-d4";
@@ -132,6 +135,33 @@ export default function CampaignDetailClientPage() {
       <Shell>
         <AppLoading variant="inline" className="min-h-0 flex-1" />
       </Shell>
+    );
+  }
+
+  if (!campaign && d4) {
+    return (
+      <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
+        <NavRailSpacer />
+        <main className="d4-tk-page d4-ag-page d4-cd-page min-w-0 overflow-auto">
+          <D4PageHeader
+            as="header"
+            back={{ href: "/campaigns", label: "Campanhas", text: true, className: "d4-k1-back" }}
+            title="Campanha"
+          />
+          <section className="d4-scard">
+            <D4State
+              icon={IconSpeakerphone}
+              title="Campanha não encontrada"
+              text="Ela pode ter sido removida."
+              actions={
+                <Link href="/campaigns" className="d4-btn">
+                  Ir para campanhas
+                </Link>
+              }
+            />
+          </section>
+        </main>
+      </div>
     );
   }
 
@@ -226,7 +256,7 @@ export default function CampaignDetailClientPage() {
               page={page}
               onPageChange={setPage}
               enabled={!!campaign}
-              counts={{ total, delivered, pending, failed, sent, read, replied }}
+              counts={{ total, delivered, pending, failed, sent, read }}
             />
           }
           dates={[

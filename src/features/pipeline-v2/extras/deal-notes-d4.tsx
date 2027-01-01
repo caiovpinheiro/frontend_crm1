@@ -4,16 +4,14 @@
  * Aba Notas do negócio na nova interface (protótipo d4-b.js, `notesHtml`): "Nova nota interna" no
  * topo e um cartão por nota, com autor e hora. Só desenho: buscar e gravar são de `DealNotesTab`.
  *
- * Sem dado ainda, então visível e desligado: "Só eu vejo", "Editor completo", Fixar e Excluir.
  * A dica de mencionar com @ do protótipo não aparece: aqui a nota não tem menção.
  */
 import { useId } from "react";
-import { IconLock, IconMaximize, IconNote, IconPin, IconPinned, IconTrash } from "@tabler/icons-react";
+import { IconNote, IconPinned } from "@tabler/icons-react";
 
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
 import { formatCalendarDateD4 } from "@/components/crm/d4/format";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4State } from "@/components/crm/d4/d4-state";
 
 /** "agora", "há 12 min", "há 2 h", "ontem às 16:05" e "02/12 às 16:05". Data inválida: vazio. */
@@ -28,24 +26,16 @@ export function noteTimeD4(iso: string, now = new Date()): string {
   return `${days === 1 ? "ontem" : formatCalendarDateD4(d, now)} às ${time}`;
 }
 
-const NEW_PENDING = "Dado pendente: a nota do negócio ainda não tem versão particular nem editor completo";
-const ACT_PENDING = "Dado pendente: fixar e excluir nota do negócio ainda não estão ligados no CRM";
-
 function NoteCard({
   who,
   time,
   content,
   pinned = false,
-  actions = false,
-  pendingBadge = false,
 }: {
   who: string | null;
   time: string;
   content: string;
   pinned?: boolean;
-  actions?: boolean;
-  /** Um selo por tela: só na primeira nota. */
-  pendingBadge?: boolean;
 }) {
   return (
     <article data-d4-part="note" data-d4-pinned={pinned ? "" : undefined} className="d4-dnote">
@@ -64,19 +54,6 @@ function NoteCard({
       <p data-d4-part="note-body" className="whitespace-pre-wrap">
         {content}
       </p>
-      {actions ? (
-        <div className="d4-dnote-acts">
-          <button type="button" className="d4-btn" data-variant="ghost" disabled title={ACT_PENDING}>
-            <IconPin aria-hidden />
-            Fixar
-          </button>
-          <button type="button" className="d4-btn" data-variant="ghost" disabled title={ACT_PENDING}>
-            <IconTrash aria-hidden />
-            Excluir
-          </button>
-          {pendingBadge ? <D4PendingBadge title={ACT_PENDING} /> : null}
-        </div>
-      ) : null}
     </article>
   );
 }
@@ -133,16 +110,6 @@ export function DealNotesD4({
           }}
         />
         <div className="d4-dnew-foot">
-          <label className="d4-dnew-check" title={NEW_PENDING}>
-            <input type="checkbox" disabled />
-            <IconLock aria-hidden />
-            Só eu vejo
-          </label>
-          <button type="button" className="d4-btn" data-variant="ghost" disabled title={NEW_PENDING}>
-            <IconMaximize aria-hidden />
-            Editor completo
-          </button>
-          <D4PendingBadge title={NEW_PENDING} />
           <button type="submit" className="d4-btn d4-btn-primary" disabled={!draft.trim() || saving}>
             {saving ? "Salvando…" : "Salvar nota"}
           </button>
@@ -171,7 +138,7 @@ export function DealNotesD4({
           text="Registre combinados e contexto para a equipe não depender da memória."
         />
       ) : (
-        notes.map((n, i) => (
+        notes.map((n) => (
           <NoteCard
             key={n.id}
             who={n.user?.name ?? null}
@@ -179,8 +146,6 @@ export function DealNotesD4({
               .filter(Boolean)
               .join(" · ")}
             content={n.content}
-            actions
-            pendingBadge={i === 0}
           />
         ))
       )}

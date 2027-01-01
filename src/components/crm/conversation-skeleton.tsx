@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
 
+import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /**
  * Base da conversa enquanto as mensagens (e, no Flow, o deal) ainda
@@ -9,9 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 
 function Bone({ className }: { className?: string }) {
+  const d4 = useUiD4Active();
   return (
     <Skeleton
-      className={cn("rounded-[var(--radius-lg)] bg-[var(--glass-bg-strong)]", className)}
+      className={cn("rounded-[var(--radius-lg)] bg-[var(--glass-bg-strong)]", d4 && "d4-th-bone", className)}
     />
   );
 }
@@ -21,6 +24,23 @@ export function ConversationThreadSkeleton({
 }: {
   className?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // D4 (protótipo `skBody()` da conversa): duas bolhas recebidas e uma enviada.
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Carregando mensagens"
+        aria-busy="true"
+        className={cn("d4-th-sk", className)}
+      >
+        <D4Skeleton width="46%" height={44} radius="var(--d-radius-bubble)" />
+        <D4Skeleton width="38%" height={44} radius="var(--d-radius-bubble)" />
+        <D4Skeleton width="52%" height={44} radius="var(--d-radius-bubble)" className="d4-th-sk-out" />
+      </div>
+    );
+  }
   return (
     <div
       role="status"

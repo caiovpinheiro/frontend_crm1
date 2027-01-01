@@ -1,12 +1,8 @@
 "use client";
 
 import { Fragment } from "react";
-import { IconPlus } from "@tabler/icons-react";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
-
-const NEW_PENDING = "Dado pendente: iniciar uma conversa ainda não tem fluxo no CRM";
 
 /** Contagens das filas, como a API manda. */
 export type InboxSummaryD4 = { entrada: number; esperando: number; erro: number };
@@ -27,11 +23,8 @@ const SUMMARY_ITEMS = [
 
 /**
  * Nova interface (D4): cabeçalho da Inbox na peça comum. "Inbox" + resumo das filas em pílula à esquerda; à direita a
- * busca geral (a peça desenha), "Atualizar fila" e "Nova conversa". No celular o resumo é texto embaixo do título e a
- * busca geral sai (já está na barra do topo); como não há dica ao passar o mouse, o selo fica à vista.
- *
- * "Nova conversa" fica no lugar do protótipo, desligado, com a dica "Dado pendente": a Inbox clássica não tem
- * fluxo de iniciar conversa (número/contato, canal, template) para reaproveitar.
+ * busca geral (a peça desenha) e "Atualizar fila". No celular o resumo é texto embaixo do título e a busca geral sai
+ * (já está na barra do topo). Sem "Nova conversa": o CRM não tem fluxo de iniciar conversa.
  */
 export function InboxPageHeadD4({ title, summary, onRefresh, refreshing, mobile = false }: InboxPageHeadD4Props & { mobile?: boolean }) {
   const items = summary
@@ -64,15 +57,6 @@ export function InboxPageHeadD4({ title, summary, onRefresh, refreshing, mobile 
               ))
             : undefined,
         refresh: { label: "Atualizar fila", onRefresh, refreshing, status: "Sincronizando conversas" },
-        primary: (
-          <>
-            <button type="button" className="d4-btn d4-btn-primary d4-ix-new" disabled title={NEW_PENDING}>
-              <IconPlus aria-hidden />
-              <span>Nova conversa</span>
-            </button>
-            {mobile ? <D4PendingBadge title={NEW_PENDING} /> : null}
-          </>
-        ),
       }}
     />
   );

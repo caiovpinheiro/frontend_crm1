@@ -113,6 +113,15 @@ describe("Dashboard D4: altura pelo conteúdo", () => {
     expect(onLayoutChange).not.toHaveBeenCalled();
   });
 
+  it("indicadores: altura salva na clássica (bem maior) não deixa vão vazio na pilha", async () => {
+    natural.map = new Map([["kpis", 90], ["chart", 300], ["table", 300]]);
+    const { view } = mount(false);
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(cellBox(view.container, "kpis").style.minHeight).toBe("");
+  });
+
   it("altura salva maior que o conteúdo (gráfico redimensionado) é respeitada", async () => {
     // 14 linhas salvas = 14*24-20 = 316 px; conteúdo 120 px
     natural.map = new Map([["kpis", 132], ["chart", 120], ["table", 120]]);

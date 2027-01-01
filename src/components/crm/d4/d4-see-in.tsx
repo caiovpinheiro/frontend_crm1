@@ -40,7 +40,7 @@ function SeeIn({ screen, href, onSelect, className, title, newTab }: SeeInBase &
 
 /**
  * "Veja em <tela>": a informação existe no CRM, mas em outro lugar (o que ainda não existe usa
- * `D4PendingBadge`). Sem `href` nem `onSelect` fica só o texto; quem usa decide se a pessoa pode abrir.
+ * selo). Sem `href` nem `onSelect` fica só o texto; quem usa decide se a pessoa pode abrir.
  */
 export function D4SeeIn(props: SeeInBase & { screen: ReactNode; href?: string; onSelect?: () => void }) {
   return <SeeIn {...props} />;

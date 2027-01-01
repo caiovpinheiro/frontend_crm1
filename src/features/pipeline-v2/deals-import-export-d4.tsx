@@ -16,9 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   IconAlertCircle,
   IconArrowRight,
-  IconCircleCheck,
   IconCloudUpload,
-  IconCopy,
   IconDeviceFloppy,
   IconDownload,
   IconInfoCircle,
@@ -529,23 +527,6 @@ export function ImportDealsDialogD4({
                 checked={skipHeader}
                 onChange={(e) => setSkipHeader(e.target.checked)}
               />
-              <div className="d4-ie-stats" title="A contagem antes de importar ainda não existe: em breve">
-                <div className="d4-ie-stat" data-d4-tone="success">
-                  <IconCircleCheck aria-hidden />
-                  <strong>—</strong>
-                  <span>negócios novos</span>
-                </div>
-                <div className="d4-ie-stat" data-d4-tone="warning">
-                  <IconCopy aria-hidden />
-                  <strong>—</strong>
-                  <span>já existem no funil</span>
-                </div>
-                <div className="d4-ie-stat" data-d4-tone="danger">
-                  <IconAlertCircle aria-hidden />
-                  <strong>—</strong>
-                  <span>linhas com erro</span>
-                </div>
-              </div>
               <fieldset className="d4-ie-fs">
                 <legend className="d4-ie-label">Modo de importação</legend>
                 {(

@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-/** Gatilho da etapa (D4): o que existe no fluxo aponta para Automações; só o que não existe leva "Dado pendente". */
+/** Gatilho da etapa (D4): o que existe no fluxo aponta para Automações; o que não existe não aparece. */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -38,10 +38,12 @@ it("as outras ações continuam desligadas e apontam para Automações", () => {
   expect(links()[0].getAttribute("target")).toBe("_blank");
 });
 
-it("ao editar: espera e pausa ficam em Automações; o próximo horário segue pendente", () => {
+it("ao editar: espera e pausa ficam em Automações; o que o CRM não faz não aparece", () => {
   render(<AddTriggerDialogD4 {...base} initialAutomationId="a1" />);
   expect(screen.getByText("Depois de um tempo").closest("label")!.title).toContain("Veja em Automações");
-  expect(screen.getByText("No próximo horário de atendimento").closest("label")!.title).toMatch(/^Dado pendente/);
+  expect(screen.queryByText("No próximo horário de atendimento")).toBeNull();
+  expect(screen.queryByText(/Aplicar aos negócios que já estão/)).toBeNull();
+  expect(document.body.innerHTML).not.toContain("Dado pendente");
   expect(screen.getByText("Gatilho ligado").textContent).toBe("Gatilho ligado");
   expect(links()).toHaveLength(2);
 });

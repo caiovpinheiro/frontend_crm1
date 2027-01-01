@@ -7,7 +7,7 @@ import { CardFieldsButtonD4 } from "../extras/pipeline-bar-tools-d4";
 afterEach(cleanup);
 
 describe("Campos do card (D4)", () => {
-  it("linhas do protótipo; Campos personalizados desligada com o selo", () => {
+  it("linhas do protótipo; sem Campos personalizados (o quadro não recebe)", () => {
     const onChange = vi.fn();
     render(<CardFieldsButtonD4 off={["tags"]} onChange={onChange} />);
     fireEvent.click(screen.getByRole("button", { name: /Campos do card/ }));
@@ -17,15 +17,13 @@ describe("Campos do card (D4)", () => {
       "Última mensagem",
       "Produto e valor",
       "Próxima ação",
-      "Campos personalizados",
       "Tags",
       "Responsável e dias na etapa",
     ]);
-    expect((rows[4].querySelector("input") as HTMLInputElement).disabled).toBe(true);
-    expect(rows[4].querySelector(".d4-badge")?.textContent).toBe("Dado pendente");
+    expect(screen.queryByText("Dado pendente")).toBeNull();
     // ✓ só nas linhas ligadas
     expect(rows[0].querySelector("svg")).toBeTruthy();
-    expect(rows[5].querySelector("svg")).toBeNull();
+    expect(rows[4].querySelector("svg")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Tags" }));
     expect(onChange).toHaveBeenCalledWith([]);
   });

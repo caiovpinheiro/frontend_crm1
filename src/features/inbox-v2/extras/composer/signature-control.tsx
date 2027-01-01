@@ -1,5 +1,6 @@
 import { IconCheck, IconPencil, IconSignature, IconX } from "@tabler/icons-react";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { cn } from "@/lib/utils";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { D4Switch } from "@/components/crm/d4/d4-field-controls";
@@ -111,15 +112,17 @@ export function SignatureControl({
             </span>
           </TooltipGlass>
           {signatureEditable && (
-            <button
-              type="button"
-              aria-label="Editar assinatura"
-              onClick={() => { setSigDraft(sigValue); setSigEditing(true); }}
-              data-variant={d4 ? "icon" : undefined}
-              className={d4 ? "d4-btn" : "rounded-[var(--radius-sm)] p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"}
-            >
-              <IconPencil size={12} />
-            </button>
+            <D4Tip label={d4 ? "Editar assinatura" : undefined}>
+              <button
+                type="button"
+                aria-label="Editar assinatura"
+                onClick={() => { setSigDraft(sigValue); setSigEditing(true); }}
+                data-variant={d4 ? "icon" : undefined}
+                className={d4 ? "d4-btn" : "rounded-[var(--radius-sm)] p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"}
+              >
+                <IconPencil size={12} />
+              </button>
+            </D4Tip>
           )}
         </>
       )}

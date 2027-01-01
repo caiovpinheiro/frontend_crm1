@@ -111,10 +111,6 @@
 .ui-d4 .d4-cn-facts > div { display: grid; gap: 4px; align-content: start; min-width: 0; }
 .ui-d4 .d4-cn-facts dt { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cn-facts dd { margin: 0; font: 500 var(--text-body)/var(--text-body-lh) var(--font-sans); overflow-wrap: anywhere; }
-.ui-d4 .d4-cn-review-box { display: grid; gap: 12px; align-content: start; min-width: 0; padding: 16px; border-radius: 16px; background: var(--d-field); }
-.ui-d4 .d4-cn-review-box > h3 { margin: 0; }
-.ui-d4 .d4-cn-review-box > .d4-meta { margin: 0; overflow-wrap: anywhere; }
-.ui-d4 .d4-cn-review-box .d4-cn-count { background: var(--card); color: var(--foreground); }
 
 /* Rodapé */
 .ui-d4 .d4-cn-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
@@ -152,19 +148,9 @@
 /* resumo: ícone antes do rótulo (protótipo .m2-sum dt) */
 .ui-d4 .d4-cn-sum dt { display: flex; align-items: center; gap: 6px; }
 .ui-d4 .d4-cn-sum dt > svg { width: 16px; height: 16px; flex: none; }
-/* rodapé: Voltar/Cancelar e Salvar rascunho juntos à esquerda (protótipo .m2-wz-foot) */
-.ui-d4 .d4-cn-foot-l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 /* nota de ritmo do envio (protótipo .m2-none) */
 .ui-d4 .d4-cn-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cn-note > svg { width: 16px; height: 16px; flex: none; }
-/* revisão: "Quem recebe" e "Custo estimado" lado a lado (protótipo .m2-review) */
-.ui-d4 .d4-cn-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.ui-d4 .d4-cn-tally { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.ui-d4 .d4-cn-tally > li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.ui-d4 .d4-cn-tally > li:last-child { border-bottom: 0; }
-.ui-d4 .d4-cn-tally > li[data-total] { font-weight: 600; }
-.ui-d4 .d4-cn-cost { margin: 0; font: 700 28px / 34px var(--font-sans); }
-@media (max-width: 900px) { .ui-d4 .d4-cn-two { grid-template-columns: minmax(0, 1fr); } }
 /* chip do canal no resumo e opt-in (protótipo .m2-chip / .m2-optin) */
 .ui-d4 .d4-cn-chip { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cn-chip > svg { width: 16px; height: 16px; flex: none; }
@@ -182,8 +168,6 @@
 .ui-d4 .d4-cn-fact-badge { display: inline-flex; }
 @media (max-width: 1100px) { .ui-d4 .d4-cn-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ui-d4 .d4-cn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* custo: "—" no tamanho do valor */
-.ui-d4 .d4-cn-review-box > .d4-cn-cost { margin: 0; }
 /* opt-in: caixa normal, duas linhas */
 .ui-d4 .d4-cn-optin { align-items: flex-start; color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cn-optin > input { margin-top: 2px; flex: none; }
@@ -191,7 +175,6 @@
 .ui-d4 .d4-cn-optin > span > .d4-meta { color: var(--muted-foreground); }
 /* texto ao lado do botão do rodapé */
 .ui-d4 .d4-cn-foot > .d4-cn-why { margin-left: auto; text-align: right; }
-.ui-d4 .d4-cn-review-box > h3 { font: 600 var(--text-body-lg)/var(--text-body-lg-lh) var(--font-sans); color: var(--foreground); }
 /* 412: Reconectar abaixo do texto, alinhado a ele (protótipo) */
 @media (max-width: 640px) {
   .ui-d4 .d4-cn-page .d4-callout:has(> .d4-au-cacts) { flex-wrap: wrap; }

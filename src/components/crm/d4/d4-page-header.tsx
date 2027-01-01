@@ -6,7 +6,7 @@ import { IconArrowLeft, IconRefresh } from "@tabler/icons-react";
 
 import { D4AutoTip } from "@/components/crm/d4/d4-auto-tip";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
-import { D4_HEADER_LAYOUT, d4HeaderLines, d4HeaderNeed, fitD4Header } from "@/components/crm/d4/d4-page-header-layout";
+import { D4_HEADER_LAYOUT, d4HeaderFitsTight, d4HeaderLines, d4HeaderNeed, fitD4Header } from "@/components/crm/d4/d4-page-header-layout";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters";
 import { usePublishStickyChromeHeight, PAGE_HEADER_STICKY_ATTR } from "@/components/crm/page-header";
@@ -133,7 +133,7 @@ export function D4PageHeader(props: D4PageHeaderProps) {
 
 /** Voltar: seta com o nome da página ou só a seta. */
 function BackLink({ back }: { back: NonNullable<D4PageHeaderProps["back"]> }) {
-  return (
+  const link = (
     <Link
       href={back.href}
       className={cn("d4-btn d4-ph-back", back.className)}
@@ -145,6 +145,7 @@ function BackLink({ back }: { back: NonNullable<D4PageHeaderProps["back"]> }) {
       {back.text ? <span>{back.label}</span> : null}
     </Link>
   );
+  return back.text ? link : <D4Tip label={`Voltar para ${back.label}`}>{link}</D4Tip>;
 }
 
 /** Mede e aperta o cabeçalho padrão (d4-page-header-layout.ts). No celular não age: lá quem arruma é o CSS. */
@@ -160,7 +161,11 @@ function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolea
     lead.current = leadOnly;
     const fit = () => {
       if (!root.clientWidth || window.innerWidth <= 760) return;
-      lines.current = d4HeaderLines(window.innerWidth, root.clientWidth, { need: () => d4HeaderNeed(root), was: lines.current });
+      lines.current = d4HeaderLines(window.innerWidth, root.clientWidth, {
+        need: () => d4HeaderNeed(root),
+        fitsTight: (spare) => d4HeaderFitsTight(root, spare),
+        was: lines.current,
+      });
       fitD4Header(root, { lines: lines.current, leadOnly: lead.current });
     };
     fit();

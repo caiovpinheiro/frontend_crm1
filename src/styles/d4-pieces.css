@@ -149,6 +149,8 @@
 .ui-d4 .d4-tag[data-d4-fg="dark"] { --d4-tc-fg: oklch(0.2 0.02 262); }
 .ui-d4 .d4-tag[data-d4-fg="light"] { --d4-tc-fg: oklch(1 0 0); }
 .ui-d4 .d4-tag { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; }
+/* só texto: em caixa flex as reticências não aparecem e a palavra saía cortada */
+.ui-d4 .d4-tag:not(:has(> *)) { display: inline-block; line-height: 24px; }
 
 /* ═══ Card do Kanban (d4-b.css .b-deal) ═══ */
 .ui-d4 .d4-deal { position: relative; display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); cursor: pointer; text-decoration: none; overflow: hidden; transition: transform var(--d-motion) var(--d-ease-spring), box-shadow var(--d-motion) var(--d-ease-spring); }
@@ -418,7 +420,9 @@
 .ui-d4 .d4-deal-own .d4-owner { min-width: 0; overflow: hidden; }
 .ui-d4 .d4-deal-own .d4-owner > span:not(.d4-owner-none):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags { flex-wrap: nowrap; height: var(--d4-kc-tags); align-items: center; }
-.ui-d4 .d4-deal > .d4-tags .d4-tag { max-width: 120px; white-space: nowrap; }
+/* as duas tags encolhem com reticências; nunca passam da borda do card */
+.ui-d4 .d4-deal > .d4-tags .d4-tag { display: block; flex: 0 1 auto; min-width: 0; max-width: 120px; line-height: 24px; white-space: nowrap; }
+.ui-d4 .d4-deal > .d4-tags > :not(.d4-tag) { flex: none; }
 .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
 .ui-d4 .d4-deal > .d4-deal-foot { margin-top: auto; height: var(--d4-kc-foot); padding-top: 8px; box-sizing: border-box; border-top: 1px solid var(--d-divider); }
 /* âncora do menu "Mover de etapa" (aberto pelo "⋯"): sem tamanho, no canto de cima do card */
@@ -438,14 +442,15 @@
 .ui-d4 .d4-col-add > svg { width: 16px; height: 16px; flex: none; }
 
 /* Kanban denso (desktop com mouse), protótipo d4-b.css "Kanban denso" 1:1 em px (escala 1, d4-tokens.css):
-   as colunas dividem a largura do quadro (192–340 px); a rolagem lateral só volta quando nem no mínimo
-   cabem todas. Toque e celular seguem com o card confortável. */
+   as colunas dividem a largura do quadro (264–340 px) e, quando nem no mínimo cabem todas, ele rola
+   para o lado. O protótipo usa mínimo de 192, mas com 6 etapas ele nunca aparece; num funil com 8 ou mais
+   o card ficava espremido (dono, 31/12). Toque e celular seguem com o card confortável. */
 @media (min-width: 761px) and (pointer: fine) {
   .ui-d4 .d4-deal { --d4-kc-pad: 8px; --d4-kc-pad-x: 10px; --d4-kc-gap: 4px; --d4-kc-top: 32px; --d4-kc-st: 20px; --d4-kc-prev: 24px; --d4-kc-val: 20px; --d4-kc-tags: 24px; --d4-kc-foot: 29px; --d4-kc-next: 24px; --d4-kc-meta: 12px; --d4-kc-meta-lh: 16px; }
   /* o respiro de 6px da lista (sombra/foco) fica dentro do quadro: sem rolagem lateral de sobra */
   .ui-d4 .d4-board { gap: 12px; margin-inline: -6px; padding-inline: 6px; scroll-padding-inline: 6px; }
   /* com muitas etapas (ex.: Ganho e Perdido à vista) o quadro rola para o lado no mínimo */
-  .ui-d4 .d4-col { flex: 1 1 0; width: auto; min-width: 192px; max-width: 340px; gap: 8px; container: kcol / inline-size; }
+  .ui-d4 .d4-col { flex: 1 1 0; width: auto; min-width: 264px; max-width: 340px; gap: 8px; container: kcol / inline-size; }
   .ui-d4 .d4-col-list { gap: 8px; }
   .ui-d4 .d4-col-head { gap: 6px; padding: 10px 12px; }
   .ui-d4 .d4-col-top { gap: 8px; }
@@ -583,7 +588,6 @@
   .ui-d4 .d4-mtop-logo > img { width: 100%; height: 100%; object-fit: cover; }
   .ui-d4 .d4-mtop-name { display: grid; min-width: 0; }
   .ui-d4 .d4-mtop-name > strong { overflow: hidden; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-  .ui-d4 .d4-mtop-plan { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); white-space: nowrap; }
   /* sino: 44 × 44 (protótipo btn-icon btn-ghost), selo 20 × 20 no canto; a lupa é a D4Cmdk (regra abaixo) */
   .ui-d4 .d4-mtop-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; }
   .ui-d4 .d4-mtop-btn > svg { width: 20px; height: 20px; }
@@ -943,6 +947,16 @@
 .ui-d4 .d4-ix-who > div > .d4-badge { flex: 0 1 auto; min-width: 0; }
 .ui-d4 .d4-ix-who > div > .d4-badge > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-d4 .d4-ix-num { font-variant-numeric: tabular-nums; }
+/* A linha de baixo nunca corta no meio da palavra: conforme aperta, sai o número da conversa, depois o canal fica
+   só com o ícone, e o departamento encurta com reticências (o nome inteiro fica na dica). */
+.ui-d4 .d4-ix-who:not([data-inline]) { container: d4who / inline-size; }
+@container d4who (max-width: 370px) {
+  .ui-d4 .d4-ix-who > div:has(> .d4-badge) > .d4-ix-num { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container d4who (max-width: 230px) {
+  .ui-d4 .d4-ix-who > div:has(> .d4-badge) > .d4-channel-chip { width: 24px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix-who > div:has(> .d4-badge) > .d4-channel-chip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .ui-d4 .d4-ix-typing { flex: 0 1 auto; min-width: 0; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-meta); font-style: italic; color: var(--muted-foreground); }
 .ui-d4 .d4-ix-acts { display: flex; align-items: center; gap: 6px; flex: none; }
 .ui-d4 .d4-ix-acts .d4-ix-tool { width: 40px; height: 40px; }
@@ -962,28 +976,19 @@
 .ui-d4 .d4-cfind { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-cfind > .d4-search { flex: 1; width: auto; min-width: 0; }
 .ui-d4 .d4-cfind > .d4-btn { flex: none; }
-.ui-d4 .d4-cfind-date { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
-.ui-d4 .d4-cfind-date > .d4-sel { width: auto; }
-/* celular (protótipo `.ix-find`): o campo na primeira linha; data e fechar embaixo */
-@media (max-width: 720px) {
-  .ui-d4 .d4-cfind:has(> .d4-cfind-date) { flex-wrap: wrap; }
-  .ui-d4 .d4-cfind:has(> .d4-cfind-date) > .d4-search { flex: 1 1 100%; }
-  .ui-d4 .d4-cfind-date { flex: 1 1 0; }
-  .ui-d4 .d4-cfind-date > .d4-sel { flex: 1 1 0; min-width: 0; }
-}
 .ui-d4 .d4-cfind-n { flex: none; font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cfind .d4-search-clear:disabled { opacity: 0.4; cursor: default; }
 /* Com a IA atendendo há um botão a mais: o nome do contato vem antes do texto dos botões, que ficam só com o ícone
    conforme a conversa estreita (na ordem: Assumir atendimento, Encerrar, o responsável e, por último, Negócio). */
-@container d4conv (max-width: 900px) {
+@container d4conv (max-width: 1080px) {
   .ui-d4 .d4-ix-take { width: 36px; padding: 0; }
   .ui-d4 .d4-ix-take > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@container d4conv (max-width: 740px) {
+@container d4conv (max-width: 840px) {
   .ui-d4 .d4-ix-take ~ .d4-ix-resolve { width: 36px; padding: 0; }
   .ui-d4 .d4-ix-take ~ .d4-ix-resolve > .d4-ix-resolve-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@container d4conv (max-width: 700px) {
+@container d4conv (max-width: 780px) {
   .ui-d4 .d4-ix-acts:has(> .d4-ix-take) .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container d4conv (max-width: 640px) {
@@ -1115,7 +1120,7 @@
 .ui-d4 .d4-th-sys > .d4-th-ic { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-th-sys[data-d4-tone="warning"] > .d4-th-ic { color: var(--status-warning-fg); }
 .ui-d4 .d4-th-sys > time { font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-note { align-self: center; width: min(100%, 560px); margin: 4px auto; padding: 14px 16px; border: 1px solid var(--note-border); border-radius: 16px; background: var(--note-bg); color: var(--foreground); min-width: 0; }
+.ui-d4 .d4-note { align-self: stretch; width: 100%; margin: 4px 0; padding: 14px 16px; border: 1px solid var(--note-border); border-radius: 16px; background: var(--note-bg); color: var(--foreground); min-width: 0; }
 .ui-d4 .d4-note[data-pinned] { border-width: 2px; }
 .ui-d4 .d4-note-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; font: var(--d-type-label); color: var(--note-fg-label); }
 .ui-d4 .d4-note-head > svg { width: 16px; height: 16px; flex: none; }
@@ -1301,13 +1306,17 @@
    raio 20), 20 px entre eles. Celular: barra Voltar | Chat · Negócio. */
 .ui-d4 [data-d4-part="dws-root"] { background: var(--d-canvas); }
 .ui-d4 .d4-dws { gap: 8px; }
-.ui-d4 .d4-dws-head { display: flex; flex: none; align-items: flex-start; gap: 8px 16px; min-width: 0; padding: 0 4px; }
-.ui-d4 .d4-dws-head > .d4-dws-back { flex: none; width: 40px; height: 40px; margin-top: 8px; color: var(--foreground); }
+.ui-d4 .d4-dws-head { display: flex; flex: none; align-items: center; gap: 8px 16px; min-width: 0; padding: 0 4px; }
+.ui-d4 .d4-dws-head > .d4-dws-back { flex: none; width: 40px; height: 40px; color: var(--foreground); }
 .ui-d4 .d4-dws-back > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-dws-head-main { display: grid; flex: 1; gap: 6px; min-width: 0; }
-.ui-d4 .d4-dws-title { margin: 0; font: 700 1.375rem/1.875rem var(--font-sans); color: var(--foreground); overflow-wrap: anywhere; }
-.ui-d4 .d4-dws-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font: 400 0.875rem/1.25rem var(--font-sans); color: var(--muted-foreground); }
-.ui-d4 .d4-dws-acts { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; }
+.ui-d4 .d4-dws-head-main { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-dws-title { margin: 0; font: 700 1.375rem/1.875rem var(--font-sans); color: var(--foreground); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Número, funil e etapa na mesma bolha do resumo do Pipeline (`.d4-psum`), ao lado do nome: uma linha. */
+.ui-d4 .d4-dws-head .d4-psum { flex: none; max-width: 60%; }
+.ui-d4 .d4-dws-head .d4-psum-i { overflow: hidden; text-overflow: ellipsis; flex: none; }
+.ui-d4 .d4-dws-head .d4-psum-i:nth-child(2) { flex: 0 1 auto; min-width: 48px; }
+.ui-d4 .d4-dws-head .d4-badges { flex: none; }
+.ui-d4 .d4-dws-acts { display: flex; flex: none; align-items: center; gap: 8px; }
 .ui-d4 .d4-dws-more button { display: inline-grid; place-items: center; padding: 0; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
 .ui-d4 .d4-dws-more button:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-dws-more button > .d4-btn { width: 100%; height: 100%; overflow: visible; }
@@ -4045,8 +4054,6 @@
 .ui-d4 .d4-dz-hm-scale > span:first-child { margin-right: 4px; }
 .ui-d4 .d4-dz-hm-scale > span:last-child { margin-left: 4px; }
 
-/* Funil: dado que a API ainda não devolveu (saíram, enviados no período) */
-.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); }
 
 /* Funil: as colunas ocupam a altura do card (sem faixa vazia embaixo quando a célula é mais alta que o conteúdo) */
 .ui-d4 .d4-fn { flex: 1 1 auto; min-height: 0; }

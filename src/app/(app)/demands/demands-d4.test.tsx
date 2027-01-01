@@ -77,13 +77,12 @@ describe("DemandsD4", () => {
     expect(screen.getByText(/Arraste um cartão/)).toBeTruthy();
   });
 
-  it("menu ⋯: Arquivar desligado com o selo Dado pendente", () => {
+  it("menu ⋯: sem Arquivar, que o CRM não faz", () => {
     render(<DemandsD4 {...props()} />);
     fireEvent.click(screen.getByRole("button", { name: "Ações de Demanda 1" }));
-    const item = screen.getByRole("menuitem", { name: /^Arquivar/ }) as HTMLButtonElement;
-    expect(item.disabled).toBe(true);
-    expect(within(item).getByText("Dado pendente")).toBeTruthy();
-    expect(item.title).toBe("Dado pendente: o CRM ainda não arquiva demandas.");
+    expect(screen.getByRole("menuitem", { name: /^Abrir/ })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: /^Arquivar/ })).toBeNull();
+    expect(screen.queryByText(/Dado pendente/)).toBeNull();
     expect(document.body.textContent).not.toMatch(/servidor/i);
   });
 
@@ -166,6 +165,15 @@ describe("DemandsD4", () => {
     render(<DemandsD4 {...props({ can: { create: true, move: false, vote: true, edit: true, manage: true } })} />);
     fireEvent.focus(screen.getByRole("button", { name: "Demanda 1" }));
     expect(screen.queryByRole("tooltip")).toBeNull();
+    document.documentElement.classList.remove("ui-d4");
+  });
+
+  it("lista: o Excluir só com ícone mostra a dica", async () => {
+    document.documentElement.classList.add("ui-d4");
+    render(<DemandsD4 {...props({ view: "list" })} />);
+    const btn = screen.getAllByRole("button", { name: /^Excluir / })[0];
+    fireEvent.focus(btn);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(btn.getAttribute("aria-label"));
     document.documentElement.classList.remove("ui-d4");
   });
 

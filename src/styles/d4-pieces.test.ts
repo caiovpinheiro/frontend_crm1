@@ -94,8 +94,12 @@ describe("d4-pieces.css", () => {
     expect(decl.filter((d) => !d.startsWith("--d4-"))).toEqual([]);
   });
 
-  it("Kanban denso: colunas dividem a largura como o protótipo (192–340px, escala 1)", () => {
-    expect(css).toMatch(/\.ui-d4 \.d4-col \{ flex: 1 1 0; width: auto; min-width: 192px; max-width: 340px;/);
+  it("Kanban: as tags do card encolhem com reticências e não passam da borda", () => {
+    expect(css).toMatch(/\.d4-deal > \.d4-tags \.d4-tag \{ display: block; flex: 0 1 auto; min-width: 0;/);
+  });
+
+  it("Kanban denso: colunas dividem a largura até 340px e não espremem o card (mínimo 264px)", () => {
+    expect(css).toMatch(/\.ui-d4 \.d4-col \{ flex: 1 1 0; width: auto; min-width: 264px; max-width: 340px;/);
     expect(css).not.toMatch(/min-width: 296px/);
   });
 
@@ -158,12 +162,18 @@ describe("d4-pieces.css", () => {
   it("cabeçalho da conversa com a IA atendendo: os botões perdem o texto antes de o nome do contato sumir", () => {
     const bloco = (max: number) => css.match(new RegExp(`@container d4conv \\(max-width: ${max}px\\) \\{\\s*((?:[^{}]+\\{[^{}]*\\}\\s*)*)\\}`))?.[1] ?? "";
     // A 1440 com a lateral aberta a conversa tem 656px: Assumir, Encerrar e o responsável já estão só com o ícone.
-    expect(bloco(900)).toMatch(/\.d4-ix-take \{ width: 36px;/);
-    expect(bloco(900)).toMatch(/\.d4-ix-take > span \{ position: absolute;/);
-    expect(bloco(740)).toMatch(/\.d4-ix-take ~ \.d4-ix-resolve \{ width: 36px;/);
-    expect(bloco(700)).toMatch(/:has\(> \.d4-ix-take\) \.d4-ix-own-n \{ position: absolute;/);
+    expect(bloco(1080)).toMatch(/\.d4-ix-take \{ width: 36px;/);
+    expect(bloco(1080)).toMatch(/\.d4-ix-take > span \{ position: absolute;/);
+    expect(bloco(840)).toMatch(/\.d4-ix-take ~ \.d4-ix-resolve \{ width: 36px;/);
+    expect(bloco(780)).toMatch(/:has\(> \.d4-ix-take\) \.d4-ix-own-n \{ position: absolute;/);
     expect(bloco(560)).toMatch(/\.d4-ix-take ~ \.d4-ix-side \{ width: 36px;/);
     // Some da tela, não do leitor.
-    expect(bloco(900) + bloco(740) + bloco(700) + bloco(560)).not.toMatch(/display: none/);
+    expect(bloco(1080) + bloco(840) + bloco(780) + bloco(560)).not.toMatch(/display: none/);
+  });
+
+  it("textos do cabeçalho da conversa e das tags encurtam com reticências, nunca no meio da palavra", () => {
+    expect(css).toMatch(/@container d4who \(max-width: 370px\) \{\s*[^}]*> \.d4-ix-num \{ position: absolute;/);
+    expect(css).toMatch(/@container d4who \(max-width: 230px\) \{\s*[^}]*> \.d4-channel-chip \{ width: 24px;/);
+    expect(css).toMatch(/\.d4-tag:not\(:has\(> \*\)\) \{ display: inline-block;/);
   });
 });

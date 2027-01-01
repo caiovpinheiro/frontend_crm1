@@ -2,30 +2,25 @@
 
 /**
  * Relatórios na nova interface (D4): blocos das abas Vendas e Atendimento do
- * protótipo (`#/reports`, d4-m2.js). Cada bloco só mostra o que a API entrega;
- * o que o protótipo mostra e a API não tem leva o selo "Dado pendente" ao lado do nome.
+ * protótipo (`#/reports`, d4-m2.js). Só entra o que a API entrega.
  */
 import * as React from "react";
 import {
   IconAlertCircle,
   IconCash,
   IconChartBar,
-  IconChartLine,
   IconChartPie,
   IconClock,
   IconChartFunnel,
   IconMessages,
-  IconMoodSmile,
   IconPercentage,
   IconReceipt,
   IconRefresh,
-  IconShieldCheck,
   IconTable,
   IconTrophy,
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Callout, D4ChannelChip, D4Kpi, D4State } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
 import type {
@@ -79,7 +74,6 @@ export function Card({
   id,
   title,
   meta,
-  pending,
   actions,
   children,
 }: {
@@ -88,8 +82,6 @@ export function Card({
   id: string;
   title: string;
   meta?: string;
-  /** Bloco ainda sem dado: selo ao lado do título, com a explicação. */
-  pending?: string;
   /** Controles do cartão (ex.: Dia | Semana | Mês), à direita do título. */
   actions?: React.ReactNode;
   children: React.ReactNode;
@@ -101,14 +93,7 @@ export function Card({
           <Icon aria-hidden />
         </span>
         <div>
-          {pending ? (
-            <span className="d4-rp-tt">
-              <h2 id={id}>{title}</h2>
-              <D4PendingBadge title={pending} />
-            </span>
-          ) : (
-            <h2 id={id}>{title}</h2>
-          )}
+          <h2 id={id}>{title}</h2>
           {meta ? <p className="d4-rp-meta">{meta}</p> : null}
         </div>
         {actions ? <div className="d4-k1-card-act">{actions}</div> : null}
@@ -156,14 +141,6 @@ export function Chart<T>({
   if (empty(q.data))
     return <D4State kind="empty" icon={IconChartBar} title="Sem dados neste período" text="Escolha outro período." headingLevel={3} />;
   return <>{children(q.data)}</>;
-}
-
-function PendingBlock({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="d4-rp-pend">
-      <p className="d4-rp-meta">{children}</p>
-    </div>
-  );
 }
 
 /* ───────── Vendas ───────── */
@@ -430,15 +407,13 @@ export function FunnelRowsD4({ rows, legend = false }: { rows: FunnelRow[]; lege
 export function ServiceKpis({ inbox }: { inbox: ReportQuery<InboxMetrics> }) {
   const d = inbox.data;
   return (
-    <section className="d4-ag-kpis d4-rp-kpis" aria-label="Indicadores de atendimento">
+    <section className="d4-ag-kpis d4-rp-kpis" data-cols="2" aria-label="Indicadores de atendimento">
       <D4Kpi icon={<IconMessages aria-hidden />} label="Conversas atendidas" value={d ? num(d.totalConversations ?? 0) : "—"} />
       <D4Kpi
         icon={<IconClock aria-hidden />}
         label="Primeira resposta (média)"
         value={d ? formatMinutes(d.avgFirstResponseMinutes ?? 0) : "—"}
       />
-      <D4Kpi icon={<IconShieldCheck aria-hidden />} label="SLA cumprido" value="—" help={<D4PendingBadge title="O CRM ainda não mede o prazo de atendimento." />} />
-      <D4Kpi icon={<IconMoodSmile aria-hidden />} label="Satisfação" value="—" help={<D4PendingBadge title="O CRM ainda não pergunta ao cliente se ele ficou satisfeito." />} />
     </section>
   );
 }
@@ -456,14 +431,7 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
   const { inbox } = service;
   return (
     <div className="d4-rp-bento">
-      <Card cls="c8" icon={IconChartLine} id="d4-rp-fr-t" title="Tempo de primeira resposta" meta="Mediana por dia" pending="O CRM ainda não guarda o tempo de primeira resposta dia a dia.">
-        <PendingBlock>
-          Ainda não dá para ver o tempo dia a dia nem a meta.
-          {inbox.data ? ` Média do período: ${formatMinutes(inbox.data.avgFirstResponseMinutes ?? 0)}.` : ""}
-        </PendingBlock>
-      </Card>
-
-      <Card cls="c4" icon={IconChartPie} id="d4-rp-vc-t" title="Volume por canal" meta="Conversas no período">
+      <Card cls="c6" icon={IconChartPie} id="d4-rp-vc-t" title="Volume por canal" meta="Conversas no período">
         <Chart q={inbox} empty={(d) => !d.byChannel?.length}>
           {(d) => {
             const total = (d.byChannel ?? []).reduce((n, c) => n + c.count, 0) || 1;
@@ -514,7 +482,7 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
         </Chart>
       </Card>
 
-      <Card cls="c12" icon={IconTrophy} id="d4-rp-ra-t" title="Ranking da equipe" meta="Conversas atendidas no período">
+      <Card cls="c6" icon={IconTrophy} id="d4-rp-ra-t" title="Ranking da equipe" meta="Conversas atendidas no período">
         <Chart q={inbox} empty={(d) => !d.byAgent?.length}>
           {(d) => {
             const rows = [...(d.byAgent ?? [])].sort((a, b) => b.conversations - a.conversations);
@@ -532,7 +500,7 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
                       <span className="d4-rp-rank-main">
                         <strong>{r.userName}</strong>
                         <span className="d4-rp-meta">
-                          Primeira resposta em {formatMinutes(r.avgResponseMinutes ?? 0)} · satisfação —
+                          Primeira resposta em {formatMinutes(r.avgResponseMinutes ?? 0)}
                         </span>
                         <span className="d4-rp-meter">
                           <span style={{ width: `${(r.conversations / best) * 100}%` }} />
@@ -554,7 +522,6 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
                           <th scope="col">Pessoa</th>
                           <th scope="col" data-d4-align="right">Conversas</th>
                           <th scope="col" data-d4-align="right">Primeira resposta</th>
-                          <th scope="col" data-d4-align="right">Satisfação</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -563,7 +530,6 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
                             <td data-label="Pessoa">{r.userName}</td>
                             <td data-label="Conversas" data-d4-align="right" className="d4-num">{num(r.conversations)}</td>
                             <td data-label="Primeira resposta" data-d4-align="right" className="d4-num">{formatMinutes(r.avgResponseMinutes ?? 0)}</td>
-                            <td data-label="Satisfação" data-d4-align="right">—</td>
                           </tr>
                         ))}
                       </tbody>
@@ -576,14 +542,5 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
         </Chart>
       </Card>
     </div>
-  );
-}
-
-/** Aba Financeiro: bloco do protótipo sem dado na API. */
-export function FinancePending() {
-  return (
-    <Card cls="c12" icon={IconCash} id="d4-rp-fin-t" title="Comissões e margem" pending="O CRM ainda não calcula comissões nem margem.">
-      <PendingBlock>Ainda não dá para ver comissões nem margem.</PendingBlock>
-    </Card>
   );
 }

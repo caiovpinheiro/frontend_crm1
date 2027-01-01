@@ -25,7 +25,7 @@ const dial = vi.fn();
 vi.mock("../hooks/use-deal-dial", () => ({ useDealDial: () => ({ dial, canDial: true, loading: false, error: null }) }));
 vi.mock("../hooks/use-softphone", () => ({ useSoftphone: () => ({ status: "registered" }) }));
 
-import { CallPlayerD4, CallSummaryD4, CallsListD4, CallsToolbarD4, callDuration, segmentOf, type CallsListD4Props } from "./calls-d4";
+import { CallPlayerD4, CallsListD4, CallsToolbarD4, callDuration, segmentOf, type CallsListD4Props } from "./calls-d4";
 
 const now = new Date().toISOString();
 function call(id: string, over: Partial<CallRecord> = {}): CallRecord {
@@ -77,6 +77,7 @@ describe("CallsListD4", () => {
     expect(dial).toHaveBeenCalled();
     fireEvent.click(screen.getAllByRole("button", { name: /Detalhes/ })[1]);
     expect(screen.getByText("Ligação perdida, sem gravação")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Criar tarefa de retorno" })).toBeNull();
   });
 
   // Produção (9d527c29, call-history-timeline.tsx:378-399 e call-history-list.tsx, `AudioPlayer` que toca ao montar):
@@ -91,6 +92,7 @@ describe("CallsListD4", () => {
     const button = screen.getByRole("button", { name: "Gravação" });
     fireEvent.click(button);
     const audio = document.querySelector("audio") as HTMLAudioElement;
+    expect(screen.queryByText("Resumo da Bwipo IA")).toBeNull();
     expect(play).toHaveBeenCalledTimes(1);
     expect(play.mock.contexts[0]).toBe(audio);
     expect(audio.getAttribute("src")).toBe(src);
@@ -136,6 +138,8 @@ describe("CallsToolbarD4", () => {
     const onSegment = vi.fn();
     render(<CallsToolbarD4 search="" onSearch={vi.fn()} segment="all" onSegment={onSegment} status="" onStatus={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Todas" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Com gravação" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Atendente" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Perdidas/ }));
     expect(onSegment).toHaveBeenCalledWith("missed");
   });
@@ -147,7 +151,7 @@ describe("CallsToolbarD4", () => {
   });
 });
 
-describe("CallPlayerD4 / CallSummaryD4", () => {
+describe("CallPlayerD4", () => {
   beforeEach(() => {
     dial.mockReset();
   });
@@ -178,18 +182,5 @@ describe("CallPlayerD4 / CallSummaryD4", () => {
   it("não vira link de baixar com endereço que não é http(s)", () => {
     render(<CallPlayerD4 src="javascript:alert(1)" seconds={null} who="Helena" />);
     expect(screen.queryByRole("link", { name: "Baixar gravação" })).toBeNull();
-  });
-
-  it("resumo da IA fica desligado com dado pendente", () => {
-    const { container } = render(<CallSummaryD4 />);
-    const box = container.querySelector(".d4-cl-sum") as HTMLElement;
-    expect(box.getAttribute("aria-disabled")).toBe("true");
-    const badge = screen.getByText("Dado pendente");
-    expect(badge.previousElementSibling?.textContent).toBe("Resumo da Bwipo IA");
-    expect(badge.title).toBe("O CRM ainda não faz o resumo das gravações.");
-    expect(screen.getAllByText("—")).toHaveLength(3);
-    expect(container.innerHTML).not.toMatch(/servidor/i);
-    expect(screen.getByText("Assuntos")).toBeTruthy();
-    expect(screen.getByText("Próximo passo")).toBeTruthy();
   });
 });

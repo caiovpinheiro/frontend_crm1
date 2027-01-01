@@ -18,7 +18,7 @@ import { DevelopersD4 } from "./developers-d4";
 afterEach(() => cleanup());
 
 describe("AnalyticsD4", () => {
-  it("abas com seta, Exportar desligado com Dado pendente e os 8 indicadores", () => {
+  it("abas com seta, sem Exportar (não existe) e os 8 indicadores", () => {
     const onTab = vi.fn();
     render(
       <AnalyticsD4
@@ -35,7 +35,6 @@ describe("AnalyticsD4", () => {
         presets={["last_7", "last_30"]}
         resetPeriod="last_30"
         onPeriod={vi.fn()}
-        exportPending
       >
         <AnalyticsKpisD4
           loading={false}
@@ -45,16 +44,9 @@ describe("AnalyticsD4", () => {
     );
     fireEvent.keyDown(screen.getByRole("tab", { name: "Visão geral" }), { key: "ArrowRight" });
     expect(onTab).toHaveBeenCalledWith("b");
-    const exp = screen.getByRole("button", { name: /Exportar relatório/ });
-    expect(exp.getAttribute("aria-disabled")).toBe("true");
-    const why = document.getElementById(exp.getAttribute("aria-describedby") ?? "");
-    expect(why?.textContent).toBe("Dado pendente: a exportação desta tela ainda não existe.");
-    expect(exp.getAttribute("title")).toMatch(/^Dado pendente/);
-    // O selo escrito fica no ⋯.
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações" }));
-    const item = screen.getByRole("menuitem", { name: /Exportar relatório/ });
-    expect((item as HTMLButtonElement).disabled).toBe(true);
-    expect(item.textContent).toContain("Dado pendente");
+    expect(screen.queryByText(/Exportar|Dado pendente/i)).toBeNull();
+    // Sem itens, o ⋯ também não aparece.
+    expect(screen.queryByRole("button", { name: "Mais ações" })).toBeNull();
     expect(screen.getByText("Total de negócios")).toBeTruthy();
     expect(screen.getByText("Conversas ativas")).toBeTruthy();
   });
@@ -62,14 +54,15 @@ describe("AnalyticsD4", () => {
 
 describe("AnalyticsD4 no celular", () => {
   afterEach(() => vi.unstubAllGlobals());
-  it("o selo do Exportar fica sob a data e diz a que se refere", () => {
+  it("sem Exportar nem selo sob a data", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
     render(
-      <AnalyticsD4 title="Visão geral" subtitle="Métricas" tabs={[]} tab="a" onTab={vi.fn()} period={{ from: "2026-12-01", to: "2026-12-26" }} periodPreset={null} presets={["last_7"]} resetPeriod="last_30" onPeriod={vi.fn()} exportPending>
+      <AnalyticsD4 title="Visão geral" subtitle="Métricas" tabs={[]} tab="a" onTab={vi.fn()} period={{ from: "2026-12-01", to: "2026-12-26" }} periodPreset={null} presets={["last_7"]} resetPeriod="last_30" onPeriod={vi.fn()}>
         <p>corpo</p>
       </AnalyticsD4>,
     );
-    expect(screen.getByText("Exportar relatório: dado pendente").closest("[title]")?.getAttribute("title")).toBe("Dado pendente: a exportação desta tela ainda não existe.");
+    expect(screen.getByText("corpo")).toBeTruthy();
+    expect(screen.queryByText(/Exportar|dado pendente/i)).toBeNull();
   });
 });
 

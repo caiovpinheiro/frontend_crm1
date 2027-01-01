@@ -18,9 +18,7 @@ import {
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
-import { D4Checkbox, D4Input, D4Select, D4Switch } from "@/components/crm/d4";
-import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4Input, D4Select, D4Switch } from "@/components/crm/d4";
 import { D4SeeInNav } from "@/components/crm/d4/d4-see-in";
 import { useAutomations } from "@/features/automations-v2/hooks";
 import { useChannelOptions, useFieldOptions, useTagOptions } from "@/components/automations/editor-data";
@@ -30,8 +28,7 @@ import type { AddAutomationDrawerProps } from "./add-automation-drawer";
 /**
  * Janela do gatilho da etapa na nova interface (protótipo d4-dp.js: "Novo gatilho em…" → "Configurar
  * gatilho" / "Editar gatilho"). Mesmos dados da janela clássica: automação, evento, etapa de destino,
- * condições (Tag/Campo/Canal/site) e "aplicar aos que já estão". O que o protótipo tem e a API não
- * guarda aparece desligado com "Dado pendente".
+ * condições (Tag/Campo/Canal/site).
  */
 
 type ActionKey = "flow" | "msg" | "ai" | "task" | "owner" | "tag" | "move" | "hook";
@@ -78,12 +75,9 @@ const EVENTS = [
 const WHEN = [
   { k: "now", label: "Imediatamente" },
   { k: "delay", label: "Depois de um tempo" },
-  { k: "hours", label: "No próximo horário de atendimento" },
 ];
 const DELAY_ELSEWHERE = "O gatilho roda na hora; a espera é um passo do fluxo. Veja em Automações";
-const HOURS_PENDING = pendingTitle("o gatilho roda na hora e ainda não sabe esperar o próximo horário de atendimento");
 const ON_ELSEWHERE = "Para pausar, desligue a automação. Veja em Automações";
-const APPLY_PENDING = pendingTitle("a página ainda não aplica o gatilho a quem já está na etapa");
 
 const COND_TYPES = [
   { value: "tag", label: "Tag" },
@@ -271,7 +265,7 @@ function TriggerForm({
           <legend className="d4-fld-label">Quando roda</legend>
           <div className="d4-j2-dprads" role="radiogroup" aria-label="Quando roda">
             {WHEN.map((w) => (
-              <label key={w.k} className="d4-j2-dprad" title={w.k === "now" ? undefined : w.k === "delay" ? DELAY_ELSEWHERE : HOURS_PENDING} data-disabled={w.k === "now" ? undefined : "true"}>
+              <label key={w.k} className="d4-j2-dprad" title={w.k === "now" ? undefined : DELAY_ELSEWHERE} data-disabled={w.k === "now" ? undefined : "true"}>
                 <input type="radio" name="d4-dp-when" value={w.k} checked={w.k === "now"} disabled={w.k !== "now"} readOnly />
                 <span>{w.label}</span>
               </label>
@@ -328,15 +322,6 @@ function TriggerForm({
             </p>
           ) : null}
         </fieldset>
-
-        {/* Dado pendente na D4: a página ignora esse valor hoje (a clássica segue igual). */}
-        <D4Checkbox
-          checked={false}
-          disabled
-          title={APPLY_PENDING}
-          onChange={() => {}}
-          label={<>Aplicar aos negócios que já estão nesta etapa <D4PendingBadge title={APPLY_PENDING} className="d4-o2-pend" /></>}
-        />
 
         {editing ? (
           <div className="d4-j2-dponrow" title={ON_ELSEWHERE}>

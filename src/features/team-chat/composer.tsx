@@ -23,7 +23,6 @@ import {
   IconBold,
   IconCalendarEvent,
   IconChecklist,
-  IconCornerUpLeft,
   IconFile,
   IconHighlight,
   IconItalic,
@@ -47,6 +46,8 @@ import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { EmojiPicker } from "@/components/inbox/emoji-picker";
 import { EmojiPickerD4 } from "./emoji-picker-d4";
+import { formatFileSize } from "@/features/inbox-v2/extras/composer/attachment-helpers";
+import { ReplyPreviewBar } from "@/features/inbox-v2/extras/composer/reply-preview-bar";
 import { cn } from "@/lib/utils";
 
 import { uploadTeamChatAttachment } from "./api";
@@ -155,7 +156,7 @@ export function Composer({
   onClearQuote?: () => void;
   onCreateWorkItem?: (type: "checklist" | "meeting") => void;
   mentionPeople?: TeamChatPerson[];
-  /** Nova interface: composer do protótipo (d4.html `.composer` do #/chat). Mesma lógica. */
+  /** Nova interface: a mesma barra de escrever da Inbox (`.d4-cp` em d4-pieces.css). Mesma lógica. */
   variant?: "d4";
   /** D4: nome acessível do campo ("Mensagem para #canal"). */
   label?: string;
@@ -235,11 +236,25 @@ export function Composer({
     };
   }, [plusOpen, picker]);
 
+  // D4: altura como na Inbox. Vazio = 1 linha de 44 px; com texto cresce até 140 px.
+  // Refaz ao sair da gravação, porque o campo volta do zero com o rascunho dentro.
+  const composing = rec === "idle";
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!d4 || !composing || !el) return;
+    if (!value.trim() && !value.includes("\n")) {
+      el.style.height = "44px";
+      return;
+    }
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [d4, value, composing]);
+
   function resize() {
     const el = textareaRef.current;
-    if (!el) return;
+    if (d4 || !el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(Math.max(el.scrollHeight, d4 ? 44 : 48), 160)}px`;
+    el.style.height = `${Math.min(Math.max(el.scrollHeight, 48), 160)}px`;
   }
 
   function stageFiles(files: File[], asSticker = false) {
@@ -349,7 +364,7 @@ export function Composer({
       onClearQuote?.();
       requestAnimationFrame(() => {
         if (textareaRef.current) {
-          textareaRef.current.style.height = "auto";
+          if (!d4) textareaRef.current.style.height = "auto";
           textareaRef.current.focus();
         }
       });
@@ -556,7 +571,7 @@ export function Composer({
     return (
       <div
         ref={rootRef}
-        className="d4-chat-cp"
+        className="d4-cp d4-chat-cp"
         data-drag={dragging ? "" : undefined}
         onPaste={handlePaste}
         onDragOver={(e) => {
@@ -566,77 +581,81 @@ export function Composer({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
+        {composing && quote ? (
+          <ReplyPreviewBar
+            replyTo={{ id: roomId, preview: quote.text, senderName: quote.author }}
+            onCancelReply={() => onClearQuote?.()}
+          />
+        ) : null}
         {pending.length > 0 ? (
-          <ul className="d4-chat-cp-files" aria-label="Anexos desta mensagem">
+          <ul className="d4-jan-att" aria-label="Anexos desta mensagem">
             {pending.map((item) => (
-              <li key={item.id}>
+              <li key={item.id} className="d4-jan-achip">
                 {item.previewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={item.previewUrl} alt="" />
                 ) : (
-                  <span className="d4-chat-cp-fic" aria-hidden="true">
-                    <IconFile />
-                  </span>
+                  <IconFile size={20} aria-hidden />
                 )}
-                <span className="d4-chat-cp-fn">
-                  <strong>{item.file.name || "Arquivo"}</strong>
-                  {item.asSticker ? <span>Figurinha</span> : null}
+                <span className="d4-jan-row-t">
+                  <b>{item.file.name || "Arquivo"}</b>
+                  <span>{item.asSticker ? "Figurinha" : formatFileSize(item.file.size)}</span>
                 </span>
-                <button
-                  type="button"
-                  className="d4-btn"
-                  data-variant="icon"
-                  onClick={() => removeStaged(item.id)}
-                  aria-label={`Remover ${item.file.name || "anexo"}`}
-                >
-                  <IconX aria-hidden />
-                </button>
+                <D4Tip>
+                  <button
+                    type="button"
+                    className="d4-jan-icbtn"
+                    onClick={() => removeStaged(item.id)}
+                    aria-label={`Remover ${item.file.name || "anexo"}`}
+                    title={`Remover ${item.file.name || "anexo"}`}
+                  >
+                    <IconX size={16} aria-hidden />
+                  </button>
+                </D4Tip>
               </li>
             ))}
           </ul>
         ) : null}
 
-        {rec === "recording" ? (
-          <div className="d4-chat-rec" role="status">
-            <button type="button" className="d4-btn" data-variant="icon" data-kind="danger" onClick={discardAudio} aria-label="Descartar gravação">
-              <IconTrash aria-hidden />
-            </button>
-            <span className="d4-chat-rec-dot" aria-hidden="true" />
-            <span className="d4-chat-rec-t">{formatClock(seconds)}</span>
-            <span className="d4-chat-rec-l">Gravando…</span>
-            <button type="button" className="d4-btn" data-variant="icon" onClick={stopRecording} aria-label="Parar gravação">
-              <IconPlayerStopFilled aria-hidden />
-            </button>
-          </div>
-        ) : null}
-
-        {rec === "preview" ? (
-          <div className="d4-chat-rec">
-            <button type="button" className="d4-btn" data-variant="icon" data-kind="danger" onClick={discardAudio} aria-label="Descartar áudio">
-              <IconTrash aria-hidden />
-            </button>
-            {audioUrl ? <audio src={audioUrl} controls aria-label="Áudio gravado" /> : null}
-            <button type="button" className="d4-chat-send" onClick={() => void sendAudio()} disabled={busy} aria-label="Enviar áudio">
-              <IconSend aria-hidden />
-            </button>
-          </div>
-        ) : null}
-
-        {!recording ? (
-          <>
-            {quote ? (
-              <div className="d4-chat-cp-quote">
-                <IconCornerUpLeft aria-hidden />
-                <div>
-                  <strong>Respondendo a {quote.author}</strong>
-                  <span>{quote.text}</span>
-                </div>
-                <button type="button" className="d4-btn" data-variant="icon" onClick={() => onClearQuote?.()} aria-label="Cancelar resposta">
-                  <IconX aria-hidden />
+        <div className="d4-cp-row">
+          {rec === "recording" ? (
+            <div className="d4-cp-field d4-chat-rec" role="status">
+              <D4Tip>
+                <button type="button" data-kind="danger" onClick={discardAudio} aria-label="Descartar gravação" title="Descartar gravação">
+                  <IconTrash aria-hidden />
                 </button>
+              </D4Tip>
+              <span className="d4-chat-rec-dot" aria-hidden="true" />
+              <span className="d4-chat-rec-t">{formatClock(seconds)}</span>
+              <span className="d4-chat-rec-l">Gravando…</span>
+              <D4Tip>
+                <button type="button" onClick={stopRecording} aria-label="Parar gravação" title="Parar gravação">
+                  <IconPlayerStopFilled aria-hidden />
+                </button>
+              </D4Tip>
+            </div>
+          ) : null}
+
+          {rec === "preview" ? (
+            <>
+              <div className="d4-cp-field d4-chat-rec">
+                <D4Tip>
+                  <button type="button" data-kind="danger" onClick={discardAudio} aria-label="Descartar áudio" title="Descartar áudio">
+                    <IconTrash aria-hidden />
+                  </button>
+                </D4Tip>
+                {audioUrl ? <audio src={audioUrl} controls aria-label="Áudio gravado" /> : null}
               </div>
-            ) : null}
-            <div className="d4-chat-cp-field">
+              <D4Tip>
+                <button type="button" className="d4-cp-send" onClick={() => void sendAudio()} disabled={busy} aria-label="Enviar áudio" title="Enviar áudio">
+                  <IconSend aria-hidden />
+                </button>
+              </D4Tip>
+            </>
+          ) : null}
+
+          {composing ? (
+            <>
               {hasSelection ? (
                 <div className="d4-chat-fmt" role="toolbar" aria-label="Formatar texto">
                   <D4Tip>
@@ -672,76 +691,65 @@ export function Composer({
                   ))}
                 </div>
               ) : null}
-              <label className="d4-sr" htmlFor={fieldId}>
-                {label ?? placeholder}
-              </label>
-              <textarea
-                id={fieldId}
-                ref={textareaRef}
-                value={value}
-                rows={1}
-                onChange={(e) => {
-                  setValue(e.target.value);
-                  resize();
-                  syncSelection();
-                  if (e.target.value.trim()) onTyping?.();
-                }}
-                onKeyDown={handleKeyDown}
-                onKeyUp={syncSelection}
-                onMouseUp={syncSelection}
-                onSelect={syncSelection}
-                placeholder={placeholder}
-                disabled={busy}
-              />
-            </div>
-            <div className="d4-chat-cp-bar">
-              <D4Tip>
-                <button
-                  type="button"
-                  className="d4-btn"
-                  data-variant="icon"
-                  onClick={() => fileRef.current?.click()}
-                  aria-label="Anexar arquivo"
-                  title="Anexar arquivo"
-                >
-                  <IconPaperclip aria-hidden />
-                </button>
-              </D4Tip>
-              <D4Tip>
-                <button
-                  ref={emojiRef}
-                  type="button"
-                  className="d4-btn"
-                  data-variant="icon"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => setPicker((v) => (v ? null : "emoji"))}
-                  aria-label="Inserir emoji"
-                  title="Emoji"
-                  aria-haspopup="dialog"
-                  aria-expanded={pickerOpen}
-                >
-                  <IconMoodSmile aria-hidden />
-                </button>
-              </D4Tip>
-              <span className="d4-chat-cp-more">
-                <D4Menu label="Mais opções do composer" menuLabel="Mais opções" icon={IconPlus} items={moreItems} />
-              </span>
-              <D4Tip>
-                <button
-                  type="button"
-                  className="d4-chat-send"
-                  onClick={() => void submitText()}
+              <div className="d4-cp-field">
+                <label className="d4-sr" htmlFor={fieldId}>
+                  {label ?? placeholder}
+                </label>
+                <textarea
+                  id={fieldId}
+                  ref={textareaRef}
+                  value={value}
+                  rows={1}
+                  data-d4-cp-text=""
+                  className="resize-none overflow-y-auto border-none bg-transparent outline-none placeholder:truncate"
+                  onChange={(e) => {
+                    setValue(e.target.value);
+                    syncSelection();
+                    if (e.target.value.trim()) onTyping?.();
+                  }}
+                  onKeyDown={handleKeyDown}
+                  onKeyUp={syncSelection}
+                  onMouseUp={syncSelection}
+                  onSelect={syncSelection}
+                  placeholder={placeholder}
                   disabled={busy}
-                  aria-disabled={!canSend || undefined}
+                />
+                <D4Tip>
+                  <button
+                    ref={emojiRef}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => setPicker((v) => (v ? null : "emoji"))}
+                    aria-label="Inserir emoji"
+                    title="Inserir emoji"
+                    aria-haspopup="dialog"
+                    aria-expanded={pickerOpen}
+                  >
+                    <IconMoodSmile aria-hidden />
+                  </button>
+                </D4Tip>
+                <D4Tip>
+                  <button type="button" onClick={() => fileRef.current?.click()} aria-label="Anexar arquivo" title="Anexar arquivo">
+                    <IconPaperclip aria-hidden />
+                  </button>
+                </D4Tip>
+                <D4Menu label="Mais opções" tip menuLabel="Mais opções" icon={IconPlus} items={moreItems} />
+              </div>
+              <D4Tip>
+                <button
+                  type="button"
+                  className="d4-cp-send"
+                  onClick={() => void submitText()}
+                  disabled={busy || !canSend}
                   aria-label="Enviar mensagem"
-                  title="Enviar"
+                  title="Enviar mensagem"
                 >
                   <IconSend aria-hidden />
                 </button>
               </D4Tip>
-            </div>
-          </>
-        ) : null}
+            </>
+          ) : null}
+        </div>
 
         <D4Layer
           open={pickerOpen}

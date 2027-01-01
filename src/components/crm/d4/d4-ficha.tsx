@@ -655,7 +655,7 @@ export function D4FichaRow({
   children,
 }: {
   label: string;
-  /** Selo ao lado do rótulo (`D4PendingBadge`); o valor fica "—". */
+  /** Selo ao lado do rótulo ; o valor fica "—". */
   badge?: React.ReactNode;
   /** Na visão foco, ocupa a linha inteira. */
   wide?: boolean;

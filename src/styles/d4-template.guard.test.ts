@@ -22,6 +22,7 @@ const LISTA = "components/crm/d4/d4-template-list.tsx";
 
 const BALOES: Record<string, string> = {
   "components/crm/message-bubble.tsx": "mensagem de verdade na conversa do Inbox",
+  "components/crm/message-bubble/variants.tsx": "mensagem de verdade na conversa do Inbox (formulário e pedido do catálogo)",
   "features/team-chat/message-list.tsx": "mensagem de verdade no chat da equipe",
   "app/(app)/grupos-whatsapp/grupos-whatsapp-d4.tsx": "mensagem de verdade nos grupos do WhatsApp",
 };

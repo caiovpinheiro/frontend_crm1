@@ -2,31 +2,13 @@
 
 /**
  * Pedaços de "Encerrar conversa" da nova interface (protótipo d4-c2.js `dlg-c2-encerrar`).
- * Nota de encerramento e pesquisa de satisfação não têm campo no encerramento do CRM:
- * aparecem desligadas. "Como encerrar" e "sem automações" são do CRM e vêm depois.
+ * "Como encerrar" e "sem automações" são do CRM.
  */
 
-import { D4Pend } from "@/components/crm/janelas-d4/pend";
-import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Switch } from "@/components/crm/d4/d4-field-controls";
 
 import type { ResolveMode } from "./resolve-mode-toggle";
-
-export function ResolvePendingD4() {
-  return (
-    <>
-      <D4Field label={<>Nota de encerramento<D4Pend why="nota no encerramento" /></>} disabled>
-        <D4Textarea placeholder="O que ficou combinado? Ajuda quem atender da próxima vez." rows={3} />
-      </D4Field>
-      <D4Switch
-        label={<>Enviar pesquisa de satisfação<D4Pend why="envio da pesquisa no encerramento" /></>}
-        checked={false}
-        onCheckedChange={() => {}}
-        disabled
-      />
-    </>
-  );
-}
 
 /** "Como terminou?" quando o departamento não exige tabulação: o bloco do protótipo fica desligado. */
 export function ResolveOutcomePendingD4() {

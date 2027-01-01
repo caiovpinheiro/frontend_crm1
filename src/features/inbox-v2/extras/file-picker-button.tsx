@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { ButtonGlass, buttonGlassClassName } from "@/components/crm/button-glass";
 import { useSendAttachment } from "@/features/inbox-v2/hooks";
 
 /**
@@ -26,6 +27,7 @@ export function FilePickerButton({
   onBlocked,
   onStageFiles,
   sendFile,
+  tip,
 }: {
   conversationId: string | null;
   children: React.ReactNode;
@@ -51,6 +53,8 @@ export function FilePickerButton({
    * conversa do inbox; sem ele, nada muda.
    */
   sendFile?: (file: File, fileName: string) => Promise<unknown>;
+  /** Nova interface: nome do botão só com ícone, mostrado também na dica. */
+  tip?: string;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const sendAttachment = useSendAttachment(conversationId);
@@ -111,6 +115,8 @@ export function FilePickerButton({
     );
   }
 
+  const off = sendPending || !hasTarget || !!disabled;
+
   return (
     <>
       <input
@@ -123,16 +129,25 @@ export function FilePickerButton({
         className="hidden"
         aria-hidden
       />
-      <ButtonGlass
-        type="button"
-        variant="icon"
-        size="icon"
-        className={className}
-        onClick={openPicker}
-        disabled={sendPending || !hasTarget || !!disabled}
-      >
-        {children}
-      </ButtonGlass>
+      {tip ? (
+        // Mesmo desenho do ButtonGlass, sem a dica própria dele: com o botão desligado seriam duas.
+        <D4Tip label={tip}>
+          <button
+            type="button"
+            data-d4-variant="icon"
+            className={buttonGlassClassName({ variant: "icon", size: "icon", className })}
+            aria-label={tip}
+            onClick={openPicker}
+            disabled={off}
+          >
+            {children}
+          </button>
+        </D4Tip>
+      ) : (
+        <ButtonGlass type="button" variant="icon" size="icon" className={className} onClick={openPicker} disabled={off}>
+          {children}
+        </ButtonGlass>
+      )}
     </>
   );
 }

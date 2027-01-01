@@ -9,9 +9,7 @@ import { toast } from "sonner";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { CompanyPicker } from "@/components/crm/company-picker";
 import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
-import { D4Select } from "@/components/crm/d4/d4-select";
 import { ContactTagsD4 } from "@/components/crm/janelas-d4/contact-tags";
-import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { InputGlass } from "@/components/crm/input-glass";
@@ -203,11 +201,6 @@ export function ContactEditDialog({
                   <D4Input disabled aria-label="Empresa" placeholder="Carregando…" />
                 )}
               </div>
-              <D4Field label={<>Cargo<D4Pend why="cargo do contato" /></>} disabled>
-                <D4Input placeholder="Ex.: Gerente de compras" />
-              </D4Field>
-            </div>
-            <div className="d4-cf-2">
               <D4Field label="Responsável">
                 <D4PersonSelect
                   aria-label="Responsável"
@@ -218,9 +211,6 @@ export function ContactEditDialog({
                   value={ownerId ?? D4_NO_PERSON}
                   onValueChange={(v) => setOwnerPick(v === D4_NO_PERSON ? null : v)}
                 />
-              </D4Field>
-              <D4Field label={<>Canal preferido<D4Pend why="canal preferido do contato" /></>}>
-                <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
               </D4Field>
             </div>
             <ContactTagsD4

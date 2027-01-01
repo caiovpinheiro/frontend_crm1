@@ -5,7 +5,6 @@ import { IconMail, IconPencil, IconPhone, IconUsers, IconDots } from "@tabler/ic
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
 import { D4Avatar } from "@/components/crm/d4";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
-import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import type { CompanyListItemDto } from "@/features/directory-v2/api";
 import { normalizePhone } from "@/lib/phone";
 
@@ -80,7 +79,6 @@ export function CompanyMobileListD4({
                 {c._count.contacts.toLocaleString("pt-BR")}
                 <span className="d4-sr"> {c._count.contacts === 1 ? "contato" : "contatos"}</span>
               </span>
-              <span className="d4-stbl-side" data-label="Negócios" data-d4-void="" title="Dado pendente: a lista de empresas ainda não recebe este dado.">—</span>
               <span className="d4-stbl-act">
                 <D4Menu
                   label={`Mais ações de ${c.name}`}
@@ -95,7 +93,6 @@ export function CompanyMobileListD4({
         })}
       </ul>
     </div>
-      {items.length ? <D4PendingNote fields={["Negócios"]} title="Esta coluna ainda não recebe dado." /> : null}
     </div>
   );
 }
