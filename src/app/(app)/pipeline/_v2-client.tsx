@@ -53,6 +53,7 @@ import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4
 import { D4MenuPopup, D4OwnerEmptyPill, D4OwnerPill, D4State, type D4MenuItem, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useTouchDragRelay } from "@/hooks/use-touch-drag-relay";
 import { d4DragStyle } from "@/lib/d4-drag-style";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
 import { ApiError } from "@/lib/api";
@@ -288,6 +289,7 @@ export default function KanbanV2ClientPage({
   const { search, setSearch, sortKey, setSortKey } = usePipelineSearchSort();
   const kebabBtnRef = useRef<HTMLButtonElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+  useTouchDragRelay(boardRef);
   const boardWrapperRef = useRef<HTMLDivElement>(null);
 
   // Kebab menu e modal de import/export
