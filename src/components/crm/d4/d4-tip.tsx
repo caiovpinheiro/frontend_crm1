@@ -97,7 +97,8 @@ export function D4Tip({
       : children;
   return (
     <RadixTooltip.Provider delayDuration={0} skipDelayDuration={0}>
-      <Tooltip open={open} onOpenChange={setOpen}>
+      {/* Sem texto não abre: aberta e vazia, ela não fecharia ao sair e surgiria longe do mouse quando o texto chegasse. */}
+      <Tooltip open={open} onOpenChange={(next) => setOpen(next && Boolean(label))}>
         <TooltipTrigger
           // `preventDefault` aqui só impede o Radix de abrir a dica; o foco e o ponteiro seguem normais.
           onFocus={(e) => {

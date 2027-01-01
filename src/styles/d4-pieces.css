@@ -1025,6 +1025,17 @@
 .ui-d4 .d4-ix-tab:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-ix-tab[aria-selected="true"] { color: var(--foreground); font-weight: 600; }
 .ui-d4 .d4-ix-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+/* Abas que abrem (pedido do dono, 01/01/2027): sem espaço para todos os nomes, as fechadas
+   ficam no ícone e a aberta mostra o nome. Ver use-compact-tabs.ts. */
+.ui-d4 .d4-ix-ic { display: none; }
+.ui-d4 .d4-ix-lb { display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns var(--d-motion-panel) var(--d-ease), opacity var(--d-motion) var(--d-ease), margin var(--d-motion-panel) var(--d-ease); }
+.ui-d4 .d4-ix-lb > span { min-width: 0; }
+.ui-d4 .d4-ix-tabs[data-compact] .d4-ix-ic { display: inline-flex; flex: none; }
+.ui-d4 .d4-ix-tabs[data-compact] .d4-ix-lb > span { overflow: hidden; }
+.ui-d4 .d4-ix-tabs[data-compact] .d4-ix-tab:not([aria-selected="true"], [aria-current="page"]) > .d4-ix-lb { grid-template-columns: 0fr; margin-right: -8px; opacity: 0; }
+.ui-d4 .d4-ix-tabs[data-measuring] .d4-ix-lb { transition: none; }
+@media (pointer: fine) { .ui-d4 .d4-ix-tabs[data-compact] .d4-ix-tab { padding: 0 10px; } }
+@media (prefers-reduced-motion: reduce) { .ui-d4 .d4-ix-lb { transition: none; } }
 /* celular com a conversa aberta: modo imersivo (só o cabeçalho com Voltar, o fio e o composer) */
 .ui-d4 .d4-ix-head .d4-ix-back { flex: none; width: 44px; height: 44px; }
 .ui-d4 .d4-ix-back > svg { width: 22px; height: 22px; }

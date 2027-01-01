@@ -20,6 +20,8 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge, D4State } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { useCompactTabs } from "@/hooks/use-compact-tabs";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
 
@@ -124,6 +126,7 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
   const todo = pending[section];
   const titleRef = React.useRef<HTMLHeadingElement>(null);
   const barRef = React.useRef<HTMLElement>(null);
+  const compact = useCompactTabs(barRef, section, JSON.stringify(pending));
   // Aba com duas partes volta na que estava aberta.
   const [lastPart, setLastPart] = React.useState<Record<string, SectionId>>({});
 
@@ -234,15 +237,15 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
               const missing = t.sections.flatMap((s) => pending[s] ?? []);
               const Icon = t.icon;
               return (
+                <D4Tip key={t.id} label={compact && t.id !== tab.id ? t.label : ""}>
                 <button
-                  key={t.id}
                   type="button"
                   className="d4-ix-tab"
                   aria-current={t.id === tab.id ? "page" : undefined}
                   onClick={() => open(partOf(t))}
                 >
                   <Icon aria-hidden />
-                  <span>{t.label}</span>
+                  <span className="d4-ix-lb"><span>{t.label}</span></span>
                   {missing.length > 0 ? (
                     <span title={missing.join(" · ")}>
                       <D4Badge tone="warning" icon={<IconAlertCircle aria-hidden />}>
@@ -252,6 +255,7 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
                     </span>
                   ) : null}
                 </button>
+                </D4Tip>
               );
             })}
           </nav>

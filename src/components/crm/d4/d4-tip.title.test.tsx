@@ -30,6 +30,16 @@ describe("D4Tip sem label", () => {
     expect((await screen.findByRole("tooltip")).textContent).toContain("Editar");
   });
 
+  it("nova: sem texto não abre; o texto que chega depois não mostra a dica sozinho", async () => {
+    h.d4 = true;
+    const ui = (label: string) => <D4Tip label={label}><button type="button">Conversa</button></D4Tip>;
+    const { rerender } = render(ui(""));
+    fireEvent.focus(screen.getByRole("button"));
+    rerender(ui("Conversa"));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("nova: o nome que já existia não muda", () => {
     h.d4 = true;
     render(<D4Tip><button type="button" title="Editar"><span className="sr-only">Editar Ana</span></button></D4Tip>);
