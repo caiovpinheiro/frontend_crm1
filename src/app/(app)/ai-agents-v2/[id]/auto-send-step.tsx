@@ -138,8 +138,8 @@ function NumberInput({ value, onChange, min, max, placeholder, className }: {
   );
 }
 
-/** Prazo em minutos editado como número + unidade. */
-function DurationInput({ minutes, onChange, minMinutes = 10 }: { minutes: number; onChange: (m: number) => void; minMinutes?: number }) {
+/** Prazo em minutos editado como número + unidade. O piso é o do backend: 1 minuto. */
+function DurationInput({ minutes, onChange, minMinutes = 1 }: { minutes: number; onChange: (m: number) => void; minMinutes?: number }) {
   const [unit, setUnit] = React.useState<Unit>(unitOf(minutes));
   const d4 = useAgentFormD4();
   const factor = UNITS.find((u) => u.value === unit)!.factor;
