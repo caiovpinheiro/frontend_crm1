@@ -19,6 +19,7 @@ import {
   splitTagsD4,
   type D4StageTone,
 } from "@/components/crm/d4";
+import { formatBrlD4 } from "@/components/crm/d4/format";
 import { DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import { DealMoveStageButton } from "@/components/sales-hub/deal-actions";
 import { toDealCard } from "@/features/pipeline-v2/adapters";
@@ -43,7 +44,7 @@ export function flowStageToneD4(stages: BoardStage[], stageId: string | null | u
 /**
  * Item da fila do Flow na nova interface (D4). Protótipo `flCard`
  * (d4-b.js): o item de conversa da Inbox (`.cvi`) com os dados do negócio —
- * avatar com o canal, contato e "#N · 02/12", título do negócio, selos,
+ * avatar com o canal, contato e "#N", título do negócio e data, selos,
  * prévia da última mensagem com as não lidas, produto · valor. Aberto (o
  * negócio em foco), mostra tags, responsável, etapa (mover) e "⋯" na largura
  * do card; a prévia é sempre de uma linha.
@@ -81,6 +82,8 @@ export function DealQueueItemD4({
   const unread = vm.unreadCount ?? 0;
   const status = (vm.status ?? "OPEN").toUpperCase();
   const title = vm.title?.trim() || vm.subtitle;
+  // Negócio com o nome do contato: a 2ª linha repetia o nome; no lugar dela vai produto · valor.
+  const sameTitle = !title || title.trim().toLowerCase() === vm.name.trim().toLowerCase();
   const created = vm.createdAt ? formatCalendarDateD4(vm.createdAt) : "";
   const msg = vm.message;
   const msgTime = msg ? (msg.at ? formatMessageTimeD4(msg.at) : msg.time) : "";
@@ -143,16 +146,20 @@ export function DealQueueItemD4({
           <span className="d4-cvi-name" title={vm.name}>
             {vm.name}
           </span>
-          <span className="d4-meta d4-cvi-time">
-            {vm.dealNumber}
-            {created ? ` · ${created}` : ""}
-          </span>
+          <span className="d4-meta d4-cvi-time">{vm.dealNumber}</span>
         </span>
-        {title ? (
-          <span className="d4-cvi-last">
-            <span>{title}</span>
+        <span className="d4-cvi-top">
+          <span className="d4-cvi-last" data-info={sameTitle ? "" : undefined}>
+            {sameTitle ? (
+              <span>
+                {vm.productName || "Sem produto"} · {vm.value ? <strong>{formatBrlD4(vm.value)}</strong> : "Sem valor"}
+              </span>
+            ) : (
+              <span title={title}>{title}</span>
+            )}
           </span>
-        ) : null}
+          {created ? <span className="d4-meta d4-cvi-time">{created}</span> : null}
+        </span>
 
         {status !== "OPEN" || vm.hasOverdueActivity ? (
           <D4DealBadges
@@ -186,8 +193,7 @@ export function DealQueueItemD4({
           </p>
         ) : null}
 
-        <D4ProductValue product={vm.productName} value={vm.value ?? null} />
-
+        {sameTitle ? null : <D4ProductValue product={vm.productName} value={vm.value ?? null} />}
       </div>
 
       {open ? (

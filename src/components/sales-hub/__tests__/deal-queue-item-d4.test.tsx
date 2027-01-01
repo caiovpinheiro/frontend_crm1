@@ -81,4 +81,21 @@ describe("Card do Flow (D4)", () => {
     expect(add).toHaveLength(1);
     expect(add[0].closest(".d4-tags")).not.toBeNull();
   });
+
+  it("com o título igual ao nome do contato, não repete o nome: mostra produto · valor", () => {
+    render(
+      <DealQueueItemD4
+        deal={{ id: "d2", number: 2, title: "ANA", status: "OPEN", stageId: "s1", position: 0, value: null, createdAt: "2026-05-01T12:00:00Z", contact: { id: "c1", name: "Ana" }, owner: null, tags: [] } as unknown as Props["deal"]}
+        stages={[]}
+        isActive={false}
+        isExpanded={false}
+        onToggle={vi.fn()}
+        wasRecentlyMoved={false}
+        pipelineId="p1"
+      />,
+    );
+    expect(screen.queryByText("ANA")).toBeNull();
+    expect(screen.getAllByText(/Sem valor/)).toHaveLength(1);
+    expect(document.querySelector(".d4-deal-row")).toBeNull();
+  });
 });
