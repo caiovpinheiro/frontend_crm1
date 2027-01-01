@@ -77,6 +77,20 @@ describe("abas da conversa (D4)", () => {
     }
   });
 
+  it("recolhe os nomes no ícone só quando a faixa não comporta todos", () => {
+    renderTabs();
+    expect(screen.getByRole("tablist").hasAttribute("data-compact")).toBe(false);
+    cleanup();
+    const sw = vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(700);
+    renderTabs();
+    sw.mockRestore();
+    const bar = screen.getByRole("tablist");
+    expect(bar.hasAttribute("data-compact")).toBe(true);
+    expect(bar.hasAttribute("data-measuring")).toBe(false);
+    // O nome continua no botão para leitor de tela.
+    expect(tab("Linha do tempo")).toBeTruthy();
+  });
+
   it("mostra a contagem só em Notas e só quando há número", () => {
     renderTabs();
     expect(document.querySelector(".d4-count")).toBeNull();
