@@ -1,4 +1,4 @@
-import { IconSend, IconSettings, IconSpeakerphone } from "@tabler/icons-react"
+import { IconBolt, IconSend, IconSettings, IconSpeakerphone } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { AutomationBotIcon } from "@/components/icons/automation-bot-icon"
 import { templateBadgeInfo } from "./template-badge"
@@ -44,7 +44,7 @@ export function BubbleBadges({
             className="d4-bub-by"
             title={message.isAutomationRun ? senderName || "Automação disparada manualmente" : senderName || "Automação"}
           >
-            <AutomationBotIcon size={14} />
+            <IconBolt size={14} aria-hidden />
             <span>
               {message.isAutomationRun
                 ? message.automationAgentName
