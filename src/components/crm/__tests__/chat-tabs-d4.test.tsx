@@ -77,17 +77,9 @@ describe("abas da conversa (D4)", () => {
     }
   });
 
-  it("recolhe os nomes no ícone só quando a faixa não comporta todos", () => {
+  it("toda aba tem ícone e mantém o nome no botão, mesmo fechada", () => {
     renderTabs();
-    expect(screen.getByRole("tablist").hasAttribute("data-compact")).toBe(false);
-    cleanup();
-    const sw = vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(700);
-    renderTabs();
-    sw.mockRestore();
-    const bar = screen.getByRole("tablist");
-    expect(bar.hasAttribute("data-compact")).toBe(true);
-    expect(bar.hasAttribute("data-measuring")).toBe(false);
-    // O nome continua no botão para leitor de tela.
+    for (const t of screen.getAllByRole("tab")) expect(t.querySelector(".d4-ix-ic svg")).toBeTruthy();
     expect(tab("Linha do tempo")).toBeTruthy();
   });
 
