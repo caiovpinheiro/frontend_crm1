@@ -320,6 +320,8 @@ export function ConversationChatHost({
     isFetchingOlder,
     isPending: messagesPending,
     isError: messagesFailed,
+    isFetching: messagesFetching,
+    refetch: refetchMessages,
   } = useMessages(conversationId);
   const sendMessage = useSendMessage(conversationId, { contactId });
   const { mutate: sendMutate, mutateAsync: sendMutateAsync, isPending: sending } = sendMessage;
@@ -816,8 +818,9 @@ export function ConversationChatHost({
         hasOlder={hasOlder}
         hasOlderTickets={hasOlderTickets}
         isLoadingOlder={isFetchingOlder}
-        messagesLoading={messagesPending && !messagesData}
+        messagesLoading={(messagesPending || messagesFetching) && !messagesData}
         messagesError={messagesFailed && !messagesData}
+        onRetryMessages={() => void refetchMessages()}
         conversationResolved={isResolved}
         conversationClosedAt={conversationClosedAt}
         onUseTemplate={openTemplate}

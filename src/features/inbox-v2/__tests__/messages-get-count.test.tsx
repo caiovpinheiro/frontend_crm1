@@ -446,3 +446,123 @@ describe("GET /messages — SSE fora (rede de segurança)", () => {
     expect(tailGets("c1")).toBe(4);
   });
 });
+
+/** 01/01/2027: a lista mostrava a mensagem nova e a conversa aberta só depois do F5. */
+describe("conversa nunca fica atrás do card da lista", () => {
+  const texts = (qc: QueryClient, id: string) =>
+    qc.getQueryData<MessagesResponse>(messagesKey(id))?.messages.map((m) => m.content);
+  const row = (id: string, at: string, content: string) => ({
+    id,
+    status: "OPEN",
+    channel: "whatsapp",
+    contact: { id: `ct_${id}`, name: "Ana" },
+    lastMessageAt: at,
+    lastMessageDirection: "out",
+    lastMessagePreview: { content, messageType: "text", mediaUrl: null, direction: "out" },
+  });
+  const setList = (qc: QueryClient, ...rows: unknown[]) =>
+    qc.setQueryData(["inbox-conversations", "todos"], { pages: [{ items: rows }], pageParams: [1] });
+  /** O próximo GET lê o banco agora e só responde em `ms`. */
+  const slowNextGet = (ms: number) =>
+    fetchMock.mockImplementationOnce(async () => {
+      const body = JSON.stringify({ messages: [...(server.get("c1") ?? [])], hasMore: false });
+      await new Promise((r) => setTimeout(r, ms));
+      return new Response(body, { status: 200, headers: { "Content-Type": "application/json" } });
+    });
+  const reply = () =>
+    persist("c1", { direction: "out", content: "Respondendo direitinho", createdAt: new Date().toISOString() });
+  const event = (r: Row) => ({
+    conversationId: "c1", direction: "out", content: r.content, timestamp: r.createdAt,
+  });
+
+  it("mensagem que chega com a 1ª carga em voo aparece sem F5", async () => {
+    slowNextGet(3_000);
+    const { qc } = mount("c1");
+    await flush(200);
+    emit("new_message", event(reply()));
+    await flush(8_000);
+    expect(texts(qc, "c1")).toEqual(["oi", "Respondendo direitinho"]);
+  });
+
+  it("trocou de card durante a carga e voltou: a conversa traz a mensagem da prévia", async () => {
+    slowNextGet(3_000);
+    const { qc, view } = mount("c1");
+    await flush(200);
+    view.rerender({ id: "c2" });
+    const r = reply();
+    setList(qc, row("c1", r.createdAt, r.content));
+    emit("new_message", event(r));
+    await flush(10_000);
+    view.rerender({ id: "c1" });
+    await flush(1_000);
+    expect(texts(qc, "c1")).toEqual(["oi", "Respondendo direitinho"]);
+  });
+
+  it("evento perdido, só o card atualizou: a conversa aberta busca uma vez", async () => {
+    const { qc } = mount("c1");
+    await flush();
+    const before = tailGets("c1");
+    await flush(10_000);
+    const r = reply();
+    setList(qc, row("c1", r.createdAt, r.content));
+    emit("conversation_updated", { conversationId: "c1", status: "OPEN" });
+    await flush(60_000);
+    expect(texts(qc, "c1")).toEqual(["oi", "Respondendo direitinho"]);
+    expect(tailGets("c1") - before).toBe(1);
+  });
+
+  it("saiu da Inbox e voltou: busca o que perdeu sem ninguém ouvindo", async () => {
+    const { qc, view } = mount("c1");
+    await flush();
+    view.unmount();
+    reply();
+    await flush(30_000);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    );
+    renderHook(() => {
+      useMessages("c1");
+      useInboxRealtime({ activeConversationId: "c1", currentUserId: "u_me" });
+    }, { wrapper });
+    await flush(1_000);
+    expect(texts(qc, "c1")).toEqual(["oi", "Respondendo direitinho"]);
+  });
+
+  it("card adiante que o servidor não confirma: um GET só, sem repetir", async () => {
+    const { qc } = mount("c1");
+    await flush();
+    setList(qc, row("c1", new Date(T0 + 60_000).toISOString(), "evento que não é mensagem"));
+    const before = tailGets("c1");
+    for (let i = 0; i < 5; i += 1) {
+      emit("conversation_updated", { conversationId: "c1", status: "OPEN" });
+      await flush(5_000);
+    }
+    expect(tailGets("c1") - before).toBe(1);
+  });
+
+  it("rede travada: cada tentativa tem prazo e a conversa sai do esqueleto para o erro", async () => {
+    const hang = (_: unknown, init?: RequestInit) =>
+      new Promise<Response>((_res, rej) => {
+        init?.signal?.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError")));
+      });
+    fetchMock.mockImplementationOnce(hang as never);
+    const { view } = mount("c1");
+    await flush(14_000);
+    expect(view.result.current.messages.isPending).toBe(true);
+    await flush(2_000);
+    expect(view.result.current.messages.isError).toBe(true);
+    await act(async () => {
+      await view.result.current.messages.refetch();
+    });
+    await flush(10);
+    expect(view.result.current.messages.data?.messages.map((m) => m.content)).toEqual(["oi"]);
+  });
+
+  it("resposta cortada no meio é erro, não conversa vazia", async () => {
+    fetchMock.mockImplementationOnce(async () => new Response('{"messages":[', { status: 200 }));
+    const { view } = mount("c1");
+    await flush();
+    expect(view.result.current.messages.isError).toBe(true);
+    expect(view.result.current.messages.data).toBeUndefined();
+  });
+});

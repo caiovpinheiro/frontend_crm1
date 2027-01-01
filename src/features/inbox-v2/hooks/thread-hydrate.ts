@@ -91,19 +91,28 @@ export function scheduleThreadHydrate(
     if (opts.stubId) existing.stubIds.add(opts.stubId);
     return;
   }
+  const key = messagesKey(conversationId);
+  // Evento durante a 1ª carga: esse GET pode ter lido o banco antes da mensagem. Espera ele
+  // acabar e busca de novo, em vez de reaproveitá-lo.
+  const loading = () => qc.getQueryState(key)?.fetchStatus === "fetching";
+  const duringFirstLoad = loading() && !qc.getQueryData(key);
+  const run = () => {
+    if (duringFirstLoad && loading()) {
+      entry.timer = setTimeout(run, THREAD_HYDRATE_DELAY_MS);
+      return;
+    }
+    map.delete(conversationId);
+    const data = qc.getQueryData<MessagesResponse>(key);
+    if (!entry.force && !threadHasAnyStub(data, entry.stubIds)) return;
+    void qc.invalidateQueries(
+      { queryKey: key, refetchType: "active" },
+      { cancelRefetch: false },
+    );
+  };
   const entry: Pending = {
     force: Boolean(opts.force),
     stubIds: new Set(opts.stubId ? [opts.stubId] : []),
-    timer: setTimeout(() => {
-      map.delete(conversationId);
-      const key = messagesKey(conversationId);
-      const data = qc.getQueryData<MessagesResponse>(key);
-      if (!entry.force && !threadHasAnyStub(data, entry.stubIds)) return;
-      void qc.invalidateQueries(
-        { queryKey: key, refetchType: "active" },
-        { cancelRefetch: false },
-      );
-    }, THREAD_HYDRATE_DELAY_MS),
+    timer: setTimeout(run, THREAD_HYDRATE_DELAY_MS),
   };
   map.set(conversationId, entry);
 }

@@ -14,6 +14,7 @@ import {
   isSseMessageStubId,
   messagesKey,
 } from "./use-messages";
+import { catchUpThread } from "./thread-catch-up";
 import { scheduleThreadHydrate } from "./thread-hydrate";
 import { shouldSuppressInboxListRefresh } from "./use-conversation-actions";
 import { scheduledMessagesKey } from "./use-scheduled-messages";
@@ -1168,6 +1169,11 @@ function applyConversationRowToInboxCaches(
   }
 }
 
+/** Espera o `new_message` da mesma mensagem (e o GET dele) antes de conferir a conversa aberta. */
+const CATCH_UP_DELAY_MS = 2_500;
+/** Telas ouvindo os eventos agora, por cliente. */
+const listenersByClient = new WeakMap<QueryClient, number>();
+
 export function useInboxRealtime(options: {
   activeConversationId: string | null;
   /** Usuário logado — decide o patch do card e a aba (bip: `InboxMessageAlerts`). */
@@ -1216,7 +1222,14 @@ export function useInboxRealtime(options: {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
+    // Ninguém ouvia (a pessoa estava em outra tela): as conversas em cache podem ter perdido mensagens.
+    const listeners = listenersByClient.get(qc) ?? 0;
+    listenersByClient.set(qc, listeners + 1);
+    if (listeners === 0) {
+      void qc.invalidateQueries({ queryKey: ["messages"], refetchType: "active" }, { cancelRefetch: false });
+    }
     let dealRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+    let catchUpTimer: ReturnType<typeof setTimeout> | null = null;
 
     function refetchInboxAfterSseGap() {
       // Só a 1ª página das listas montadas — refazer todas as páginas
@@ -1420,6 +1433,12 @@ export function useInboxRealtime(options: {
         }
       } catch (e) {
         logger.error("sse", "conversation_updated list patch failed", e);
+      }
+      // O card chegou com mensagem mais nova que a da conversa aberta (`new_message` perdido).
+      const openId = activeRef.current;
+      if (openId && eventTouchesOpenConversation(qc, id, openId)) {
+        if (catchUpTimer) clearTimeout(catchUpTimer);
+        catchUpTimer = setTimeout(() => catchUpThread(qc, openId), CATCH_UP_DELAY_MS);
       }
       scheduleDailyStatsRefresh();
     }
@@ -1773,7 +1792,9 @@ export function useInboxRealtime(options: {
 
     return () => {
       alive = false;
+      listenersByClient.set(qc, Math.max(0, (listenersByClient.get(qc) ?? 1) - 1));
       unsubscribe();
+      if (catchUpTimer) clearTimeout(catchUpTimer);
       if (dealRefreshTimer) {
         // Saiu da conversa antes do GET: marca como velho, para o próximo abrir não mostrar o dono antigo.
         clearTimeout(dealRefreshTimer);

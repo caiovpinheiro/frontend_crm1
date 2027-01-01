@@ -137,9 +137,9 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     expect(screen.queryByRole("heading", { level: 2, name: "Implantação CRM Acme" })).toBeNull();
   });
 
-  it("abas com os rótulos da D4 e sem ícone", () => {
+  it("mesma barra de abas da Inbox, com ícone e rótulos da D4", () => {
     renderPanel();
-    const tabs = [...document.querySelectorAll('.d4-dws-c [data-d4-part="tab"]')];
+    const tabs = [...document.querySelectorAll(".d4-dws-c .d4-dws-tabs .d4-ix-tab")];
     expect(tabs.map((t) => t.textContent)).toEqual([
       "Conversa",
       "Tarefas",
@@ -148,7 +148,7 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
       "Ligações",
       "Keeps",
     ]);
-    expect(tabs.some((t) => t.querySelector("svg"))).toBe(false);
+    expect(tabs.every((t) => t.querySelector("svg"))).toBe(true);
   });
 
   it("aba Conversa mostra as não lidas do cartão só acima de zero", () => {

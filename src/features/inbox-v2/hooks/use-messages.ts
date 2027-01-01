@@ -36,6 +36,7 @@ import { patchBoardLastMessage } from "@/features/pipeline-v2/hooks/use-pipeline
 import { useDocumentVisible } from "@/hooks/use-document-visible";
 import { useSSEConnected } from "@/hooks/use-sse";
 import { applyOutboundPreviewToInboxCaches } from "./apply-outbound-inbox-card";
+import { catchUpThread } from "./thread-catch-up";
 import { isInboxConversationNumberParam } from "./use-inbox-url-sync";
 
 export function messagesKey(conversationId: string | null | undefined) {
@@ -395,6 +396,11 @@ export function useMessages(conversationId: string | null) {
     fetchingOlderRef.current = false;
     setIsFetchingOlder(false);
   }, [conversationId]);
+
+  // Ao abrir e a cada carga: se o card da lista já mostra mensagem mais nova, busca de novo.
+  useEffect(() => {
+    if (conversationId && !query.isFetching && query.dataUpdatedAt) catchUpThread(qc, conversationId);
+  }, [qc, conversationId, query.isFetching, query.dataUpdatedAt]);
 
   const data = query.data;
   const hasOlderPages = data?.hasMore === true;
