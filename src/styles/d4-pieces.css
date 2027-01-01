@@ -1508,13 +1508,42 @@
 .ui-d4 .d4-flq-msg > .d4-channel { margin-top: 0; }
 .ui-d4 .d4-flq-msg > .d4-prev-t { -webkit-line-clamp: 1; line-clamp: 1; overflow-wrap: normal; word-break: break-all; }
 .ui-d4 .d4-flq-msg > .d4-prev-m { display: flex; align-items: center; gap: 6px; }
-.ui-d4 .d4-flq-out { width: 14px; height: 14px; margin-right: 4px; color: var(--muted-foreground); vertical-align: -2px; }
+.ui-d4 .d4-flq-out { display: inline-block; width: 14px; height: 14px; margin-right: 4px; color: var(--muted-foreground); vertical-align: -2px; }
 .ui-d4 .d4-flq-x { position: relative; z-index: 2; grid-column: 1 / -1; display: grid; gap: 8px; min-width: 0; margin-top: -6px; }
 .ui-d4 .d4-flq-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .ui-d4 .d4-flq-foot-r { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ui-d4 .d4-flq-move { display: inline-flex; max-width: 100%; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
 .ui-d4 .d4-flq-move:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-flq-move:disabled { cursor: default; opacity: 0.6; }
+.ui-d4 .d4-flq .d4-cvi-last[data-info] { color: var(--muted-foreground); font-weight: 400; }
+.ui-d4 .d4-flq .d4-cvi-last strong { font-weight: 600; color: var(--foreground); }
+/* Flow no computador: os mesmos tamanhos do card do Kanban denso (pedido do dono, 01/01/2027). */
+@media (min-width: 761px) and (pointer: fine) {
+  .ui-d4 .d4-flq { grid-template-columns: 32px minmax(0, 1fr); gap: 6px 12px; min-height: 0; padding: 10px 12px; }
+  .ui-d4 .d4-flq-main { gap: 4px; }
+  .ui-d4 .d4-flq .d4-cvi-av { margin-top: 1px; }
+  .ui-d4 .d4-flq .d4-cvi-av .d4-avatar { width: 32px; height: 32px; font-size: 0.75rem; }
+  .ui-d4 .d4-flq .d4-cvi-av > .d4-avc > .d4-channel { right: -4px; bottom: -4px; width: 16px; min-width: 16px; height: 16px; }
+  .ui-d4 .d4-flq .d4-cvi-av > .d4-avc > .d4-channel > svg { width: 10px; height: 10px; }
+  .ui-d4 .d4-flq .d4-cvi-name { font-size: 0.8125rem; line-height: 1rem; }
+  .ui-d4 .d4-flq :is(.d4-cvi-last, .d4-deal-prod), .ui-d4 .d4-flq-msg { font: var(--d-type-meta); }
+  .ui-d4 .d4-flq-msg { min-height: 24px; height: 24px; padding: 0 8px; gap: 6px; border-radius: 8px; }
+  .ui-d4 .d4-flq-msg > .d4-channel { width: 22px; min-width: 22px; height: 18px; }
+  .ui-d4 .d4-flq-msg > .d4-channel > svg { width: 14px; height: 14px; }
+  .ui-d4 .d4-flq-msg .d4-count { min-width: 18px; height: 18px; font-size: 0.6875rem; }
+  .ui-d4 .d4-flq-msg .d4-meta { font-size: 0.6875rem; line-height: 1.125rem; }
+  .ui-d4 .d4-flq .d4-badge { height: 20px; padding-inline: 10px; font-size: 0.6875rem; }
+  .ui-d4 .d4-flq .d4-deal-row { align-items: center; min-height: 20px; }
+  .ui-d4 .d4-flq .d4-deal-value { font-size: 0.875rem; line-height: 1.25rem; }
+  .ui-d4 .d4-flq-x { gap: 6px; margin-top: 0; }
+  .ui-d4 .d4-flq-x > .d4-tags { gap: 4px; }
+  .ui-d4 .d4-flq-x .d4-tag { height: 24px; padding: 0 6px; font-size: 0.6875rem; }
+  .ui-d4 .d4-flq-x .d4-btn[data-variant="icon"] { width: 28px; height: 28px; min-height: 0; }
+  .ui-d4 .d4-flq-x > .d4-tags .d4-btn[data-variant="icon"] { width: 24px; height: 24px; }
+  .ui-d4 .d4-flq-x .d4-owner { min-height: 26px; height: 26px; font-size: 0.75rem; }
+  .ui-d4 .d4-flq-x .d4-owner .d4-avatar[data-size="xs"] { width: 20px; height: 20px; font-size: 0.625rem; }
+  .ui-d4 .d4-flq-move > .d4-stage { min-height: 26px; height: 26px; font-size: 0.75rem; }
+}
 
 .ui-d4 .d4-fl-empty { display: grid; flex: 1; place-items: center; padding: 24px; }
 .ui-d4 .d4-fl-aside { border-radius: var(--radius-shell); }
