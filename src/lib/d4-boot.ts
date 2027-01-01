@@ -3,7 +3,7 @@
  *
  * O HTML do servidor sai sempre na interface atual (`useUiD4Active` vale `false`
  * no SSR); sem a capa, quem usa a D4 vê a interface atual até o JavaScript
- * carregar. O script do layout raiz cria a capa FORA do `<body>`: o React não a
+ * carregar. O script do layout raiz cria a capa FORA do `<body>` (antes dele: o `:has(~ body …)` do CSS conta com isso): o React não a
  * hidrata nem sabe dela, então ela não tem como causar erro de hidratação. Sai
  * por `finishD4Boot`, quando a tela assume, ou no prazo do `d4-boot.css`.
  */
@@ -32,7 +32,7 @@ export const D4_BOOT_HTML = [
  */
 export function d4BootScript(toggleEnabled: boolean = isUiD4ToggleEnabled()): string {
   if (!toggleEnabled) return "";
-  return `if (el.classList.contains(${JSON.stringify(UI_D4_CLASS)}) && !/^\\/admin(\\/|$)/.test(location.pathname)) { var boot = document.createElement("div"); boot.id = boot.className = ${JSON.stringify(D4_BOOT_ID)}; boot.style.display = "none"; boot.setAttribute("aria-hidden", "true"); boot.innerHTML = ${JSON.stringify(D4_BOOT_HTML)}; el.appendChild(boot); }`;
+  return `if (el.classList.contains(${JSON.stringify(UI_D4_CLASS)}) && !/^\\/admin(\\/|$)/.test(location.pathname)) { var boot = document.createElement("div"); boot.id = boot.className = ${JSON.stringify(D4_BOOT_ID)}; boot.style.display = "none"; boot.setAttribute("aria-hidden", "true"); boot.innerHTML = ${JSON.stringify(D4_BOOT_HTML)}; el.insertBefore(boot, document.body); }`;
 }
 
 /** Tira a capa. Pode ser chamada mais de uma vez; ela não volta na mesma carga. */

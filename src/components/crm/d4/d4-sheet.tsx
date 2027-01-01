@@ -3,6 +3,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { IconX } from "@tabler/icons-react";
 
+import { useD4LiftMenus } from "@/hooks/use-d4-lift-menus";
+
 /**
  * Voltar do Android (e do navegador) fecha a folha antes de navegar, só no lado web: ao abrir, a folha
  * empilha uma entrada no histórico com o MESMO estado do Next (`__NA`/árvore) e uma marca; o voltar
@@ -69,6 +71,7 @@ export function D4Sheet({
   const ref = useRef<HTMLDivElement>(null);
   const titleId = `d4-sheet-${title.toLowerCase()}`;
   useBackCloses(onClose);
+  useD4LiftMenus();
   // Devolve o foco a quem abriu a folha (Esc, fechar ou toque no fundo), como o <dialog> nativo faz.
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;

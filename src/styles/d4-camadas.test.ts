@@ -13,7 +13,7 @@ const overlays = read("d4-overlays.css");
 const z = (css: string, selector: string) =>
   Number(css.match(new RegExp(`${selector.replace(/[.]/g, "\\.")}\\s*\\{[^}]*z-index:\\s*(\\d+)`))?.[1]);
 const tokens = read("d4-tokens.css");
-const lifted = Number(tokens.match(/:root\.ui-d4:has\(\.d4-sheet-wrap\), :root\.ui-d4:has\(\.d4-navpop\)\s*\{\s*--z-popover:\s*(\d+)/)?.[1]);
+const lifted = Number(tokens.match(/:root\.ui-d4\[data-d4-lift\]\s*\{\s*--z-popover:\s*(\d+)/)?.[1]);
 
 describe("camadas da D4 por cima da folha e do painel", () => {
   it.each([".ui-d4 .d4-sheet-wrap", ".ui-d4 .d4-navpop"])("menu aberto de %s fica na frente", (selector) => {
