@@ -1711,7 +1711,7 @@ export function ContactAside({
             {siteContextNode}
             {showContactExtras ? trackedBlock : null}
             {activeTab === "perfil" && contact.contactId ? (
-              <Link className="d4-btn d4-ficha-full" href={`/contacts/${encodeURIComponent(contact.contactId)}`}>
+              <Link prefetch={false} className="d4-btn d4-ficha-full" href={`/contacts/${encodeURIComponent(contact.contactId)}`}>
                 <span>Abrir ficha completa</span>
                 <IconChevronRight aria-hidden />
               </Link>

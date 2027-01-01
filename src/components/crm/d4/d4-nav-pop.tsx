@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 
 import { anyLayerOpen } from "@/components/crm/d4/d4-layer";
+import { useD4LiftMenus } from "@/hooks/use-d4-lift-menus";
 
 /**
  * Painel da barra lateral (protótipo d4.html `.dlg.nav-pop`): notificações
@@ -30,6 +31,7 @@ export function D4NavPop({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  useD4LiftMenus();
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;

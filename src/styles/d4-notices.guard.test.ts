@@ -60,7 +60,7 @@ const NAMED_LIKE_NOTICE: Record<string, string> = {
 
 /** Regras `position: fixed` dos CSS da D4 (arquivo → seletores). */
 const CSS_FIXED: Record<string, string> = {
-  "d4-boot.css .ui-d4:has(.v2-nav-rail-fixed) > .d4-boot": "Tela de carregamento.",
+  "d4-boot.css .ui-d4 > .d4-boot:has(~ body .v2-nav-rail-fixed)": "Tela de carregamento.",
   "d4-chat.css .ui-d4 .d4-chat-aside": "Painel lateral do chat.",
   "d4-chat.css .ui-d4 .d4-lb-back": "Fundo da foto ampliada.",
   'd4-filters.css .ui-d4 .d4-fp.d4-fp-sheet.d4-fp-sheet.d4-fp-sheet[data-d4-part="dlg-panel"]': "Painel de filtros.",

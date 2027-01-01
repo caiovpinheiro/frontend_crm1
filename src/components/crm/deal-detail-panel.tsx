@@ -990,7 +990,7 @@ export function DealDetailPanel({
           dragHandleProps={dragHandleProps}
           summary={
             deal.contactId ? (
-              <Link className="d4-ficha-link" href={`/contacts/${encodeURIComponent(deal.contactId)}`}>
+              <Link prefetch={false} className="d4-ficha-link" href={`/contacts/${encodeURIComponent(deal.contactId)}`}>
                 Abrir ficha completa
               </Link>
             ) : undefined

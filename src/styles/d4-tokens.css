@@ -559,5 +559,6 @@
 }
 
 /* Menu aberto de dentro da folha do celular (z 110) ou do painel da barra lateral (z 90): sai na frente deles
-   (o menu mora no <body>; com o z-index comum ele abria atrás, e "Alterar status" não respondia). */
-:root.ui-d4:has(.d4-sheet-wrap), :root.ui-d4:has(.d4-navpop) { --z-popover: 111; }
+   (o menu mora no <body>; com o z-index comum ele abria atrás, e "Alterar status" não respondia).
+   O atributo vem de use-d4-lift-menus.ts. `:has()` no <html> é proibido: refaz a página inteira a cada elemento novo. */
+:root.ui-d4[data-d4-lift] { --z-popover: 111; }
