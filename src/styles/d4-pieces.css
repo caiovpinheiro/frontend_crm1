@@ -1014,28 +1014,44 @@
 .ui-d4 .d4-channel-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 6px; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--d4-ch, var(--status-neutral)) 16%, var(--card)); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; flex: none; }
 .ui-d4 .d4-channel-chip > svg { box-sizing: border-box; width: 18px; height: 18px; margin-left: -4px; padding: 3px; border-radius: 50%; background: var(--d4-ch, var(--status-neutral)); color: var(--logo-fg); flex: none; }
 .ui-d4 .d4-channel-chip > span { color: color-mix(in oklab, var(--d4-ch, var(--status-neutral)) 45%, var(--foreground)); }
-/* abas da conversa */
-.ui-d4 .d4-ix-tabs { display: flex; gap: 4px; flex: none; border-bottom: 1px solid var(--d-divider); overflow-x: auto; scrollbar-width: none; }
+/* Abas da conversa e do agente: barra com pílula escura que abre no nome (vídeo do dono, animação 4, 01/01/2027).
+   Só uma aba fica aberta: a do mouse; sem mouse, a atual. A aberta tem largura fixa (--d4-ix-open), então a
+   vizinha não foge do cursor. As abas são coladas (o respiro é do ::before), para o mouse nunca cair num vão. */
+.ui-d4 .d4-ix-tabs { --d4-ix-open: 168px; --d4-ix-off: 48px; display: flex; align-self: flex-start; flex: none; width: fit-content; max-width: 100%; padding: 4px 3px; border-radius: 16px; background: var(--card); box-shadow: var(--elev-2); overflow-x: auto; scrollbar-width: none; }
 /* esmaece 40px na borda do lado que ainda tem abas (protótipo .b-tabsx[data-fade]) */
 .ui-d4 .d4-ix-tabs[data-fade="r"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .ui-d4 .d4-ix-tabs[data-fade="l"] { mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
 .ui-d4 .d4-ix-tabs[data-fade="lr"] { mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
-.ui-d4 .d4-ix-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 0; border-radius: 10px 10px 0 0; background: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; cursor: pointer; flex: none; }
-.ui-d4 .d4-ix-tab:hover { color: var(--foreground); }
-.ui-d4 .d4-ix-tab:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
-.ui-d4 .d4-ix-tab[aria-selected="true"] { color: var(--foreground); font-weight: 600; }
-.ui-d4 .d4-ix-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
-/* Abas que abrem (pedido do dono, 01/01/2027): sem espaço para todos os nomes, as fechadas
-   ficam no ícone e a aberta mostra o nome. Ver use-compact-tabs.ts. */
-.ui-d4 .d4-ix-ic { display: none; }
-.ui-d4 .d4-ix-lb { display: inline-grid; grid-template-columns: 1fr; transition: grid-template-columns var(--d-motion-panel) var(--d-ease), opacity var(--d-motion) var(--d-ease), margin var(--d-motion-panel) var(--d-ease); }
-.ui-d4 .d4-ix-lb > span { min-width: 0; }
-.ui-d4 .d4-ix-tabs[data-compact] .d4-ix-ic { display: inline-flex; flex: none; }
-.ui-d4 .d4-ix-tabs[data-compact] .d4-ix-lb > span { overflow: hidden; }
-.ui-d4 .d4-ix-tabs[data-compact] .d4-ix-tab:not([aria-selected="true"], [aria-current="page"]) > .d4-ix-lb { grid-template-columns: 0fr; margin-right: -8px; opacity: 0; }
-.ui-d4 .d4-ix-tabs[data-measuring] .d4-ix-lb { transition: none; }
-@media (pointer: fine) { .ui-d4 .d4-ix-tabs[data-compact] .d4-ix-tab { padding: 0 10px; } }
-@media (prefers-reduced-motion: reduce) { .ui-d4 .d4-ix-lb { transition: none; } }
+.ui-d4 .d4-ix-tab { --d4-ix-t: 420ms var(--motion-ease-standard); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--d4-ix-off); height: 38px; padding: 0; border: 0; background: none; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); white-space: nowrap; cursor: pointer; overflow: hidden; transition: width var(--d4-ix-t), color var(--d4-ix-t); }
+.ui-d4 .d4-ix-tab::before { content: ""; position: absolute; z-index: -1; inset: 0 2px; border-radius: 12px; background: var(--foreground); opacity: 0; transition: opacity var(--d4-ix-t); }
+.ui-d4 .d4-ix-ic { display: inline-flex; flex: none; transition: color var(--d4-ix-t); }
+.ui-d4 .d4-ix-lb { display: inline-grid; grid-template-columns: 0fr; min-width: 0; opacity: 0; transition: grid-template-columns var(--d4-ix-t), opacity var(--d4-ix-t); }
+.ui-d4 .d4-ix-lb > span { min-width: 0; overflow: hidden; }
+.ui-d4 .d4-ix-lb > span::before { content: ""; display: inline-block; width: 8px; }
+/* atual com o mouse em outra: fecha, mas o ícone azul diz onde a pessoa está */
+.ui-d4 .d4-ix-tab:is([aria-selected="true"], [aria-current="page"]) > .d4-ix-ic { color: var(--primary); }
+.ui-d4 .d4-ix-tab:is([aria-selected="true"], [aria-current="page"]), .ui-d4 .d4-ix-tab:focus-visible { width: var(--d4-ix-open); color: var(--background); }
+.ui-d4 .d4-ix-tab:is([aria-selected="true"], [aria-current="page"])::before, .ui-d4 .d4-ix-tab:focus-visible::before { opacity: 1; }
+.ui-d4 .d4-ix-tab:is([aria-selected="true"], [aria-current="page"]) > .d4-ix-lb, .ui-d4 .d4-ix-tab:focus-visible > .d4-ix-lb { grid-template-columns: 1fr; opacity: 1; }
+@media (hover: hover) {
+  .ui-d4 .d4-ix-tabs:has(> .d4-ix-tab:hover) > .d4-ix-tab:not(:hover) { width: var(--d4-ix-off); color: var(--foreground); }
+  .ui-d4 .d4-ix-tabs:has(> .d4-ix-tab:hover) > .d4-ix-tab:not(:hover)::before { opacity: 0; }
+  .ui-d4 .d4-ix-tabs:has(> .d4-ix-tab:hover) > .d4-ix-tab:not(:hover) > .d4-ix-lb { grid-template-columns: 0fr; opacity: 0; }
+  .ui-d4 .d4-ix-tabs > .d4-ix-tab:hover { width: var(--d4-ix-open); color: var(--background); }
+  .ui-d4 .d4-ix-tabs > .d4-ix-tab:hover::before { opacity: 1; }
+  .ui-d4 .d4-ix-tabs > .d4-ix-tab:hover > .d4-ix-ic { color: color-mix(in oklab, var(--primary) 72%, var(--background)); }
+  .ui-d4 .d4-ix-tabs > .d4-ix-tab:hover > .d4-ix-lb { grid-template-columns: 1fr; opacity: 1; }
+}
+.ui-d4 .d4-ix-tabs:not(:has(> .d4-ix-tab:hover)) > .d4-ix-tab:is([aria-selected="true"], [aria-current="page"]) > .d4-ix-ic { color: color-mix(in oklab, var(--primary) 72%, var(--background)); }
+.ui-d4 .d4-ix-tab:focus-visible { outline: none; }
+.ui-d4 .d4-ix-tab:focus-visible::before { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+/* contagem: selo no canto do ícone, aberta ou fechada */
+.ui-d4 .d4-ix-tab > .d4-count { position: absolute; top: 2px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; font: var(--d-type-meta); line-height: 1; }
+.ui-d4 .d4-ix-warn { position: absolute; top: 2px; right: 5px; display: inline-flex; }
+.ui-d4 .d4-ix-warn > .d4-badge { min-width: 16px; height: 16px; padding: 0 4px; justify-content: center; font: var(--d-type-meta); line-height: 1; }
+.ui-d4 .d4-ix-warn > .d4-badge > svg { display: none; }
+@media (max-width: 767px) { .ui-d4 .d4-ix-tabs { --d4-ix-off: 42px; --d4-ix-open: 158px; } .ui-d4 .d4-ix-tab { height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .ui-d4 .d4-ix-tab, .ui-d4 .d4-ix-tab::before, .ui-d4 .d4-ix-ic, .ui-d4 .d4-ix-lb { transition: none; } }
 /* celular com a conversa aberta: modo imersivo (só o cabeçalho com Voltar, o fio e o composer) */
 .ui-d4 .d4-ix-head .d4-ix-back { flex: none; width: 44px; height: 44px; }
 .ui-d4 .d4-ix-back > svg { width: 22px; height: 22px; }
@@ -3046,9 +3062,6 @@
 .ui-d4 .d4-ag-ebody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--d-gap); align-items: start; min-width: 0; }
 .ui-d4 .d4-ag-ebody[data-test] { grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); }
 .ui-d4 .d4-ag-ecol { display: flex; flex-direction: column; gap: var(--d-gap); min-width: 0; }
-.ui-d4 .d4-ag-tabs > .d4-ix-tab > svg { width: 16px; height: 16px; flex: none; }
-.ui-d4 .d4-ag-tabs > .d4-ix-tab[aria-current="page"] { color: var(--foreground); font-weight: 600; }
-.ui-d4 .d4-ag-tabs > .d4-ix-tab[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
 /* O texto só para leitor de tela se prende à coluna, não à página. */
 .ui-d4 .d4-ag-main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .ui-d4 .d4-ag-parts { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 20px; }

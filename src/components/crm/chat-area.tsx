@@ -9,7 +9,6 @@ import { useResendMessage } from "@/features/inbox-v2/hooks/use-messages"
 import { isBaileysChannelProvider } from "@/features/inbox-v2/adapters"
 import { cn } from "@/lib/utils"
 import { d4Scale } from "@/lib/ui-variant"
-import { useCompactTabs } from "@/hooks/use-compact-tabs"
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome"
 import { registerKeepsChatTourBridge } from "@/features/product-tour/keeps-tour-bridge"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -1687,8 +1686,6 @@ function ChatTabsBar({
   unreadTabCount?: number | null
 }) {
   const barRef = useRef<HTMLDivElement>(null)
-  // Nova interface: sem espaço para todos os nomes, as abas fechadas ficam só no ícone.
-  const compact = useCompactTabs(barRef, activeTab, notesCount, unreadTabCount, d4, JSON.stringify(hiddenTabs ?? null))
   // Nova interface: a borda do lado que ainda tem abas esmaece, e a aba ativa vem para a
   // vista (protótipo d4-b.js, `tabsFade`). Na clássica o ref fica vazio e nada roda.
   useEffect(() => {
@@ -1742,8 +1739,8 @@ function ChatTabsBar({
           const on = activeTab === tab.id
           const Icon = tab.icon
           return (
-            <D4Tip key={tab.id} label={compact && !on ? CHAT_TAB_LABEL_D4[tab.id] : ""}>
             <button
+              key={tab.id}
               type="button"
               role="tab"
               data-tab={tab.id}
@@ -1758,7 +1755,6 @@ function ChatTabsBar({
               {tab.id === "conversa" && unreadTabCount ? <> <D4UnreadCount count={unreadTabCount} /></> : null}
               {tab.id === "notas" && notesCount ? <> <span className="d4-count">{notesCount}</span></> : null}
             </button>
-            </D4Tip>
           )
         })}
       </div>
