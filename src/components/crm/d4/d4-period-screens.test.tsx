@@ -157,6 +157,8 @@ describe("regras de cada tela", () => {
   });
 
   it("Funil: cada data grava no seu campo; limpar tira o filtro e uma data só vale", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 19, 12));
     const onPatch = vi.fn();
     setD4(true);
     render(<PipelinePeriodCalendar filters={{ closedAt: { from: "2026-12-01", to: "2026-12-05" } } as never} onPatch={onPatch} />);
