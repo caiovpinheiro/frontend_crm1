@@ -59,9 +59,10 @@ describe("d4-tokens.css", () => {
   it("a escala geral sai de um único token (--d-scale)", () => {
     const ler = (f: string) =>
       readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    // 1 no computador (1:1 com o protótipo); 0.85 no celular, até 767px (pedido do dono);
-    // 1 de novo no iPhone, como a interface antiga.
+    // 0.93 no computador e 0.85 no celular, até 767px (pedidos do dono);
+    // 1 no iPad e no iPhone, como a interface antiga.
     expect(declarations().filter((d) => d.startsWith("--d-scale"))).toEqual([
+      "--d-scale: 0.93",
       "--d-scale: 1",
       "--d-scale: 0.85",
       "--d-scale: 1",
