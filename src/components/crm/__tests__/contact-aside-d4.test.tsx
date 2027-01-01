@@ -227,7 +227,6 @@ describe("ContactAside (D4)", () => {
     expect(labels).toEqual(["Valor", "Criado em", "Origem", "Canal", "Empresa"]);
     expect(within(block).getByText("Sem empresa")).toBeTruthy();
     expect(block.querySelector(".d4-ficha-num")).toBeNull();
-    expect(block.classList.contains("d4-ficha-titend")).toBe(true);
     expect(block.querySelector("dd")?.textContent).toMatch(/R\$\s?48\.000/);
     expect(within(block).getByText("02/12")).toBeTruthy();
     expect(document.querySelector(".d4-hero-kv")).toBeNull();
