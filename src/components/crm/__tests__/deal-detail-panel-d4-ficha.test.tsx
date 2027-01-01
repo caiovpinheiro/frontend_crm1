@@ -115,8 +115,14 @@ function renderPanel(extra: Partial<Parameters<typeof DealDetailPanel>[0]> = {},
   return onClose;
 }
 
-beforeEach(() => document.documentElement.classList.add("ui-d4"));
+// Relógio parado: as datas omitem o ano só quando é o ano atual.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 19, 12));
+  document.documentElement.classList.add("ui-d4");
+});
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   document.documentElement.classList.remove("ui-d4");
   window.localStorage.clear();

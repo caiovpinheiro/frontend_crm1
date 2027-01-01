@@ -95,8 +95,14 @@ function wrap(ui: ReactNode) {
   );
 }
 
-beforeEach(() => document.documentElement.classList.add("ui-d4"));
+// Relógio parado: as datas omitem o ano só quando é o ano atual.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 19, 12));
+  document.documentElement.classList.add("ui-d4");
+});
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   session.role = undefined;
   perms.denied = [];
