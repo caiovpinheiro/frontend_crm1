@@ -49,7 +49,17 @@ export type ConditionalJsonResult = {
   ok: boolean;
   /** Corpo JSON (do servidor ou o guardado, no 304). */
   data: unknown;
+  /** `X-Board-Stale` DESTA resposta (no 304, nunca o do corpo guardado). */
+  stale: boolean;
 };
+
+/**
+ * `X-Board-Stale: 1` = o servidor devolveu o último quadro calculado e está
+ * calculando um novo. Ausente (backend sem o aviso) ou `0` = quadro atual.
+ */
+export function isStaleBoardResponse(res: Response): boolean {
+  return res.headers.get("x-board-stale") === "1";
+}
 
 /**
  * POST JSON com `If-None-Match` do último 200 do mesmo pedido. 304 devolve
@@ -70,7 +80,12 @@ export async function postJsonConditional(
   if (res.status === 304) {
     if (known) {
       remember(key, known);
-      return { status: 304, ok: true, data: JSON.parse(known.body) as unknown };
+      return {
+        status: 304,
+        ok: true,
+        data: JSON.parse(known.body) as unknown,
+        stale: isStaleBoardResponse(res),
+      };
     }
     // 304 sem corpo guardado (não deveria acontecer): pede de novo sem validador.
     const retry = await fetch(url, {
@@ -94,5 +109,5 @@ async function readResponse(res: Response, key: string): Promise<ConditionalJson
   }
   const etag = res.headers.get("etag");
   if (res.ok && etag && text) remember(key, { etag, body: text });
-  return { status: res.status, ok: res.ok, data };
+  return { status: res.status, ok: res.ok, data, stale: isStaleBoardResponse(res) };
 }

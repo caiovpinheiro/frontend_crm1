@@ -1652,6 +1652,8 @@ export default function PipelineSettingsClientPage() {
     pipelineId,
     status: "OPEN",
     enabled: canFetch,
+    // Board novo descarta a edição de etapas ainda não salva (efeito abaixo).
+    refetchWhenStale: false,
   });
   const { data: board = [], isLoading: boardLoading } = boardQuery;
   // Nova interface: falha sem nenhum dado carregado (não é "Nenhuma etapa neste funil").
