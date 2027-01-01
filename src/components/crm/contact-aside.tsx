@@ -1382,12 +1382,12 @@ export function ContactAside({
       !sectionHiddenMap["campos-negocio"] &&
       (resolvedDealPanelFields.length > 0 || extraDealFields.length > 0 || !!resolvedDealConfig)
 
-    // Protótipo `ixDealAside`: bloco "Negócio" com Valor | Criado em e Origem | Canal em duas colunas; o título
-    // fica à direita do ícone (`.blk h3 > :last-child` empurrado). O #número já está no cartão azul, logo acima
+    // Protótipo `ixDealAside`: bloco "Negócio" com Valor | Criado em e Origem | Canal em duas colunas. O título
+    // fica junto do ícone, como nos outros blocos (pedido do dono). O #número já está no cartão azul, logo acima
     // ("#2001 · funil · etapa"). Empresa e Departamento (só da D4) vêm depois das quatro linhas do protótipo.
     const dealInfoBlock = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) =>
       activeDeal ? (
-        <D4FichaBlock title="Negócio" icon={<IconBriefcase />} className="d4-ficha-titend" dragHandleProps={dragHandleProps}>
+        <D4FichaBlock title="Negócio" icon={<IconBriefcase />} dragHandleProps={dragHandleProps}>
           <D4FichaList view={view}>
             <D4FichaRow label="Valor" empty={!(activeDeal.value && activeDeal.value > 0)}>
               {activeDeal.value && activeDeal.value > 0 ? formatBrlD4(activeDeal.value) : "Sem valor definido"}
@@ -1434,7 +1434,7 @@ export function ContactAside({
       <D4FichaBlock
         title="Campos do negócio"
         icon={<IconForms />}
-        className={activeDeal ? "d4-ficha-cf" : "d4-ficha-cf d4-ficha-cf-none"}
+        className="d4-ficha-cf"
         meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
         dragHandleProps={dragHandleProps}
         actions={dealConfigButton}
@@ -1498,7 +1498,6 @@ export function ContactAside({
       <D4FichaBlock
         title="Negócio vinculado"
         icon={<IconBriefcase />}
-        className="d4-ficha-cf-none"
         dragHandleProps={dragHandleProps}
         actions={showDealFields ? dealConfigButton : undefined}
       >

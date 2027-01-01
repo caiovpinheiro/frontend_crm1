@@ -197,10 +197,6 @@
 .ui-d4 .d4-ficha-blk.d4-ficha-cf { background: var(--d-work); box-shadow: none; }
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head { min-height: 32px; gap: 8px; }
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
-/* Protótipo (`.blk h3 > :last-child { margin-left: auto }`): o título fica junto da engrenagem, o ícone à esquerda. */
-.ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 > span:last-child { margin-left: auto; }
-/* Conversa sem negócio: só ícone, título e engrenagem; o título fica ao lado do ícone. */
-.ui-d4 .d4-ficha-cf-none .d4-ficha-blk-head > h2 > span:last-child { margin-left: 0; }
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head > .d4-ficha-acts { margin: 0; }
 .ui-d4 .d4-ficha-cf .d4-ficha-c { display: grid; gap: 10px; min-width: 0; }
 .ui-d4 .d4-ficha-cf .d4-ficha-flds { border-radius: 16px; background: var(--card); overflow: hidden; }
@@ -229,7 +225,6 @@
 .ui-d4 .d4-ficha-blk.d4-ficha-cf-page { gap: 16px; padding: 20px; border-radius: var(--radius-card); background: var(--card); box-shadow: var(--d-card-shadow); }
 .ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
 .ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > h2 { grid-column: 1; grid-row: 1; gap: 8px; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); }
-.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > h2 > span:last-child { margin-left: 0; }
 .ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head .d4-ficha-ic > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > .d4-ficha-acts { grid-column: 2; grid-row: 1; }
 .ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > .d4-ficha-meta { grid-column: 1 / -1; grid-row: 2; }
@@ -410,9 +405,6 @@
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-nx-t { font-size: 15px; line-height: 22px; }
 
 /* ── Lateral da Inbox como o protótipo (`ixDealAside`) ── */
-/* "Negócio": o título vai para a direita do ícone (`.blk h3 > :last-child { margin-left: auto }`). */
-.ui-d4 .d4-ficha-titend .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
-.ui-d4 .d4-ficha-titend .d4-ficha-blk-head > h2 > span:last-child { margin-left: auto; }
 /* "Arquivos" (protótipo `.c2-alist`/`.c2-arow`, d4-dl.css). */
 .ui-d4 .d4-ficha-flist { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-ficha-frow { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 2px 6px 6px; border-radius: 12px; }
