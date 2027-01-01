@@ -1668,7 +1668,7 @@ const CHAT_TAB_LABEL_D4: Record<ChatTabId, string> = {
   keeps: "Keeps",
 }
 
-function ChatTabsBar({
+export function ChatTabsBar({
   activeTab,
   onChange,
   hiddenTabs,

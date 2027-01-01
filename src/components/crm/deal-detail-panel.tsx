@@ -26,7 +26,6 @@ import {
   type D4FunnelStage,
 } from "@/components/crm/d4"
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
-import { D4UnreadCount } from "@/components/crm/d4/d4-unread-count"
 import {
   D4DealCard,
   D4FichaBlock,
@@ -146,7 +145,7 @@ const D4_TAB_ITEMS = [
   { value: "perfil", label: "Perfil" },
   { value: "produto", label: "Produto" },
 ] as const satisfies readonly { value: SidebarTab; label: string }[]
-import { ChatArea } from "./chat-area"
+import { ChatArea, ChatTabsBar } from "./chat-area"
 import { type Message } from "./message-bubble"
 import { resolveHighlight, SEVERITY_COLORS, type HighlightSeverity } from "@/lib/highlight"
 import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
@@ -2489,13 +2488,6 @@ export function DealDetailPanel({
  * ocultar eventos e encerrar/reabrir vivem no header/kebab do ChatArea
  * (host canônico) dentro da aba Conversa.
  */
-/** Rótulos da D4 (protótipo `DW_TABS`): mesmos da conversa da Inbox na D4. */
-const TAB_LABELS_D4: Partial<Record<TabId, string>> = {
-  timeline: "Linha do tempo",
-  chamadas: "Ligações",
-  keeps: "Keeps",
-}
-
 function TabsBar({
   activeTab,
   onChange,
@@ -2504,15 +2496,22 @@ function TabsBar({
 }: {
   activeTab: TabId
   onChange: (id: TabId) => void
-  /** Nova interface: abas sem ícone, rótulos do protótipo. */
+  /** Nova interface: a mesma barra de abas da conversa da Inbox. */
   d4?: boolean
   unreadCount?: number | null
 }) {
+  if (d4) {
+    return (
+      <div className="d4-dws-tabs" data-tour="pipeline-chat-tabs">
+        <ChatTabsBar d4 activeTab={activeTab} onChange={onChange} unreadTabCount={unreadCount} />
+      </div>
+    )
+  }
   return (
-    <div data-d4-part="tabs" className="shrink-0 border-b border-[var(--glass-border-subtle)]">
+    <div className="shrink-0 border-b border-[var(--glass-border-subtle)]">
       <header className="flex items-center gap-2 px-4 py-3">
         {/* Borda/radius no scroller — H-scroll não corta a pílula em reta. */}
-        <div data-d4-part="tabs-scroll" className="toolbar-hscroll min-w-0 max-w-full flex-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-tour="pipeline-chat-tabs">
+        <div className="toolbar-hscroll min-w-0 max-w-full flex-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-tour="pipeline-chat-tabs">
           <div className="inline-flex w-max flex-nowrap items-center gap-1">
             {TABS.map((tab) => {
               const Icon = tab.icon
@@ -2533,9 +2532,8 @@ function TabsBar({
                       : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
                   )}
                 >
-                  {d4 ? null : <Icon size={14} />}
-                  {d4 ? (TAB_LABELS_D4[tab.id] ?? tab.label) : tab.label}
-                  {d4 && tab.id === "conversa" ? <D4UnreadCount count={unreadCount} /> : null}
+                  <Icon size={14} />
+                  {tab.label}
                   {tab.count !== undefined && (
                     <span
                       className={cn(
