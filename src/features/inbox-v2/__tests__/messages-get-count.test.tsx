@@ -539,4 +539,30 @@ describe("conversa nunca fica atrás do card da lista", () => {
     }
     expect(tailGets("c1") - before).toBe(1);
   });
+
+  it("rede travada: cada tentativa tem prazo e a conversa sai do esqueleto para o erro", async () => {
+    const hang = (_: unknown, init?: RequestInit) =>
+      new Promise<Response>((_res, rej) => {
+        init?.signal?.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError")));
+      });
+    fetchMock.mockImplementationOnce(hang as never);
+    const { view } = mount("c1");
+    await flush(14_000);
+    expect(view.result.current.messages.isPending).toBe(true);
+    await flush(2_000);
+    expect(view.result.current.messages.isError).toBe(true);
+    await act(async () => {
+      await view.result.current.messages.refetch();
+    });
+    await flush(10);
+    expect(view.result.current.messages.data?.messages.map((m) => m.content)).toEqual(["oi"]);
+  });
+
+  it("resposta cortada no meio é erro, não conversa vazia", async () => {
+    fetchMock.mockImplementationOnce(async () => new Response('{"messages":[', { status: 200 }));
+    const { view } = mount("c1");
+    await flush();
+    expect(view.result.current.messages.isError).toBe(true);
+    expect(view.result.current.messages.data).toBeUndefined();
+  });
 });

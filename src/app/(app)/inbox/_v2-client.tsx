@@ -413,6 +413,8 @@ export default function InboxV2ClientPage({
     isFetchingOlder,
     isPending: messagesPending,
     isError: messagesFailed,
+    isFetching: messagesFetching,
+    refetch: refetchMessages,
     error: messagesErrorObj,
   } = useMessages(conversationApiId);
   const messages = messagesData?.messages ?? NO_MESSAGES;
@@ -1098,8 +1100,9 @@ export default function InboxV2ClientPage({
         hasOlder={hasOlder}
         hasOlderTickets={hasOlderTickets}
         isLoadingOlder={isFetchingOlder}
-        messagesLoading={messagesPending && !messagesData}
+        messagesLoading={(messagesPending || messagesFetching) && !messagesData}
         messagesError={messagesFailed && !messagesData}
+        onRetryMessages={() => void refetchMessages()}
         conversationResolved={activeRow?.status === "RESOLVED"}
         conversationClosedAt={activeRow?.closedAt ?? null}
         onUseTemplate={() => setTemplateOpen(true)}

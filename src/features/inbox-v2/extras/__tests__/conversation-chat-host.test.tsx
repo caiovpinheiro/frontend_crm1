@@ -293,6 +293,8 @@ beforeEach(() => {
     isFetchingOlder: false,
     isPending: false,
     isError: false,
+    isFetching: false,
+    refetch: () => {},
   }));
   h.sendMutateAsync.mockResolvedValue({ message: { id: "m3" } });
   h.useWhatsappChannels.mockReturnValue({

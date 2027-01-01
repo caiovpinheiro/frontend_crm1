@@ -37,6 +37,27 @@ export async function getChannelSession(
 }
 
 /** Corpo da página (`GET …/messages`) → `MessagesResponse` normalizado. */
+/** Prazo de cada tentativa: com a rede travada o navegador espera minutos, e o chat ficava no esqueleto. */
+export const MESSAGES_TIMEOUT_MS = 15_000;
+
+/** GET da conversa com prazo. Resposta cortada no meio é falha, não conversa vazia. */
+async function fetchMessagesJson(path: string) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), MESSAGES_TIMEOUT_MS);
+  try {
+    const res = await fetch(apiUrl(path), { cache: "no-cache", signal: ctrl.signal });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data === null) {
+      throw new Error(
+        typeof data?.message === "string" ? data.message : "Erro ao carregar mensagens",
+      );
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function toMessagesResponse(
   data: Record<string, unknown>,
   opts?: { history?: boolean; limit?: number },
@@ -92,16 +113,7 @@ export async function getMessages(
   if (opts?.limit) params.set("limit", String(opts.limit));
   if (opts?.budget) params.set("budget", String(opts.budget));
   const q = params.size > 0 ? `?${params.toString()}` : "";
-  const res = await fetch(
-    apiUrl(`/api/conversations/${conversationId}/messages${q}`),
-    { cache: "no-cache" },
-  );
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(
-      typeof data?.message === "string" ? data.message : "Erro ao carregar mensagens",
-    );
-  }
+  const data = await fetchMessagesJson(`/api/conversations/${conversationId}/messages${q}`);
   return toMessagesResponse(data, opts);
 }
 
@@ -124,16 +136,7 @@ export async function getMessagesDelta(
 ): Promise<MessagesDeltaResult> {
   const params = new URLSearchParams({ after: cursor });
   if (opts?.limit) params.set("limit", String(opts.limit));
-  const res = await fetch(
-    apiUrl(`/api/conversations/${conversationId}/messages?${params.toString()}`),
-    { cache: "no-cache" },
-  );
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(
-      typeof data?.message === "string" ? data.message : "Erro ao carregar mensagens",
-    );
-  }
+  const data = await fetchMessagesJson(`/api/conversations/${conversationId}/messages?${params.toString()}`);
   if (data?.delta === true && data.reset !== true) {
     const list = (v: unknown): InboxMessageDto[] => (Array.isArray(v) ? (v as InboxMessageDto[]) : []);
     return {

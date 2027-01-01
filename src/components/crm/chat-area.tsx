@@ -268,6 +268,8 @@ interface ChatAreaProps {
   messagesLoading?: boolean
   /** GET da primeira página falhou e não há cache. */
   messagesError?: boolean
+  /** Tentar de novo só a conversa. Sem isto, o erro oferece recarregar a página. */
+  onRetryMessages?: () => void
 }
 
 export function ChatArea({
@@ -330,6 +332,7 @@ export function ChatArea({
   isLoadingOlder = false,
   messagesLoading = false,
   messagesError = false,
+  onRetryMessages,
 }: ChatAreaProps) {
   const messages = useMemo(() => {
     const seen = new Set<string>()
@@ -1256,6 +1259,7 @@ export function ChatArea({
             variant="inline"
             className="min-h-0 flex-1"
             error="Não foi possível carregar as mensagens."
+            onRetry={onRetryMessages}
           />
         ) : messages.length === 0 && hasOlderTickets ? (
           // Ticket vazio, mas o contato tem tickets anteriores: nunca o
