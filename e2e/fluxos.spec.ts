@@ -23,6 +23,16 @@ test("Inbox: abre a conversa e prepara uma resposta", async ({ page, ui, pageErr
   expect(pageErrors).toEqual([]);
 });
 
+test("Inbox: o navegador avisa que caiu e não avisa que voltou — a conversa abre mesmo assim", async ({ page, ui, pageErrors }) => {
+  await page.goto("/inbox");
+  const card = ui === "d4" ? page.locator(".d4-cvi", { hasText: "Ana Beatriz Costa" }) : page.getByText("Ana Beatriz Costa");
+  await expect(card.first()).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await card.first().click();
+  await expect(page.getByText("Top! Manda a proposta por favor").first()).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
 test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a escolha", async ({ page, ui, pageErrors }) => {
   // Anota os pedidos (os dados da prévia respondem dentro da página) e troca o
   // tempo real por um que o teste controla.
