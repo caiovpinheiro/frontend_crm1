@@ -9,7 +9,7 @@
 import { apiUrl } from "@/lib/api";
 import { loadError } from "@/lib/load-error";
 
-import { postJsonConditional } from "./board-conditional";
+import { isStaleBoardResponse, postJsonConditional } from "./board-conditional";
 
 import type { AdvancedDealFilters } from "@/components/pipeline/kanban-filters/types";
 
@@ -94,6 +94,8 @@ export async function getBoard(
   sort?: BoardSortParam,
   perStage?: number,
   signal?: AbortSignal,
+  /** Aviso `X-Board-Stale` da resposta (ver `isStaleBoardResponse`). */
+  onStale?: (stale: boolean) => void,
 ): Promise<BoardStageDto[]> {
   const params = new URLSearchParams();
   if (status !== "OPEN") params.set("status", status);
@@ -121,6 +123,7 @@ export async function getBoard(
       res.status,
     );
   }
+  onStale?.(isStaleBoardResponse(res));
   if (Array.isArray(data)) return data as BoardStageDto[];
   return (Array.isArray(data.stages) ? data.stages : []) as BoardStageDto[];
 }
@@ -149,6 +152,8 @@ export async function getBoardFiltered(
     /** "Carregar mais" cumulativo: stageId → quantos cards além de `perStage`. */
     offsetByStage?: Record<string, number>;
     signal?: AbortSignal;
+    /** Aviso `X-Board-Stale` da resposta (ver `isStaleBoardResponse`). */
+    onStale?: (stale: boolean) => void;
   },
 ): Promise<BoardStageDto[]> {
   const body: Record<string, unknown> = {};
@@ -182,6 +187,7 @@ export async function getBoardFiltered(
       typeof data?.message === "string" ? data.message : "Erro ao buscar no quadro",
     );
   }
+  opts.onStale?.(res.stale);
   if (Array.isArray(data)) return data as BoardStageDto[];
   return (Array.isArray(data.stages) ? data.stages : []) as BoardStageDto[];
 }

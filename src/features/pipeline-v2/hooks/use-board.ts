@@ -29,6 +29,7 @@ import {
   getBoardColumnsLoaded,
   reloadBoardExpansions,
 } from "../board-column-paging";
+import { useStaleBoardRefetch } from "./use-stale-board-refetch";
 
 /** `structuralSharing` do React Query tipa os dois lados como `unknown`. */
 function shareLiveBoard(
@@ -154,6 +155,11 @@ export function useBoard(params: {
    * expandidas pelo cursor da 1ª página nova.
    */
   offsetByStage?: Record<string, number>;
+  /**
+   * Busca de novo poucos segundos depois de receber um quadro marcado como
+   * antigo (`X-Board-Stale`). Padrão ligado; Configurações desliga.
+   */
+  refetchWhenStale?: boolean;
 }) {
   const status = params.status ?? "OPEN";
   const sort = params.sort;
@@ -171,9 +177,19 @@ export function useBoard(params: {
   const qc = useQueryClient();
   const queryKey = boardKey(params.pipelineId ?? "pl-1", status, sort);
   const pagingKey = boardPagingKey(queryKey);
+  const enabled = preview ? true : ((params.enabled ?? true) && !!params.pipelineId);
+  const onBoardLoaded = useStaleBoardRefetch({
+    hash: pagingKey,
+    enabled: enabled && (params.refetchWhenStale ?? true),
+    visible,
+  });
   return useQuery<BoardStageDto[]>({
     queryKey,
     queryFn: async ({ signal }) => {
+      let stale = false;
+      const onStale = (value: boolean) => {
+        stale = value;
+      };
       const pid = params.pipelineId ?? "pl-1";
       const offsets = offsetByStageRef.current;
       const limit = perStageRef.current;
@@ -186,13 +202,14 @@ export function useBoard(params: {
             perStage: limit,
             offsetByStage: offsets,
             signal,
+            onStale,
           })
-        : getBoard(pid, status, sort, limit, signal));
+        : getBoard(pid, status, sort, limit, signal, onStale));
       // Colunas expandidas por cursor: a 1ª página acabou de voltar sem
       // elas. Lido DEPOIS do board para pegar um "carregar mais" que tenha
       // terminado durante o fetch — e esse, se foi pelo mesmo cursor da 1ª
       // página nova, é reaproveitado em vez de pedido de novo.
-      return reloadBoardExpansions({
+      const board = await reloadBoardExpansions({
         base,
         loaded: getBoardColumnsLoaded(qc, pagingKey),
         reusable: (stageId, cursor) =>
@@ -203,8 +220,10 @@ export function useBoard(params: {
           if (!signal.aborted) clearBoardPaging(qc, pagingKey);
         },
       });
+      if (!signal.aborted) onBoardLoaded(pagingKey, stale);
+      return board;
     },
-    enabled: preview ? true : ((params.enabled ?? true) && !!params.pipelineId),
+    enabled,
     // Alinhado ao cache Redis do board (45s) + padrão inbox-v2.
     // SSE (`usePipelineRealtime`) patcha lastMessage em new_message e o card
     // em deal_moved; nenhum evento de mensagem recarrega o board.
@@ -253,25 +272,36 @@ export function useBoardSearch(params: {
     ? `${params.sort.field}:${params.sort.direction}`
     : "default";
   const perStage = params.perStage ?? 200;
+  const queryKey = [
+    "pipeline-board-search",
+    params.pipelineId ?? "__none__",
+    params.status,
+    term,
+    sortKey,
+    perStage,
+  ];
+  const hash = boardPagingKey(queryKey);
+  const enabled = (params.enabled ?? true) && !!params.pipelineId && term.length > 0;
+  const visible = useDocumentVisible();
+  const onBoardLoaded = useStaleBoardRefetch({ hash, enabled, visible });
   return useQuery<BoardStageDto[]>({
-    queryKey: [
-      "pipeline-board-search",
-      params.pipelineId ?? "__none__",
-      params.status,
-      term,
-      sortKey,
-      perStage,
-    ],
-    queryFn: ({ signal }) =>
-      getBoardFiltered(params.pipelineId ?? "pl-1", {
+    queryKey,
+    queryFn: async ({ signal }) => {
+      let stale = false;
+      const board = await getBoardFiltered(params.pipelineId ?? "pl-1", {
         status: params.status,
         filters: { search: term },
         sort: params.sort,
         perStage,
         signal,
-      }),
-    enabled:
-      (params.enabled ?? true) && !!params.pipelineId && term.length > 0,
+        onStale: (value) => {
+          stale = value;
+        },
+      });
+      if (!signal.aborted) onBoardLoaded(hash, stale);
+      return board;
+    },
+    enabled,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -352,9 +382,13 @@ export function useBoardFiltered(params: {
     perStage,
   );
   const pagingKey = boardPagingKey(queryKey);
+  const enabled = (params.enabled ?? true) && !!params.pipelineId && active;
+  const visible = useDocumentVisible();
+  const onBoardLoaded = useStaleBoardRefetch({ hash: pagingKey, enabled, visible });
   return useQuery<BoardStageDto[]>({
     queryKey,
     queryFn: async ({ signal }) => {
+      let stale = false;
       const pid = params.pipelineId ?? "pl-1";
       const offsets = offsetByStageRef.current;
       const startedAt = Date.now();
@@ -365,11 +399,14 @@ export function useBoardFiltered(params: {
         perStage,
         offsetByStage: offsets && Object.keys(offsets).length > 0 ? offsets : undefined,
         signal,
+        onStale: (value) => {
+          stale = value;
+        },
       });
       // Colunas expandidas por cursor ("carregar mais"): a 1ª página voltou
       // sem elas — recarrega só o que faltava, com os mesmos filtros (página
       // que chegou durante este fetch, pelo mesmo cursor, é reaproveitada).
-      return reloadBoardExpansions({
+      const board = await reloadBoardExpansions({
         base,
         loaded: getBoardColumnsLoaded(qc, pagingKey),
         reusable: (stageId, cursor) =>
@@ -386,8 +423,10 @@ export function useBoardFiltered(params: {
           if (!signal.aborted) clearBoardPaging(qc, pagingKey);
         },
       });
+      if (!signal.aborted) onBoardLoaded(pagingKey, stale);
+      return board;
     },
-    enabled: (params.enabled ?? true) && !!params.pipelineId && active,
+    enabled,
     staleTime: 30_000,
     // Revalida ao voltar à tela/aba (gate C): POST com `If-None-Match` do
     // último 200 (`board-conditional.ts`) — 304 quando nada mudou.
