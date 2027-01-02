@@ -56,9 +56,15 @@ export function Providers({
             // depois do prazo (+ jitter) — `lib/rate-limit.ts`.
             retry: queryRetry,
             retryDelay: queryRetryDelay,
+            // O padrão ("online") pausa tudo no evento `offline` e só retoma no `online`. Com
+            // Wi-Fi fraco o segundo pode não vir: a aba ficava no esqueleto, sem erro, até o F5.
+            // Sempre tenta: sem rede de verdade vira erro com "Tentar de novo".
+            networkMode: "always",
+            refetchOnReconnect: true,
           },
           mutations: {
             retry: 0,
+            networkMode: "always",
           },
         },
       })
